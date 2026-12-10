@@ -1,0 +1,32 @@
+{
+ "home": {
+  "url": "https://m.youtube.com/",
+  "title": "YouTube"
+ },
+ "search": {
+  "url": "https://m.youtube.com/results?search_query=lofi+beats",
+  "title": "lofi beats - YouTube"
+ },
+ "watch": {
+  "url": "https://m.youtube.com/watch?v=aqz-KE-bpKQ",
+  "title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film - YouTube",
+  "channel": "Blender 1.26M subscribers"
+ },
+ "channel": {
+  "url": "https://m.youtube.com/@BlenderOfficial",
+  "title": "Blender - YouTube"
+ },
+ "channel-shorts": {
+  "url": "https://m.youtube.com/@BlenderOfficial/shorts",
+  "title": "Blender - YouTube"
+ },
+ "shorts": {
+  "url": "https://m.youtube.com/shorts/ljj8nhLYt6A",
+  "title": "Participate in Blender Fundraiser for 2027 - YouTube",
+  "channel": null
+ },
+ "subscriptions": {
+  "url": "https://m.youtube.com/feed/subscriptions",
+  "title": "YouTube"
+ }
+}

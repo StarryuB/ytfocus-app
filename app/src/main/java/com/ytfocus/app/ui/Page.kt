@@ -1,0 +1,74 @@
+package com.ytfocus.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.ytfocus.app.R
+
+/* Page frame after Hex's settings pages (MIT, (c) 2026 Christopher Langton), made more compact:
+   520 dp column, 16 dp side margin, 8 dp top, 12 dp between blocks, 48 dp header row with 48 dp
+   back target, 22 sp semibold title. (Hex itself: 20 / 12 / 16 dp, 52 dp row, 44 dp back, 26 sp.) */
+@Composable
+fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequester? = null, content: @Composable ColumnScope.() -> Unit) {
+    if (back != null) BackHandler(onBack = back)
+    val ink = colorResource(R.color.ink)
+    Box(Modifier.fillMaxSize().background(colorResource(R.color.page)).safeDrawingPadding()
+        /* the screens swap inside one window, so TalkBack gets no new window title: the pane title makes it say the screen name when one appears (a Setup step changes it) */
+        .semantics { paneTitle = title }
+        /* Esc = Back when no text box has taken it. A focused box releases focus on KeyDown and raises EscGate, so the KeyUp of that same press is swallowed here: one press, one action. */
+        .onKeyEvent {
+            if (back != null && it.key == androidx.compose.ui.input.key.Key.Escape) {
+                if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) EscGate.released = false   /* a KeyDown that reached the page was not a box's release */
+                if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyUp) { if (EscGate.released) { EscGate.released = false; true } else { back(); true } } else false
+            } else false
+        },
+        contentAlignment = Alignment.TopCenter) {
+        /* the keyboard inset is already in safeDrawingPadding on the frame above (WindowInsets.safeDrawing = systemBars +
+           ime + display cutout). A second imePadding here counted it twice and left the scroll area a keyboard-height short
+           in landscape, so a focused box could not be shown whole (measured 2026-12-10 on a 1280x720 phone). */
+        Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) })   /* saved: a rotation or process death keeps the scroll position on every page */
+            .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (back != null) Box(Modifier.size(48.dp).then(if (backFocus != null) Modifier.focusRequester(backFocus) else Modifier).spaceActivates(back).clickable(role = Role.Button, onClick = back),
+                    contentAlignment = Alignment.CenterStart) {
+                    Image(painterResource(R.drawable.ic_back), stringResource(R.string.back_label),
+                        Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
+                }
+                Label(title, size = 22, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE,
+                    mod = Modifier.semantics { heading() })
+            }
+            content()
+        }
+    }
+}
+
+/** Muted 14 sp caption over a card, 16 dp in, 8 dp above the card (Hex: Labs page). */
+@Composable
+fun Section(caption: String?, content: @Composable ColumnScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (caption != null) Label(caption, size = HexTokens.CaptionSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(start = 16.dp).semantics { heading() })
+        content()
+    }
+}

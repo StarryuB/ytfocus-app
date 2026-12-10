@@ -1,0 +1,114 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    packaging {
+        resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        resources.pickFirsts += "META-INF/LICENSE.md"
+    }
+    namespace = "com.ytfocus.app"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.ytfocus.app"
+        minSdk = 30
+        targetSdk = 36
+        versionCode = 58
+        versionName = "1.48"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+        }
+    }
+
+    signingConfigs {
+        create("release") {
+            // keystore lives outside the repo; path/passwords come from env
+            val ks = System.getenv("YTF_KEYSTORE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("YTF_KS_PASS")
+                keyAlias = "ytf"
+                keyPassword = System.getenv("YTF_KS_PASS")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (System.getenv("YTF_KEYSTORE") != null) signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    sourceSets.getByName("main").assets.srcDir("../filters")
+
+    buildFeatures {
+        compose = true
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        /* the test worker defaults to 512 MB: the relay tests hold 16-50 MB bodies and several copies at once (HYPOTHESIS for the r11 Http1 cluster: OOM is swallowed by the relay threads and every later relay answers empty) */
+    }
+}
+
+/* One worker JVM for the whole suite ran with Gradle's 512 MB default heap and process-wide relay state: tests that build 40-70 MB bodies
+   and a fuzz run pushed later tests into OOM or a full budget. A bigger heap and a fresh JVM every 60 test classes bound both. */
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "1536m"
+    forkEvery = 60
+    maxParallelForks = 1
+    /* gradle-config-audit: a cached test result must never stand in for a run (the build cache once hid red tests); XML results are always written
+       (the RC counts <skipped); a failure prints its whole cause chain; failed and skipped tests are named; one summary line for the RC to grep. */
+    outputs.cacheIf { false }
+    reports.junitXml.required.set(true)
+    reports.html.required.set(true)
+    testLogging {
+        events("failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showCauses = true
+        showStackTraces = true
+    }
+    afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ desc, res ->
+        if (desc.parent == null) println("TEST SUMMARY tests=${res.testCount} failed=${res.failedTestCount} skipped=${res.skippedTestCount}")
+    }))
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.bcprov.jdk18on)
+    implementation(libs.bcpkix.jdk18on)
+    implementation(libs.slf4j.nop)
+    testImplementation(libs.junit)
+    testImplementation(libs.org.json)
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}

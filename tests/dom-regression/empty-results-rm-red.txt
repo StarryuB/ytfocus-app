@@ -1,0 +1,13 @@
+ FAIL R1 search, 0 cards in DOM, Kotlin cut 12 (Show-only) -> "Results hidden" notice 
+ FAIL R2 same with a Hide keyword 
+ FAIL R3 Vietnamese page -> "Kết quả đã bị ẩn" 
+ PASS R4 RM = 0 (YouTube itself had no results) -> no notice 
+ PASS R5 no ytfRemoved at all -> no notice 
+ PASS R6 a card is visible -> no notice (behaviour unchanged) 
+ PASS R7 SPA navigation to another search: the old document count is stale -> no notice 
+ PASS R8 not before 3 s of emptiness (page may still load) 
+ FAIL R9 exactly one notice, stays one 
+ FAIL R10 Home, 0 cards, Kotlin cut 9 -> "Hidden by YTFocus filter" 
+ PASS R11 Home with hideHome ON -> no notice 
+ PASS R12 Home with a visible card -> no notice 
+7 pass, 5 fail

@@ -1,0 +1,42 @@
+{
+ "50 levels nested cards": [
+  32,
+  1
+ ],
+ "5000 nodes in one append": [
+  16804,
+  100
+ ],
+ "cards removed while flushing": [
+  24,
+  1
+ ],
+ "cards without title/channel/href": [
+  12,
+  1
+ ],
+ "closed shadow root on card": [
+  20,
+  0
+ ],
+ "empty shadow roots": [
+  32,
+  1
+ ],
+ "lone surrogates / odd chars": [
+  37,
+  1
+ ],
+ "long RTL title in channel + links": [
+  243748,
+  0
+ ],
+ "long RTL+emoji title (50k chars)": [
+  487528,
+  2
+ ],
+ "script-ish attrs and huge attr": [
+  250038,
+  2
+ ]
+}

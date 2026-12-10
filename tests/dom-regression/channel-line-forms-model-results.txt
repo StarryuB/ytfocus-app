@@ -1,0 +1,12 @@
+PASS | display name hides | {"hideChannels":["Marques Brownlee"]} title="Phone review" channel="Marques Brownlee" | blocked
+PASS | @handle line never matches the display name | {"hideChannels":["@mkbhd"]} title="Phone review" channel="Marques Brownlee" | kept
+PASS | UC id line never matches the display name | {"hideChannels":["UCBJycsmduvYEL83R_U4JriQ"]} title="Phone review" channel="Marques Brownlee" | kept
+PASS | whole-word: "TED" also hides "TED-Ed" | {"hideChannels":["TED"]} title="x" channel="TED-Ed" | blocked
+PASS | whole-word: same name + digit | {"hideChannels":["Some Channel"]} title="x" channel="Some Channel 2" | blocked
+PASS | NFD channel line vs NFC channel name | {"hideChannels":["Nhạc Viẹt"]} title="x" channel="Nhạc Việt" | blocked
+PASS | plain-ASCII channel line vs accented name | {"hideChannels":["Nhac Viet"]} title="x" channel="Nhạc Việt" | blocked
+PASS | two different channels with the same name are not told apart | {"hideChannels":["Apple"]} title="x" channel="Apple" | blocked
+PASS | channel renamed: old name stops matching | {"hideChannels":["Old Name"]} title="x" channel="New Name" | kept
+PASS | Show-only channel: card with NO channel (Shorts) and a non-matching title is blocked | {"showChannels":["Marques Brownlee"]} title="short clip" channel="" | blocked
+PASS | Hide channel: card with NO channel text is kept (cannot be judged) | {"hideChannels":["Marques Brownlee"]} title="short clip" channel="" | kept
+ALL PASS

@@ -1,0 +1,16 @@
+FAIL code: catches wanted real card qbsb9DpdZ6s
+PASS code: no new catch beyond baseline+wanted 
+PASS code: nothing lost 
+FAIL study: catches wanted real card WUvTyaaNkzM
+FAIL study: catches wanted real card aHXganS0bGY
+PASS study: no new catch beyond baseline+wanted 
+PASS study: nothing lost 
+FAIL games: catches wanted real card IX6LI83QXiw
+FAIL games: catches wanted real card WHfXvZSYszo
+FAIL games: catches wanted real card wpnb9mJ83SU
+FAIL games: catches wanted real card F2qMcrK4KY0
+PASS games: no new catch beyond baseline+wanted 
+PASS games: nothing lost 
+PASS drama: no new catch beyond baseline+wanted 
+PASS drama: nothing lost 
+FAILED 7

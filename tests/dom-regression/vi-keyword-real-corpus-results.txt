@@ -1,0 +1,38 @@
+kw dropped by parse: "!bad"
+bóc phốt           oracle-hits=  42 missing=0 extra=0 accent/NFD/case-inconsistent=0
+boc phot           oracle-hits=  42 missing=0 extra=0 accent/NFD/case-inconsistent=0
+đồ ăn              oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+do an              oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+ĐỒ ĂN              oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=ai                oracle-hits=   7 missing=0 extra=0 accent/NFD/case-inconsistent=0
+ai                 oracle-hits= 205 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=tv                oracle-hits=   1 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=vn                oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+vn                 oracle-hits=   2 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=mv                oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=hlv               oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+^nhạc              oracle-hits=  22 missing=0 extra=0 accent/NFD/case-inconsistent=0
+^nhac              oracle-hits=  22 missing=0 extra=0 accent/NFD/case-inconsistent=0
+sơn tùng           oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+son tung           oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=sơn tùng          oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+đen vâu            oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=đen               oracle-hits=   9 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=den               oracle-hits=   9 missing=0 extra=0 accent/NFD/case-inconsistent=0
+đ                  oracle-hits= 568 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=đ                 oracle-hits=   3 missing=0 extra=0 accent/NFD/case-inconsistent=0
+tiktok             oracle-hits=  19 missing=0 extra=0 accent/NFD/case-inconsistent=0
+bóng đá            oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+bong da            oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=bóng đá           oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=ơ                 oracle-hits=   8 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=o                 oracle-hits=   8 missing=0 extra=0 accent/NFD/case-inconsistent=0
+mixigaming         oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+độ mixi            oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+phản ứng !reaction oracle-hits=  28 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=phản ứng          oracle-hits=  29 missing=0 extra=0 accent/NFD/case-inconsistent=0
+giá !=vàng         oracle-hits=  80 missing=0 extra=0 accent/NFD/case-inconsistent=0
+thế giới           oracle-hits=  20 missing=0 extra=0 accent/NFD/case-inconsistent=0
+=lol               oracle-hits=   0 missing=0 extra=0 accent/NFD/case-inconsistent=0
+Đồng               oracle-hits=  19 missing=0 extra=0 accent/NFD/case-inconsistent=0
+cases 28192 problems 0

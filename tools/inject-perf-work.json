@@ -1,0 +1,134 @@
+{
+ "channel-shorts.html.gz/defaults": [
+  0,
+  0
+ ],
+ "channel-shorts.html.gz/off": [
+  3842,
+  0
+ ],
+ "channel-shorts.html.gz/on": [
+  0,
+  0
+ ],
+ "channel-videos-real.html.gz/defaults": [
+  1982,
+  0
+ ],
+ "channel-videos-real.html.gz/off": [
+  1982,
+  0
+ ],
+ "channel-videos-real.html.gz/on": [
+  1982,
+  0
+ ],
+ "channel-videos.html.gz/defaults": [
+  1982,
+  0
+ ],
+ "channel-videos.html.gz/off": [
+  1982,
+  0
+ ],
+ "channel-videos.html.gz/on": [
+  1982,
+  0
+ ],
+ "channel.html.gz/defaults": [
+  1284,
+  0
+ ],
+ "channel.html.gz/off": [
+  1284,
+  0
+ ],
+ "channel.html.gz/on": [
+  1284,
+  0
+ ],
+ "home.html.gz/defaults": [
+  0,
+  0
+ ],
+ "home.html.gz/off": [
+  0,
+  0
+ ],
+ "home.html.gz/on": [
+  0,
+  0
+ ],
+ "m-search.html.gz/defaults": [
+  2228,
+  0
+ ],
+ "m-search.html.gz/off": [
+  3130,
+  0
+ ],
+ "m-search.html.gz/on": [
+  2228,
+  0
+ ],
+ "search.html.gz/defaults": [
+  2177,
+  0
+ ],
+ "search.html.gz/off": [
+  2880,
+  0
+ ],
+ "search.html.gz/on": [
+  2177,
+  0
+ ],
+ "shorts.html.gz/defaults": [
+  139,
+  0
+ ],
+ "shorts.html.gz/off": [
+  139,
+  0
+ ],
+ "shorts.html.gz/on": [
+  139,
+  0
+ ],
+ "subscriptions.html.gz/defaults": [
+  0,
+  0
+ ],
+ "subscriptions.html.gz/off": [
+  0,
+  0
+ ],
+ "subscriptions.html.gz/on": [
+  0,
+  0
+ ],
+ "watch-playlist-hydrated.html.gz/defaults": [
+  94,
+  0
+ ],
+ "watch-playlist-hydrated.html.gz/off": [
+  94,
+  0
+ ],
+ "watch-playlist-hydrated.html.gz/on": [
+  94,
+  0
+ ],
+ "watch.html.gz/defaults": [
+  1373,
+  0
+ ],
+ "watch.html.gz/off": [
+  1373,
+  0
+ ],
+ "watch.html.gz/on": [
+  1373,
+  0
+ ]
+}

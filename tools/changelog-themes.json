@@ -1,0 +1,142 @@
+[
+[
+"Notifications: a tap opens the screen it names (the extra is whitelisted and a broken extra no longer crashes MainActivity); alerts use a HIGH channel (ytfocus_alert2, the old one is deleted), notices use their own channel (ytfocus_info); the running notification alerts once and starts at once on API 31+; a swipe re-posts the note on Home",
+"cc070d17 c004ed7f 52df43ff 2bd50f2a 528af420 f8dd7601 5ebc3cfc"
+],
+[
+"Start, boot and watchdog: boot and app-update starts run at once with the watchdog alarm as fallback, a failed system start is retried, a refused foreground start alerts once, the watchdog backs off 1 to 10 minutes and falls back to an inexact alarm, and a missing alarm permission re-arms it",
+"271a49f0 5d9a23c2 0b9865c2 4acf9f52 c28a454d 0b8e4a77 60e98798 28c361c7 93fc6bf6"
+],
+[
+"Network changes and IPv6: the tunnel carries IPv6 only on a network that also has IPv4; a link change rebuilds the tunnel once (debounced), resets old UDP, TCP and proxy sockets, and a warm connection claimed after a switch is closed",
+"076881ed 2d45bb76 7aea5c50 6eae56ca f57dfaa4 b6d16529"
+],
+[
+"Certificate authority: a key that does not match its certificate is refused, no leaf is forged from an expired CA, a replaced or lost CA reopens setup at the CA step and posts a notice that opens the Certificate page, a failed CA write or export is reported and removes the half-made file, and the Certificate page rescans the store on resume",
+"887ffa26 3b94a80d 1dfb4e13 bf138ba7 25c89551 4379fc43 9587a5a1 135f9371 6c840930"
+],
+[
+"Handshake failures: three failed handshakes for a host in 60 s send that host through a plain tunnel for 5 minutes (repeat trips wait 10, 20, 40, 60 minutes until a good handshake); the table holds at most 256 hosts",
+"bd9190f9 27a7a0f5 f1c9002f"
+],
+[
+"Secure DNS and DNS: well-known DoH names get NXDOMAIN (more names and Quad9 addresses added), the Status page counts blocked attempts, DNS over TCP on port 53 is filtered, replies fit the client EDNS0 size and must echo the question",
+"3e15b995 39f40924 abc36ec5 0be38586 86170092 404ba5d5"
+],
+[
+"Browsers: Chrome Beta, Dev and Canary are filtered, a start with no supported browser is refused with a Get Chrome action and a Cromite hint on the Certificate page",
+"df344762 0037eb65 7221ac8f 305b68a2 79056add"
+],
+[
+"Home and Status: the Home status line says On only when it can filter; Home shows the top two attention rows (tier order) and Status lists all of them; a Wi-Fi proxy, ECH, a stale or rejected filter list, a start error with a tap, and an expired certificate each have a row",
+"aaf03cf6 0030cb78 e0288e9c e9b28a37 b474e7f1 17b62135 53921a78 9babc4c4"
+],
+[
+"Setup wizard: the done flag migrates, a VPN refusal or a missing consent screen shows a clear line, step 2 shows a failed certificate install and has a Not now exit, step 1 offers Open settings after two refusals, keys move focus to the new primary button",
+"ecd7dd06 629caf98 39b1d155 a0c49da7 f8d507f0 a0c49da7"
+],
+[
+"Topics: delete is one tap with a 5 s Undo, a topic has an id, a preset is added by id, Add and Presets hide at the 100-topic cap, Undo is not offered at the cap, dedupe uses case, accents-kept, curly quotes and ss/sigma folding, and a keyword box is cut to the compile budget at save",
+"8b4cfe4f 08f2dfcb 826a91cc 474edbd3 28c18590 169b8d6a d83e9a8a e3e8e57e"
+],
+[
+"Reset filters and Undo: Reset keeps a copy and shows Undo for 5 s (never shorter than the system Time to take action), a second tap no longer destroys the copy, a failed delete or copy is reported and leaves no partial copy, and the Undo window survives a rotation",
+"308d5e1c 4927c95a 6d7a7b19 69df6bdb b9145c8e 73b9195d"
+],
+[
+"Settings storage: a damaged prefs file is kept as ytfocus_prefs.corrupt-<ms> (newest 3), a good copy restores a damaged store, a store failure while the filter runs keeps the last good settings, and an unreadable topics value is never overwritten",
+"7a806f1f 4dcbc563 95047433 0f924acf b3067b2a 70ee3fe2 4ddb5b9b"
+],
+[
+"Filter list: the cache is saved atomically with a .prev fallback, a list with no good refresh for 14 days shows on Status, the fetch has a 30 s deadline and must match its Content-Length, the update floor follows a revoking list, and control and bidi characters are refused",
+"fb516190 cc2ac777 3da603e0 6172122a b02b28ac f0d13a42 a18a7cb7 9a8140ee"
+],
+[
+"Presets: code, study, games, drama and python lists got more words and exclusions to remove false positives (game-dev sits under Programming, drama matches whole words)",
+"335f99fb ae57c2f1 43042ef9 0921402e 1a329aac 34377d91 5b8ced42"
+],
+[
+"Keyword matching: sharp s, final sigma, Turkish dotless i, curly quotes, trade marks and Unicode 16/17 marks fold the same in Kotlin and in the page script; title and channel are judged separately; keyword boxes split on all line separators",
+"1c07f0d7 8819eddd 38bef8c4 6cb632ec 6e8c10ad eeee0dc0 e46cfd57 ef1b3540"
+],
+[
+"JSON filter coverage: playlist panels, end screens, autoplay up-next cards, webPrefetch endpoints, search Mix heroes, Shorts cards, playlist, course and podcast lockups, suggest answers and emptied shelves are judged or dropped",
+"95d0c17f 80e2f773 276a12f8 05bff55f 65e338a3 8f8030d0 68ed31e4 e4e6da6b b0d042c9"
+],
+[
+"Page script toggles: five new toggles (buttons bar, channel bar, description, comment photos, redirect Home to Subscriptions) plus split inappropriate-shelf rules, grid-shelf and desktop playlist cards, hideHeader keeps the search box",
+"177615a9 0731f474 e8e42b1b 3248b43d 5bb7b0d8 a94da9aa 62d31c21 fdfd1e45"
+],
+[
+"Page script speed and cards: mutation bursts are marked and judged once per round, recycled and retitled cards are rejudged, scanNode queries once per call, anyOf uses Aho-Corasick with a bounded memo",
+"36374cf4 5d22850a 51221572 2d7afdb4 9fb7f471 d8e09bba 8ab0fa4d 33e6ab3a 54fbf4db"
+],
+[
+"HTTP relay framing: strict chunk sizes and trailers, response Transfer-Encoding must end in chunked, strict Content-Length, hop-by-hop headers dropped both ways, request header names must be tokens, conditional headers handled for rewritable pages",
+"9da4279e 2909ccb0 23f780d9 8eb07def 25da0007 b36b73ba 87496fee 411093b0 188857e8"
+],
+[
+"Memory and limits: body budgets follow the heap, rewrite caps lowered (JSON 4 MiB, HTML 6 MiB), at most 6 rewrites at once, flow and tunnel caps lowered, flow limit follows the heap",
+"38528b84 3d5705e7 669eba06 115ba1e9 9c71c350 5c1a645f 6066dfb3 4f6de284"
+],
+[
+"Timeouts and stalls: MITM head, origin head, TLS handshake and streamed body have total deadlines, origin DNS is bounded, a stalled upload or write ends its connection",
+"02ef8dbd 2f54056c 8d69116f b995d798 3690c2a0 522d2d49 f7def14f"
+],
+[
+"TCP bridge, UDP and QUIC: window, RST, SYN and FIN handling follow the RFCs, direct flows end after 300 s idle, QUIC keep-alive follows traffic",
+"fafef50f c569446f bedf48f9 2e4eda06 3d9d2c89 309be9ab 1be1cc16"
+],
+[
+"Forged leaf certificates: RFC 5280 extensions, CA pathLen 0, TLS 1.2 and 1.3 only, a bounded leaf cache that forges once per host and renews near expiry, an expired leaf is never served",
+"9935a934 60f3e998 e75f5b32 45acbeb2 022134d7"
+],
+[
+"Logging and privacy: host, SNI, IP and package log lines only in debuggable builds, class names only for failures",
+"3b4f65d4 2f351c01 22db5213 899f9f2a 178bfa28"
+],
+[
+"Crash and thread safety: heap OutOfMemoryError and uncaught errors are caught at the thread entries, each tun packet is guarded, a failed thread start refuses one connection",
+"0b6c3043 f22bc8e0 87a6a7ab 882de128 6def25fa 5a906b34"
+],
+[
+"Service lifecycle: teardown runs once per run, a slow teardown does not finish over a newer start, Stop uses the last start id, tunnel and proxy stand or fall together",
+"d8ae784d b541676c cf53a23e cd9894b0 2c430766 da7b973e d2205c5f"
+],
+[
+"Accessibility: focus after Undo, polite live regions for warnings and status, Space and Esc keys, Step N of M progress, screen-change announcement, radio and switch state, visible focus ring",
+"59b6a446 d8905173 8975f1bc 8d67ee15 40e29c34 65622fb3 1af8cd84 0b1034f0"
+],
+[
+"Look and layout: Hex tokens and dark palette, page-coloured navigation bar, 16 sp inputs, the Filtering hint above the bottom nav, keyboard no longer covers the Keywords box at font 2.0",
+"d65940b3 46df3deb 894683e7 e6f3548d 6042a852"
+],
+[
+"Vietnamese and English wording: one term per thing, shorter button and toggle labels, VI notices and setup text, label-check and vi-walk decisions applied",
+"a00cba33 b03561aa 073c71f8 642691a6 d6bd880a a28cc76e 1db13da7 52186140"
+],
+[
+"State across rotation and process death: wizard progress, keyword and topic text, page and scroll position are kept (saved text is bounded at 50000 characters) and the latest text is saved at ON_STOP",
+"3f19f7ab 678579ec 82d0786b 9fb3bdb7 25c5be5b 2c15193c"
+],
+[
+"Health notes: injected pages, QUIC drops, selector canary, skipped and unfiltered responses are counted and shown on Status",
+"35db5c11 2be2b864 da592a34 91f15cbd bd06553e f2ad1e67 467584d1"
+],
+[
+"Start-up cost: no CA load or proxy build before startForeground, the CA scan behind setup-done runs off the main thread, the first settings read is bounded to 2 s",
+"1dcf325e 27e67dc7 221d17a9 ad0645fb 02883374"
+],
+[
+"Page injection: the payload goes before the element that closes head implicitly, BOM and doctype edge cases, the script removes its own element and runs once per document",
+"729679b0 489e8709 25edb0ca 2b0b90d9 1a34485e 21817d23 88b4002c"
+],
+[
+"Gzip: multi-member gzip bodies are decoded with per-member CRC and size checks",
+"d0681fde 46784d56"
+],
+[
+"Removed code and tooling with no user-visible change: unused Kotlin and strings, 78 unused imports",
+"ce476337 2c5b6196 810b90ef c7326730"
+]
+]

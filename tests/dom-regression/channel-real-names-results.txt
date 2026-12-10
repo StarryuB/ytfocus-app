@@ -1,0 +1,22 @@
+A. battery: 49 cases; 6 differ from the user's expectation (0 are bugs or failed controls, the rest follow the documented rule):
+  TRAP [ch] "Vevo" vs "TaylorSwiftVEVO": user expects hide, got keep -- VEVO channels are one word "ArtistVEVO": whole-word "Vevo" misses them, use keyword "vevo"
+  TRAP [ch] "Sơn Tùng M-TP" vs "Son Tung M TP": user expects hide, got keep -- a hyphen is a word boundary but not the same text as a space; punctuation is not folded to a space
+  TRAP [ch] "Kurzgesagt - In a Nutshell" vs "Kurzgesagt – In a Nutshell": user expects hide, got keep -- typed hyphen vs en dash are different characters (only boundaries treat both as separators)
+  TRAP [ch] "🔥 Dude Perfect" vs "Dude Perfect": user expects hide, got keep -- line with emoji: emoji kept in text so it does not match the plain name
+  TRAP [ch] "Tom !Jerry" vs "Tom !Jerry": user expects hide, got keep -- a channel NAME containing " !" is read as an exclusion ("Tom" minus "Jerry"), so the real name never matches (proposal: channel lines take no exclusions)
+  TRAP [ch] "Yes ! No" vs "Yes ! No": user expects hide, got keep -- same: " ! " splits
+
+B. 407 real cards with a channel text, 143 distinct channel names.
+  has non-ASCII symbol (emoji, ™, ✓, …): 1  e.g. "PLAYTRONIC ® TV+"
+  has " ! " or leading "!": 0
+  has | or & or + or #: 6  e.g. "Grizzy & the Lemmings Retro" ; "Wallace & Gromit" ; "PLAYTRONIC ® TV+" ; "Mad Artist Publishing CGI & Films"
+  has digits: 49  e.g. "NhatTiin17 Cartoon" ; "Q36BN" ; "Xylem Class 5" ; "Pisco, the 3D guy and Blender"
+  ends with Official/VEVO/TV/Channel/Records/Music: 4  e.g. "Curious George Official" ; "SEALOOK Official" ; "Pingu - Official Channel" ; "Quartz TV"
+  has accents/diacritics: 53  e.g. "PLAYTRONIC ® TV+" ; "D Billions Español" ; "Märchen für Kinder - Gute Nacht Geschich" ; "3,9 Tr lượt xem"
+  single word: 25  e.g. "daogenify" ; "Cnews.cz" ; "CGMeetup" ; "PolyFilms"
+
+   self-match: Hide-channel line = the exact displayed name must hide that channel: 143/143 ok
+   collateral: 10 of 143 names, used as a line, also hide other channels in this corpus  e.g. "test"->"Mister Test" ; "Blender"->"Blender Studio and Blender" ; "Blender Studio" ; "Blender Studio"->"Blender Studio and Blender" ; "3Blue1Brown"->"3Blue1Brown và Polya" ; "3Blue1Brown và minutephysics"
+   channel name appears inside its own video title: 73 of 407  e.g. "Wire Cutters [Animated Short] by Jack An" ; "CGI Animated Short Film: MechWest: Where" ; "Wallace & Gromit: A Matter of Loaf and D"
+   keywords that are the 40 commonest channel words: cards hidden ONLY because of the channel text (title does not have it): 419  e.g. "luot" 39, "xem" 39, "3blue1brown" 42, "the" 5, "blender" 20
+   cards without a channel text: 0

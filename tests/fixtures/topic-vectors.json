@@ -1,0 +1,537 @@
+{
+ "provenance": "tools/gen-topic-vectors.py: hand-written spec vectors. JS: tools/topic-vectors-test.js (injection.js in jsdom + the real norm). Kotlin: TopicVectorsTest (JsonFilter.norm, Topics.compile + JsonFilter).",
+ "norm": [
+  {
+   "in": "Stra\u00dfe",
+   "out": "strasse"
+  },
+  {
+   "in": "STRASSE",
+   "out": "strasse"
+  },
+  {
+   "in": "\u1e9e",
+   "out": "ss"
+  },
+  {
+   "in": "\u039f\u0394\u039f\u03a3",
+   "out": "\u03bf\u03b4\u03bf\u03c3"
+  },
+  {
+   "in": "Don\u2019t",
+   "out": "don't"
+  },
+  {
+   "in": "DON\u2018T",
+   "out": "don't"
+  },
+  {
+   "in": "5\u2032",
+   "out": "5'"
+  },
+  {
+   "in": "say \u201chi\u201d",
+   "out": "say \"hi\""
+  },
+  {
+   "in": "\uff27\uff21\uff2d\uff25 \uff12\uff10\uff12\uff14",
+   "out": "game 2024"
+  },
+  {
+   "in": "Vi\u1ec7t Nam",
+   "out": "viet nam"
+  },
+  {
+   "in": "Vie\u0323\u0302t Nam",
+   "out": "viet nam"
+  },
+  {
+   "in": "\u0110\u1ea1i h\u1ecdc",
+   "out": "dai hoc"
+  },
+  {
+   "in": "\u200bfoo\u200d",
+   "out": "foo"
+  },
+  {
+   "in": "  a \t\u00a0 b  ",
+   "out": "a b"
+  },
+  {
+   "in": "\ufb01ne",
+   "out": "fine"
+  },
+  {
+   "in": "\u0130stanbul",
+   "out": "istanbul"
+  },
+  {
+   "in": "\u01c5",
+   "out": "dz"
+  },
+  {
+   "in": "\u1112\u1161\u11ab\u1100\u1173\u11af",
+   "out": "\ud55c\uae00"
+  },
+  {
+   "in": "\u0e01\u0e39",
+   "out": "\u0e01\u0e39"
+  },
+  {
+   "in": "\u001cgame\u001f",
+   "out": "game"
+  },
+  {
+   "in": "a\u0301\u0323\u0302",
+   "out": "a"
+  },
+  {
+   "in": "\u0301\u0323",
+   "out": ""
+  }
+ ],
+ "cards": [
+  {
+   "title": "Stra\u00dfe Tour 2024",
+   "channel": "Reise"
+  },
+  {
+   "title": "STRASSE walk",
+   "channel": "Reise"
+  },
+  {
+   "title": "Don\u2019t Stop Me Now",
+   "channel": "Queen"
+  },
+  {
+   "title": "Vi\u1ec7t Nam travel",
+   "channel": "Anh"
+  },
+  {
+   "title": "Vie\u0323\u0302t Nam food",
+   "channel": "Anh"
+  },
+  {
+   "title": "\uff27\uff21\uff2d\uff25 night",
+   "channel": "Fun"
+  },
+  {
+   "title": "Piano lesson",
+   "channel": "TED-Ed"
+  },
+  {
+   "title": "Cooking pasta",
+   "channel": "Wasted Time"
+  },
+  {
+   "title": "NBA game highlights",
+   "channel": "Sport"
+  },
+  {
+   "title": "Game dev log",
+   "channel": "Dev"
+  },
+  {
+   "title": "Python tutorial",
+   "channel": "Fireship"
+  },
+  {
+   "title": "Minecraft let's play",
+   "channel": "Gamer"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "hide sharp s keyword hides both spellings",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "Stra\u00dfe"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "hide ss keyword hides both spellings",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "strasse"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "hide straight apostrophe hits the curly title",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "don't"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    2
+   ]
+  },
+  {
+   "name": "hide curly apostrophe hits the same title",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "don\u2019t"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    2
+   ]
+  },
+  {
+   "name": "hide NFC keyword hits NFC and NFD titles",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "vi\u1ec7t"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hide plain keyword folds accents on both",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "viet"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hide plain keyword hits a full-width title",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "game"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    5,
+    8,
+    9,
+    11
+   ]
+  },
+  {
+   "name": "hide whole word game keeps full-width GAME? no: =game is one whole word",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "=game"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    5,
+    8,
+    9
+   ]
+  },
+  {
+   "name": "hide whole word with exclusion",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "=game !=nba"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    5,
+    9
+   ]
+  },
+  {
+   "name": "hide channel by whole word: TED hits TED-Ed, not Wasted",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": true,
+     "keywords": [],
+     "channels": [
+      "TED"
+     ]
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    6
+   ]
+  },
+  {
+   "name": "disabled topic changes nothing",
+   "topics": [
+    {
+     "name": "a",
+     "show": false,
+     "enabled": false,
+     "keywords": [
+      "piano"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": []
+  },
+  {
+   "name": "show-only keeps matching cards, hides the rest",
+   "topics": [
+    {
+     "name": "s",
+     "show": true,
+     "enabled": true,
+     "keywords": [
+      "python"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
+   ]
+  },
+  {
+   "name": "show-only channel",
+   "topics": [
+    {
+     "name": "s",
+     "show": true,
+     "enabled": true,
+     "keywords": [],
+     "channels": [
+      "Fireship"
+     ]
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11
+   ]
+  },
+  {
+   "name": "hide wins over show-only",
+   "topics": [
+    {
+     "name": "s",
+     "show": true,
+     "enabled": true,
+     "keywords": [
+      "game"
+     ],
+     "channels": []
+    },
+    {
+     "name": "h",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "nba"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10
+   ]
+  },
+  {
+   "name": "two show-only topics: either keeps a card",
+   "topics": [
+    {
+     "name": "s1",
+     "show": true,
+     "enabled": true,
+     "keywords": [
+      "python"
+     ],
+     "channels": []
+    },
+    {
+     "name": "s2",
+     "show": true,
+     "enabled": true,
+     "keywords": [
+      "piano"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    11
+   ]
+  },
+  {
+   "name": "disabled show-only does not turn show-only on",
+   "topics": [
+    {
+     "name": "s",
+     "show": true,
+     "enabled": false,
+     "keywords": [
+      "python"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": false,
+   "hidden": []
+  },
+  {
+   "name": "show-only is skipped on a page the user owns (exempt)",
+   "topics": [
+    {
+     "name": "s",
+     "show": true,
+     "enabled": true,
+     "keywords": [
+      "python"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": true,
+   "hidden": []
+  },
+  {
+   "name": "hide still applies on an exempt page",
+   "topics": [
+    {
+     "name": "s",
+     "show": true,
+     "enabled": true,
+     "keywords": [
+      "python"
+     ],
+     "channels": []
+    },
+    {
+     "name": "h",
+     "show": false,
+     "enabled": true,
+     "keywords": [
+      "piano"
+     ],
+     "channels": []
+    }
+   ],
+   "exempt": true,
+   "hidden": [
+    6
+   ]
+  }
+ ]
+}

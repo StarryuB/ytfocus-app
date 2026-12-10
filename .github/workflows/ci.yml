@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'lane/rc-*'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  node-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install jsdom (the repo has no package.json; version matches the dev box)
+        run: |
+          mkdir -p "$RUNNER_TEMP/jsd"
+          npm install --prefix "$RUNNER_TEMP/jsd" --no-save --no-audit --no-fund jsdom@31.0.1
+          echo "NODE_PATH=$RUNNER_TEMP/jsd/node_modules" >> "$GITHUB_ENV"
+          echo "JSDOM_PATH=$RUNNER_TEMP/jsd/node_modules/jsdom" >> "$GITHUB_ENV"
+      - name: Link jsdom for tests/dom-regression
+        run: JSDOM_DIR="$RUNNER_TEMP/jsd" sh -c 'bash tools/setup-node-modules.sh'
+      - name: Pillow for tools/entry-value-slack.py (measures Inter at font scale 2.0)
+        run: python3 -m pip install --user pillow
+      - name: Node checks
+        run: sh tools/run-node-checks.sh . | tee node-checks.log; test "${PIPESTATUS[0]:-0}" -eq 0
+        shell: bash
+      - name: Summary
+        if: always()
+        run: |
+          tail -1 node-checks.log >> "$GITHUB_STEP_SUMMARY" || true
+          echo "SKIP-FIXTURE lines: $(grep -c '^SKIP-FIXTURE' node-checks.log || true)" >> "$GITHUB_STEP_SUMMARY"
+
+  gradle-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK platform 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+          cache-read-only: false
+      - name: Unit tests (JVM only, no assemble, no signing)
+        env:
+          # wall-clock bounds in tests (Slow.ms) scale with this; the 2-core runner is ~30% slower than the dev box (HostileKwTest 1M keyword: 5.2 s vs budget 4 s)
+          YTF_SLOW_FACTOR: '2'
+        run: gradle testDebugUnitTest --no-daemon --build-cache --stacktrace
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+          if-no-files-found: ignore

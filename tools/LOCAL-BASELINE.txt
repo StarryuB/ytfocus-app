@@ -1,0 +1,16 @@
+Known local-only failures on the rig-b dev box (not CI)
+
+Purpose: tools/run-node-checks.sh run on the rig-b box prints a few FAILs that CI does not
+reproduce. This file lists them so a pre-push run can be read at a glance. A FAIL that is NOT
+listed here blocks the push.
+
+entry-value-slack-test.js
+  added 2026-12-09
+  what: FAIL "header parses cap from HexAtoms.kt", FAIL "prints all case rows (0 rows)"
+  why local only: the same run on the green tip 15b4eb22 (CI run 48263604524, node checks OK 318)
+  prints the same two FAILs, so it is this box, not the commit under test.
+  remove when: it goes green on this box. Do not keep an entry that stopped failing: a stale
+  entry hides a real regression.
+
+Measured on the same day for planning: full run-node-checks.sh takes about 12 minutes on this box
+(726 s, FAIL 318), so run it in the background and read /tmp/nc-prepush.log.

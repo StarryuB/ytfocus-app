@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>PENDING</title><body style="font:22px monospace;word-wrap:break-word"><pre id=out>PENDING</pre>
+<script src="wv-cases.js"></script><script src="fn.js"></script>
+<script>
+var bad=0,ex=[];
+for(var i=0;i<D.pairs.length;i++){var t=D.pairs[i][0],k=D.pairs[i][1];var p=F.parseKw(k);var r=p===null?'N':(F.kwMatches(p,F.norm(D.titles[t]))?'1':'0');if(r!==E[i]){bad++;if(ex.length<3)ex.push(i);}}
+var s='DONE pairs='+D.pairs.length+' mismatch='+bad+' idx='+ex.join(',')+' UA='+navigator.userAgent;
+document.title=s;document.getElementById('out').textContent=s;
+</script>

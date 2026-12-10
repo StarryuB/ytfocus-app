@@ -1,0 +1,47 @@
+cards 863 
+
+per topic alone: Hide removes N cards; Show-only keeps N cards
+học       hide  118 (via channel only 19)  show-only keeps  118
+game      hide  109 (via channel only 39)  show-only keeps  109
+nhạc      hide  132 (via channel only 10)  show-only keeps  132
+tin tức   hide   53 (via channel only 18)  show-only keeps   53
+nấu ăn    hide  156 (via channel only 37)  show-only keeps  156
+
+overlap (cards matching both):
+                học     game     nhạc  tin tức   nấu ăn
+học             118        0        2        4       12
+game              0      109        2        0        4
+nhạc              2        2      132        1        4
+tin tức           4        0        1       53       18
+nấu ăn           12        4        4       18      156
+
+scenario A show:hoc,nhac,nau hide:game,tin visible 360 of 863 | hidden by a Hide topic 162 | hidden for matching no Show-only topic 341 | matched a Show topic AND a Hide topic (Hide wins) 28
+   both: "Lò luyện thi" đại học đã hết thời?| VTV24 | VTV24
+   both: Ôn thi đại học (Phần 1) | Gặp nhau cuối tuần | NS Bình Trọng, Giang Còi, Vân Dun | VTV SHOWS
+   both: Trải lòng những ngày ôn thi đại học| VTV24 | VTV24
+   both: WORLD-CLASS "FMVP" SOLOKILL! 08QT PLAYING OUT OF HIS MIND, DESTROYS DCG | PRO PL | Liên Quân Mobile eSports-Garena
+   both: OFFICIAL AIC 2026 THEME SONG - E.P.I.C LIVES ON | Liên Quân Mobile eSports-Garena
+   both: Top 5 best open-world games on mobile phones | Gấu Apple
+   both: 10 Tựa Game Mô Phỏng Hay Nhất Trên Điện Thoại 2025 | GAME ADS
+   both: Phim Tâm Lý Gia Đình Việt Nam Mới Nhất | Quỳnh Kool, Phương Oanh, Thanh Sơn | Nà | VTV Hài Kịch Official
+
+scenario B all hide visible 341 of 863 | hidden by a Hide topic 522 | hidden for matching no Show-only topic 0 | matched a Show topic AND a Hide topic (Hide wins) 0
+
+scenario C all show-only visible 522 of 863 | hidden by a Hide topic 0 | hidden for matching no Show-only topic 341 | matched a Show topic AND a Hide topic (Hide wins) 0
+
+scenario D show:hoc, hide:the other four visible 101 of 863 | hidden by a Hide topic 421 | hidden for matching no Show-only topic 341 | matched a Show topic AND a Hide topic (Hide wins) 17
+   both: Bài 1.1 Nguyên Hàm Cơ Bản và Công Thức Nguyên Hàm (Toán 12) - Sgk Mới || Thầy Ng | Thầy Nguyễn Phan Tiến
+   both: TOÁN LỚP 12 | CÁC CÔNG THỨC VỀ TRỤC VÀ MẶT PHẲNG #shorts | Thầy Nguyễn Thanh Sang
+   both: Tổng hợp công thức Toán lớp 12, em nhất định phải nhớ nhé | HOCMAI THPT
+   both: Toán 12 Bài 1: Tính đơn điệu và cực trị của hàm số | Kết nối tri thức (DỄ HIỂU N | VietJack THPT Official
+   both: "Lò luyện thi" đại học đã hết thời?| VTV24 | VTV24
+   both: Despacito chế ( Phiên bản thi đại học ) | MiNi Anti | MiNi Anti Official
+   both: Ôn thi đại học (Phần 1) | Gặp nhau cuối tuần | NS Bình Trọng, Giang Còi, Vân Dun | VTV SHOWS
+   both: Trải lòng những ngày ôn thi đại học| VTV24 | VTV24
+học       học:87  bài giảng:0  ôn thi:15  =toán:40  lớp 12:5  ielts:1  đại học:30
+game      game:86  liên quân:22  pubg:2  free fire:0  minecraft:0  gameplay:0  [Garena Liên Quân Mobile]:7
+nhạc      nhạc:114  mv:4  official:24  lofi:52  remix:11  bolero:0  beat:3  [Sơn Tùng M-TP Official]:0  [VEVO]:0
+tin tức   tin tức:10  thời sự:8  bản tin:8  tin nóng:20  tin mới:3  [VTV]:3  [VTV24]:2  [THVL]:10
+nấu ăn    nấu ăn:7  món ngon:17  công thức:5  cách nấu:26  phở:131  bánh:2
+
+problems 0

@@ -1,0 +1,42 @@
+# YouTube feature compatibility model
+
+Question: which real YouTube features pass through the proxy, and does the filter (CSS/JS injection +
+JSON rewrite) break or cover each of them. Grounding: FilterConfig.isTarget, PageInjector,
+injection.js / injection.css, JsonFilter, UdpPolicy, TcpBridge.worker, and the 17 captures in
+tests/fixtures/json-corpus (13 real, 4 synthetic). compat-model.mjs: 32 PASS, 1 RED, exit 1.
+
+Host rule (isTarget): a name is decrypted only when it is youtube.com or *.youtube.com
+(lowercase, no trailing dot, ASCII labels only). Everything else is a blind tunnel.
+
+## Per-feature table
+
+| feature | host / path hitting the proxy | decrypted? | what the filter does there | break risk | capture ground |
+|---|---|---|---|---|---|
+| Embed youtube.com/embed/ID | www.youtube.com/embed/... (document in an iframe) | yes | ytInitialPlayerResponse in the embed HTML goes through processPlayer: endscreen, cards, autoplay dropped (all three toggles default on). CSS/JS payload is spliced but its ytd-*/ytm-* selectors do not match the player-only embed DOM. The /youtubei/v1/player API answer is NOT stripped (known limit), so end-of-video data can still arrive via the API. | low for playback; endscreen filtering not guaranteed via the API path | no /embed capture exists; not verified on a device |
+| **Embed youtube-nocookie.com/ embed/ID (RED)** | www.youtube-nocookie.com | **no** | Not a target: CONNECT is tunnelled untouched. No processPlayer, no payload, no keyword filter. youtube-nocookie.com is only in YtIpSet.SUFFIXES (QUIC gets ICMP so it falls back to TCP). The CA pins permitted dNSName youtube.com, so MITM of this name is impossible without a CA change. | **certain hole from code: privacy-enhanced embeds show end-of-video suggestions unfiltered** | model check fails (RED) on isTarget('www.youtube-nocookie.com') === false |
+| Channel page /@x, /channel/, /c/, /user/ | same host | yes | Channel context is detected (browseId UC..., path, or the Referer of a browse continuation). Show-only topics do not apply on channel pages (showOnChannels default false); Hide keywords/channels still apply; hideChannelBar CSS when enabled. | none seen | real-ch-3Blue1Brown(-c1), real-ch-MKBHD, real-chv-MKBHD, api-mob-browse-channel carry UC browseIds |
+| Playlist page /playlist?list=PL... | same host | yes | Treated as own content (isLibraryPath): playlist removal and Show-only topics do not apply; Hide keywords still judge cards. | none seen | real-ch-3Blue1Brown-c1 carries PL playlistIds |
+| Mix /watch?...&list=RD... | same host | yes | Mix cards are removed from feeds (radioRenderer; lockupViewModel contentId RD... under hideMixes). A watch with list=RD is NOT an own list (only PL/LL/WL count), so Show-only topics apply to its up-next cards; the playlist panel is hidden by CSS (hidePlaylist). Opening a Mix URL directly still plays. DOM layer does not judge Mix lockups (documented in KNOWN_LIMITS). | none seen | api-desk-search carries playlistId "RDXSI7x5AKAkQ"; radioRenderer only in synthetic captures |
+| Live chat on /watch + popout /live_chat | same host | yes | hideChat (default on) hides the watch-page chat via CSS: ytd-live-chat-frame, #chat-container, #chat, ytm-live-chat-renderer, live-chat engagement panels. The popout is its own document on a target host, so the payload loads there too, but no popout DOM capture exists: whether #chat / #chat-container match the popout root (blanking it) is unverified. | popout possibly blanked by #chat/#chat-container selectors; unverified, no capture | liveChatRenderer count is 0 in all 17 captures (chat JSON never seen) |
+| Community tab /@x/community | same host | yes | Page loads normally, but post renderers (backstagePost*/communityPost*) are in no judged key set in either layer: Hide keywords/channels never judge community posts. A blocked channel's posts stay visible. | filtering gap (functionality fine) | 0 backstagePost/communityPost in all 17 captures, so the real JSON shape is unverified |
+| Shorts URL /shorts/ID | same host | yes | hideShorts (default on): JS redirects /shorts/ID to /watch?v=ID (location.replace); a channel's Shorts tab (/@x/shorts) redirects to /videos. hideShorts off + keywords set: the page starts hidden (2.5 s safety), a blocked Short is skipped via the reel's own Next button, else history.back / unavailable page. Feed-level removal happens in the JSON layer (reelItemRenderer, shortsLockupViewModel). | none seen | api-mob-search: 18 reelWatchEndpoint; api-desk-search: 25; real-ch-MKBHD: shortsLockupViewModel on a channel page |
+| Studio studio.youtube.com | studio.youtube.com | yes (matches *.youtube.com) | The payload and the JSON filter run on Studio too: every /youtubei/ answer on any target host is processed (needsJsonFilter defaults true via hideShorts). The CSS selectors (ytd-*/ytm-*) do not match Studio's ytcp-* markup. Whether the generic renderer walk removes anything inside Studio's own JSON shapes is unverified: no Studio capture exists; if Studio answers carry a known key (videoRenderer...) whose title holds a hide keyword, the row would be removed from the creator's own list. | possible silent removal inside Studio; unverified, no capture | none |
+| Google sign-in | accounts.google.com | no (blind tunnel) | The OAuth flow is tunnelled untouched; the redirect back lands on youtube.com (target). Set-Cookie is never touched by the relay (only CSP/connection/cache headers are rewritten). accounts.youtube.com and accountlinking-pa-clients6.youtube.com are targets and get the payload on HTML, but carry no cards (KNOWN_LIMITS host table). | none seen; end-to-end sign-in not verified on a device | accounts.google.com appears in the real watch pages as links only |
+| /watch on m.youtube.com vs www.youtube.com | both hosts | yes | Both are targets. Selectors cover desktop (ytd-*) and mobile web (ytm-*) markup; Chrome "Desktop site" on Android serves the www markup, covered by the ytd-* side. Mobile /watch specifics (overlay title for Shorts, autoplay strip paths singleColumnWatchNextResults/twoColumnWatchNextResults) are pinned from real captures. | none seen | api-mob-next(-cont0), api-desk-next(-cont1), real-mob-mkbhd-videos, real-desk-mkbhd-videos |
+| PWA / "Add to home screen" | same host | yes | The manifest (sec-fetch-dest: manifest, application/manifest+json) and any worker script are not HTML and not /youtubei, so their bodies pass through unchanged. An installed PWA opens youtube.com standalone, still inside the VPN, so filtering is unchanged. No code path touches installability. | none from code; not verified on a device | none |
+| Voice search | no target-host endpoint carries the audio | n/a | No code path touches voice input. The search itself is a normal /results page and suggestions go through suggestqueries-clients6.youtube.com/complete/search (target; hide keywords drop matching suggestions, Show-only and channel rules do not apply to a query string). | none from code; not verified on a device | tests/fixtures/suggest-real.json |
+| Cast | LAN discovery: UDP 239.255.255.250:1900 (SSDP), 224.0.0.251:5353 (mDNS); control: TCP to the TV IP (DIAL 8008, CASTv2 8009) | n/a | All IPv4 traffic enters the tun (route 0.0.0.0/0; no addDisallowedApplication, no LAN route exemption). UdpPolicy answers multicast (first byte >= 224) with ICMP_UNREACHABLE, so SSDP/mDNS discovery packets die in the tunnel. SNI-less TCP flows are connected directly to the original IP:port via protect(), so DIAL/CASTv2 control has a code path. "Link with TV code" (youtube.com/pair) is a normal target page. | **cast device discovery is broken by design in the tunnel (multicast -> ICMP); control paths exist. Functionality break, not a filtering hole; not verified on a device** | none |
+
+## Certain hole (RED, exit 1)
+
+One RED row: embeds served from www.youtube-nocookie.com are tunnelled untouched while
+youtube.com/embed embeds are filtered. isTarget is exact-match on youtube.com and subdomains,
+and the CA's nameConstraints permit dNSName youtube.com only, so covering the nocookie name is a
+CA-level change, not an isTarget edit. Everything else above is either filtered as designed or an
+unverified risk (live chat popout selectors, Studio JSON shapes, community post shapes) with no
+capture to pin it.
+
+## Not verified anywhere
+
+No capture exists for /embed pages, the live chat popout, Studio, community posts, PWA install or
+cast. Nothing here ran on a physical phone.

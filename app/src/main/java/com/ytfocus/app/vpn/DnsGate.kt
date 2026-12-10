@@ -1,0 +1,15 @@
+package com.ytfocus.app.vpn
+
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+
+/** An answer later than this is useless: the client has retried or given up. */
+internal const val DNS_MAX_AGE_MS = 5_000L
+
+/** [threads] workers and a queue of [queue]: a full queue makes execute() throw RejectedExecutionException (the tun loop already ignores it: the client retries). */
+internal fun boundedDnsPool(threads: Int, queue: Int): ThreadPoolExecutor =
+    ThreadPoolExecutor(threads, threads, 0L, TimeUnit.MILLISECONDS, ArrayBlockingQueue(queue)) { r -> Thread(r, "ytf-dns").apply { isDaemon = true } }
+
+/** True while a query queued at [enqueuedMs] is still worth answering. A clock that went back counts as stale. */
+internal fun dnsFresh(enqueuedMs: Long, nowMs: Long, maxAgeMs: Long = DNS_MAX_AGE_MS): Boolean = nowMs - enqueuedMs in 0..maxAgeMs

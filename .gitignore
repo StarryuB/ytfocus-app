@@ -1,0 +1,14 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.apk
+*.iml
+.idea/
+.DS_Store
+app/src/main/assets/*.pem
+tests/dom-regression/node_modules
+tests/dom-regression/package-lock.json
+tests/dom-regression/package.json
+__pycache__/

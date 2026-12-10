@@ -1,0 +1,507 @@
+{
+ "provenance": "tools/gen-kw-modes-vectors.py: hand-written spec for keyword modes (=word, ^prefix, !exclude, lists, one character, punctuation only, 500 characters, double spaces, regex characters read as plain text). JS: tools/kw-modes-vectors-test.js (injection.js parseKw/kwMatches/norm). Kotlin: KwModesVectorsTest (JsonFilter on a one-card page).",
+ "match": [
+  {
+   "kws": [
+    "=game"
+   ],
+   "title": "Game on",
+   "hit": true
+  },
+  {
+   "kws": [
+    "=game"
+   ],
+   "title": "Gamer on",
+   "hit": false
+  },
+  {
+   "kws": [
+    "=game"
+   ],
+   "title": "video-game review",
+   "hit": true
+  },
+  {
+   "kws": [
+    "=game"
+   ],
+   "title": "games",
+   "hit": false
+  },
+  {
+   "kws": [
+    "^game"
+   ],
+   "title": "Game dev",
+   "hit": true
+  },
+  {
+   "kws": [
+    "^game"
+   ],
+   "title": "The game",
+   "hit": false
+  },
+  {
+   "kws": [
+    "^game"
+   ],
+   "title": "Gamer",
+   "hit": true
+  },
+  {
+   "kws": [
+    "^"
+   ],
+   "title": "anything",
+   "hit": false
+  },
+  {
+   "kws": [
+    "="
+   ],
+   "title": "anything",
+   "hit": false
+  },
+  {
+   "kws": [
+    "!nba"
+   ],
+   "title": "nba",
+   "hit": false
+  },
+  {
+   "kws": [
+    "!nba"
+   ],
+   "title": "hello",
+   "hit": false
+  },
+  {
+   "kws": [
+    "^="
+   ],
+   "title": "x",
+   "hit": false
+  },
+  {
+   "kws": [
+    "game !nba"
+   ],
+   "title": "Game nba",
+   "hit": false
+  },
+  {
+   "kws": [
+    "game !nba"
+   ],
+   "title": "Game nfl",
+   "hit": true
+  },
+  {
+   "kws": [
+    "game !nba !nfl"
+   ],
+   "title": "Game nfl",
+   "hit": false
+  },
+  {
+   "kws": [
+    "game !=nba"
+   ],
+   "title": "game nbab",
+   "hit": true
+  },
+  {
+   "kws": [
+    "game !=nba"
+   ],
+   "title": "game nba",
+   "hit": false
+  },
+  {
+   "kws": [
+    "=game !=nba"
+   ],
+   "title": "NBA game",
+   "hit": false
+  },
+  {
+   "kws": [
+    "a!b"
+   ],
+   "title": "a!b",
+   "hit": true
+  },
+  {
+   "kws": [
+    "a !b"
+   ],
+   "title": "a b",
+   "hit": false
+  },
+  {
+   "kws": [
+    "a !b"
+   ],
+   "title": "a c",
+   "hit": true
+  },
+  {
+   "kws": [
+    "nba",
+    "nfl"
+   ],
+   "title": "NFL week",
+   "hit": true
+  },
+  {
+   "kws": [
+    "nba",
+    "nfl"
+   ],
+   "title": "golf",
+   "hit": false
+  },
+  {
+   "kws": [
+    "nba",
+    "",
+    "  "
+   ],
+   "title": "golf",
+   "hit": false
+  },
+  {
+   "kws": [
+    "nba",
+    ""
+   ],
+   "title": "NBA",
+   "hit": true
+  },
+  {
+   "kws": [
+    "a"
+   ],
+   "title": "Banana",
+   "hit": true
+  },
+  {
+   "kws": [
+    "a"
+   ],
+   "title": "xyz",
+   "hit": false
+  },
+  {
+   "kws": [
+    "=a"
+   ],
+   "title": "a b",
+   "hit": true
+  },
+  {
+   "kws": [
+    "=a"
+   ],
+   "title": "ab",
+   "hit": false
+  },
+  {
+   "kws": [
+    "..."
+   ],
+   "title": "wait... what",
+   "hit": true
+  },
+  {
+   "kws": [
+    "..."
+   ],
+   "title": "wait what",
+   "hit": false
+  },
+  {
+   "kws": [
+    "?"
+   ],
+   "title": "why?",
+   "hit": true
+  },
+  {
+   "kws": [
+    "?"
+   ],
+   "title": "why",
+   "hit": false
+  },
+  {
+   "kws": [
+    "-"
+   ],
+   "title": "a-b",
+   "hit": true
+  },
+  {
+   "kws": [
+    "-"
+   ],
+   "title": "ab",
+   "hit": false
+  },
+  {
+   "kws": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "hit": true
+  },
+  {
+   "kws": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "hit": false
+  },
+  {
+   "kws": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "title": "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "hit": true
+  },
+  {
+   "kws": [
+    "foo  bar"
+   ],
+   "title": "foo bar",
+   "hit": true
+  },
+  {
+   "kws": [
+    "foo bar"
+   ],
+   "title": "foo   bar",
+   "hit": true
+  },
+  {
+   "kws": [
+    "foo\tbar"
+   ],
+   "title": "foo bar",
+   "hit": true
+  },
+  {
+   "kws": [
+    "("
+   ],
+   "title": "f(x)",
+   "hit": true
+  },
+  {
+   "kws": [
+    "["
+   ],
+   "title": "a[1]",
+   "hit": true
+  },
+  {
+   "kws": [
+    "*"
+   ],
+   "title": "5*3",
+   "hit": true
+  },
+  {
+   "kws": [
+    "*"
+   ],
+   "title": "abc",
+   "hit": false
+  },
+  {
+   "kws": [
+    "+"
+   ],
+   "title": "1+1",
+   "hit": true
+  },
+  {
+   "kws": [
+    "+"
+   ],
+   "title": "11",
+   "hit": false
+  },
+  {
+   "kws": [
+    "."
+   ],
+   "title": "abc",
+   "hit": false
+  },
+  {
+   "kws": [
+    "."
+   ],
+   "title": "a.b",
+   "hit": true
+  },
+  {
+   "kws": [
+    "\\"
+   ],
+   "title": "c:\\dir",
+   "hit": true
+  },
+  {
+   "kws": [
+    "\\"
+   ],
+   "title": "abc",
+   "hit": false
+  },
+  {
+   "kws": [
+    "a|b"
+   ],
+   "title": "a|b",
+   "hit": true
+  },
+  {
+   "kws": [
+    "a|b"
+   ],
+   "title": "a",
+   "hit": false
+  },
+  {
+   "kws": [
+    "$"
+   ],
+   "title": "$5",
+   "hit": true
+  },
+  {
+   "kws": [
+    "$"
+   ],
+   "title": "5",
+   "hit": false
+  },
+  {
+   "kws": [
+    "(a"
+   ],
+   "title": "(a)",
+   "hit": true
+  },
+  {
+   "kws": [
+    ".*"
+   ],
+   "title": "abc",
+   "hit": false
+  },
+  {
+   "kws": [
+    ".*"
+   ],
+   "title": "x.*y",
+   "hit": true
+  },
+  {
+   "kws": [
+    "\\d"
+   ],
+   "title": "123",
+   "hit": false
+  },
+  {
+   "kws": [
+    "\\d"
+   ],
+   "title": "a\\d",
+   "hit": true
+  },
+  {
+   "kws": [
+    "[a-z]"
+   ],
+   "title": "abc",
+   "hit": false
+  },
+  {
+   "kws": [
+    "x[a-z]"
+   ],
+   "title": "x[a-z]",
+   "hit": true
+  },
+  {
+   "kws": [
+    "a{2}"
+   ],
+   "title": "aa",
+   "hit": false
+  },
+  {
+   "kws": [
+    "a{2}"
+   ],
+   "title": "a{2}",
+   "hit": true
+  },
+  {
+   "kws": [
+    "a)"
+   ],
+   "title": "a)",
+   "hit": true
+  },
+  {
+   "kws": [
+    "(?i)game"
+   ],
+   "title": "GAME",
+   "hit": false
+  },
+  {
+   "kws": [
+    "(?i)game"
+   ],
+   "title": "(?i)game",
+   "hit": true
+  },
+  {
+   "kws": [
+    "=(f"
+   ],
+   "title": "x (f y",
+   "hit": true
+  },
+  {
+   "kws": [
+    "=f(x)"
+   ],
+   "title": "call f(x) now",
+   "hit": true
+  },
+  {
+   "kws": [
+    "^[a"
+   ],
+   "title": "[a b",
+   "hit": true
+  },
+  {
+   "kws": [
+    "^[a"
+   ],
+   "title": "x [a",
+   "hit": false
+  }
+ ]
+}

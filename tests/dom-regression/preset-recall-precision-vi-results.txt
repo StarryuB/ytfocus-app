@@ -1,0 +1,20 @@
+SYNTHETIC: 75 hand-written titles (67 scored, 8 ambiguous, not scored). Not a real measurement.
+preset | tp | false catch (fp) | miss (fn) | recall | precision
+drama | 8 | 0 | 0 | 1.00 | 1.00
+games | 11 | 0 | 0 | 1.00 | 1.00
+code | 17 | 0 | 0 | 1.00 | 1.00
+study | 16 | 0 | 0 | 1.00 | 1.00
+
+false catches (preset catches, label says no):
+
+misses (label says yes, preset does not catch):
+
+ambiguous titles, what each preset does:
+  Game theory explained: the prisoner's dilemma -> games
+  Case study: how Airbnb scaled to 1 billion users -> study
+  Review xe VinFast VF8: phản ứng của tôi sau 1 tuần sử dụng -> none
+  Lo-fi hip hop beats to study and relax -> study
+  Ảo thuật bài cực đỉnh | Magic trick tutorial -> study
+  Morse code practice for beginners -> none
+  Tesla Roadster review: my honest reaction -> drama
+  Scandal (TV series) best moments -> drama

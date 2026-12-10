@@ -1,0 +1,59 @@
+A. battery: 77 keyword/title cases; 21 differ from what a user would expect (0 are plain bugs/controls, the rest follow the documented rule):
+  TRAP "=c" vs "Vitamin C benefits explained": user expects no match, got match -- letter C as a word in a non-language sense
+  TRAP "=c" vs "Plan C: the backup": user expects no match, got match -- same
+  TRAP "=c++" vs "C++20 features you missed": user expects match, got no match -- digit glued to the keyword breaks the word boundary
+  TRAP "=c#" vs "C#8 new features": user expects match, got no match -- digit glued
+  TRAP "=python" vs "Python3 in 10 minutes": user expects match, got no match -- digit glued
+  TRAP "=java" vs "Java8 streams": user expects match, got no match -- digit glued
+  TRAP "=ps" vs "PS5 review": user expects match, got no match -- digit glued
+  TRAP "=go" vs "Go! Go! Power Rangers": user expects no match, got match -- the verb, not the language
+  TRAP "=go" vs "Let's go to the beach": user expects no match, got match -- verb
+  TRAP "=go" vs "Golang tutorial": user expects match, got no match -- whole word go does not match golang
+  TRAP "go" vs "Google I/O keynote": user expects no match, got match -- contains mode: substring inside other words (the default)
+  TRAP "go" vs "Category theory": user expects no match, got match -- same
+  TRAP "ai" vs "He said the main thing": user expects no match, got match -- contains mode substring
+  TRAP "=ai" vs "A.I. will change everything": user expects match, got no match -- dots split the letters: "a.i." has no word ai
+  TRAP "=don" vs "Don't stop": user expects no match, got match -- apostrophe splits the word
+  TRAP "=s" vs "owner's channel": user expects no match, got match -- possessive s
+  TRAP "=covid" vs "COVID19 update": user expects match, got no match -- digit glued
+  TRAP "^how to" vs "\"How to\" cook rice": user expects match, got no match -- a leading quote/bracket/emoji defeats ^
+  TRAP "^how to" vs "[4K] How to cook rice": user expects match, got no match -- leading tag defeats ^
+  TRAP "^how to" vs "🔥 How to cook rice": user expects match, got no match -- leading emoji defeats ^
+  TRAP "rap" vs "Trap beats": user expects no match, got match -- contains
+
+B. 419 real cards. Short keywords: how many cards each syntax hits, and the hits the other syntax would not make.
+  c    contains 299  =word   0  substring-only 299  e.g. "big buck bunny [HD]" ; "George Builds an Igloo! __ Curious George __ 40 Minute Compi" ; "Wire Cutters [Animated Short] by Jack Anderson"
+  go   contains  17  =word   1  substring-only  16  e.g. "The Good Dinosaur  -  Spot & Arlo Memorable Moments" ; "The Good Dinosaur -  Best Scenes" ; "Caminandes 3: Llamigos"
+  r    contains 301  =word   1  substring-only 300  e.g. "\"Great Maia\" | Dinosauria Series | Animated Short Film (2026" ; "George Builds an Igloo! __ Curious George __ 40 Minute Compi" ; "Wire Cutters [Animated Short] by Jack Anderson"
+  ai   contains  45  =word   7  substring-only  38  e.g. "\"Great Maia\" | Dinosauria Series | Animated Short Film (2026" ; "SNOW BEAR - A Hand-Drawn Animated Short Film (4K) by Aaron B" ; "A Bit of Fresh Air! | Tom & Jerry Classic Cartoon Compilatio"
+  art  contains  25  =word   0  substring-only  25  e.g. "Bamboo Warfare | Grizzy & the Lemmings | 35' Compilation | \ud83d" ; "Tom & Jerry in Full Screen | Tom & Jerry Classic Cartoon Com" ; "A Little Pony’s Big Heart"
+  war  contains   4  =word   0  substring-only   4  e.g. "FOREVERGREEN — Academy Award®–Nominated Animated Short Film " ; "Bamboo Warfare | Grizzy & the Lemmings | 35' Compilation | \ud83d" ; "The Kite | Family-Friendly Stop-Motion Award-Winning Short F"
+  one  contains  19  =word   2  substring-only  17  e.g. "Cats | FULL MOVIE | Dermot Mulroney | Family Animals Animati" ; "Salva la Navidad con Bebé DB | Mega Compilación | D Billions" ; "Every Child Must Pass the Government's IQ Test.📋 | The Twil"
+  mix  contains   0  =word   0  substring-only   0
+  live contains  13  =word  13  substring-only   0
+  new  contains   5  =word   4  substring-only   1  e.g. "Newton’s fractal (which Newton knew nothing about)"
+  pro  contains  34  =word  11  substring-only  23  e.g. "Huge SEQUENCER improvements, PROJECTS in Blender 5.3! - Blen" ; "ANIMATION improvements! 💃 Blender Today LIVE #286" ; "5.2 Release Candidate & SEQUENCER improvements! 🎬 Blender T"
+  dev  contains   4  =word   0  substring-only   4  e.g. "From Artist to Developer – BLENDERHEADS Ep.9" ; "The secret life of a Blender developer — BLENDERHEADS Ep. 8" ; "The Future of Extended Reality for Development — Blender Con"
+  js   contains   0  =word   0  substring-only   0
+  rap  contains   3  =word   0  substring-only   3  e.g. "Blender Reel - SIGGRAPH 2019 - Made by you" ; "Blender: 26 years at SIGGRAPH! - BLENDERHEADS ep.10" ; "POV: you're a 3D artist in therapy"
+  mv   contains   0  =word   0  substring-only   0
+  vs   contains   3  =word   3  substring-only   0
+  1    contains  82  =word  27  substring-only  55  e.g. "Big Buck Bunny (1080p, 60 fps)" ; "CGI Animated Short Film: MechWest: Where the West Begins EP1" ; "Snow Carrot | Minuscule 🍃 15' Compilation"
+  2    contains 106  =word  31  substring-only  75  e.g. "\"Great Maia\" | Dinosauria Series | Animated Short Film (2026" ; "Snow Carrot | Minuscule | 20' Compilation" ; "Class 5 English | Mega Marathon – Christmas Exam 2026 | Xyle"
+  3    contains  49  =word  15  substring-only  34  e.g. "Bamboo Warfare | Grizzy & the Lemmings | 35' Compilation | \ud83d" ; "How I Met My Bestie | #031 x Polar Bear Full Story | SEALOOK" ; "Sinfonia da Fazenda [1938]"
+  4k   contains   4  =word   4  substring-only   0
+  10   contains  11  =word   5  substring-only   6  e.g. "Big Buck Bunny (1080p, 60 fps)" ; "Big Buck Bunny 1080p 60fps, 4K UHD 60fps" ; "APX & AVX10: The Next Evolution of x86 — BCON26"
+
+   word hits glued to punctuation or digits (matched, but the word is part of a token):
+  =r: 1  e.g. "Inside Blue Zoo's R&D: Building a Digital-First Toolkit in B"
+  =it: 1  e.g. "Funny CGI 3d Animated Short Film ** IT'S A CINCH! ** Adventu"
+
+   digit-glued tokens a "=word" keyword cannot match (word immediately followed or preceded by digits):
+  =bcon: matches 0 cards, but 21 cards have it glued to digits e.g. "Blender Education Community Meeting — BCON26" ; "The Future of Rendering — BCON26"
+  =de: matches 1 cards, but 2 cards have it glued to digits e.g. "But what is a Fourier series?  From heat flow to drawing wit" ; "e^(iπ) in 3.14 minutes, using dynamics | DE5"
+  =ep: matches 12 cards, but 1 cards have it glued to digits e.g. "CGI Animated Short Film: MechWest: Where the West Begins EP1"
+  =pg: matches 0 cards, but 1 cards have it glued to digits e.g. "Funny CGI 3d Animated Short Film ** IT'S A CINCH! ** Adventu"
+  =avx: matches 0 cards, but 1 cards have it glued to digits e.g. "APX & AVX10: The Next Evolution of x86 — BCON26"
+
+   leading decoration: titles whose first character is not a letter/digit (a ^prefix keyword never sees the real first word):
+  3 of 419  e.g. "\"Great Maia\" | Dinosauria Series | Animated Short Film (2026" ; "🏜️Oscar Çöllerde |🌵Oscar'ın En Komik Halleri😂" ; "₹20 Kurkure vs ₹20 Lays, vegetable eating test | Kurkure sna"

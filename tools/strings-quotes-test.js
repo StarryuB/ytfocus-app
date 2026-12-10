@@ -1,0 +1,55 @@
+// Mutation test for the strict quote check: every quote that is exactly an app string (values-vi or injection.js for VI docs, values for EN docs)
+// is damaged one way at a time in a temp copy of the repo; the checker must go red each time. Baseline must be green.
+// CHECKER=tools/vi-doc-quotes.py node tools/strings-quotes-test.js runs the same matrix on the older check (to see what it does not catch).
+const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
+const R = path.join(__dirname, '..'), CHECKER = process.env.CHECKER || 'tools/strings-quotes.py';
+const T = fs.mkdtempSync(path.join(os.tmpdir(), 'sq-'));
+const cpf = p => { fs.mkdirSync(path.dirname(path.join(T, p)), { recursive: true }); fs.copyFileSync(path.join(R, p), path.join(T, p)); };
+['README.md', 'README.vi.md', 'app/src/main/res/values/strings.xml', 'app/src/main/res/values-vi/strings.xml', 'app/src/main/assets/injection.js', CHECKER].forEach(cpf); cpf('tools/strings-quotes.py');
+fs.readdirSync(path.join(R, 'docs')).filter(f => f.endsWith('.md')).forEach(f => cpf('docs/' + f));
+const rd = p => fs.readFileSync(path.join(T, p), 'utf8');
+const red = () => cp.spawnSync('python3', [CHECKER].concat(CHECKER.includes('vi-doc-quotes') ? ['--wrong'] : []), { cwd: T }).status !== 0;
+const un = s => s.replace(/&apos;|\\'/g, "'").replace(/\\"|&quot;/g, '"').replace(/\\n/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+function strings(v) { const x = rd(`app/src/main/res/${v}/strings.xml`), o = new Set(); for (const m of x.matchAll(/<(string|item)[^>]*>([^<]*)<\/\1>/g)) o.add(un(m[2])); return o; }
+function inj(vi) { const o = new Set(); for (const m of rd('app/src/main/assets/injection.js').matchAll(/vi \? '((?:[^'\\]|\\.)*)' : (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)) o.add(vi ? m[1] : (m[2] || m[3])); return o; }
+const SETS = { vi: new Set([...strings('values-vi'), ...inj(true)]), en: new Set([...strings('values'), ...inj(false)]) };
+const FILES = { vi: ['README.vi.md', 'docs/RELEASE_NOTES_1.0.vi.md', 'docs/RELEASE_NOTES_1.39.vi.md', 'docs/KNOWN_LIMITS.vi.md', 'docs/RC_CHECKLIST.vi.md'],
+                en: ['README.md', 'docs/RELEASE_NOTES_1.0.md', 'docs/RELEASE_NOTES_1.39.md', 'docs/KNOWN_LIMITS.md', 'docs/RC_CHECKLIST.md'] };
+function cands(lang) { const o = []; for (const f of FILES[lang]) rd(f).split('\n').forEach((l, i) => { const l2 = l.replace(/`[^`]*`/g, '');
+  for (const m of l2.matchAll(/“([^”]+)”|"([^"\n]+)"/g)) { const q = m[1] || m[2]; if (q.length >= 8 && SETS[lang].has(q) && !o.some(c => c.f === f && c.q === q)) o.push({ f, n: i, q, curly: !!m[1] }); } }); return o; }
+const nfd = s => s.normalize('NFD');
+const MUT = { 'drop accent': q => { const d = [...q].findIndex(c => nfd(c)[0] !== c); return d < 0 ? null : q.slice(0, d) + nfd(q[d])[0] + q.slice(d + 1); },
+  'case of first letter': q => q[0].toUpperCase() === q[0] ? q[0].toLowerCase() + q.slice(1) : q[0].toUpperCase() + q.slice(1),
+  'extra period': q => q + '.', 'extra letter': q => q + 's', 'drop last word': q => q.split(' ').length >= 3 ? q.slice(0, q.lastIndexOf(' ')) : null,
+  'double space': q => q.includes(' ') ? q.replace(' ', '  ') : null, 'no-break space': q => q.includes(' ') ? q.replace(' ', '\u00a0') : null,
+  'decomposed accents (NFD)': q => nfd(q) !== q ? nfd(q) : null, 'swap two words': q => { const w = q.split(' '); return w.length > 1 && w[0] !== w[1] ? [w[1], w[0]].concat(w.slice(2)).join(' ') : null; },
+  'wrong letter': q => q.slice(0, 2) + (q[2] === 'x' ? 'y' : 'x') + q.slice(3) };
+const STYLE = { 'single curly quotes ‘…’': q => '‘' + q + '’', 'guillemets «…»': q => '«' + q + '»', 'closing quote missing': q => q,
+  'mixed marks “…"': q => '“' + q + '"', 'mixed marks "…”': q => '"' + q + '”', 'ASCII single quotes \'…\'': q => "'" + q + "'",
+  'low-high marks „…“': q => '„' + q + '“', 'backticks `…`': q => '`' + q + '`' };
+let fail = 0; const rows = [];
+if (red()) { console.log('FAIL baseline is not green'); process.exit(1); }
+for (const lang of ['vi', 'en']) { const C = cands(lang).slice(0, 5);
+  const tryMut = (name, fn, wrap) => { let n = 0, caught = 0;
+    for (const c of C) { const lines = rd(c.f).split('\n'), l = lines[c.n]; const m = fn(c.q); if (m === null || (!wrap && m === c.q)) continue;
+      const o1 = c.curly ? '“' + c.q + '”' : '"' + c.q + '"'; if (!l.includes(o1)) continue;
+      let nl; if (wrap) nl = l.replace(o1, name.startsWith('closing') ? o1.slice(0, -1) : m); else nl = l.replace(o1, o1[0] + m + o1[o1.length - 1]);
+      lines[c.n] = nl; fs.writeFileSync(path.join(T, c.f), lines.join('\n')); n++; if (red()) caught++; fs.writeFileSync(path.join(T, c.f), lines.concat().join('\n').replace(nl, l)); }
+    rows.push([lang, name, n, caught]); if (n && caught < n) fail++; };
+  Object.entries(MUT).forEach(([k, f]) => tryMut(k, f, false)); Object.entries(STYLE).forEach(([k, f]) => tryMut(k, f, true)); }
+// app paths "Home > A > B": every step after Home is an app string; damage one step at a time
+const STEPS = { vi: ['README.vi.md', ' > ', ['Cài chứng chỉ', 'Chứng chỉ', 'Chủ đề', 'Ẩn thành phần trang', 'Chặn theo từ khóa', 'Đặt lại danh sách lọc', 'Trạng thái']],
+                en: ['README.md', ' > ', ['Install certificate', 'Certificate', 'Topics', 'Hide page elements', 'Block by keyword', 'Reset filter list', 'Status']] };
+const BM = { 'path step case': x => x[0].toLowerCase() + x.slice(1), 'path step wrong letter': x => x.slice(0, 1) + 'x' + x.slice(2), 'path step extra letter': x => x + 's',
+             'path step drop accent': x => { const d = [...x].findIndex(c => nfd(c)[0] !== c); return d < 0 ? null : x.slice(0, d) + nfd(x[d])[0] + x.slice(d + 1); }, 'path step wrong name': x => 'Cài đặt' };
+for (const lang of ['vi', 'en']) { const [f, , steps] = STEPS[lang]; const orig = rd(f);
+  for (const [name, fn] of Object.entries(BM)) { let n = 0, caught = 0;
+    for (const st of steps) { const m = fn(st); if (m === null || m === st) continue;
+      const H = lang === 'vi' ? 'Màn hình chính > ' : 'Home > '; const lines = orig.split('\n'); let hit = -1, at = -1;
+      lines.forEach((l, i) => { if (hit < 0) { const h = l.indexOf(H); if (h >= 0) { const k = l.indexOf(' > ' + st, h); if (k >= 0) { hit = i; at = k; } } } });
+      if (hit < 0) continue; const l = lines[hit]; lines[hit] = l.slice(0, at) + ' > ' + m + l.slice(at + 3 + st.length);
+      fs.writeFileSync(path.join(T, f), lines.join('\n')); n++; if (red()) caught++; fs.writeFileSync(path.join(T, f), orig); }
+    rows.push([lang, name, n, caught]); if (n && caught < n) fail++; } }
+for (const r of rows) console.log((r[2] && r[3] < r[2] ? 'FAIL ' : 'ok   ') + r[0] + ' ' + r[1] + ': damaged ' + r[2] + ', caught ' + r[3]);
+if (red()) { console.log('FAIL files not restored'); fail++; }
+console.log(fail ? 'RED ' + fail : 'ALL GREEN'); process.exit(fail ? 1 : 0);

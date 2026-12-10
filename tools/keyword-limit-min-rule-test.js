@@ -1,0 +1,32 @@
+// KeywordLimitTest.kt, run as a JS port of KeywordText.lines/clamp/overLimit (SIMULATION: Kotlin NOT COMPILED, NOT RUN) with the Kotlin constants and the SPLIT / pad / budget shape pinned from source.
+// Each assertion of the Kotlin test is replayed. Min rule: the box is bound by BOTH caps (2000 lines, 256 KiB with length+3 per line); the smaller result wins.
+const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
+const kt=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/inject/KeywordText.kt'),'utf8'),st=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/data/Settings.kt'),'utf8');
+let bad=0;const ck=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
+const num=k=>+(kt.match(new RegExp(k+' = ([\\d_ *]+)'))[1].replace(/_/g,'').split('*').map(x=>+x.trim()).reduce((a,b)=>a*b,1));
+const MAX_LINES=num('MAX_LINES'),MAX_LINE_CHARS=num('MAX_LINE_CHARS'),MAX_BOX=num('MAX_BOX_CHARS');
+ck(MAX_LINES===2000&&MAX_LINE_CHARS===200&&MAX_BOX===262144,'constants 2000 / 200 / 262144, got '+[MAX_LINES,MAX_LINE_CHARS,MAX_BOX]);
+ck(/private fun budget\(l: List<String>\)[^\n]*used \+= x\.length \+ 3; if \(used > MAX_BOX_CHARS\) break/.test(kt),'budget counts length + 3 per line against MAX_BOX_CHARS');
+ck(/fun lines\(s: String\)[^\n]*\.take\(MAX_LINES\)\.map \{ cut\(it\)[^\n]*\.let\(::budget\)/.test(kt),'lines = split, trim, drop blanks, take(2000), cut(200), budget');
+ck(/KEYWORDS\] = com\.ytfocus\.app\.inject\.KeywordText\.clamp\(text\)/.test(st)&&/KeywordText\.lines\(p\.str\(KEYWORDS\)/.test(st),'setKeywords stores clamp(text); rawKeywordsFlow reads lines(stored)');
+const PAD=/^[\s\u00A0\u2007\u202F\u200B\uFEFF\u2060]+|[\s\u00A0\u2007\u202F\u200B\uFEFF\u2060]+$/g,SPLIT=/\r\n|[\n\r\u000B\u000C\u0085\u2028\u2029]/;
+const tr=x=>x.replace(PAD,''),cut=l=>{const a=Array.from(l);return a.length<=MAX_LINE_CHARS?l:a.slice(0,MAX_LINE_CHARS).join('')};
+const budget=l=>{let u=0,n=0;for(const x of l){u+=x.length+3;if(u>MAX_BOX)break;n++}return l.slice(0,n)};
+const lines=s=>budget(s.split(SPLIT).map(tr).filter(Boolean).slice(0,MAX_LINES).map(x=>tr(cut(x))).filter(Boolean));
+const clamp=s=>lines(s).join('\n');
+const overLimit=s=>{const all=s.split(SPLIT).map(tr).filter(Boolean);return all.length>MAX_LINES||all.some(x=>cut(x)!==x)||budget(all.map(cut)).length<all.length};
+const rng=n=>Array.from({length:n},(_,i)=>i);
+let l=lines(rng(3000).map(i=>'k'+i).join('\n'));ck(l.length===2000&&l[1999]==='k1999','moreThan2000LinesAreCut');
+ck(lines(rng(2000).map(i=>'k'+i).join('\n')).length===2000,'exactly2000LinesAreKept');
+ck(lines(rng(2000).map(i=>'k'+i).join('\n\n\n')).length===2000,'blankLinesDoNotCount');
+ck(lines('a'.repeat(500))[0].length===200,'longLineIsCut');
+const g=lines('\uD83C\uDFAE'.repeat(250))[0];ck(Array.from(g).length===200&&g.length===400,'surrogatePairsNeverSplit');
+ck(lines('=game !nba')[0]==='=game !nba','shortLinesUntouched');
+ck(!overLimit('a\nb')&&overLimit('a'.repeat(201))&&overLimit(rng(2001).map(i=>'k'+i).join('\n'))&&!overLimit('a'.repeat(200)),'overLimitReportsBothCases');
+const big=rng(5000).map(i=>'x'.repeat(300)+i).join('\n'),c=clamp(big),cl=c.split('\n');
+ck(clamp(c)===c,'clamp idempotent');ck(cl.length<=2000,'<=2000 lines');ck(cl.reduce((a,x)=>a+x.length+3,0)<=MAX_BOX,'<= 262144 total');
+ck(cl.length===Math.floor(MAX_BOX/203),'200-char lines bound by the size cap: '+cl.length+' vs '+Math.floor(MAX_BOX/203));ck(cl.every(x=>x.length<=200),'every line <=200');ck(!overLimit(c),'clamped is not over limit');
+const sh=clamp(rng(5000).map(i=>'k'+i).join('\n'));ck(sh.split('\n').length===2000&&!overLimit(sh),'short lines bound by 2000-line cap');
+const stored=clamp(rng(4000).map(()=>'y'.repeat(400)).join('\n')),raw=lines(stored);
+ck(raw.length===Math.floor(MAX_BOX/203)&&raw.every(x=>x.length<=200)&&raw.reduce((a,x)=>a+x.length+3,0)<=MAX_BOX&&stored.length<=MAX_BOX,'storedKeywordsAreClamped (store then read back): '+raw.length);
+console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);

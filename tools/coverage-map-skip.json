@@ -1,0 +1,6 @@
+[
+ {
+  "entry": "vpn/YtIpSet.kt:removeEldestEntry",
+  "why": "One-line size > maxEntries predicate of the two anonymous LinkedHashMaps; the cap (maxEntries) is exercised by YtIpSetTest, VpnUdpDnsTest and DnsHostileFuzzTest."
+ }
+]

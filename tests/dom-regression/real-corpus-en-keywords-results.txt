@@ -1,0 +1,50 @@
+game               hits=  46 missing=0 extra=0 NFD/case-inconsistent=0
+nba                hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+reaction           hits=  50 missing=0 extra=0 NFD/case-inconsistent=0
+=reaction          hits=  46 missing=0 extra=0 NFD/case-inconsistent=0
+shorts             hits=  40 missing=0 extra=0 NFD/case-inconsistent=0
+review             hits=  55 missing=0 extra=0 NFD/case-inconsistent=0
+tutorial           hits=  49 missing=0 extra=0 NFD/case-inconsistent=0
+=vs                hits=  58 missing=0 extra=0 NFD/case-inconsistent=0
+vs                 hits=  60 missing=0 extra=0 NFD/case-inconsistent=0
+=ai                hits=   8 missing=0 extra=0 NFD/case-inconsistent=0
+ai                 hits= 126 missing=0 extra=0 NFD/case-inconsistent=0
+=tv                hits=   1 missing=0 extra=0 NFD/case-inconsistent=0
+=pc                hits=   5 missing=0 extra=0 NFD/case-inconsistent=0
+=ps5               hits=   7 missing=0 extra=0 NFD/case-inconsistent=0
+playstation        hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+minecraft          hits=  51 missing=0 extra=0 NFD/case-inconsistent=0
+=fortnite          hits=  56 missing=0 extra=0 NFD/case-inconsistent=0
+python             hits=  43 missing=0 extra=0 NFD/case-inconsistent=0
+=c++               hits=   2 missing=0 extra=0 NFD/case-inconsistent=0
+=c#                hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+highlights         hits=  41 missing=0 extra=0 NFD/case-inconsistent=0
+news               hits=  46 missing=0 extra=0 NFD/case-inconsistent=0
+=news              hits=  46 missing=0 extra=0 NFD/case-inconsistent=0
+^how to            hits=  37 missing=0 extra=0 NFD/case-inconsistent=0
+how to !tutorial   hits=  56 missing=0 extra=0 NFD/case-inconsistent=0
+=nba !=highlights  hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+crypto             hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+=us                hits=   8 missing=0 extra=0 NFD/case-inconsistent=0
+us                 hits= 242 missing=0 extra=0 NFD/case-inconsistent=0
+iphone             hits=  61 missing=0 extra=0 NFD/case-inconsistent=0
+=pro               hits=  23 missing=0 extra=0 NFD/case-inconsistent=0
+ö                  hits=1072 missing=0 extra=0 NFD/case-inconsistent=0
+ß                  hits= 111 missing=0 extra=0 NFD/case-inconsistent=0
+straße             hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+istanbul           hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+İstanbul           hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+ısı                hits=   4 missing=0 extra=0 NFD/case-inconsistent=0
+café               hits=   3 missing=0 extra=0 NFD/case-inconsistent=0
+cafe               hits=   3 missing=0 extra=0 NFD/case-inconsistent=0
+naïve              hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+blender™           hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+=blender           hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+r&b                hits=   5 missing=0 extra=0 NFD/case-inconsistent=0
+=r&b               hits=   5 missing=0 extra=0 NFD/case-inconsistent=0
+tom & jerry        hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+--                 hits=   1 missing=0 extra=0 NFD/case-inconsistent=0
+🐍                 hits=   3 missing=0 extra=0 NFD/case-inconsistent=0
+python 🐍          hits=   0 missing=0 extra=0 NFD/case-inconsistent=0
+=🐍                hits=   3 missing=0 extra=0 NFD/case-inconsistent=0
+cases 56228 problems 0

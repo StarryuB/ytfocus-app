@@ -1,0 +1,3 @@
+# Names of inputs a Node check may legitimately lack on CI. Anything missing that is not listed here FAILs run-node-checks.sh.
+# One name per line (matched as a substring of the ENOENT / Cannot find module line). Put a comment above each name saying why it is optional.
+# Empty on purpose: CI node-checks on 98bb9feb had 0 SKIP-FIXTURE lines.

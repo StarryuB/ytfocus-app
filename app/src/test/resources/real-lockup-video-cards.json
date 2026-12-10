@@ -1,0 +1,678 @@
+[
+ {
+  "contentImage": {
+   "thumbnailViewModel": {
+    "overlays": [
+     {
+      "thumbnailBottomOverlayViewModel": {
+       "badges": [
+        {
+         "thumbnailBadgeViewModel": {
+          "text": "25:08",
+          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "metadata": {
+   "lockupMetadataViewModel": {
+    "title": {
+     "content": "Keynote — Blender Conference 2025"
+    },
+    "metadata": {
+     "contentMetadataViewModel": {
+      "metadataRows": [
+       {
+        "metadataParts": [
+         {
+          "text": {
+           "content": "Blender",
+           "styleRuns": [
+            {
+             "startIndex": 7,
+             "styleRunExtensions": {
+              "styleRunColorMapExtension": {
+               "colorMap": [
+                {
+                 "key": "USER_INTERFACE_THEME_DARK",
+                 "value": 4289374890
+                },
+                {
+                 "key": "USER_INTERFACE_THEME_LIGHT",
+                 "value": 4284506208
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "attachmentRuns": [
+            {
+             "startIndex": 7,
+             "length": 0,
+             "element": {
+              "type": {
+               "imageType": {}
+              },
+              "properties": {
+               "layoutProperties": {
+                "height": {
+                 "value": 14,
+                 "unit": "DIMENSION_UNIT_POINT"
+                },
+                "width": {
+                 "value": 14,
+                 "unit": "DIMENSION_UNIT_POINT"
+                },
+                "margin": {
+                 "left": {
+                  "value": 4,
+                  "unit": "DIMENSION_UNIT_POINT"
+                 }
+                }
+               }
+              }
+             },
+             "alignment": "ALIGNMENT_VERTICAL_CENTER"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "metadataParts": [
+         {
+          "text": {
+           "content": "70K views"
+          }
+         },
+         {
+          "text": {
+           "content": "1 year ago"
+          },
+          "accessibilityLabel": "1 year ago"
+         }
+        ]
+       }
+      ],
+      "delimiter": " • "
+     }
+    },
+    "menuButton": {
+     "buttonViewModel": {
+      "iconName": "MORE_VERT",
+      "onTap": {
+       "innertubeCommand": {
+        "showSheetCommand": {
+         "panelLoadingStrategy": {
+          "inlineContent": {
+           "sheetViewModel": {
+            "content": {
+             "listViewModel": {
+              "listItems": [
+               {
+                "listItemViewModel": {
+                 "title": {
+                  "content": "Save to Watch later"
+                 },
+                 "leadingImage": {
+                  "sources": [
+                   {
+                    "clientResource": {
+                     "imageName": "ADD_TO_WATCH_LATER"
+                    }
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "listItemViewModel": {
+                 "title": {
+                  "content": "Save to playlist"
+                 },
+                 "leadingImage": {
+                  "sources": [
+                   {
+                    "clientResource": {
+                     "imageName": "BOOKMARK_BORDER"
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "accessibilityText": "More actions",
+      "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+      "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+      "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+      "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+     }
+    }
+   }
+  },
+  "contentId": "JXm0-ilIknE",
+  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+ },
+ {
+  "contentImage": {
+   "thumbnailViewModel": {
+    "overlays": [
+     {
+      "thumbnailBottomOverlayViewModel": {
+       "badges": [
+        {
+         "thumbnailBadgeViewModel": {
+          "text": "20:48",
+          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "metadata": {
+   "lockupMetadataViewModel": {
+    "title": {
+     "content": "Compositing 5.0: Powerful yet Simple — Blender Conference 2025"
+    },
+    "metadata": {
+     "contentMetadataViewModel": {
+      "metadataRows": [
+       {
+        "metadataParts": [
+         {
+          "text": {
+           "content": "Blender",
+           "styleRuns": [
+            {
+             "startIndex": 7,
+             "styleRunExtensions": {
+              "styleRunColorMapExtension": {
+               "colorMap": [
+                {
+                 "key": "USER_INTERFACE_THEME_DARK",
+                 "value": 4289374890
+                },
+                {
+                 "key": "USER_INTERFACE_THEME_LIGHT",
+                 "value": 4284506208
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "attachmentRuns": [
+            {
+             "startIndex": 7,
+             "length": 0,
+             "element": {
+              "type": {
+               "imageType": {}
+              },
+              "properties": {
+               "layoutProperties": {
+                "height": {
+                 "value": 14,
+                 "unit": "DIMENSION_UNIT_POINT"
+                },
+                "width": {
+                 "value": 14,
+                 "unit": "DIMENSION_UNIT_POINT"
+                },
+                "margin": {
+                 "left": {
+                  "value": 4,
+                  "unit": "DIMENSION_UNIT_POINT"
+                 }
+                }
+               }
+              }
+             },
+             "alignment": "ALIGNMENT_VERTICAL_CENTER"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "metadataParts": [
+         {
+          "text": {
+           "content": "14K views"
+          }
+         },
+         {
+          "text": {
+           "content": "1 year ago"
+          },
+          "accessibilityLabel": "1 year ago"
+         }
+        ]
+       }
+      ],
+      "delimiter": " • "
+     }
+    },
+    "menuButton": {
+     "buttonViewModel": {
+      "iconName": "MORE_VERT",
+      "onTap": {
+       "innertubeCommand": {
+        "showSheetCommand": {
+         "panelLoadingStrategy": {
+          "inlineContent": {
+           "sheetViewModel": {
+            "content": {
+             "listViewModel": {
+              "listItems": [
+               {
+                "listItemViewModel": {
+                 "title": {
+                  "content": "Save to Watch later"
+                 },
+                 "leadingImage": {
+                  "sources": [
+                   {
+                    "clientResource": {
+                     "imageName": "ADD_TO_WATCH_LATER"
+                    }
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "listItemViewModel": {
+                 "title": {
+                  "content": "Save to playlist"
+                 },
+                 "leadingImage": {
+                  "sources": [
+                   {
+                    "clientResource": {
+                     "imageName": "BOOKMARK_BORDER"
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "accessibilityText": "More actions",
+      "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+      "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+      "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+      "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+     }
+    }
+   }
+  },
+  "contentId": "hFzg41j68hg",
+  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+ },
+ {
+  "contentImage": {
+   "thumbnailViewModel": {
+    "overlays": [
+     {
+      "thumbnailBottomOverlayViewModel": {
+       "badges": [
+        {
+         "thumbnailBadgeViewModel": {
+          "text": "50:02",
+          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "metadata": {
+   "lockupMetadataViewModel": {
+    "title": {
+     "content": "Inside Blue Zoo's R&D: Building a Digital-First Toolkit in Blender — Blender Conference 2025"
+    },
+    "metadata": {
+     "contentMetadataViewModel": {
+      "metadataRows": [
+       {
+        "metadataParts": [
+         {
+          "text": {
+           "content": "Blender",
+           "styleRuns": [
+            {
+             "startIndex": 7,
+             "styleRunExtensions": {
+              "styleRunColorMapExtension": {
+               "colorMap": [
+                {
+                 "key": "USER_INTERFACE_THEME_DARK",
+                 "value": 4289374890
+                },
+                {
+                 "key": "USER_INTERFACE_THEME_LIGHT",
+                 "value": 4284506208
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "attachmentRuns": [
+            {
+             "startIndex": 7,
+             "length": 0,
+             "element": {
+              "type": {
+               "imageType": {}
+              },
+              "properties": {
+               "layoutProperties": {
+                "height": {
+                 "value": 14,
+                 "unit": "DIMENSION_UNIT_POINT"
+                },
+                "width": {
+                 "value": 14,
+                 "unit": "DIMENSION_UNIT_POINT"
+                },
+                "margin": {
+                 "left": {
+                  "value": 4,
+                  "unit": "DIMENSION_UNIT_POINT"
+                 }
+                }
+               }
+              }
+             },
+             "alignment": "ALIGNMENT_VERTICAL_CENTER"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "metadataParts": [
+         {
+          "text": {
+           "content": "10K views"
+          }
+         },
+         {
+          "text": {
+           "content": "1 year ago"
+          },
+          "accessibilityLabel": "1 year ago"
+         }
+        ]
+       }
+      ],
+      "delimiter": " • "
+     }
+    },
+    "menuButton": {
+     "buttonViewModel": {
+      "iconName": "MORE_VERT",
+      "onTap": {
+       "innertubeCommand": {
+        "showSheetCommand": {
+         "panelLoadingStrategy": {
+          "inlineContent": {
+           "sheetViewModel": {
+            "content": {
+             "listViewModel": {
+              "listItems": [
+               {
+                "listItemViewModel": {
+                 "title": {
+                  "content": "Save to Watch later"
+                 },
+                 "leadingImage": {
+                  "sources": [
+                   {
+                    "clientResource": {
+                     "imageName": "ADD_TO_WATCH_LATER"
+                    }
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "listItemViewModel": {
+                 "title": {
+                  "content": "Save to playlist"
+                 },
+                 "leadingImage": {
+                  "sources": [
+                   {
+                    "clientResource": {
+                     "imageName": "BOOKMARK_BORDER"
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "accessibilityText": "More actions",
+      "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+      "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+      "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+      "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+     }
+    }
+   }
+  },
+  "contentId": "JP59Xan_54w",
+  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+ },
+ {
+  "contentImage": {
+   "thumbnailViewModel": {
+    "overlays": [
+     {
+      "thumbnailBottomOverlayViewModel": {
+       "badges": [
+        {
+         "thumbnailBadgeViewModel": {
+          "text": "29:51",
+          "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "metadata": {
+   "lockupMetadataViewModel": {
+    "title": {
+     "content": "Slow Crafting VR: Hand-Drawn Textures and Worlds — Blender Conference 2025"
+    },
+    "metadata": {
+     "contentMetadataViewModel": {
+      "metadataRows": [
+       {
+        "metadataParts": [
+         {
+          "text": {
+           "content": "Blender",
+           "styleRuns": [
+            {
+             "startIndex": 7,
+             "styleRunExtensions": {
+              "styleRunColorMapExtension": {
+               "colorMap": [
+                {
+                 "key": "USER_INTERFACE_THEME_DARK",
+                 "value": 4289374890
+                },
+                {
+                 "key": "USER_INTERFACE_THEME_LIGHT",
+                 "value": 4284506208
+                }
+               ]
+              }
+             }
+            }
+           ],
+           "attachmentRuns": [
+            {
+             "startIndex": 7,
+             "length": 0,
+             "element": {
+              "type": {
+               "imageType": {}
+              },
+              "properties": {
+               "layoutProperties": {
+                "height": {
+                 "value": 14,
+                 "unit": "DIMENSION_UNIT_POINT"
+                },
+                "width": {
+                 "value": 14,
+                 "unit": "DIMENSION_UNIT_POINT"
+                },
+                "margin": {
+                 "left": {
+                  "value": 4,
+                  "unit": "DIMENSION_UNIT_POINT"
+                 }
+                }
+               }
+              }
+             },
+             "alignment": "ALIGNMENT_VERTICAL_CENTER"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "metadataParts": [
+         {
+          "text": {
+           "content": "3.7K views"
+          }
+         },
+         {
+          "text": {
+           "content": "1 year ago"
+          },
+          "accessibilityLabel": "1 year ago"
+         }
+        ]
+       }
+      ],
+      "delimiter": " • "
+     }
+    },
+    "menuButton": {
+     "buttonViewModel": {
+      "iconName": "MORE_VERT",
+      "onTap": {
+       "innertubeCommand": {
+        "showSheetCommand": {
+         "panelLoadingStrategy": {
+          "inlineContent": {
+           "sheetViewModel": {
+            "content": {
+             "listViewModel": {
+              "listItems": [
+               {
+                "listItemViewModel": {
+                 "title": {
+                  "content": "Save to Watch later"
+                 },
+                 "leadingImage": {
+                  "sources": [
+                   {
+                    "clientResource": {
+                     "imageName": "ADD_TO_WATCH_LATER"
+                    }
+                   }
+                  ]
+                 }
+                }
+               },
+               {
+                "listItemViewModel": {
+                 "title": {
+                  "content": "Save to playlist"
+                 },
+                 "leadingImage": {
+                  "sources": [
+                   {
+                    "clientResource": {
+                     "imageName": "BOOKMARK_BORDER"
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "accessibilityText": "More actions",
+      "style": "BUTTON_VIEW_MODEL_STYLE_MONO",
+      "type": "BUTTON_VIEW_MODEL_TYPE_TEXT",
+      "buttonSize": "BUTTON_VIEW_MODEL_SIZE_DEFAULT",
+      "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+     }
+    }
+   }
+  },
+  "contentId": "X7-TCnbjM_Y",
+  "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+ }
+]

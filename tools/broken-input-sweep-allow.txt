@@ -1,0 +1,4 @@
+# broken-input-sweep allow list: "input|mode|test" lines. Each entry names a survivor that is NOT a hole, with the reason.
+# These two tests read app/src/main/res/values/strings.xml only; the sweep breaks values-vi/strings.xml (basename collision in the glob), so they never see the broken input. Verified by reading both tests: no values-vi reference.
+app/src/main/res/values-vi/strings.xml|empty|tools/release-notes-test.js
+app/src/main/res/values-vi/strings.xml|empty|tools/settings-guards-test.js

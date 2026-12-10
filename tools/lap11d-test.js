@@ -1,0 +1,20 @@
+// lap11d: Watchdog.isArmed is read only in the ON_RESUME observers (never in composition); the stopped alert is cleared right after isRunning = true; StatusSkippedTest matches homeLineNotice.
+const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
+const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
+let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}};
+const sq=s=>s.replace(/\s+/g,'');
+const home=sq(rd('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt'));
+const reads=home.split('Watchdog.isArmed(ctx)').length-1, asg=home.split('armed=com.ytfocus.app.vpn.Watchdog.isArmed(ctx)').length-1;const init=home.split('vararmedbyremember{mutableStateOf(com.ytfocus.app.vpn.Watchdog.isArmed(ctx))}').length-1;
+ck('HomeScreen takes armed from HomeReads (IO), not Watchdog.isArmed in the UI file',home.includes('HomeReads.last.armed')&&home.includes('armed=r.armed'));
+ck('every isArmed read is an "armed = ..." assignment ('+reads+' reads, '+asg+' assignments, '+init+' initial values in remember{})',reads===0&&!home.includes('valarmed='));
+ck('StatusPage keeps armed as state',/StatusPage.*?vararmedbyremember\{mutableStateOf\((false|HomeReads\.last\.armed|com\.ytfocus\.app\.vpn\.Watchdog\.isArmed\(ctx\))\)\}/.test(home));
+const bgt=sq(rd('app/src/test/java/com/ytfocus/app/ui/BgNoteTest.kt'));
+ck('BgNoteTest pins armed to the HomeReads result (exactly one read, in HomeReads)',bgt.includes('armed=r.armed')&&bgt.includes('HomeReads.last.armed'));
+const svc=sq(rd('app/src/main/java/com/ytfocus/app/vpn/YtVpnService.kt'));
+const i=svc.indexOf('isRunning.value=true');
+ck('service clears the stopped alert within the start block after isRunning = true',i>=0&&svc.slice(i,i+160).includes('StopAlert.clear(this)'));
+const st=sq(rd('app/src/test/java/com/ytfocus/app/vpn/StaleStoppedAlertTest.kt'));
+ck('StaleStoppedAlertTest no longer needs the two statements to touch',!st.includes('contains("isRunning.value=trueStopAlert.clear(this)")')&&st.includes('indexOf'));
+const ss=rd('app/src/test/java/com/ytfocus/app/ui/StatusSkippedTest.kt');
+ck('StatusSkippedTest: homeLineNotice of PAGES_FILTERED + JSON_SKIPPED is null',!/assertEquals\(HomeNotice\.PAGES_FILTERED, homeLineNotice\(l\)\)/.test(ss)&&/assertNull\([^\n]*homeLineNotice\(l\)\)/.test(ss));
+console.log(fail?fail+' FAILED':'ALL GREEN');process.exit(fail?1:0);

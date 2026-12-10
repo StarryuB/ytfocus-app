@@ -1,0 +1,5 @@
+Android WebView run (done on ytf-filters-test, WebView 125, no app build needed):
+1. bash chromium-dom.sh 1   (creates /tmp/fzdom/{fn.js,cases1.json,dom.html})
+2. build wv-cases.js = "window.D=<cases1.json>;window.E='<RES string from dom.html>';" and wv.html (loads wv-cases.js + fn.js, compares, prints DONE pairs= mismatch=)
+3. serve both over HTTP from the host (python3 -m http.server 8099), open http://172.17.0.1:8099/wv.html in org.chromium.webview_shell
+   (file:// and /sdcard fail with ERR_ACCESS_DENIED). Read the result off the screenshot.

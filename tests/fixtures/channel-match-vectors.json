@@ -1,0 +1,425 @@
+{
+ "provenance": "tools/gen-channel-match-vectors.py: hand-written spec for hideChannels / showChannels (channel names are whole words; = and ^ at the start are ignored; ! exclusions work). 'match' is whether the channel list matches the channel name: with hideChannels the card is hidden, with showChannels (Show-only) the card is KEPT. JS: tools/channel-match-vectors-test.js (injection.js chanKw/kwMatches/norm). Kotlin: ChannelMatchVectorsTest (JsonFilter, one card with that channel, hide and show configs).",
+ "match": [
+  {
+   "chs": [
+    "TED"
+   ],
+   "channel": "TED-Ed",
+   "match": true
+  },
+  {
+   "chs": [
+    "TED"
+   ],
+   "channel": "TEDx Talks",
+   "match": false
+  },
+  {
+   "chs": [
+    "TED"
+   ],
+   "channel": "TED Talks",
+   "match": true
+  },
+  {
+   "chs": [
+    "TED"
+   ],
+   "channel": "Wasted",
+   "match": false
+  },
+  {
+   "chs": [
+    "TED-Ed"
+   ],
+   "channel": "TED",
+   "match": false
+  },
+  {
+   "chs": [
+    "TED-Ed"
+   ],
+   "channel": "TED-Ed Lessons",
+   "match": true
+  },
+  {
+   "chs": [
+    "Vevo"
+   ],
+   "channel": "Adele",
+   "match": false
+  },
+  {
+   "chs": [
+    "Vevo"
+   ],
+   "channel": "AdeleVEVO",
+   "match": false
+  },
+  {
+   "chs": [
+    "Vevo"
+   ],
+   "channel": "Adele - Vevo",
+   "match": true
+  },
+  {
+   "chs": [
+    "vevo"
+   ],
+   "channel": "VEVO",
+   "match": true
+  },
+  {
+   "chs": [
+    "@fireship"
+   ],
+   "channel": "@Fireship",
+   "match": true
+  },
+  {
+   "chs": [
+    "@fireship"
+   ],
+   "channel": "Fireship",
+   "match": false
+  },
+  {
+   "chs": [
+    "fireship"
+   ],
+   "channel": "@Fireship",
+   "match": true
+  },
+  {
+   "chs": [
+    "Fireship"
+   ],
+   "channel": "Fireship Dev",
+   "match": true
+  },
+  {
+   "chs": [
+    "S\u01a1n T\u00f9ng"
+   ],
+   "channel": "S\u01a1n T\u00f9ng M-TP",
+   "match": true
+  },
+  {
+   "chs": [
+    "son tung"
+   ],
+   "channel": "S\u01a1n T\u00f9ng M-TP",
+   "match": true
+  },
+  {
+   "chs": [
+    "S\u01a1n T\u00f9ng M-TP"
+   ],
+   "channel": "SON TUNG M-TP",
+   "match": true
+  },
+  {
+   "chs": [
+    "\u0110en V\u00e2u"
+   ],
+   "channel": "den vau",
+   "match": true
+  },
+  {
+   "chs": [
+    "\ud83c\udfae"
+   ],
+   "channel": "Gamer \ud83c\udfae",
+   "match": true
+  },
+  {
+   "chs": [
+    "\ud83c\udfae"
+   ],
+   "channel": "Music",
+   "match": false
+  },
+  {
+   "chs": [
+    "Gamer"
+   ],
+   "channel": "Gamer \ud83c\udfae",
+   "match": true
+  },
+  {
+   "chs": [
+    "\uff34\uff25\uff24"
+   ],
+   "channel": "TED Talks",
+   "match": true
+  },
+  {
+   "chs": [
+    "TED"
+   ],
+   "channel": "\uff34\uff25\uff24 Talks",
+   "match": true
+  },
+  {
+   "chs": [
+    "\uff34\uff25\uff24"
+   ],
+   "channel": "Wasted",
+   "match": false
+  },
+  {
+   "chs": [
+    "AT&T"
+   ],
+   "channel": "AT&T Official",
+   "match": true
+  },
+  {
+   "chs": [
+    "AT&T"
+   ],
+   "channel": "AT&T-Wireless",
+   "match": true
+  },
+  {
+   "chs": [
+    "AT"
+   ],
+   "channel": "AT&T",
+   "match": true
+  },
+  {
+   "chs": [
+    "Q&A"
+   ],
+   "channel": "Q&A Show",
+   "match": true
+  },
+  {
+   "chs": [
+    "Q"
+   ],
+   "channel": "Q&A",
+   "match": true
+  },
+  {
+   "chs": [
+    "Q&A"
+   ],
+   "channel": "QA Show",
+   "match": false
+  },
+  {
+   "chs": [
+    "\u2605"
+   ],
+   "channel": "\u2605 Music \u2605",
+   "match": true
+  },
+  {
+   "chs": [
+    "\u2605"
+   ],
+   "channel": "Music",
+   "match": false
+  },
+  {
+   "chs": [
+    "\u266a\u266a"
+   ],
+   "channel": "\u266a\u266a Lofi",
+   "match": true
+  },
+  {
+   "chs": [
+    "!!!"
+   ],
+   "channel": "!!! Band",
+   "match": true
+  },
+  {
+   "chs": [
+    "!!!"
+   ],
+   "channel": "Band",
+   "match": false
+  },
+  {
+   "chs": [
+    "=TED"
+   ],
+   "channel": "TED-Ed",
+   "match": true
+  },
+  {
+   "chs": [
+    "^TED"
+   ],
+   "channel": "TED-Ed",
+   "match": true
+  },
+  {
+   "chs": [
+    "^TED"
+   ],
+   "channel": "Wasted",
+   "match": false
+  },
+  {
+   "chs": [
+    "=="
+   ],
+   "channel": "x",
+   "match": false
+  },
+  {
+   "chs": [
+    "TED !=Ed"
+   ],
+   "channel": "TED-Ed",
+   "match": false
+  },
+  {
+   "chs": [
+    "TED !=Ed"
+   ],
+   "channel": "TED Talks",
+   "match": true
+  },
+  {
+   "chs": [
+    ""
+   ],
+   "channel": "Anything",
+   "match": false
+  },
+  {
+   "chs": [
+    "  "
+   ],
+   "channel": "Anything",
+   "match": false
+  },
+  {
+   "chs": [
+    "TED"
+   ],
+   "channel": "",
+   "match": false
+  },
+  {
+   "chs": [],
+   "channel": "TED",
+   "match": false
+  },
+  {
+   "chs": [
+    "nba",
+    ""
+   ],
+   "channel": "NBA",
+   "match": true
+  },
+  {
+   "chs": [
+    "2"
+   ],
+   "channel": "2 Chainz",
+   "match": true
+  },
+  {
+   "chs": [
+    "50"
+   ],
+   "channel": "50 Cent",
+   "match": true
+  },
+  {
+   "chs": [
+    "50"
+   ],
+   "channel": "A50",
+   "match": false
+  },
+  {
+   "chs": [
+    "my_channel"
+   ],
+   "channel": "my_channel official",
+   "match": true
+  },
+  {
+   "chs": [
+    "my"
+   ],
+   "channel": "my_channel",
+   "match": true
+  },
+  {
+   "chs": [
+    "fireship"
+   ],
+   "channel": "FIRESHIP",
+   "match": true
+  },
+  {
+   "chs": [
+    "\u6771\u4eac"
+   ],
+   "channel": "\u6771\u4eac Vlog",
+   "match": true
+  },
+  {
+   "chs": [
+    "\u6771\u4eac"
+   ],
+   "channel": "\u6771\u4eac\u90fd",
+   "match": false
+  },
+  {
+   "chs": [
+    "a.b"
+   ],
+   "channel": "a.b",
+   "match": true
+  },
+  {
+   "chs": [
+    "a.b"
+   ],
+   "channel": "axb",
+   "match": false
+  },
+  {
+   "chs": [
+    "("
+   ],
+   "channel": "( x",
+   "match": true
+  },
+  {
+   "chs": [
+    "(a)"
+   ],
+   "channel": "(a) show",
+   "match": true
+  },
+  {
+   "chs": [
+    "*"
+   ],
+   "channel": "* star",
+   "match": true
+  },
+  {
+   "chs": [
+    "TED",
+    "Fireship"
+   ],
+   "channel": "Fireship",
+   "match": true
+  }
+ ]
+}

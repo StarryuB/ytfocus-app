@@ -1,0 +1,5 @@
+# static-kotlin-check whitelist. One entry per line, '#' starts a comment.
+#   name           never report this bare name as undeclared / unimported (anywhere)
+#   path:name      same, only in that file (path relative to the repo root)
+# For dup-import the name is the imported simple name. Duplicate imports are Kotlin warnings, not errors; kept visible
+# here as a known list so a new one is reported (none right now).

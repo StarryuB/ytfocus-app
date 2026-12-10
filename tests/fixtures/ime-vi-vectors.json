@@ -1,0 +1,229 @@
+{
+ "provenance": "tools/gen-ime-vi-vectors.py: hand-written spec vectors for Vietnamese keyword input. match: JS tools/ime-vi-vectors-test.js (injection.js parseKw/kwMatches/norm) and Kotlin ImeViVectorsTest (JsonFilter on a one-card page). lines and dedupe: Kotlin only (KeywordText), JS has no keyword box. Tone placement hoa-with-grave vs hoa-grave-on-a is one word to the filter (accents fold) but two lines to dedupe (accent-distinct policy).",
+ "match": [
+  {
+   "kw": "h\u00f2a b\u00ecnh",
+   "title": "Ho\u00e0 B\u00ecnh ca",
+   "hit": true
+  },
+  {
+   "kw": "ho\u00e0",
+   "title": "H\u00f2a",
+   "hit": true
+  },
+  {
+   "kw": "ho\u0300a",
+   "title": "H\u00d2A",
+   "hit": true
+  },
+  {
+   "kw": "ho\u00e0 b\u00ecnh",
+   "title": "H\u00f2a B\u00ecnh",
+   "hit": true
+  },
+  {
+   "kw": "ti\u1ebfng vi\u1ec7t",
+   "title": "Tie\u0302\u0301ng Vie\u0323\u0302t d\u1ec5",
+   "hit": true
+  },
+  {
+   "kw": "tie\u0302\u0301ng",
+   "title": "Ti\u1ebfng Anh",
+   "hit": true
+  },
+  {
+   "kw": "\u0111\u01b0\u1eddng",
+   "title": "DUONG xa",
+   "hit": true
+  },
+  {
+   "kw": "duong",
+   "title": "\u0110\u01af\u1edcNG xa",
+   "hit": true
+  },
+  {
+   "kw": "\u0110",
+   "title": "d",
+   "hit": true
+  },
+  {
+   "kw": "\u0111a",
+   "title": "\u00f0a",
+   "hit": true
+  },
+  {
+   "kw": "=\u0111a",
+   "title": "\u0110a d\u1ea1ng",
+   "hit": true
+  },
+  {
+   "kw": "=\u0111a",
+   "title": "\u0110an xong",
+   "hit": false
+  },
+  {
+   "kw": "=\u0111a",
+   "title": "\u0110\u00e3 xong",
+   "hit": true
+  },
+  {
+   "kw": "=da",
+   "title": "\u0110\u00e0 N\u1eb5ng",
+   "hit": true
+  },
+  {
+   "kw": "vi\u1ec7t\u200c",
+   "title": "Vi\u1ec7t Nam",
+   "hit": true
+  },
+  {
+   "kw": "vi\u1ec7t\u200b",
+   "title": "Vi\u1ec7t Nam",
+   "hit": true
+  },
+  {
+   "kw": "\u0301viet",
+   "title": "Viet Nam",
+   "hit": true
+  },
+  {
+   "kw": "^vi\u00ea",
+   "title": "Vi\u1ec7t Nam",
+   "hit": true
+  },
+  {
+   "kw": "^viet",
+   "title": "Nam Vi\u1ec7t",
+   "hit": false
+  },
+  {
+   "kw": "vi\u1ec7t !nam",
+   "title": "Vi\u1ec7t Nam",
+   "hit": false
+  },
+  {
+   "kw": "vi\u1ec7t !nam",
+   "title": "Vi\u1ec7t ki\u1ec1u",
+   "hit": true
+  },
+  {
+   "kw": "\u0110\u1ea0I H\u1eccC",
+   "title": "\u0111\u1ea1i h\u1ecdc online",
+   "hit": true
+  },
+  {
+   "kw": "\u0111\u1ea1i h\u1ecdc",
+   "title": "\u0110\u1ea0I H\u1eccC",
+   "hit": true
+  },
+  {
+   "kw": "caf\u00e9",
+   "title": "Cafe",
+   "hit": true
+  },
+  {
+   "kw": "cafe",
+   "title": "Caf\u00e9",
+   "hit": true
+  },
+  {
+   "kw": "hoa",
+   "title": "H\u00f2a H\u1ea3o",
+   "hit": true
+  },
+  {
+   "kw": "=hoa",
+   "title": "Bu\u1ed5i h\u00f2a nh\u1ea1c",
+   "hit": true
+  },
+  {
+   "kw": "=hoa",
+   "title": "Ho\u00e0ng",
+   "hit": false
+  },
+  {
+   "kw": "Vie\u0323\u0302t",
+   "title": "vi\u1ec7t",
+   "hit": true
+  }
+ ],
+ "lines": [
+  {
+   "raw": "Vi\u1ec7t Nam\n\u00a0 \nNam\u200b\r\n\u0110\u1ea1i h\u1ecdc\u2028x",
+   "lines": [
+    "Vi\u1ec7t Nam",
+    "Nam",
+    "\u0110\u1ea1i h\u1ecdc",
+    "x"
+   ]
+  },
+  {
+   "raw": "Vie\u0323\u0302t",
+   "lines": [
+    "Vie\u0323\u0302t"
+   ]
+  },
+  {
+   "raw": "\ufeffvi\u1ec7t",
+   "lines": [
+    "vi\u1ec7t"
+   ]
+  },
+  {
+   "raw": "  ti\u1ebfng  \n\n\n  vi\u1ec7t\t",
+   "lines": [
+    "ti\u1ebfng",
+    "vi\u1ec7t"
+   ]
+  },
+  {
+   "raw": "\u200b\n\u00a0\n",
+   "lines": []
+  }
+ ],
+ "dedupe": [
+  {
+   "lines": [
+    "Vi\u1ec7t",
+    "Vie\u0323\u0302t"
+   ],
+   "kept": 1
+  },
+  {
+   "lines": [
+    "h\u00f2a",
+    "ho\u00e0"
+   ],
+   "kept": 2
+  },
+  {
+   "lines": [
+    "\u0110\u1ea1i",
+    "\u0111\u1ea1i"
+   ],
+   "kept": 1
+  },
+  {
+   "lines": [
+    "ti\u1ebfng",
+    "tieng"
+   ],
+   "kept": 2
+  },
+  {
+   "lines": [
+    "Vi\u1ec7t",
+    "VI\u1ec6T",
+    "vi\u1ec7t"
+   ],
+   "kept": 1
+  },
+  {
+   "lines": [
+    "don't",
+    "don\u2019t"
+   ],
+   "kept": 1
+  }
+ ]
+}

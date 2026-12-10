@@ -1,0 +1,638 @@
+{
+ "provenance": "tools/gen-show-channel-vectors.py. Rule read from code (injection.js cardBlocked = JsonFilter.Blocker.blocks): 1) hide keywords (title and channel) and hide channels win outright; 2) else if any Show-only list (keywords or channels) is non-empty and not exempt: the card stays only if a show keyword matches title or channel, or a show channel matches the channel, otherwise it is hidden; 3) empty or blank show lists = no filter; exempt (channel page without showOnChannels, library) = Show-only ignored, hide still applies; card with empty title and channel is never blocked.",
+ "cases": [
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [],
+   "title": "Any video",
+   "channel": "Any",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [],
+   "title": "Any video",
+   "channel": "Any",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    ""
+   ],
+   "sc": [
+    "  "
+   ],
+   "title": "Any video",
+   "channel": "Any",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "Wasted",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "TED-Ed",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "TEDx",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "ted"
+   ],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "",
+   "channel": "Other",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "fireship"
+   ],
+   "title": "Cats",
+   "channel": "@Fireship",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "@fireship"
+   ],
+   "title": "Cats",
+   "channel": "Fireship",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "S\u01a1n T\u00f9ng"
+   ],
+   "title": "Cats",
+   "channel": "Son Tung",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "=TED"
+   ],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "^TED"
+   ],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "^TED"
+   ],
+   "title": "Cats",
+   "channel": "Wasted",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "A",
+    "B"
+   ],
+   "title": "Cats",
+   "channel": "A",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "A",
+    "B"
+   ],
+   "title": "Cats",
+   "channel": "B",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "A",
+    "B"
+   ],
+   "title": "Cats",
+   "channel": "C",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "AT&T"
+   ],
+   "title": "Cats",
+   "channel": "AT&T",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "Q&A"
+   ],
+   "title": "Cats",
+   "channel": "Q&A",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "\u2605"
+   ],
+   "title": "Cats",
+   "channel": "\u2605",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "\u2605"
+   ],
+   "title": "Cats",
+   "channel": "Music",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [],
+   "title": "Learn Python",
+   "channel": "X",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [],
+   "title": "Learn Java",
+   "channel": "X",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [],
+   "title": "Learn Java",
+   "channel": "Python Hub",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [
+    "TED"
+   ],
+   "title": "Learn Python",
+   "channel": "X",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "X",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python !beginner"
+   ],
+   "sc": [],
+   "title": "Python beginner",
+   "channel": "X",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python !beginner"
+   ],
+   "sc": [],
+   "title": "Python pro",
+   "channel": "X",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [
+    "TED"
+   ],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [
+    "TED"
+   ],
+   "sk": [
+    "cats"
+   ],
+   "sc": [],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [
+    "spoiler"
+   ],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Python spoiler",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [
+    "spoiler"
+   ],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [],
+   "title": "Python spoiler",
+   "channel": "X",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [
+    "python"
+   ],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Python",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [
+    "TED"
+   ],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "Other",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [
+    "TED-Ed"
+   ],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "TED-Ed",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [
+    "TED-Ed"
+   ],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "TED Talks",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [
+    "TED"
+   ],
+   "sk": [],
+   "sc": [],
+   "title": "Cats",
+   "channel": "Y",
+   "exempt": false,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [
+    "TED"
+   ],
+   "sk": [],
+   "sc": [],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [
+    "cats"
+   ],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "Y"
+   ],
+   "title": "Cats",
+   "channel": "Y",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [
+    "y"
+   ],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "Y"
+   ],
+   "title": "Cats",
+   "channel": "Y",
+   "exempt": false,
+   "blocked": true
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "Other",
+   "exempt": true,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [],
+   "title": "Cats",
+   "channel": "Other",
+   "exempt": true,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [
+    "TED"
+   ],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "Cats",
+   "channel": "TED",
+   "exempt": true,
+   "blocked": true
+  },
+  {
+   "hk": [
+    "spoiler"
+   ],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [],
+   "title": "Spoiler",
+   "channel": "X",
+   "exempt": true,
+   "blocked": true
+  },
+  {
+   "hk": [
+    "spoiler"
+   ],
+   "hc": [],
+   "sk": [
+    "python"
+   ],
+   "sc": [],
+   "title": "Cats",
+   "channel": "X",
+   "exempt": true,
+   "blocked": false
+  },
+  {
+   "hk": [],
+   "hc": [],
+   "sk": [],
+   "sc": [
+    "TED"
+   ],
+   "title": "",
+   "channel": "",
+   "exempt": false,
+   "blocked": false
+  }
+ ]
+}

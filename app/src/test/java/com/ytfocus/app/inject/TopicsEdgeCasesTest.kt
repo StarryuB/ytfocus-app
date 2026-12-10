@@ -1,0 +1,58 @@
+package com.ytfocus.app.inject
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/**
+ * Kotlin side of tests/dom-regression/topics-edge-cases-model.mjs (24 cases, which pass on the real injection.js matcher).
+ * Uses the real Topics.compile and JsonFilter.Blocker.blocks (the Kotlin twin of cardBlocked) on normalised text, as matchesKw does.
+ * A failure here = a JS/Kotlin parity bug (the JS table is green). Not compiled or run: no JVM on rig Y.
+ */
+class TopicsEdgeCasesTest {
+    @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
+    private fun t(name: String, show: Boolean, kw: List<String>, ch: List<String> = emptyList(), enabled: Boolean = true) =
+        Topic(name, show, enabled, kw, ch)
+    private fun blocked(topics: List<Topic>, title: String, channel: String): Boolean {
+        val cfg = Topics.compile(Config(), topics)
+        return JsonFilter.Blocker(cfg).blocks(JsonFilter.norm(title), JsonFilter.norm(channel))
+    }
+    private fun eq(label: String, want: Boolean, topics: List<Topic>, title: String, channel: String) =
+        assertEquals(label, want, blocked(topics, title, channel))
+
+    @Test fun accentsAndFolds() {
+        eq("hide nhạc vs nhac lofi", true, listOf(t("m", false, listOf("nhạc"))), "nhac lofi 2024", "X")
+        eq("hide nhac vs Nhạc lofi", true, listOf(t("m", false, listOf("nhac"))), "Nhạc lofi 2024", "X")
+        eq("hide =nhạc vs nhac", true, listOf(t("m", false, listOf("=nhạc"))), "nhac", "X")
+        eq("hide =nhạc vs nhacccc", false, listOf(t("m", false, listOf("=nhạc"))), "nhacccc", "X")
+        eq("show nhạc keeps nhac lofi", false, listOf(t("m", true, listOf("nhạc"))), "nhac lofi", "X")
+        eq("show nhạc hides python", true, listOf(t("m", true, listOf("nhạc"))), "python", "X")
+        eq("đá bóng vs Da bong", true, listOf(t("m", false, listOf("đá bóng"))), "Da bong hay", "X")
+        eq("NFD keyword", true, listOf(t("m", false, listOf("nha\u0323c"))), "nhac", "X")
+    }
+
+    @Test fun emptyAndDisabledTopics() {
+        eq("empty show", false, listOf(t("e", true, emptyList())), "anything", "X")
+        eq("empty hide", false, listOf(t("e", false, emptyList())), "anything", "X")
+        eq("disabled show", false, listOf(t("d", true, listOf("python"), enabled = false)), "anything", "X")
+        eq("empty show + real hide", true, listOf(t("e", true, emptyList()), t("h", false, listOf("spam"))), "spam here", "X")
+        eq("no topics", false, emptyList(), "anything", "X")
+    }
+
+    @Test fun fiftyTopics() {
+        val many = (0 until 25).map { t("s$it", true, listOf("showw$it")) } + (0 until 25).map { t("h$it", false, listOf("hidee$it")) }
+        eq("show #24 visible", false, many, "x showw24 y", "C")
+        eq("hide #24 hidden, hide wins over show #0", true, many, "x hidee24 showw0", "C")
+        eq("unrelated hidden by Show-only", true, many, "nothing", "C")
+    }
+
+    @Test fun channelNameEqualsKeyword() {
+        eq("hide =dev, channel DEV", true, listOf(t("h", false, listOf("=dev"))), "cool song", "DEV")
+        eq("hide =dev, channel DEV's Expertise", true, listOf(t("h", false, listOf("=dev"))), "cool song", "DEV's Expertise")
+        eq("show =dev, channel DEV", false, listOf(t("s", true, listOf("=dev"))), "cool song", "DEV")
+        eq("hide channel list exact", true, listOf(t("h", false, emptyList(), listOf("=Some Channel"))), "x", "Some Channel")
+        eq("hide channel list is whole-word: Some Channel 2 hidden", true, listOf(t("h", false, emptyList(), listOf("Some Channel"))), "x", "Some Channel 2")
+        eq("hide channel list: Some Channels not a word hit", false, listOf(t("h", false, emptyList(), listOf("Some Channel"))), "x", "Some Channels")
+        eq("show channel list keeps", false, listOf(t("s", true, emptyList(), listOf("=Some Channel"))), "x", "Some Channel")
+        eq("hide wins over show", true, listOf(t("s", true, listOf("python")), t("h", false, emptyList()), t("h2", false, listOf("python"))), "python tut", "X")
+    }
+}

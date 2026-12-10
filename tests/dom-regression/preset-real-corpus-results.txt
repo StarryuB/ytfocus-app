@@ -1,0 +1,15 @@
+titles 1928
+
+== preset code show=true keywords 72 -> titles matched 317 (16.4%) en 239 vi 78
+=react !cua:67 | =rust:52 | kotlin:48 | python !=monty !=anaconda !=reptile !=rescued !snake care !=morph !=ball:43 | data structures:38 | android !phone !dien thoai !review:38 | algorithm:32 | =c++:31 | programming:30 | algorithms:28 | lap trinh:24 | =coding !morse:11
+
+== preset study show=true keywords 107 -> titles matched 440 (22.8%) en 309 vi 131
+=study:83 | =course !of course:77 | =hoc !=vien !=duong !vlog !hai huoc:59 | calculus:56 | ielts:55 | tutorial:52 | full course:33 | crash course:22 | physics:22 | lecture:16 | =exam:16 | =toan 12:16
+
+== preset games show=false keywords 38 -> titles matched 328 (17.0%) en 201 vi 127
+=game !=nba !=nfl !=show !of thrones !=dev !=devlog !=engine !=unity !=unreal !=godot !=code !=coding !=programming !=lam !=jam !=tutorial !=coded !=python !lap trinh:69 | fortnite:56 | genshin:55 | minecraft:51 | nintendo:44 | elden ring:44 | gameplay !=ability !=programming !=code !=coding !=tutorial:34 | gaming:21 | =games:11 | pubg:2 | =gta:2 | valorant:1
+
+== preset drama show=false keywords 21 -> titles matched 199 (10.3%) en 121 vi 78
+prank:54 | =reaction !=time:52 | =drama:46 | boc phot:42 | =dramas:6 | =exposed !=brick !=wiring:5 | kdrama:2 | =reacting !=time:1
+
+union of all presets hits 1136 hide presets games,drama -> 520 ; show-only presets code,study -> 637

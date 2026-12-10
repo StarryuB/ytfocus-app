@@ -1,0 +1,26 @@
+// JS side of NormCaseFoldTest: injection.js norm folds sharp s -> "ss" and final sigma -> sigma. Run: node tools/norm-fold-test.js
+const fs = require('fs'), path = require('path');
+const src = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/injection.js'), 'utf8');
+const a = src.indexOf('function norm(s)'), b = src.indexOf('function anyOf');
+const E = new Function('var CFG={keywords:[]};function arr(x){return Array.isArray(x)?x:[];}' + src.slice(a, b) + '; return {parseKw,kwMatches,norm};')();
+let fail = 0;
+const eq = (name, got, want) => { if (got !== want) { fail++; console.log('FAIL ' + name + ' got=' + JSON.stringify(got) + ' want=' + JSON.stringify(want)); } };
+const m = (kw, t) => { const k = E.parseKw(kw); return !!k && E.kwMatches(k, E.norm(t)); };
+const S = '\u00DF', FS = '\u03C2', SG = '\u03C3', UP = '\u039F\u0394\u039F\u03A3';
+eq('sharp s', E.norm('Stra' + S + 'e'), 'strasse');
+eq('STRASSE', E.norm('STRASSE'), 'strasse');
+eq('capital sharp s', E.norm('Stra\u1E9Ee'), 'strasse');
+eq('capital sharp s alone', E.norm('\u1E9E'), 'ss');
+eq('sigma upper vs plain', E.norm(UP), E.norm('\u03BF\u03B4\u03BF' + SG));
+eq('sigma final vs plain', E.norm('\u03BF\u03B4\u03BF' + FS), E.norm('\u03BF\u03B4\u03BF' + SG));
+eq('no final sigma left', E.norm(UP).includes(FS), false);
+eq('kw strasse', m('strasse', 'Stra' + S + 'e sperrung'), true);
+eq('kw sharp s', m('stra' + S + 'e', 'STRASSE sperrung'), true);
+eq('kw exact', m('=stra' + S + 'e', 'Die STRASSE ist gesperrt'), true);
+eq('kw starts', m('^stra' + S + 'e', 'STRASSE gesperrt'), true);
+eq('kw sigma', m('\u03BF\u03B4\u03BF' + FS, UP + ' \u0391\u0398\u0397\u039D\u03A9\u039D'), true);
+eq('vi unchanged', E.norm('NH\u1EA0C'), 'nhac');
+eq('vi unchanged 2', E.norm('B\u00F3ng \u0110\u00E1'), 'bong da');
+const x = 'Stra' + S + 'e ' + UP; eq('idempotent', E.norm(E.norm(x)), E.norm(x));
+console.log('norm-fold-test ' + (fail ? fail + ' FAILED' : 'ok'));
+process.exitCode = fail ? 1 : 0;

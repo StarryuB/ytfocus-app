@@ -1,0 +1,19 @@
+CHANNEL_KEYS=bylineText,ownerText,longBylineText,shortBylineText,subtitle  files=15
+| card kind | cards | with channel text | NO channel text | channel field(s) used | @handle in channel text | @handle path in card JSON | UC browseId in card JSON |
+|---|---|---|---|---|---|---|---|
+| lockupViewModel | 259 | 245 | 14 | lockup.row0 x245 | 0 | 196 | 225 |
+| compactVideoRenderer | 99 | 87 | 12 | longBylineText+shortBylineText x82, shortBylineText x5 | 0 | 70 | 82 |
+| shortsLockupViewModel | 58 | 0 | 58 | - | 0 | 8 | 8 |
+| gridVideoRenderer | 53 | 53 | 0 | shortBylineText x53 | 0 | 0 | 0 |
+| videoWithContextRenderer | 43 | 43 | 0 | shortBylineText x43 | 0 | 42 | 43 |
+| endScreenVideoRenderer | 24 | 24 | 0 | shortBylineText x24 | 0 | 22 | 24 |
+| videoRenderer | 19 | 19 | 0 | longBylineText+ownerText+shortBylineText x14, shortBylineText x5 | 0 | 13 | 14 |
+| playlistRenderer | 16 | 16 | 0 | shortBylineText x16 | 0 | 0 | 0 |
+| compactPlaylistRenderer | 16 | 16 | 0 | shortBylineText x16 | 0 | 0 | 0 |
+| radioRenderer | 16 | 16 | 0 | shortBylineText x16 | 0 | 0 | 0 |
+| gridPlaylistRenderer | 10 | 10 | 0 | shortBylineText+longBylineText x6, shortBylineText x4 | 0 | 6 | 6 |
+| channelVideoPlayerRenderer | 6 | 5 | 1 | shortBylineText x5 | 0 | 0 | 0 |
+| channelFeaturedVideoRenderer | 5 | 5 | 0 | shortBylineText x5 | 0 | 1 | 1 |
+| compactRadioRenderer | 4 | 4 | 0 | shortBylineText x4 | 0 | 0 | 0 |
+| reelShelfRenderer | 2 | 0 | 2 | - | 0 | 0 | 0 |
+| reelItemRenderer | 1 | 0 | 1 | - | 0 | 0 | 0 |

@@ -1,0 +1,1902 @@
+{
+"provenance": "tools/gen-settings-store-vectors.py: hand-written spec for SettingsStore / Config prefs (DataStore Preferences file -> Config), shared as vectors.\ntoggles: the 29 stored boolean keys and their defaults (spec, not read from code). scenarios: prefs written raw (typed) -> optional writes through setToggle/setKeywords -> Config read back.\nA value of the wrong type under a key (string 'true' for a boolean, an int for a string) reads as the DEFAULT and never throws. Unknown keys are ignored and setToggle ignores unknown fields.\ntopicBool: org.json coercion of show/enabled in stored topics JSON as ANDROID does it (Boolean, or the string 'true'/'false' in any case; numbers, null and other strings give the default);\nthe JVM org.json of the test classpath may differ, which is what that test is for. Kotlin: SettingsStoreVectorsTest. JS: tools/settings-store-vectors-test.js (every CFG.<name> that injection.js reads is a stored key).",
+"toggles": {
+"hideHome": true,
+"hideSidebar": true,
+"hideRecommended": true,
+"hideChat": true,
+"hidePlaylist": true,
+"hideFundraiser": true,
+"hideEndscreen": true,
+"hideEndcards": true,
+"hideShorts": true,
+"hideComments": true,
+"hideMixes": true,
+"hideMerch": true,
+"hideVideoInfo": true,
+"hideHeader": true,
+"hideNotifications": true,
+"hideInapt": true,
+"hideExplore": true,
+"hideMoreFromYouTube": true,
+"hideSubscriptions": true,
+"disableAutoplay": true,
+"disableAnnotations": true,
+"hideInaptShelves": false,
+"hideActionBar": false,
+"hideChannelBar": false,
+"hideDescription": false,
+"hideCommentAvatars": false,
+"redirectHomeToSubs": false,
+"filterComments": false,
+"showOnChannels": false
+},
+"scenarios": [
+{
+"name": "empty file reads the defaults",
+"prefs": [],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideHome flipped to False",
+"prefs": [
+{
+"key": "hideHome",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideHome": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideHome stored equal to its default",
+"prefs": [
+{
+"key": "hideHome",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideSidebar flipped to False",
+"prefs": [
+{
+"key": "hideSidebar",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideSidebar": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideSidebar stored equal to its default",
+"prefs": [
+{
+"key": "hideSidebar",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideRecommended flipped to False",
+"prefs": [
+{
+"key": "hideRecommended",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideRecommended": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideRecommended stored equal to its default",
+"prefs": [
+{
+"key": "hideRecommended",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideChat flipped to False",
+"prefs": [
+{
+"key": "hideChat",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideChat": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideChat stored equal to its default",
+"prefs": [
+{
+"key": "hideChat",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hidePlaylist flipped to False",
+"prefs": [
+{
+"key": "hidePlaylist",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hidePlaylist": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hidePlaylist stored equal to its default",
+"prefs": [
+{
+"key": "hidePlaylist",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideFundraiser flipped to False",
+"prefs": [
+{
+"key": "hideFundraiser",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideFundraiser": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideFundraiser stored equal to its default",
+"prefs": [
+{
+"key": "hideFundraiser",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideEndscreen flipped to False",
+"prefs": [
+{
+"key": "hideEndscreen",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideEndscreen": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideEndscreen stored equal to its default",
+"prefs": [
+{
+"key": "hideEndscreen",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideEndcards flipped to False",
+"prefs": [
+{
+"key": "hideEndcards",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideEndcards": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideEndcards stored equal to its default",
+"prefs": [
+{
+"key": "hideEndcards",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideShorts flipped to False",
+"prefs": [
+{
+"key": "hideShorts",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideShorts": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideShorts stored equal to its default",
+"prefs": [
+{
+"key": "hideShorts",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideComments flipped to False",
+"prefs": [
+{
+"key": "hideComments",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideComments": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideComments stored equal to its default",
+"prefs": [
+{
+"key": "hideComments",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideMixes flipped to False",
+"prefs": [
+{
+"key": "hideMixes",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideMixes": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideMixes stored equal to its default",
+"prefs": [
+{
+"key": "hideMixes",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideMerch flipped to False",
+"prefs": [
+{
+"key": "hideMerch",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideMerch": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideMerch stored equal to its default",
+"prefs": [
+{
+"key": "hideMerch",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideVideoInfo flipped to False",
+"prefs": [
+{
+"key": "hideVideoInfo",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideVideoInfo": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideVideoInfo stored equal to its default",
+"prefs": [
+{
+"key": "hideVideoInfo",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideHeader flipped to False",
+"prefs": [
+{
+"key": "hideHeader",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideHeader": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideHeader stored equal to its default",
+"prefs": [
+{
+"key": "hideHeader",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideNotifications flipped to False",
+"prefs": [
+{
+"key": "hideNotifications",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideNotifications": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideNotifications stored equal to its default",
+"prefs": [
+{
+"key": "hideNotifications",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideInapt flipped to False",
+"prefs": [
+{
+"key": "hideInapt",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideInapt": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideInapt stored equal to its default",
+"prefs": [
+{
+"key": "hideInapt",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideExplore flipped to False",
+"prefs": [
+{
+"key": "hideExplore",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideExplore": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideExplore stored equal to its default",
+"prefs": [
+{
+"key": "hideExplore",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideMoreFromYouTube flipped to False",
+"prefs": [
+{
+"key": "hideMoreFromYouTube",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideMoreFromYouTube": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideMoreFromYouTube stored equal to its default",
+"prefs": [
+{
+"key": "hideMoreFromYouTube",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideSubscriptions flipped to False",
+"prefs": [
+{
+"key": "hideSubscriptions",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideSubscriptions": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideSubscriptions stored equal to its default",
+"prefs": [
+{
+"key": "hideSubscriptions",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only disableAutoplay flipped to False",
+"prefs": [
+{
+"key": "disableAutoplay",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"disableAutoplay": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "disableAutoplay stored equal to its default",
+"prefs": [
+{
+"key": "disableAutoplay",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only disableAnnotations flipped to False",
+"prefs": [
+{
+"key": "disableAnnotations",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"disableAnnotations": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "disableAnnotations stored equal to its default",
+"prefs": [
+{
+"key": "disableAnnotations",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideInaptShelves flipped to True",
+"prefs": [
+{
+"key": "hideInaptShelves",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"hideInaptShelves": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideInaptShelves stored equal to its default",
+"prefs": [
+{
+"key": "hideInaptShelves",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideActionBar flipped to True",
+"prefs": [
+{
+"key": "hideActionBar",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"hideActionBar": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideActionBar stored equal to its default",
+"prefs": [
+{
+"key": "hideActionBar",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideChannelBar flipped to True",
+"prefs": [
+{
+"key": "hideChannelBar",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"hideChannelBar": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideChannelBar stored equal to its default",
+"prefs": [
+{
+"key": "hideChannelBar",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideDescription flipped to True",
+"prefs": [
+{
+"key": "hideDescription",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"hideDescription": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideDescription stored equal to its default",
+"prefs": [
+{
+"key": "hideDescription",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only hideCommentAvatars flipped to True",
+"prefs": [
+{
+"key": "hideCommentAvatars",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"hideCommentAvatars": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "hideCommentAvatars stored equal to its default",
+"prefs": [
+{
+"key": "hideCommentAvatars",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only redirectHomeToSubs flipped to True",
+"prefs": [
+{
+"key": "redirectHomeToSubs",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"redirectHomeToSubs": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "redirectHomeToSubs stored equal to its default",
+"prefs": [
+{
+"key": "redirectHomeToSubs",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only filterComments flipped to True",
+"prefs": [
+{
+"key": "filterComments",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"filterComments": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "filterComments stored equal to its default",
+"prefs": [
+{
+"key": "filterComments",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "only showOnChannels flipped to True",
+"prefs": [
+{
+"key": "showOnChannels",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"showOnChannels": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "showOnChannels stored equal to its default",
+"prefs": [
+{
+"key": "showOnChannels",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "all toggles flipped",
+"prefs": [
+{
+"key": "hideHome",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideSidebar",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideRecommended",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideChat",
+"type": "bool",
+"value": false
+},
+{
+"key": "hidePlaylist",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideFundraiser",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideEndscreen",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideEndcards",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideShorts",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideComments",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideMixes",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideMerch",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideVideoInfo",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideHeader",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideNotifications",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideInapt",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideExplore",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideMoreFromYouTube",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideSubscriptions",
+"type": "bool",
+"value": false
+},
+{
+"key": "disableAutoplay",
+"type": "bool",
+"value": false
+},
+{
+"key": "disableAnnotations",
+"type": "bool",
+"value": false
+},
+{
+"key": "hideInaptShelves",
+"type": "bool",
+"value": true
+},
+{
+"key": "hideActionBar",
+"type": "bool",
+"value": true
+},
+{
+"key": "hideChannelBar",
+"type": "bool",
+"value": true
+},
+{
+"key": "hideDescription",
+"type": "bool",
+"value": true
+},
+{
+"key": "hideCommentAvatars",
+"type": "bool",
+"value": true
+},
+{
+"key": "redirectHomeToSubs",
+"type": "bool",
+"value": true
+},
+{
+"key": "filterComments",
+"type": "bool",
+"value": true
+},
+{
+"key": "showOnChannels",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"hideHome": false,
+"hideSidebar": false,
+"hideRecommended": false,
+"hideChat": false,
+"hidePlaylist": false,
+"hideFundraiser": false,
+"hideEndscreen": false,
+"hideEndcards": false,
+"hideShorts": false,
+"hideComments": false,
+"hideMixes": false,
+"hideMerch": false,
+"hideVideoInfo": false,
+"hideHeader": false,
+"hideNotifications": false,
+"hideInapt": false,
+"hideExplore": false,
+"hideMoreFromYouTube": false,
+"hideSubscriptions": false,
+"disableAutoplay": false,
+"disableAnnotations": false,
+"hideInaptShelves": true,
+"hideActionBar": true,
+"hideChannelBar": true,
+"hideDescription": true,
+"hideCommentAvatars": true,
+"redirectHomeToSubs": true,
+"filterComments": true,
+"showOnChannels": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "wrong type: string 'false' under a default-true toggle",
+"prefs": [
+{
+"key": "hideHome",
+"type": "string",
+"value": "false"
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "wrong type: string 'true' under a default-false toggle",
+"prefs": [
+{
+"key": "filterComments",
+"type": "string",
+"value": "true"
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "wrong type: int 0 under a default-true toggle",
+"prefs": [
+{
+"key": "hideShorts",
+"type": "int",
+"value": 0
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "wrong type: long 1 under a default-false toggle",
+"prefs": [
+{
+"key": "showOnChannels",
+"type": "long",
+"value": 1
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "wrong type: double and string set",
+"prefs": [
+{
+"key": "hideChat",
+"type": "double",
+"value": 0.0
+},
+{
+"key": "hideMixes",
+"type": "stringset",
+"value": [
+"a"
+]
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "wrong type next to right ones: only the bad one falls back",
+"prefs": [
+{
+"key": "hideHome",
+"type": "string",
+"value": "false"
+},
+{
+"key": "hideSidebar",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideSidebar": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "keywords stored as a boolean read as none",
+"prefs": [
+{
+"key": "keywords",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "keywords stored as an int read as none",
+"prefs": [
+{
+"key": "keywords",
+"type": "int",
+"value": 5
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "topics stored as an int read as none",
+"prefs": [
+{
+"key": "topics",
+"type": "int",
+"value": 5
+},
+{
+"key": "keywords",
+"type": "string",
+"value": "a"
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [
+"a"
+],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "unknown keys are ignored",
+"prefs": [
+{
+"key": "hideEverything",
+"type": "bool",
+"value": true
+},
+{
+"key": "hideHome2",
+"type": "bool",
+"value": false
+},
+{
+"key": "zzz",
+"type": "string",
+"value": "x"
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "keywords text: blank lines and spaces dropped",
+"prefs": [
+{
+"key": "keywords",
+"type": "string",
+"value": " a \n\n  \n b\n"
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [
+"a",
+"b"
+],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "keywords with CRLF and U+2028",
+"prefs": [
+{
+"key": "keywords",
+"type": "string",
+"value": "a\r\nb\u2028c"
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [
+"a",
+"b",
+"c"
+],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "setKeywords stores the clamped text",
+"prefs": [],
+"writes": [
+{
+"op": "keywords",
+"text": "  x \n\n y "
+}
+],
+"toggles": {},
+"keywords": [
+"x",
+"y"
+],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "setKeywords twice: the last wins",
+"prefs": [],
+"writes": [
+{
+"op": "keywords",
+"text": "a"
+},
+{
+"op": "keywords",
+"text": "b"
+}
+],
+"toggles": {},
+"keywords": [
+"b"
+],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "setKeywords empty clears",
+"prefs": [
+{
+"key": "keywords",
+"type": "string",
+"value": "a"
+}
+],
+"writes": [
+{
+"op": "keywords",
+"text": ""
+}
+],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "setToggle twice: the last wins",
+"prefs": [],
+"writes": [
+{
+"op": "toggle",
+"field": "hideHome",
+"value": false
+},
+{
+"op": "toggle",
+"field": "hideHome",
+"value": true
+}
+],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "setToggle then setKeywords: both kept",
+"prefs": [],
+"writes": [
+{
+"op": "toggle",
+"field": "hideShorts",
+"value": false
+},
+{
+"op": "keywords",
+"text": "k"
+}
+],
+"toggles": {
+"hideShorts": false
+},
+"keywords": [
+"k"
+],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "setToggle over a wrong-typed value replaces it",
+"prefs": [
+{
+"key": "hideHome",
+"type": "string",
+"value": "true"
+}
+],
+"writes": [
+{
+"op": "toggle",
+"field": "hideHome",
+"value": false
+}
+],
+"toggles": {
+"hideHome": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "setToggle with an unknown field writes nothing",
+"prefs": [],
+"writes": [
+{
+"op": "toggle",
+"field": "hideEverything",
+"value": true
+},
+{
+"op": "toggle",
+"field": "",
+"value": true
+}
+],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "a toggle written does not touch the others",
+"prefs": [
+{
+"key": "hideShorts",
+"type": "bool",
+"value": false
+}
+],
+"writes": [
+{
+"op": "toggle",
+"field": "hideHome",
+"value": false
+}
+],
+"toggles": {
+"hideShorts": false,
+"hideHome": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "old install: topics without preset or id still compile; disabled Show topic is off",
+"prefs": [
+{
+"key": "topics",
+"type": "string",
+"value": "[{\"name\": \"Games\", \"show\": false, \"enabled\": true, \"keywords\": [\"minecraft\", \"=roblox\"], \"channels\": [\"TED\"]}, {\"name\": \"Study\", \"show\": true, \"enabled\": false, \"keywords\": [\"lecture\"], \"channels\": []}]"
+},
+{
+"key": "keywords",
+"type": "string",
+"value": "skibidi"
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [
+"skibidi",
+"minecraft",
+"=roblox"
+],
+"hideChannels": [
+"TED"
+],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "topics + keywords: Show topic lists go to the show lists",
+"prefs": [
+{
+"key": "topics",
+"type": "string",
+"value": "[{\"name\": \"S\", \"show\": true, \"enabled\": true, \"keywords\": [\"python\"], \"channels\": [\"TED\"]}]"
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [
+"python"
+],
+"showChannels": [
+"TED"
+]
+},
+{
+"name": "unreadable topics JSON: toggles and keywords still read",
+"prefs": [
+{
+"key": "topics",
+"type": "string",
+"value": "[oops"
+},
+{
+"key": "keywords",
+"type": "string",
+"value": "a"
+},
+{
+"key": "hideHome",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"hideHome": false
+},
+"keywords": [
+"a"
+],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+}
+],
+"topicBool": [
+{
+"topic": {
+"name": "x",
+"show": true
+},
+"show": true,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": false
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": "true"
+},
+"show": true,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": "TRUE"
+},
+"show": true,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": "True"
+},
+"show": true,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": "false"
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": "FALSE"
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": "yes"
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": ""
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": 1
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": 0
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": null
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": []
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"show": {}
+},
+"show": false,
+"enabled": null
+},
+{
+"topic": {
+"name": "x",
+"enabled": true
+},
+"show": null,
+"enabled": true
+},
+{
+"topic": {
+"name": "x",
+"enabled": false
+},
+"show": null,
+"enabled": false
+},
+{
+"topic": {
+"name": "x",
+"enabled": "true"
+},
+"show": null,
+"enabled": true
+},
+{
+"topic": {
+"name": "x",
+"enabled": "false"
+},
+"show": null,
+"enabled": false
+},
+{
+"topic": {
+"name": "x",
+"enabled": "FALSE"
+},
+"show": null,
+"enabled": false
+},
+{
+"topic": {
+"name": "x",
+"enabled": "no"
+},
+"show": null,
+"enabled": true
+},
+{
+"topic": {
+"name": "x",
+"enabled": ""
+},
+"show": null,
+"enabled": true
+},
+{
+"topic": {
+"name": "x",
+"enabled": 1
+},
+"show": null,
+"enabled": true
+},
+{
+"topic": {
+"name": "x",
+"enabled": 0
+},
+"show": null,
+"enabled": true
+},
+{
+"topic": {
+"name": "x",
+"enabled": null
+},
+"show": null,
+"enabled": true
+},
+{
+"topic": {
+"name": "x",
+"enabled": []
+},
+"show": null,
+"enabled": true
+}
+]
+}

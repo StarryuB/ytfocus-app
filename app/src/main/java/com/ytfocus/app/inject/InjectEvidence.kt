@@ -1,0 +1,92 @@
+package com.ytfocus.app.inject
+
+/** Proof that filtering really happens: how many top-level pages got the payload, how many JSON answers were filtered, when the
+ *  last page was injected, and a warning when YouTube traffic goes through the proxy for a while and nothing was rewritten.
+ *  Pure logic (clock passed in) so every rule is JVM-testable. */
+object InjectEvidence {
+    /** WARN_AFTER_MS after the first YouTube connection, with at least WARN_MIN_CONNECTS of them and no injected page and no filtered JSON. */
+    const val WARN_AFTER_MS = 5 * 60_000L
+    const val WARN_MIN_CONNECTS = 3
+    /** A canary report older than this is forgotten (a SPA never reloads, so nothing else would clear it). */
+    const val CANARY_TTL_MS = 10 * 60_000L
+    /** At most this many distinct YouTube addresses are remembered for the QUIC count. */
+    const val QUIC_IP_CAP = 512
+    /** This many blind fallbacks with nothing rewritten warn at once, without waiting WARN_AFTER_MS. */
+    const val BLIND_WARN = 3
+
+    data class Snapshot(val pages: Int, val lastPageAt: Long, val connects: Int, val warn: Boolean, val quicDropped: Int = 0, val canary: Boolean = false, val jsons: Int = 0, val skipped: Int = 0, val pageSkipped: Int = 0, val dohBlocked: Int = 0)
+
+    enum class Note { NO_PAGES, PAGES, CANARY, QUIC, SKIPPED, PAGE_SKIPPED, DOH_BLOCKED }
+
+    /** Which evidence lines Home shows. Nothing at all while the filter is off, whatever the counters still hold from the last run. */
+    fun notes(running: Boolean, s: Snapshot): Set<Note> {
+        if (!running) return emptySet()
+        val out = linkedSetOf<Note>()
+        if (s.warn) out += Note.NO_PAGES else if (s.pages > 0) out += Note.PAGES
+        if (s.canary) out += Note.CANARY
+        if (s.quicDropped > 0) out += Note.QUIC
+        if (s.skipped > 0) out += Note.SKIPPED
+        if (s.pageSkipped > 0) out += Note.PAGE_SKIPPED
+        if (s.dohBlocked > 0) out += Note.DOH_BLOCKED
+        return out
+    }
+
+    /** Sec-Fetch-Dest of the request: only a top-level document counts as a page. Absent header (old browser) counts; iframe, embed, serviceworker... do not. */
+    /** A page counts as SKIPPED (a user-visible alarm) only when the browser said it is a top-level document: an absent header proves nothing. */
+    fun skipCountsAsPage(secFetchDest: String?): Boolean = secFetchDest != null && secFetchDest.trim().equals("document", ignoreCase = true)
+    fun countsAsPage(secFetchDest: String?): Boolean = secFetchDest == null || secFetchDest.trim().equals("document", ignoreCase = true)
+
+    /** The canary beacon is only taken from a POST whose Referer is one of our target pages (an injected page), never from a foreign origin. */
+    fun canaryAccepted(method: String, referer: String?, isTarget: (String) -> Boolean): Boolean {
+        if (!method.equals("POST", ignoreCase = true) || referer == null) return false
+        if (!referer.startsWith("https://")) return false
+        val host = referer.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore(':')
+        return host.isNotEmpty() && isTarget(host)
+    }
+
+    class Tracker {
+        private var pages = 0
+        private var jsons = 0
+        private var skips = 0
+        private var pageSkips = 0
+        private var lastPageAt = 0L
+        private var connects = 0
+        private var firstConnectAt = 0L
+        private val quicIps = HashSet<Int>()
+        private var canaryAt = 0L
+        private var blind = 0
+        /** Counters stop at Int.MAX_VALUE: a wrap to a negative number would hide a line, or switch the "no pages" warning back on. */
+        private fun inc(v: Int): Int = if (v == Int.MAX_VALUE) v else v + 1
+
+        @Synchronized fun pageInjected(now: Long) { pages = inc(pages); lastPageAt = now }
+        /** A youtubei answer that went through the JSON filter (a SPA page after the first one is only JSON). */
+        @Synchronized fun jsonFiltered() { jsons = inc(jsons) }
+        /** A youtubei JSON answer that went through UNFILTERED (too deep, did not parse, too big, budget, br/zstd/corrupt gzip). Not evidence; only a count. */
+        @Synchronized fun jsonSkipped() { skips = inc(skips) }
+        /** A top-level HTML page that was shown WITHOUT the injection / data filter (unknown encoding, no budget, too big, processor left it as it was). */
+        @Synchronized fun pageSkipped() { pageSkips = inc(pageSkips) }
+        @Synchronized fun youtubeConnect(now: Long) { if (connects == 0) firstConnectAt = now; connects = inc(connects) }
+        /** A QUIC (UDP 443) packet to a YouTube address answered with ICMP unreachable so the browser falls back to TCP. Counted per distinct address. */
+        @Synchronized fun quicDropped(dstIp: Int) { if (quicIps.size < QUIC_IP_CAP) quicIps.add(dstIp) }
+        /** The page script saw feed videos but no card matched any container selector on several sweeps in a row. */
+        @Synchronized fun canaryFired(now: Long) { canaryAt = now }
+        /** The page script saw feed cards matching the selectors again: the earlier report was a false alarm or the markup came back. */
+        @Synchronized fun canaryCleared() { canaryAt = 0L }
+        /** A YouTube connection that was passed through blind (certificate could not be made): fail-open, but it must show in the evidence. */
+        @Synchronized fun blindFallback(now: Long) { blind++ }
+        @Synchronized fun reset() { pages = 0; jsons = 0; skips = 0; pageSkips = 0; lastPageAt = 0L; connects = 0; firstConnectAt = 0L; quicIps.clear(); canaryAt = 0L; blind = 0; com.ytfocus.app.vpn.DohBlock.reset() }
+        @Synchronized fun snapshot(now: Long): Snapshot = Snapshot(
+            pages, lastPageAt, connects,
+            warn = pages == 0 && jsons == 0 && ((connects >= WARN_MIN_CONNECTS && now - firstConnectAt >= WARN_AFTER_MS) || blind >= BLIND_WARN),
+            quicDropped = quicIps.size,
+            canary = canaryAt != 0L && now - canaryAt < CANARY_TTL_MS,
+            jsons = jsons,
+            skipped = skips,
+            pageSkipped = pageSkips,
+            dohBlocked = com.ytfocus.app.vpn.DohBlock.refusedCount,
+        )
+    }
+
+    /** The one tracker the proxy feeds and Home reads. Reset when the VPN service starts, so the count is per run. */
+    val tracker = Tracker()
+}

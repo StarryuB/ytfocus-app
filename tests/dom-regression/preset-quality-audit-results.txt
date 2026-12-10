@@ -1,0 +1,56 @@
+corpus: 419 distinct video cards (id+title) from 16 real files; channel known for 407
+| preset | kind | corpus | preset catches | oracle on-topic | catches but oracle off-topic ("false catch") | oracle on-topic but preset misses ("miss") |
+|---|---|---|---|---|---|---|
+| code | Show-only | 419 | 2 | 7 | 0 (0% of catches) | 5 (71% of oracle) |
+| study | Show-only | 419 | 13 | 31 | 2 (15% of catches) | 20 (65% of oracle) |
+| games | Hide | 419 | 1 | 5 | 0 (0% of catches) | 4 (80% of oracle) |
+| drama | Hide | 419 | 1 | 2 | 1 (100% of catches) | 2 (100% of oracle) |
+
+## code: false catch examples (id | title | channel)
+## code: miss examples
+  sHpv291cZY8 | From Artist to Developer – BLENDERHEADS Ep.9 | Blender
+  rcH_FStWob4 | The secret life of a Blender developer — BLENDERHEADS Ep. 8 | Blender
+  RQWpF2Gb-gU | But what is quantum computing?  (Grover's Algorithm) | 3Blue1Brown
+  qbsb9DpdZ6s | This algorithm changed how I think about compression | Compression is  | 1,8 Tr lượt xem
+  _xjxwl1zLMc | Framework 13 Pro: Laptop mô-đun đã thành hiện thực! | 4,2 Tr lượt xem
+## code: keywords with most false catches (kw: hits / off-topic)
+  programming: 1 / 0
+  android !phone !dien thoai !review: 1 / 0
+
+## study: false catch examples (id | title | channel)
+  MzRCDLre1b4 | Some light quantum mechanics (with minutephysics) | 3Blue1Brown và minutephysics
+  zcqZHYo7ONs | Bell's Theorem: The Quantum Venn Diagram Paradox | minutephysics
+## study: miss examples
+  aHXganS0bGY | Class 5 English | Mega Marathon – Christmas Exam 2026 | Xylem Class 5 | Xylem Class 5
+  dVrELpmfcEQ | Blender Education Community Meeting — BCON26 | 
+  0wpz3oqb0YA | Audio Nodes: Live Sound, Living Geometry — BCON26 | 
+  aircAruvnKk | But what is a neural network? | Deep learning chapter 1 | 3Blue1Brown
+  WUvTyaaNkzM | The essence of calculus | 3Blue1Brown
+  wjZofJX0v4M | Transformers, the tech behind LLMs | Deep Learning Chapter 5 | 3Blue1Brown
+  l6DKRf-fAAM | How to invent entropy | Compression is Intelligence, part 1 | 1,8 Tr lượt xem
+  4NlrfOl0l8U | The AI that solved IMO Geometry Problems | Guest video by @Aleph 0 | 3Blue1Brown và Aleph 0
+  pzGsUp3yM8w | Pixel Density: Explained! | Marques Brownlee
+  zGXJm2QE5Do | Ultrabooks: Explained! | Marques Brownlee
+## study: keywords with most false catches (kw: hits / off-topic)
+  physics: 5 / 2
+  =math: 5 / 0
+  lecture: 2 / 0
+  bai giang: 1 / 0
+  =study: 1 / 0
+
+## games: false catch examples (id | title | channel)
+## games: miss examples
+  IX6LI83QXiw | Occupational Hazards – Pikmin Short Movie | Nintendo UK
+  WHfXvZSYszo | Treasure in a Bottle – Pikmin Short Movie | Nintendo Nederland
+  wpnb9mJ83SU | Treasure in a Bottle – Pikmin Short Movie | Nintendo UK
+  F2qMcrK4KY0 | Tesoro in bottiglia – Cortometraggio Pikmin | Nintendo Italia
+## games: keywords with most false catches (kw: hits / off-topic)
+  =games: 1 / 0
+
+## drama: false catch examples (id | title | channel)
+  scwlR0QHGOk | Tesla Roadster MỚI: Phản ứng chân thật của tôi | Marques Brownlee và Auto Foc
+## drama: miss examples
+  kVG-8_ww4hw | World’s FUNNIEST Kid Test Answers! | Stay Wild Reacts
+  x57KhNtrhZA | World's FUNNIEST Kid Test Answers! | Chuff Reacts
+## drama: keywords with most false catches (kw: hits / off-topic)
+  phan ung !hoa hoc !=phu: 1 / 1

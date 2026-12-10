@@ -1,0 +1,20 @@
+// Channel line forms vs the REAL injection.js matcher (chanKw+cardBlocked sliced out). node tests/dom-regression/channel-line-forms-model.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../app/src/main/assets/injection.js'), 'utf8');
+const ix = s => { const i = src.indexOf(s); if (i < 0) { console.error('FAIL slice', s); process.exit(2); } return i; };
+const a = ix('/* ---------- text normalization'), ob = ix('  function onChannelPage()'), cb = ix('  function cardBlocked('), cbe = ix('  function anyKw(hayNorm)');
+const body = src.slice(a, ob) + src.slice(cb, cbe) + 'return { norm: norm, cardBlocked: cardBlocked };';
+const build = CFG => new Function('CFG', 'arr', 'ownWatch', 'onChannelPage', 'onLibraryPage', body)(CFG, x => (Array.isArray(x) ? x : []), () => false, () => false, () => false);
+let bad = 0; const row = (n, cfg, title, ch, want) => { const B = build(cfg); const got = B.cardBlocked(B.norm(title), B.norm(ch), false); const ok = got === want; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'} | ${n} | ${JSON.stringify(cfg)} title=${JSON.stringify(title)} channel=${JSON.stringify(ch)} | ${got ? 'blocked' : 'kept'}`); };
+row('display name hides', { hideChannels: ['Marques Brownlee'] }, 'Phone review', 'Marques Brownlee', true);
+row('@handle line never matches the display name', { hideChannels: ['@mkbhd'] }, 'Phone review', 'Marques Brownlee', false);
+row('UC id line never matches the display name', { hideChannels: ['UCBJycsmduvYEL83R_U4JriQ'] }, 'Phone review', 'Marques Brownlee', false);
+row('whole-word: "TED" also hides "TED-Ed"', { hideChannels: ['TED'] }, 'x', 'TED-Ed', true);
+row('whole-word: same name + digit', { hideChannels: ['Some Channel'] }, 'x', 'Some Channel 2', true);
+row('NFD channel line vs NFC channel name', { hideChannels: ['Nha\u0323c Vie\u0323t'] }, 'x', 'Nh\u1EA1c Vi\u1EC7t', true);
+row('plain-ASCII channel line vs accented name', { hideChannels: ['Nhac Viet'] }, 'x', 'Nh\u1EA1c Vi\u1EC7t', true);
+row('two different channels with the same name are not told apart', { hideChannels: ['Apple'] }, 'x', 'Apple', true);
+row('channel renamed: old name stops matching', { hideChannels: ['Old Name'] }, 'x', 'New Name', false);
+row('Show-only channel: card with NO channel (Shorts) and a non-matching title is blocked', { showChannels: ['Marques Brownlee'] }, 'short clip', '', true);
+row('Hide channel: card with NO channel text is kept (cannot be judged)', { hideChannels: ['Marques Brownlee'] }, 'short clip', '', false);
+console.log(bad ? 'FAILED ' + bad : 'ALL PASS'); process.exit(bad ? 1 : 0);

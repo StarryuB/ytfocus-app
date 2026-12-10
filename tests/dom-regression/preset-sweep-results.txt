@@ -1,0 +1,33 @@
+corpus 419 cards; presets in filters.json: code(show), study(show), games(hide), drama(hide)
+
+== code (Show-only: a hit keeps the card); keywords 72; cards caught 4 of 419; hidden by the preset 415
+  Tkte1azxINU | Porting Blender to Android — BCON26 | Blender | by: android !phone !dien thoai !review
+  RQWpF2Gb-gU | But what is quantum computing?  (Grover's Algorithm) | 3Blue1Brown | by: algorithm
+  qbsb9DpdZ6s | This algorithm changed how I think about compression | Compression is Intelligen | 1,8 Tr lượt xem | by: algorithm
+  8rrHTtUzyZA | Convolutions in Image Processing | Week 1, lecture 6 | MIT 18.S191 Fall 2020 | The Julia Programming Lang | by: programming
+
+== study (Show-only: a hit keeps the card); keywords 107; cards caught 15 of 419; hidden by the preset 404
+  aHXganS0bGY | Class 5 English | Mega Marathon – Christmas Exam 2026 | Xylem Class 5 | Xylem Class 5 | by: =exam
+  QVT5zHOxg6A | Grading Test: math genius or noob? 😂 #shorts | Underpaid Teacher | by: =math
+  WUvTyaaNkzM | The essence of calculus | 3Blue1Brown | by: calculus
+  KTzGBJPuJwM | But why would light "slow down"? | Visualizing Feynman's lecture on the refracti | 3Blue1Brown | by: lecture
+  LKrwhjOI8Nc | There's never been a better time to go into math | 2,9 Tr lượt xem | by: =math
+  -j8PzkZ70Lg | The Physics of Euler's Formula | Laplace Transform Prelude | 1,3 Tr lượt xem | by: physics
+  MzRCDLre1b4 | Some light quantum mechanics (with minutephysics) | 3Blue1Brown và minutephysi | by: physics
+  xdIjYBtnvZU | Bài giảng đã bị mất của Feynman (ft 3Blue1Brown) | minutephysics | by: bai giang ; physics
+  s_L-fp8gDzY | What Makes People Engage With Math | Grant Sanderson | TEDxBerkeley | TEDx Talks | by: =math
+  8rrHTtUzyZA | Convolutions in Image Processing | Week 1, lecture 6 | MIT 18.S191 Fall 2020 | The Julia Programming Lang | by: lecture
+  zcqZHYo7ONs | Bell's Theorem: The Quantum Venn Diagram Paradox | minutephysics | by: physics
+  N7d_RWyOv20 | How to Make a SQUARE Vortex Ring! ft. 3blue1brown | Physics Girl | by: physics
+  PtCPLLuMK1o | The Role of Exposition in the Future of Mathematics - Grant Sanderson | Institute for Advanced Stu | by: =study
+  TfyPshgMbug | Grant Sanderson (@3Blue1Brown) – AI disproved a famous math conjecture. Now what | Dwarkesh Patel và 3Blue1Br | by: =math
+  bLSLN96Gn-w | Designing Math ft. Grant Sanderson (3Blue1Brown) I Config 2026 | Figma và 3Blue1Brown | by: =math
+
+== games (Hide: a hit hides the card); keywords 38; cards caught 5 of 419; hidden 5
+  IX6LI83QXiw | Occupational Hazards – Pikmin Short Movie | Nintendo UK | by: nintendo
+  WHfXvZSYszo | Treasure in a Bottle – Pikmin Short Movie | Nintendo Nederland | by: nintendo
+  wpnb9mJ83SU | Treasure in a Bottle – Pikmin Short Movie | Nintendo UK | by: nintendo
+  EeXM3zgLxPk | Flatbed Trailer McQueen Transportation with Truck - Speedbumps vs Cars vs Train  | Masus BNG Games | by: =games
+  F2qMcrK4KY0 | Tesoro in bottiglia – Cortometraggio Pikmin | Nintendo Italia | by: nintendo
+
+== drama (Hide: a hit hides the card); keywords 21; cards caught 0 of 419; hidden 0

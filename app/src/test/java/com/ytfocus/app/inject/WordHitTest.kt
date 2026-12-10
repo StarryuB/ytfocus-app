@@ -1,0 +1,45 @@
+package com.ytfocus.app.inject
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.Random
+
+/** The regex-free exact-word match must agree with the old regex on every input, and stay fast on a big page. */
+class WordHitTest {
+    @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
+    private fun rx(text: String, hay: String) =
+        Regex("(^|[^\\p{L}\\p{N}\\p{M}])" + Regex.escape(text) + "([^\\p{L}\\p{N}\\p{M}]|$)").containsMatchIn(hay)
+
+    @Test fun agreesWithRegexOnRandomText() {
+        val alpha = "ab c-1_é\u0301😀\uD83D\uDE00ΩД한\u0e01\u0e49!."
+        val r = Random(11)
+        repeat(200_000) {
+            val hay = buildString { repeat(r.nextInt(30)) { append(alpha[r.nextInt(alpha.length)]) } }
+            val text = buildString { repeat(1 + r.nextInt(4)) { append(alpha[r.nextInt(alpha.length)]) } }
+            assertEquals("hay=$hay text=$text", rx(text, hay), JsonFilter.wordHit(text, hay))
+        }
+    }
+
+    @Test fun knownCases() {
+        assertTrue(JsonFilter.wordHit("remix", "nhac remix hay"))
+        assertTrue(!JsonFilter.wordHit("remix", "premix"))
+        assertTrue(!JsonFilter.wordHit("nhac", "nhacc"))
+        assertTrue(JsonFilter.wordHit("nhac", "nhac-remix"))
+        assertTrue(JsonFilter.wordHit("do", "do choi"))
+        assertTrue(!JsonFilter.wordHit("do", "dong ho"))
+    }
+
+    @Test fun twoThousandExactKeywordsOnFiveHundredTitlesIsFast() {
+        val r = Random(3); val ab = "abcdefghij klmnop"
+        fun rnd(n: Int) = buildString { repeat(n) { append(ab[r.nextInt(ab.length)]) } }
+        val kws = List(2000) { JsonFilter.Kw("=" + rnd(200)) }
+        val titles = List(500) { rnd(1000) }
+        val t0 = System.nanoTime()
+        var hits = 0
+        for (t in titles) for (k in kws) if (k.matches(t)) hits++
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        println("exact 2000 kw x 500 titles: $ms ms hits=$hits")
+        assertTrue("took $ms ms (regex version took ~12000 ms)", ms < com.ytfocus.app.Slow.ms(30_000))
+    }
+}

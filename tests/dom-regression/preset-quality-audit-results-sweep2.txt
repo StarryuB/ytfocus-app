@@ -1,0 +1,52 @@
+corpus: 419 distinct video cards (id+title) from 16 real files; channel known for 407
+| preset | kind | corpus | preset catches | oracle on-topic | catches but oracle off-topic ("false catch") | oracle on-topic but preset misses ("miss") |
+|---|---|---|---|---|---|---|
+| code | Show-only | 419 | 4 | 7 | 0 (0% of catches) | 3 (43% of oracle) |
+| study | Show-only | 419 | 15 | 31 | 2 (13% of catches) | 18 (58% of oracle) |
+| games | Hide | 419 | 5 | 5 | 0 (0% of catches) | 0 (0% of oracle) |
+| drama | Hide | 419 | 0 | 2 | 0 (0% of catches) | 2 (100% of oracle) |
+
+## code: false catch examples (id | title | channel)
+## code: miss examples
+  sHpv291cZY8 | From Artist to Developer – BLENDERHEADS Ep.9 | Blender
+  rcH_FStWob4 | The secret life of a Blender developer — BLENDERHEADS Ep. 8 | Blender
+  _xjxwl1zLMc | Framework 13 Pro: Laptop mô-đun đã thành hiện thực! | 4,2 Tr lượt xem
+## code: keywords with most false catches (kw: hits / off-topic)
+  algorithm: 2 / 0
+  programming: 1 / 0
+  android !phone !dien thoai !review: 1 / 0
+
+## study: false catch examples (id | title | channel)
+  MzRCDLre1b4 | Some light quantum mechanics (with minutephysics) | 3Blue1Brown và minutephysics
+  zcqZHYo7ONs | Bell's Theorem: The Quantum Venn Diagram Paradox | minutephysics
+## study: miss examples
+  dVrELpmfcEQ | Blender Education Community Meeting — BCON26 | 
+  0wpz3oqb0YA | Audio Nodes: Live Sound, Living Geometry — BCON26 | 
+  aircAruvnKk | But what is a neural network? | Deep learning chapter 1 | 3Blue1Brown
+  wjZofJX0v4M | Transformers, the tech behind LLMs | Deep Learning Chapter 5 | 3Blue1Brown
+  l6DKRf-fAAM | How to invent entropy | Compression is Intelligence, part 1 | 1,8 Tr lượt xem
+  4NlrfOl0l8U | The AI that solved IMO Geometry Problems | Guest video by @Aleph 0 | 3Blue1Brown và Aleph 0
+  pzGsUp3yM8w | Pixel Density: Explained! | Marques Brownlee
+  zGXJm2QE5Do | Ultrabooks: Explained! | Marques Brownlee
+  B2PCt-LQXzI | Best Audio Quality Setup: Explained! | Marques Brownlee
+  _hRCAg9jFu8 | Google Project Glass: Explained! | Marques Brownlee
+## study: keywords with most false catches (kw: hits / off-topic)
+  physics: 5 / 2
+  =math: 5 / 0
+  lecture: 2 / 0
+  bai giang: 1 / 0
+  =study: 1 / 0
+  calculus: 1 / 0
+  =exam: 1 / 0
+
+## games: false catch examples (id | title | channel)
+## games: miss examples
+## games: keywords with most false catches (kw: hits / off-topic)
+  nintendo: 4 / 0
+  =games: 1 / 0
+
+## drama: false catch examples (id | title | channel)
+## drama: miss examples
+  kVG-8_ww4hw | World’s FUNNIEST Kid Test Answers! | Stay Wild Reacts
+  x57KhNtrhZA | World's FUNNIEST Kid Test Answers! | Chuff Reacts
+## drama: keywords with most false catches (kw: hits / off-topic)

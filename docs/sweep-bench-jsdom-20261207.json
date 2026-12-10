@@ -1,0 +1,74 @@
+[
+ {
+  "keywords": 0,
+  "cards": 200,
+  "cold_p50": 0.1,
+  "cold_p95": 0.3,
+  "warm_p50": 0.2,
+  "warm_p95": 0.3
+ },
+ {
+  "keywords": 4,
+  "cards": 200,
+  "cold_p50": 8.1,
+  "cold_p95": 12.8,
+  "warm_p50": 3.4,
+  "warm_p95": 4.2
+ },
+ {
+  "keywords": 200,
+  "cards": 200,
+  "cold_p50": 8.3,
+  "cold_p95": 15,
+  "warm_p50": 3.6,
+  "warm_p95": 4
+ },
+ {
+  "keywords": 0,
+  "cards": 500,
+  "cold_p50": 0.1,
+  "cold_p95": 0.2,
+  "warm_p50": 0.2,
+  "warm_p95": 0.2
+ },
+ {
+  "keywords": 4,
+  "cards": 500,
+  "cold_p50": 22.5,
+  "cold_p95": 25.7,
+  "warm_p50": 5.1,
+  "warm_p95": 5.7
+ },
+ {
+  "keywords": 200,
+  "cards": 500,
+  "cold_p50": 25.6,
+  "cold_p95": 27.1,
+  "warm_p50": 7.6,
+  "warm_p95": 8.1
+ },
+ {
+  "keywords": 0,
+  "cards": 2000,
+  "cold_p50": 0.2,
+  "cold_p95": 0.2,
+  "warm_p50": 0.2,
+  "warm_p95": 0.2
+ },
+ {
+  "keywords": 4,
+  "cards": 2000,
+  "cold_p50": 147.4,
+  "cold_p95": 164.6,
+  "warm_p50": 31.5,
+  "warm_p95": 41.7
+ },
+ {
+  "keywords": 200,
+  "cards": 2000,
+  "cold_p50": 148.9,
+  "cold_p95": 164.1,
+  "warm_p50": 35.8,
+  "warm_p95": 41.4
+ }
+]

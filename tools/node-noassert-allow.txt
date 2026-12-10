@@ -1,0 +1,2 @@
+# node tests that the node-assert gate (tools/check-node-asserts.py) accepts without a failure path or without a verdict line. path<TAB>kind<TAB>reason
+# kind probe: a generator or data dump that asserts nothing; run-parity runs it and prints INFO, it does not count as a pass. kind noverdict: can fail, prints only a count line.

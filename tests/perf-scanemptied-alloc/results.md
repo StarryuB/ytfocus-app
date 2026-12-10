@@ -1,0 +1,9 @@
+# scanEmptied allocation (jsdom stand-in, NOT phone/Chrome). Base = 1817672e (premerge-z22 tip) + merge of d8e09bba (perf-qsa-merge, not yet in z22) = aaefd05b. injection.js NOT edited in this lane so far.
+Bench: tools/scan-alloc-bench.js <rev> [cards] (bytes/call = heapUsed delta, 1 GB young generation, no GC inside). 1000 cards, 2000 kw.
+scanNode(one card) = 21.5-24.8 KB per call (3 runs, run-to-run +-2 KB). Breakdown of one card scope:
+- qsa(CONT_ALL) 14.8-17.3 KB (33 selectors)
+- scanEmptied 6.8 KB = qsa(EMPTIABLE, 5 selectors) 4.5 + closest(EMPTIABLE) 2.2 + Array.slice of the (empty) NodeList
+Floor in jsdom: querySelectorAll allocates ~2.1 KB for 1 tag selector, 3.9 KB for 5, 15.3 KB for 33 even when nothing matches => cost is ~0.4 KB per selector in the list, independent of what the code does around it. So 14.8 KB of the 21.5 is jsdom's selector-count cost for CONT_ALL (structural: the container list is the product's list), and scanEmptied's qsa+closest are another ~6.7 KB of the same kind.
+Only reducible part: the second query. One qsa(CONT_ALL + "," + EMPTIABLE) + closest(EMPTIABLE) = 17.7-19.5 KB vs the current three queries 21.2-24.4 KB (2 runs). It would need scanNode to split the result by tagName and run the emptied-section logic AFTER all scanCard/scanMixHero (section hiding depends on card state), i.e. a refactor of scanNode/scanEmptied coupling. Gain 2-5 KB, lands at the 20 KB line within the run-to-run noise.
+Not done: RED test at 20000, the refactor, suite + hidden-set diff. Decision for main: (a) accept the residual as structural (ceiling 30000 stays), or (b) approve the combined-query refactor with RED at 22000 (a ceiling that the measured 17.7-19.5 KB clears with margin; 20000 would be flaky).
+Not measured: Chrome (its selector engine does not allocate per selector like jsdom; the real gain is unknown), phone.

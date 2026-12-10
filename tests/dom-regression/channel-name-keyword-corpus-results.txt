@@ -1,0 +1,43 @@
+cards 2038 distinct channels 1249
+preset code show=true channel-only matches 3 cards in 3 channels; title-only 263 both 59
+preset study show=true channel-only matches 19 cards in 16 channels; title-only 370 both 74
+preset games show=false channel-only matches 31 cards in 10 channels; title-only 290 both 41
+preset drama show=false channel-only matches 12 cards in 5 channels; title-only 193 both 11
+
+channel-only matches, one line per (preset,keyword,channel):
+code   [=code]        Codist and Meta Code               | e.g. Every Data Structure Simply Explained in 25 Minutes!
+code   [python]       PythonMC                           | e.g. A New Beginning! | Let's Play Minecraft Survival (Episode 1)
+code   [=dev]         Dev Gaming                         | e.g. C6 R5 Travele premium team vs F2P team Damage Showcase #genshinimpact 
+study  [lecture]      Jenny's Lectures CS IT             | e.g. Introduction to Python Programming | Python for Beginners #lec1
+study  [tutorial]     Data Tutorial                      | e.g. DSA Was Hard Until I Learned These 15 Patterns
+study  [physics]      bornphysics                        | e.g. Walter Lewin stumps undergrads with this question
+study  [lecture]      Lectures by Walter Lewin. They will make you ♥ Physics. | e.g. 8.02x - Lect 1 - Electric Charges and Forces - Coulomb's Law - Polariz
+study  [ielts]        IELTS Advantage                    | e.g. The 3 Speaking Tricks That Get You Band 9
+study  [=hoc]         Cùng Học Lập Trình                 | e.g. Cấu trúc của một chương trình C++ cơ bản
+study  [=hoc]         Học Giải Thuật Cùng HPN            | e.g. Gain a deep understanding of Graph and Tree Data Structures in 14 minu
+study  [=hoc]         Trường học thân thiện              | e.g. Bảng nhân 12 #maths #shorts
+study  [=hoc]         Học Văn Cô Sương Mai               | e.g. Radio Touch: Three retakes and an unfinished dream is still taking sha
+study  [=hoc]         Bí quyết đỗ Đại Học                | e.g. Retaking College Entrance Exams - 5 Things You MUST Know
+study  [=hoc]         Ôn Thi Đại Học Cấp Tốc             | e.g. The "Magic" Cup That Drains Itself and 8 Awesome Science Experiments! 
+study  [=hoc]         Tiểu Học Muội                      | e.g. Bóc phốt anh người yêu bủn xỉn tính toán từng đồng 🤣
+study  [=hoc]         Học Hóa Đến Chết                   | e.g. [CHEMISTRY 10] Oxidation - Reduction Reactions (Kite, Creative Horizon
+study  [on thi]       Mr.Skeleton Thí Nghiệm             | e.g. Natri và Kali phản ứng với nước như thế nào?
+study  [=hoc]         Tuyensinh247 - Học trực tuyến      | e.g. Chemical Reactions | Natural Science 8 (KNTTVCS) | Instructor: Dang Xu
+study  [=hoc]         Dạy nấu ăn Học làm bánh            | e.g. Cách nấu phở bò tái
+games  [nintendo]     Nintendo Life                      | e.g. Is It Still Worth Buying a Switch in 2025?
+games  [gaming]       GamingBolt                         | e.g. Monster Hunter Wilds Switch 2 Review - The Final Verdict
+games  [=game]        Retro Game Corps                   | e.g. Sadly, the Switch 2 is Now a Great Value
+games  [gaming]       DSR GAMING                         | e.g. Introducing "Premier League Highlights"-Next-Generation EPL World Cup
+games  [lien quan mobile] Liên Quân Mobile eSports-Garena    | e.g. WORLD-CLASS "FMVP" SOLOKILL! 08QT PLAYING OUT OF HIS MIND, DESTROYS DC
+games  [=game]        Trải Nghiệm Game                   | e.g. Arena of Valor: 6 Hero Adjustments, New Patch Review: Valhein, Yena...
+games  [lien quan mobile] Garena Liên Quân Mobile            | e.g. 🔴 TRỰC TIẾP: BURIRAM UNITED ESPORTS vs SAIGON PHANTOM | SWISS STAGE |
+games  [gaming]       Anh Đức Gaming                     | e.g. Summary of G equipment #trending #ArenaOfValor #lienquanmobile #shortv
+games  [=game]        Game Cực Hay                       | e.g. Bóc Phốt SONY PlayStation | Kẻ TỆ BẠC??
+games  [=fifa]        FIFA                               | e.g. Vietnam v New Zealand | HIGHLIGHTS | FIFA U-17 World Cup 2026
+drama  [=drama]       Jaydone Drama                      | e.g. The Craziest YouTuber Controversies Explained in 26 Minutes
+drama  [=soc]         Sóc AOV                            | e.g. This is actually really effective, guys 🤯 #lienquanmobile #arenaofval
+drama  [=drama]       Ổ Drama                            | e.g. Chồng TỒI TỆ ngay trước ĐÁM CƯỚI | PHIM NGẮN VIỆT NAM 2026 | Phim YeaH
+drama  [=drama]       k-Drama with siki                  | e.g. Who is behind him😂
+drama  [boc phot]     Bóc Phốt Tài Chính and 2 more      | e.g. Nói nhảm về Spiderum, Trần Việt Anh và môi trường cho sáng tạo @trongn
+hand pins 56 broken 0
+counts {"code":3,"study":19,"games":31,"drama":12}

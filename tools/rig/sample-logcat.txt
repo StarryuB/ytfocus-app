@@ -1,0 +1,23 @@
+--------- beginning of main
+12-08 00:40:00.100  4001  4020 I YTFocusRig: STEP home
+12-08 00:40:01.200  4001  4101 I YTFocus: tcp SYN 142.251.152.4:443
+12-08 00:40:01.250  4001  4101 I YTFocus: tcp flow 41001 first=517B sni=m.youtube.com hex=160301020001
+12-08 00:40:01.300  4001  4101 I YTFocus: tcp flow m.youtube.com proxy replied: HTTP/1.1 200 Connection established
+12-08 00:40:01.400  4001  4102 I YTFocus: tcp flow 41002 first=517B sni=i.ytimg.com hex=160301020001
+12-08 00:40:01.500  4001  4103 I YTFocus: tcp flow 41003 first=517B sni=i.ytimg.com hex=160301020001
+12-08 00:40:01.600  4001  4104 I YTFocus: tcp flow 41004 first=517B sni=accounts.google.com hex=160301020001
+12-08 00:40:02.000  4001  4105 I YTFocus: tcp flow 41005 first=300B sni=null hex=1603010200
+12-08 00:40:20.100  4001  4020 I YTFocusRig: STEP search
+12-08 00:40:21.000  4001  4106 I YTFocus: tcp flow 41006 first=517B sni=suggestqueries-clients6.youtube.com hex=160301
+12-08 00:40:21.050  4001  4106 I YTFocus: tcp flow suggestqueries-clients6.youtube.com proxy replied: HTTP/1.1 200 Connection established
+12-08 00:40:21.500  4001  4107 I YTFocus: tcp flow 41007 first=517B sni=m.youtube.com hex=160301
+12-08 00:40:21.550  4001  4107 I YTFocus: tcp flow m.youtube.com proxy replied: HTTP/1.1 200 Connection established
+12-08 00:40:22.000  4001  4108 I YTFocus: tcp flow 41008 first=517B sni=jnn-pa.googleapis.com hex=160301
+12-08 00:40:22.500  4001  4109 I YTFocus: ECH hello to YouTube IP with outer sni=cloudflare-ech.com count=1
+12-08 00:40:40.100  4001  4020 I YTFocusRig: STEP watch
+12-08 00:40:41.000  4001  4110 I YTFocus: tcp flow 41009 first=517B sni=rr4---sn-2op5q5-52.c.youtube.com hex=160301
+12-08 00:40:41.050  4001  4110 I YTFocus: tcp flow rr4---sn-2op5q5-52.c.youtube.com proxy replied: HTTP/1.1 502 Bad Gateway
+12-08 00:40:41.500  4001  4111 I YTFocus: tcp flow 41010 first=517B sni=rr1---sn-ajab55-5c.googlevideo.com hex=160301
+12-08 00:40:42.000  4001  4112 I YTFocus: tcp flow 41011 first=517B sni=www.youtube.com hex=160301
+12-08 00:40:43.000  4001  4020 D YTFocus: tcp flow 41011 ended: Connection reset
+I/YTFocus( 4001): tcp flow 41012 first=517B sni=youtubei.googleapis.com hex=160301

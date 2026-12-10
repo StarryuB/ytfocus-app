@@ -1,0 +1,175 @@
+/* YTFocus — Unhook-style hiding for youtube.com (mobile m.youtube.com + desktop) */
+/* Each rule is gated by a class on <html> so toggles work without reload */
+
+/* ---- Home Feed ---- */
+/* Mobile: ytm-browse no longer carries page-subtype (2026-12-10 capture: page-subtype=null, class="YtmBrowseHost"), so the three
+   ytm rules that keyed on it matched 0 elements and were removed; the page-type rules further down ([data-ytf-page="home"]) do
+   the same three elements and matched the real element (1 hit, grid display:none). Desktop ytd-* rules are unchanged. */
+html.ytf-hide-home ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html.ytf-hide-home ytd-browse[page-subtype="home"] #contents.ytd-rich-grid-renderer { display: none !important; }
+
+/* ---- Video Sidebar (desktop watch) / Recommended ---- */
+html.ytf-hide-sidebar #secondary,
+html.ytf-hide-sidebar #related,
+html.ytf-hide-sidebar ytd-watch-next-secondary-results-renderer { display: none !important; }
+html.ytf-hide-recommended ytm-single-column-watch-next-results-renderer [section-identifier="related-items"],
+html.ytf-hide-recommended ytd-watch-next-secondary-results-renderer #items { display: none !important; }
+
+/* ---- Live Chat ---- */
+html.ytf-hide-chat ytd-live-chat-frame,
+html.ytf-hide-chat #chat-container,
+html.ytf-hide-chat #chat,
+html.ytf-hide-chat ytm-live-chat-renderer,
+html.ytf-hide-chat ytm-engagement-panel-section-list-renderer[target-identifier="live-chat"],
+html.ytf-hide-chat ytd-engagement-panel-section-list-renderer[target-identifier="live-chat"] { display: none !important; }
+
+/* ---- Playlist panel (watch) ---- */
+html.ytf-hide-playlist ytd-playlist-panel-renderer,
+html.ytf-hide-playlist ytm-playlist-panel-renderer { display: none !important; }
+
+/* ---- Fundraiser ---- */
+html.ytf-hide-fundraiser ytd-fundraiser-renderer,
+html.ytf-hide-fundraiser #donation-shelf,
+html.ytf-hide-fundraiser ytm-fundraiser-renderer { display: none !important; }
+
+/* ---- End Screen Feed / Cards ---- */
+html.ytf-hide-endscreen .ytp-endscreen-content,
+html.ytf-hide-endscreen .endscreen-container,
+html.ytf-hide-endscreen .ytp-pause-overlay,
+html.ytf-hide-endscreen .ytp-videowall-still,
+html.ytf-hide-endscreen .ytp-modern-videowall-still,
+html.ytf-hide-endscreen .videowall-endscreen,
+html.ytf-hide-endcards .ytp-ce-element,
+html.ytf-hide-endcards .ytp-ce-covering-overlay,
+html.ytf-hide-endcards .ytp-cards-teaser,
+html.ytf-hide-endcards .ytp-ce-bottom-left-quad,
+html.ytf-hide-endcards .ytp-ce-bottom-right-quad,
+html.ytf-hide-endcards .ytp-cards-button { display: none !important; }
+
+/* ---- Shorts ---- */
+html.ytf-hide-shorts ytm-reel-shelf-renderer,
+html.ytf-hide-shorts ytm-shorts-lockup-view-model,
+html.ytf-hide-shorts ytm-pivot-bar-item-renderer:has(.pivot-shorts),
+html.ytf-hide-shorts grid-shelf-view-model:has(a[href^="/shorts/"]):not(:has(a[href*="/watch?v="])),
+html.ytf-hide-shorts ytd-reel-shelf-renderer,
+html.ytf-hide-shorts ytd-rich-shelf-renderer[is-shorts],
+html.ytf-hide-shorts ytd-reel-item-renderer,
+html.ytf-hide-shorts ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html.ytf-hide-shorts ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html.ytf-hide-shorts grid-ytd-shorts,
+html.ytf-hide-shorts ytd-shorts,
+html.ytf-hide-shorts yt-tab-shape[tab-title="Shorts"],
+html.ytf-hide-shorts ytm-reel-item-renderer,
+html.ytf-hide-shorts ytm-shorts-lockup-view-model-v2,
+html.ytf-hide-shorts yt-lockup-view-model:has(a[href^="/shorts/"]) { display: none !important; }
+
+/* ---- Comments ---- */
+html.ytf-hide-comments ytd-comments,
+html.ytf-hide-comments #comments,
+html.ytf-hide-comments ytm-comment-section-header-renderer,
+html.ytf-hide-comments ytm-comments-entry-point-header-renderer,
+html.ytf-hide-comments yt-comment-teaser-carousel-item-view-model,
+html.ytf-hide-comments ytm-comment-thread-renderer,
+html.ytf-hide-comments yt-video-metadata-carousel-view-model:has(comments-entry-point-teaser-view-model),
+html.ytf-hide-comments comments-entry-point-teaser-view-model,
+html.ytf-hide-comments ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"],
+html.ytf-hide-comments ytm-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"],
+html.ytf-hide-comments ytm-engagement-panel-section-list-renderer[target-identifier="engagement-panel-comments-section"] { display: none !important; }
+
+/* ---- Mixes ---- */
+html.ytf-hide-mixes ytd-radio-renderer,
+html.ytf-hide-mixes ytd-compact-radio-renderer,
+html.ytf-hide-mixes ytm-radio-renderer { display: none !important; }
+
+/* ---- Merch / Tickets / Offers ---- */
+html.ytf-hide-merch ytd-merch-shelf-renderer,
+html.ytf-hide-merch ytd-ticket-shelf-renderer,
+html.ytf-hide-merch ytd-ticket-event-renderer,
+html.ytf-hide-merch #offer-module,
+html.ytf-hide-merch ytd-offer-module-renderer,
+html.ytf-hide-merch ytm-merch-shelf-renderer,
+html.ytf-hide-merch ytd-engagement-panel-section-list-renderer[target-id^="shopping_panel"] { display: none !important; }
+
+/* ---- Video Info ---- */
+html.ytf-hide-videoinfo #info-contents,
+html.ytf-hide-videoinfo ytd-video-primary-info-renderer,
+html.ytf-hide-videoinfo ytm-slim-video-metadata-section-renderer,
+html.ytf-hide-videoinfo ytd-watch-metadata,
+html.ytf-hide-videoinfo ytd-structured-description-content-renderer,
+html.ytf-hide-videoinfo ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-structured-description"] { display: none !important; }
+
+/* ---- Top Header + Notifications ---- */
+/* hideHeader on mobile: the bar stays so the search box and the search button stay (real captures: every search element is inside ytm-mobile-topbar-renderer); logo, page title and the Open App button go. Desktop still hides the whole masthead. */
+html.ytf-hide-header ytm-mobile-topbar-renderer ytm-home-logo,
+html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-title,
+html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button,
+html.ytf-hide-header ytd-masthead { display: none !important; }
+html.ytf-hide-notifications ytd-notification-topbar-button-renderer,
+html.ytf-hide-notifications ytm-notification-topbar-button-renderer { display: none !important; }
+
+/* ---- Inapt Search Results (ads/promos in results) ---- */
+html.ytf-hide-inapt ytd-ad-slot-renderer,
+html.ytf-hide-inapt ytd-in-feed-ad-layout-renderer,
+html.ytf-hide-inapt ytd-promoted-sparkles-web-renderer,
+html.ytf-hide-inapt ytd-display-ad-renderer,
+html.ytf-hide-inapt ytd-brand-video-singleton-renderer,
+html.ytf-hide-inapt ytm-ad-slot-renderer,
+html.ytf-hide-inapt ytm-in-feed-ad-layout-renderer,
+html.ytf-hide-inapt ytm-promoted-sparkles-web-renderer,
+html.ytf-hide-inapt ad-slot-renderer, /* real hydrated mobile watch: tag has no ytm- prefix, empty without an ad */
+html.ytf-hide-inapt ytm-search-pyv-renderer { display: none !important; }
+
+/* ---- Explore / Trending (desktop guide) ---- */
+html.ytf-hide-explore ytd-guide-entry-renderer:has(a[title="Explore"]),
+html.ytf-hide-explore ytd-guide-entry-renderer:has(a[title="Trending"]),
+html.ytf-hide-explore ytd-mini-guide-entry-renderer:has(a[title="Explore"]),
+html.ytf-hide-explore ytd-browse[page-subtype="explore"],
+html.ytf-hide-explore ytd-browse[page-subtype="trending"] { display: none !important; }
+
+/* ---- Subscriptions ---- */
+html.ytf-hide-subscriptions ytd-guide-entry-renderer:has(a[title="Subscriptions"]),
+html.ytf-hide-subscriptions ytd-mini-guide-entry-renderer:has(a[title="Subscriptions"]),
+html.ytf-hide-subscriptions ytd-browse[page-subtype="subscriptions"],
+html.ytf-hide-subscriptions ytm-pivot-bar-item-renderer:has(.pivot-subscriptions),
+html.ytf-hide-subscriptions ytm-pivot-bar-item-renderer:has([class*="pivot-sub"]),
+html.ytf-hide-subscriptions ytm-browse[page-subtype="subscriptions"] { display: none !important; }
+
+/* ---- Annotations (legacy) ---- */
+html.ytf-disable-annotations .annotation,
+html.ytf-disable-annotations .iv-branding,
+html.ytf-disable-annotations yt-annotation { display: none !important; }
+
+/* ---- Keyword-filtered items (class added by JS) ---- */
+.ytf-keyword-hidden { display: none !important; }
+
+/* ---- page-type attribute set by injection.js (mobile ytm-browse has no page-subtype) ---- */
+html.ytf-hide-home[data-ytf-page="home"] ytm-browse ytm-feed-filter-chip-bar-renderer,
+html.ytf-hide-home[data-ytf-page="home"] ytm-browse ytm-rich-grid-renderer,
+html.ytf-hide-home[data-ytf-page="home"] ytm-browse ytm-feed-nudge-renderer,
+html.ytf-hide-home[data-ytf-page="home"] ytm-browse ytm-rich-section-renderer,
+html.ytf-hide-home[data-ytf-page="home"] ytd-browse ytd-rich-grid-renderer { display: none !important; }
+html.ytf-hide-subscriptions[data-ytf-page="subscriptions"] ytm-browse,
+html.ytf-hide-subscriptions[data-ytf-page="subscriptions"] ytd-browse { display: none !important; }
+html.ytf-hide-explore[data-ytf-page="explore"] ytm-browse,
+html.ytf-hide-explore[data-ytf-page="explore"] ytd-browse { display: none !important; }
+
+/* blocked Short being skipped: invisible until the next allowed Short shows */
+html.ytf-skipping shorts-page, html.ytf-skipping ytm-shorts-player, html.ytf-skipping #player-shorts-container,
+html.ytf-shorts-check shorts-page, html.ytf-shorts-check ytm-shorts-player, html.ytf-shorts-check #player-shorts-container { visibility: hidden !important; }
+
+/* ---- Unhook: Video Buttons Bar / Channel / Description / Comment photos / shelves that are not results ---- */
+html.ytf-hide-actionbar yt-compactify-video-action-bar-view-model,
+html.ytf-hide-actionbar ytm-watch ytm-slim-video-action-bar-renderer,
+html.ytf-hide-actionbar ytd-watch-metadata #actions { display: none !important; }
+html.ytf-hide-channelbar ytm-watch yt-compact-channel-bar-view-model,
+html.ytf-hide-channelbar ytm-watch yt-subscribe-button-view-model,
+html.ytf-hide-channelbar ytm-watch ytm-slim-owner-renderer,
+html.ytf-hide-channelbar ytd-watch-metadata #owner { display: none !important; }
+html.ytf-hide-description ytd-watch-metadata #description,
+html.ytf-hide-description ytd-watch-metadata ytd-text-inline-expander,
+html.ytf-hide-description ytm-watch ytm-expandable-video-description-body-renderer { display: none !important; }
+html.ytf-hide-comment-avatars ytd-comment-view-model #author-thumbnail,
+html.ytf-hide-comment-avatars ytd-comment-thread-renderer #author-thumbnail,
+html.ytf-hide-comment-avatars comments-entry-point-teaser-view-model avatar-view-model, /* real hydrated mobile watch: comment teaser avatar */
+html.ytf-hide-comment-avatars ytm-comment-thread-renderer ytm-profile-icon { display: none !important; }
+.ytf-inapt-hidden { display: none !important; }

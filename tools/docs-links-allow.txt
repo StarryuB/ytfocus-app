@@ -1,0 +1,15 @@
+# Reported by tools/docs-links-test.js but not broken. One per line: doc<TAB>message exactly as printed (without the line number).
+# sign.sh and verify.sh live in the separate ytfocus-filters repo (RELEASING.md step 3), not in this one.
+RELEASING.md	tool missing: ./sign.sh
+RELEASING.md	tool missing: ./verify.sh
+docs/RC_CHECKLIST.md	tool missing: ./sign.sh
+docs/RC_CHECKLIST.md	tool missing: ./verify.sh
+docs/RC_CHECKLIST.vi.md	tool missing: ./sign.sh
+docs/RC_CHECKLIST.vi.md	tool missing: ./verify.sh
+docs/FILTER_PUBLISHING.md	tool missing: ./sign.sh
+docs/FILTER_PUBLISHING.md	tool missing: ./verify.sh
+# FEATURES.md and PATCHES.md are files in the Cromite repository (github.com/uazo/cromite docs/), quoted as sources.
+docs/BROWSERS.md	path missing: docs/FEATURES.md
+docs/BROWSERS.md	path missing: docs/PATCHES.md
+# a piece of a raw.githubusercontent.com URL, explained in the doc itself
+docs/vi-doc-claims-audit.md	path missing: filters/main/filters.json

@@ -1,0 +1,15 @@
+[
+ {"name":"exclusion in channel name does not save the card","cfg":{"keywords":["=game !nba"]},"title":"game night","channel":"NBA TV","kept":false},
+ {"name":"exclusion: channel NBA Fans","cfg":{"keywords":["=game !nba"]},"title":"game night","channel":"NBA Fans","kept":false},
+ {"name":"no match across title end + channel start","cfg":{"keywords":["night nba"]},"title":"game night","channel":"NBA TV","kept":true},
+ {"name":"foo bar must not match title ...foo + channel bar...","cfg":{"keywords":["foo bar"]},"title":"x foo","channel":"bar y","kept":true},
+ {"name":"^nba hits channel start","cfg":{"keywords":["^nba"]},"title":"game night","channel":"NBA TV","kept":false},
+ {"name":"^game hits title start","cfg":{"keywords":["^game"]},"title":"game night","channel":"NBA TV","kept":false},
+ {"name":"=game title hides","cfg":{"keywords":["=game"]},"title":"game night","channel":"Other","kept":false},
+ {"name":"unrelated kept","cfg":{"keywords":["=game"]},"title":"cooking","channel":"Other","kept":true},
+ {"name":"show-only cross-boundary not shown","cfg":{"showKeywords":["night nba"]},"title":"game night","channel":"NBA TV","kept":false},
+ {"name":"show-only ^nba channel kept","cfg":{"showKeywords":["^nba"]},"title":"game night","channel":"NBA TV","kept":true},
+ {"name":"#24 hideChannels TED hides TED","cfg":{"hideChannels":["TED"]},"title":"talk","channel":"TED","kept":false},
+ {"name":"#24 hideChannels TED also hides TED-Ed (whole-WORD match, documented in README; NOT full-name equality)","cfg":{"hideChannels":["TED"]},"title":"talk","channel":"TED-Ed","kept":false},
+ {"name":"#24 hideChannels TED keeps Tedious Co","cfg":{"hideChannels":["TED"]},"title":"talk","channel":"Tedious Co","kept":true}
+]

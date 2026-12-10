@@ -1,0 +1,57 @@
+# Gate skips
+
+Every place where a test or a script can skip instead of run. A skip is not a pass: the run must say so out loud, and each one is listed here with a reason. `tools/skips-documented-test.py` (part of `tools/run-parity.sh`) fails when a skip site is not in this table, when the count in a row is wrong, when a row has no class or reason, or when `tools/check-test-skips.py` allows a file that has no skip call. Add the row in the same commit as the new skip.
+
+Classes:
+
+- valid: the skip is the right behaviour on a machine that lacks the thing (root user, a JVM without TLS 1.3, no Pillow). Nothing to do.
+- enable: the test is meant to run and today it is off or silent. Someone has to turn it on or decide.
+- dead: the skip can never fire in this tree, or the allowance has no skip behind it. Remove it when touching the file.
+
+Last measured on the merged tree af876c7e (Kotlin not compiled or run; counts are from the text).
+
+## JVM tests (app/src/test)
+
+| File | Sites | Class | Why, and what to do |
+| --- | --- | --- | --- |
+| `app/src/test/java/com/ytfocus/app/proxy/DestGateRedTest.kt` | 4 | enable | Four @Ignore: the DEST_GATE behaviour is not implemented; the rig Sec-Fetch-Dest measurement is done (z15, see docs/DEST_GATE_EVIDENCE.md), and the allow/deny decision itself is still pending. The branch named in the reason does not exist on the remote. Needs owner's or the coordinator's decision: implement and drop the @Ignore, or delete the four tests. |
+| `app/src/test/java/com/ytfocus/app/RealData.kt` | 1 | enable | Ten test classes call RealData.require and skip when the real captures (/data/ytfocus, real*) are absent. Without YTF_REQUIRE_REAL=1 they report green. `tools/run-rc.sh` sets it; a plain gradle run does not. Set it in every gradle run that has the captures. |
+| `app/src/test/java/com/ytfocus/app/proxy/ProxyRelayBenchTest.kt` | 1 | valid | Opt-in throughput bench, runs only with YTF_BENCH set. Not a correctness test. |
+| `app/src/test/java/com/ytfocus/app/proxy/TlsEdgeOracleTest.kt` | 2 | valid | Assume on the TLS protocol versions this JVM supports (a protocol the JDK lacks cannot be tested). The reason is printed inline. |
+| `app/src/test/java/com/ytfocus/app/inject/FileWritersHostileTest.kt` | 2 | valid | Skips when the process is root, because root ignores file permissions. The build machine runs as a normal user (rig-a: uid 1000), so they run there. |
+| `app/src/test/java/com/ytfocus/app/data/SettingsStoreHostileTest.kt` | 3 | valid | Same root and permission check for read-only directories and files. Runs on the normal-user build machine. |
+| `app/src/test/java/com/ytfocus/app/proposal/SilentCasesProposalRedTest.kt` | 3 | enable | Three @Ignore: proposal pins for the silent Add topic / failed prefs write cases; they stay off until owner approves the new string, then the GREEN change removes the @Ignore. |
+| `app/src/test/java/com/ytfocus/app/proposal/HomeKeywordsSaveFailureRedTest.kt` | 1 | enable | One @Ignore: proposal pin for docs/HOME_KEYWORDS_BOX_STATES.md (a failed keyword write must reach the screen); it stays off until owner approves the new string. |
+| `app/src/test/java/com/ytfocus/app/inject/ContinuationReplayTest.kt` | 2 | valid | Assume the rig-only continuation capture directory (and the watch-related capture subdirectory) is present (override -Dytf.continuation.capture=PATH); the reason is printed inline and the tests run unchanged where the fixture exists. |
+| `app/src/test/java/com/ytfocus/app/inject/ContinuationAuditTest.kt` | 1 | valid | Assume the rig-only continuation capture directory is present (override -Dytf.continuation.capture=PATH); the reason is printed inline and the test runs unchanged where the fixture exists. |
+| `app/src/test/java/com/ytfocus/app/inject/FilterResetFailureTest.kt` | 2 | valid | Assume a read-only folder really blocks the delete and the copy (Perms.createBlocked: skips as root, and a refused create counts as blocked instead of throwing); root ignores file permissions. Runs on the normal-user build machine. |
+
+
+## Node tests and scripts
+
+| File | Sites | Class | Why, and what to do |
+| --- | --- | --- | --- |
+| `tools/vi-over-ceiling-test.js` | 1 | valid | Prints SKIPPED: when Pillow with raqm is missing; `tools/run-parity.sh` counts it as skipped, never as a pass. Install Pillow with raqm to run the line-count part. |
+| `tools/vi-length-risk-test.js` | 1 | valid | Prints SKIPPED: when Pillow is not installed (vi-length-risk.py imports it); `tools/run-parity.sh` counts it as skipped, never as a pass, and `PARITY_STRICT_SKIP=1` (run-rc.sh) makes it a failure. Install Pillow to run it. |
+| `tools/parity-skip-ok-test.js` | 1 | valid | Pins the SKIPPED: contract itself; its skip site is the pattern text it checks, not a real skip. |
+| `tools/run-parity-skips-test.js` | 1 | valid | Same: pins the runner skip counting; the site is pattern text. |
+| `tools/run-rc.sh` | 3 | valid | The RC gate's own verdict rules for the timing probe: the lines test its output for SKIP / SKIPPED: and fail the gate on them. Pattern text, not a skip. |
+| `tools/gate-failloud-test.js` | 3 | valid | Fixture text: stub test outputs that say SKIPPED: to prove run-parity.sh and run-rc.sh fail on them. Pattern text, not a skip. |
+| `tools/dry-run-release-test.js` | 1 | enable | Prints SKIP (and fails the parity gate) when no ytfocus-filters clone is found. Set YTF_FILTERS_REPO; `tools/run-rc.sh` defaults it. |
+| `tools/filters/dry-run-release.sh` | 1 | enable | The script behind the test above: exits 2 with SKIP when YTF_FILTERS_REPO has no clone. |
+| `tools/privacy-claims-test.js` | 1 | dead | The SKIP branch for a tree without app/build.gradle.kts. Every tree of this app has the file, so it never fires. |
+| `tests/dom-regression/compare-aria.mjs` | 1 | valid | Skips one page when its fixture file is absent. Not part of `tools/run-parity.sh` (the name has no -test). |
+| `tools/run-node-checks.sh` | 1 | valid | Fails a check whose input file the checkout lacks, unless the name is in tools/node-checks-fixture-allowlist.txt (empty); an allowed one prints SKIP-FIXTURE. It is not a pass and the script says which file. |
+| `tools/run-a11y-checks.sh` | 2 | valid | A check file that is not on this branch is SKIP and does not fail the run; the summary line counts it. |
+| `tools/doc-sim.py` | 1 | valid | A doc test that reads a file outside the simulated tar is SKIPPED and listed. The simulation is not the real Gradle test. |
+| `tools/runcss.py` | 1 | valid | Lists the CSS checks the Chromium engine could not run, one line each, with the count in the summary. |
+| `tools/rig-extra.sh` | 9 | valid | A rig check prints SKIP (exit 20) with the missing precondition: filter not up, no nc on the device, long check without R4_RUN=1, and so on. The summary shows it. |
+| `tools/run-parity.sh` | 5 | valid | The runner itself: it prints SKIP for the live timing probe (run it with --live or through `tools/run-rc.sh`), prints SKIPPED for a test whose output has a line starting with "SKIPPED:", lists SKIPPED-ENV lines and counts them apart from passes (PARITY_STRICT_SKIP=1, set by `tools/run-rc.sh`, makes a skip a failure), and fails a test that prints SKIP. |
+| `tools/broken-input-sweep.sh` | 1 | valid | Prints SKIP and exits 0 when no test mentions the given base name; the line says which base had no coverage. |
+
+## Allowances with no skip behind them
+
+| File | Sites | Class | Why, and what to do |
+| --- | --- | --- | --- |
+| `app/src/test/java/com/ytfocus/app/proxy/ChunkChargeLateTest.kt` | 0 | dead | Was in the WHITELIST of `tools/check-test-skips.py`; the file has no skip call. Entry removed. |
+| `app/src/test/java/com/ytfocus/app/inject/GridShelfInaptTest.kt` | 0 | dead | Same: allowed one skip, has none. Entry removed. |

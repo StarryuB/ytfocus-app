@@ -1,0 +1,539 @@
+{
+"provenance": "public video titles and channel names from m.youtube.com /results ytInitialData (queries kotlin, rust programming, minecraft, lofi music, cooking pasta), fetched 2026-12-06 from the rig IP. intent = hand label of what the search was for; Nanowar Of Steel music video relabelled other.",
+"cards": [
+{
+"title": "Kotlin in 100 Seconds",
+"channel": "Fireship",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Kotlin Tutorial für Anfänger: Lerne Kotlin in 53 Minuten (deutsch)",
+"channel": "Programmieren lernen",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Android App mit Kotlin erstellen in 60 Minuten - Tutorial Deutsch",
+"channel": "Programmieren lernen",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Build your app idea with Kotlin Toolchain and Multiplatform",
+"channel": "Kotlin by JetBrains und JetBrains",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Die Wahrheit über Kotlin will keiner hören",
+"channel": "Ralf Klemmer",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Deine erste Android-App in Kotlin programmieren (So einfach ist es)",
+"channel": "Vibe Venture - KI & Code",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Kotlin Coroutines: Full 4-Hour Course",
+"channel": "Kotlin by JetBrains",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "99 % der Entwickler verschlafen das Potenzial von Kotlin.",
+"channel": "CodeHead",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Kotlin 2026: Layoffs, AI, Google — Is the Golden Age Over? Jake Wharton Explains",
+"channel": "JetBrains und 2 weitere",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Full 2025 Kotlin Crash Course For Beginners",
+"channel": "Philipp Lackner",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Kotlin Course - Tutorial for Beginners",
+"channel": "freeCodeCamp.org",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Android & Kotlin Development Masterclass – Full Course",
+"channel": "freeCodeCamp.org",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "The Complete 2026 Kotlin & Android Course: Build 4 Real-World Apps - Quiz, Chat, Drawing, Uber Clone",
+"channel": "Programming with Alex",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Curso de KOTLIN Desde Cero: Primeros Pasos en una hora",
+"channel": "MoureDev by Brais Moure",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Nanowar Of Steel - Kotlin (Official Power Point Video)",
+"channel": "nanowarVEVO und Napalm Records",
+"q": "kotlin",
+"intent": "other"
+},
+{
+"title": "Warum Kotlin die beste Sprache ist (zur Verwendung mit htmx)",
+"channel": "The PrimeTime",
+"q": "kotlin",
+"intent": "prog"
+},
+{
+"title": "Rost in 100 Sekunden",
+"channel": "Fireship",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "C vs. Rust: Warum Low-Level-Programmierung plötzlich wieder überall im Trend liegt",
+"channel": "Thom Code",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Rust Programming Full Course  | Learn ⚙️ in 2024 | #rustprogramming #rust",
+"channel": "BekBrace",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Rust for Dummies in 12 Minutes",
+"channel": "Let's Get Rusty",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Implementing and Optimizing a Wordle Solver in Rust",
+"channel": "Jon Gjengset",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "The worst language won...",
+"channel": "Awesome",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Learn Rust Programming - Complete Course 🦀",
+"channel": "freeCodeCamp.org",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Interview with Senior Rust Developer",
+"channel": "Kai Lentit",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Eine Einführung in die Programmierung mit Rust für Python-Entwickler",
+"channel": "ArjanCodes",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Why Rust Is The New GOAT For AI",
+"channel": "Better Stack",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Phasen des Rust-Lernens",
+"channel": "bigboxSWE",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Rust for the impatient",
+"channel": "No Boilerplate",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Why Rust Is the Hottest Programming Language Now!",
+"channel": "The Morpheus Tutorials",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "How to Learn Rust in 2027 (Step by Step Roadmap)",
+"channel": "Let's Get Rusty",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "I Was Wrong About Rust...",
+"channel": "ForrestKnight",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Rust Course 2027 – Complete Rust Programming for Beginners",
+"channel": "Codynn",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "How to Learn Rust (For Hackers)",
+"channel": "CyberFlow",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Rust programming language explained | ThePrimeagen and Lex Fridman",
+"channel": "Lex Clips",
+"q": "rust programming",
+"intent": "prog"
+},
+{
+"title": "Minecraft BEDROCK wird 2027 KOMPLETT VERÄNDERT!",
+"channel": "gamingguidesde",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "GOLD ARMOUR IN DER LUFT TRIMMEN? #mace #funny #skill #minecraft",
+"channel": "endermansdl",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Ich farme MAXIMALE OP AUSRÜSTUNG in Minecraft!",
+"channel": "zOnex",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "ICH habe MINECRAFT endlich VERSTANDEN! 😍 | Mohi Plays",
+"channel": "Mohi Plays",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Minecraft Speedrunner gegen 6 Jäger FINALE",
+"channel": "Dream",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "I Explored Beyond the Minecraft Nether",
+"channel": "Wemmbu",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Ich habe 100 TAGE einen WINTER ZOO in Minecraft Hardcore gebaut!",
+"channel": "Dektiv",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Eine Messi-Statue in Minecraft! 😍⚽️ #minecraft",
+"channel": "TOGGO GG",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Den UNMÖGLICHEN MLG in Minecraft schaffen…?! #minecraft #minecraftshorts #maggus",
+"channel": "Maggus",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Ich Jage Minecraft's Stärksten SMP Spieler",
+"channel": "ScaredMC und Scared Extra",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Das sind die seltensten Dinge im Universum!😨Minecraft Tordi  #minecraft #sabos #tordi #funny",
+"channel": "TordiShorts",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Warum nur 0,1 % aller Gamer auf diesen Server dürfen – Der Film",
+"channel": "Minecraft Kuriositäten",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Dieser MC Block macht keinen Sinn! #minecraft #mojang #java #bedrock #singleplayer #videospiele",
+"channel": "Christensen",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Minecraft Underground Cave🏡 #minecraft #shorts #gaming",
+"channel": "REALISTIS0",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Minecraft, aber ich kann ALLES ZERDRÜCKEN...",
+"channel": "EinfachGustaf",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Die krassesten Minecraft Items in real life vs das Letzte",
+"channel": "Shordinator",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Minecraft, aber meine Welt ist unsichtbar #shorts",
+"channel": "WoolE",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "ich muss DIE GERÄUSCHE DER BLÖCKE NACHMACHEN #minecraft #minecraftshorts #shorts",
+"channel": "Squeegeeful",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "Was passiert, wenn du dein einziges Totem verlierst?.. #minecraft #shorts",
+"channel": "MorizzGMC",
+"q": "minecraft",
+"intent": "game"
+},
+{
+"title": "lofi hip hop radio 📚 beats to relax/study to",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "90's Chill Lofi ☕️ Study Music Lofi Rain Chillhop Beats ☔️ Lofi Rain Playlist",
+"channel": "The Japanese Town",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Best of lofi hip hop 2021 ✨ [beats to relax/study to]",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Chill Lofi Mix [chill lo-fi hip hop beats]",
+"channel": "Settle",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "cozy autumn music 🍂 lofi beats to study / relax to",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "2 Stunden🌠Nacht Lo-fi Playlist - Entspannte Beats für Entspannen, Lernen, Arbeiten Kaffee und Schlaf",
+"channel": "Lofi Tone Art",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Bedtime Lofi 💤  8 hours of relaxing beats to sleep to",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Lofi Zen - Lofi Beats from a Hidden Market Alley near Shikara | For Study, Sleep, or Relaxation | 4K",
+"channel": "Lofi Zen",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "1 A.M Study Session 📚 [lofi hip hop]",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Warm Lofi december Day 🎶🔥Fireplace ambience & Winter lofi beats to Relieve stress",
+"channel": "Warm Melody",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "lofi hip hop radio 💤 beats to sleep/chill to",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "cozy november by the fireplace on a rainy day 🌧️ no-ai lofi session",
+"channel": "Yellow Cherry Jam",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "christmas lofi 🎄 8 hours of cozy holiday music",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Quiet Solitude - Lofi Song ~ Lofi hip hop mix ~ Stress Relief / Relaxing Music / Smoke & Chill",
+"channel": "Chilli High",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "summer lofi ☀️ chill beats to relax to",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Lofi Zen – Snow at Midnight over Akura City | Cozy Winter Cafe LoFi Music for Focus & Chill | 4K",
+"channel": "Lofi Zen",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "christmas lofi radio 🎄 cozy ambience to relax to",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Make you feel positive and peaceful 🍀 Lofi Coffee ☕ ~ Lofi Hip Hop - Lofi Music [ Study/ Relax ]",
+"channel": "Lofi Coffee",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "Synthwave-Radio 🌌 Beats zum Chillen/Zum Zocken",
+"channel": "Lofi Girl",
+"q": "lofi music",
+"intent": "other"
+},
+{
+"title": "So kocht man die perfekte Pasta | Gordon Ramsay",
+"channel": "Gordon Ramsay",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Wir reagieren auf THREE LEVELS PASTA",
+"channel": "Lionfield",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "$3000 Rarmigiano Reggiano pasta!",
+"channel": "Cooking with Kian",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "How to make $75 PASTA",
+"channel": "Lionfield",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Amatriciana🍝 A Classic Roman Pasta #cooking #pasta #amatriciana #italianfood",
+"channel": "Ana Sofia Fehn",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Günstige vs. teure Pasta #Kochen #Essen #Foodasmr #Rezept",
+"channel": "Louis Gantus",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "2 AM SPAGHETTI - Midnight Pasta Returns",
+"channel": "Denis Prokopyev",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Das Geheimnis perfekter Pasta mit Marco Pierre White | Lernen Sie Ihren Maestro kennen | BBC Maestro",
+"channel": "BBC Maestro",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Creamy Roasted Tomato Pasta! Recipe linked in my bio!",
+"channel": "Cooking with Kian",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "So geht SPAGHETTI ALL’ASSASSINA @cookingwithkian",
+"channel": "Lionfield",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Pasta Bolognese! Recipe in bio!",
+"channel": "Cooking with Kian",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Why This Italian Pasta Tastes So Good ",
+"channel": "Denis Prokopyev",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Super Quick, Easy, and Delicious Chicken Pasta!  free can of spices on £15 spend, link in BIO#shorts",
+"channel": "Barbara Bajon",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Diese Pasta ist unglaublich lecker! Warte, bis du das Geheimnis erfährst!",
+"channel": "Essen Recipes",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "Pasta #essen",
+"channel": "Jordan Howlett",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "The Best Simple Pasta! Recipe in description.",
+"channel": "Cooking with Kian",
+"q": "cooking pasta",
+"intent": "other"
+},
+{
+"title": "How to Make the Creamiest Fettuccini Alfredo!",
+"channel": "Preppy Kitchen",
+"q": "cooking pasta",
+"intent": "other"
+}
+]
+}

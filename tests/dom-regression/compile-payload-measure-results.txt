@@ -1,0 +1,9 @@
+| scenario | config JSON | whole inline payload (JS) | gzip of it | script compile p50 (node, 15 runs) |
+|---|---|---|---|---|
+| no topics | 0 KiB | 54 KiB | 18 KiB | 0.83 ms |
+| typical: 3000 hide lines x 12 chars | 44 KiB | 98 KiB | 36 KiB | 1.17 ms |
+| 20000 hide lines x 8 chars (line cap) | 215 KiB | 269 KiB | 98 KiB | 2.40 ms |
+| hide list at the char cap (1291 x 200) | 256 KiB | 310 KiB | 35 KiB | 1.69 ms |
+| ALL FOUR lists at the char cap (worst case) | 1024 KiB | 1078 KiB | 64 KiB | 3.79 ms |
+css is extra, bundled filters.css size unknown here; a phone is slower than this host: read ratios.
+duplicates: 22001 lines compiled, kept 20000 (cap 20000); "zzunique" kept: false  | with distinct: 2001 lines, "zzunique" kept: true
