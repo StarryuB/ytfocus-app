@@ -361,9 +361,16 @@ class TcpBridgeCoreTest {
         Thread.sleep(com.ytfocus.app.Slow.ms(200)); val th0 = com.ytfocus.app.StableBaseline.threads(); val fd0 = fds()
         for (round in 1..10) {
             val cs = (0 until cap).map { C(30000 + it, srv.port) }
-            cs.forEach { it.syn(); }
+            /* a SYN is refused with a RST while all MAX_FLOWS workers are still finishing the previous round (the RejectedExecutionException path in TcpBridge). A real stack retransmits its SYN, so keep retrying the flows whose handshake never completed instead of trusting one attempt */
+            val synOk = BooleanArray(cap)
+            cs.forEachIndexed { k, c -> synOk[k] = c.syn() != null }
             cs.forEach { it.data("x".toByteArray()) }
-            assertTrue("round $round: all $cap connected upstream (${srv.conns.get()})", pollUntil(15_000) { srv.conns.get() >= round * cap })
+            val connDeadline = System.currentTimeMillis() + 15_000
+            while (srv.conns.get() < round * cap && System.currentTimeMillis() < connDeadline) {
+                cs.forEachIndexed { k, c -> if (!synOk[k] && c.syn() != null) { synOk[k] = true; c.data("x".toByteArray()) } }
+                Thread.sleep(100)
+            }
+            assertTrue("round $round: all $cap connected upstream (${srv.conns.get()})", srv.conns.get() >= round * cap)
             cs.forEach { it.send(it.pkt(0x04, it.sndNxt, 0)) }
             assertTrue("round $round: flows freed (${bridge.activeFlows})", pollUntil(10_000) { bridge.activeFlows == 0 })
             assertTrue("round $round: upstream sockets closed by the bridge (${closed.get()} of ${round * cap})", pollUntil(10_000) { closed.get() >= round * cap })
