@@ -116,8 +116,6 @@ Limits:
 - The fixture is static and small. It is not a real YouTube page: no network, no player, no real feed script, no real layout cost.
 - One device and one browser build. Desktop Chrome was not run.
 
-Device checks on real Chrome (Android 14 emulator, Chrome 113.0.5672.136, 2026-12-14): see [DEVICE-CHECKS-CHROME.md](DEVICE-CHECKS-CHROME.md).
-
 ## Browser proxy mode note (Cromite / Chromium)
 
 A pristine Cromite profile writes `proxy: {mode: "direct"}` into its Local State. In that mode the browser ignores the HTTP proxy the VPN advertises. Since v1.9 the app terminates TCP inside the tun (TcpBridge), reads the SNI and forwards through the local filter proxy, so filtering works regardless of the browser proxy setting. Port 853 (DNS over TLS) is reset so the browser falls back to plain DNS.
