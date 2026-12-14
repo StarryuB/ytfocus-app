@@ -304,8 +304,8 @@ class TcpBridgeCoreTest {
         val blk = pattern(1400, 4); var sent = 0; val t0 = System.nanoTime()
         val sendDeadline = System.currentTimeMillis() + 120_000   /* a window that never reopens must fail this test, not hang the whole run */
         while (sent < total && System.currentTimeMillis() < sendDeadline) {
-            val inflight = (c.sndNxt - rx.lastAck) and M
-            val room = rx.lastWin - inflight
+            /* ack and win must come from the same ACK packet: read as two volatiles they tear (a fresh ack with a stale-high win inflates room by what the bridge queued in between), the client then sends past the advertised window, the bridge drops the extra segments like any stack and this client never retransmits, so the flow freezes at a full window (measured: 65535 bytes past, bridge queued=0, advWindow=65535) */
+            val aw = rx.ackWin.get(); val room = (aw and 0xFFFF) - ((c.sndNxt - (aw shr 16)) and M)
             if (room >= 1) { val k = minOf(1400, total - sent, room.toInt()); c.data(blk.copyOf(k)); sent += k } else Thread.sleep(1)
         }
         val sendS = (System.nanoTime() - t0) / 1e9
