@@ -196,26 +196,25 @@ step "9. RECORD"
 CHROME_MAIN=com.android.chrome/com.google.android.apps.chrome.Main
 tab(){ adb shell input tap "$1" 1185; }   # the captured shell has three tabs: 130 Home, 360 Shorts, 598 You
 dismiss
-BR=--video-bit-rate
-rm -f "$OUT/demo-raw.mp4" "$OUT/scrcpy.log"
-scrcpy --no-playback --record "$OUT/demo-raw.mp4" --record-format mp4 --max-size 960 --max-fps 30 $BR 6M > "$OUT/scrcpy.log" 2>&1 &
+adb shell rm -f /sdcard/demo.mp4
+adb shell 'screenrecord --time-limit 175 --bit-rate 6000000 /sdcard/demo.mp4' > "$OUT/screenrecord.log" 2>&1 &
 RECPID=$!
-sleep 6
-say "scrcpy: $(head -3 "$OUT/scrcpy.log" | tr '\n' ' ')"
+sleep 5
+say "screenrecord started on $(adb shell wm size | tr -d '\r' | tail -1)"
 say "scene 1: filter OFF, Home, scrolled through"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 4
 tab 130; sleep 7
 shot m-home-off-start
-adb shell input swipe 360 950 360 480 400; sleep 3
-adb shell input swipe 360 950 360 480 400; sleep 3
-adb shell input swipe 360 950 360 480 400; sleep 3
+adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
+adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
+adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
 shot m-home-off-end
 say "scene 2: filter OFF, Shorts A -> B -> C -> D"
 tab 360; sleep 8
 shot m-shorts-off-start
-adb shell input swipe 360 950 360 260 220; sleep 5
-adb shell input swipe 360 950 360 260 220; sleep 5
-adb shell input swipe 360 950 360 260 220; sleep 5
+adb shell input swipe $((SW/2)) $((SH*88/100)) $((SW/2)) $((SH*25/100)) 800; sleep 6
+adb shell input swipe $((SW/2)) $((SH*88/100)) $((SW/2)) $((SH*25/100)) 800; sleep 6
+adb shell input swipe $((SW/2)) $((SH*88/100)) $((SW/2)) $((SH*25/100)) 800; sleep 6
 shot m-shorts-off-end
 say "scene 3: the app, filter off"
 adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 4
@@ -228,8 +227,8 @@ say "scene 5: filter ON, Home"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 3
 tab 130; sleep 9
 shot m-home-on-start
-adb shell input swipe 360 950 360 480 400; sleep 3
-adb shell input swipe 360 950 360 480 400; sleep 3
+adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
+adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
 shot m-home-on-end
 say "scene 6: filter ON, Shorts A -> one swipe -> D"
 tab 360; sleep 9
@@ -257,10 +256,16 @@ adb shell input keyevent 4; sleep 4
 shot m-app-final-end
 sleep 3
 say "stop recording"
-kill -INT $RECPID 2>/dev/null
+adb shell 'pkill -INT screenrecord' >/dev/null 2>&1
 wait $RECPID 2>/dev/null
-sleep 3
-tail -5 "$OUT/scrcpy.log" 2>/dev/null
+for i in $(seq 1 20); do
+  [ -z "$(adb shell pidof screenrecord 2>/dev/null | tr -d '\r')" ] && break
+  sleep 2
+done
+sleep 2
+tail -5 "$OUT/screenrecord.log" 2>/dev/null
+adb shell 'ls -l /sdcard/demo.mp4' 2>&1 | tail -1
+adb pull /sdcard/demo.mp4 "$OUT/demo-raw.mp4" >/dev/null 2>&1
 ls -l "$OUT/demo-raw.mp4" 2>&1 | tail -1
 ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate,nb_frames -show_entries format=duration -of default=nw=1 "$OUT/demo-raw.mp4" 2>&1 | head -6
 
