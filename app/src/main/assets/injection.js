@@ -123,7 +123,7 @@
      and is revealed once the overlay title is known and allowed; 2.5 s safety so a page without a title never stays hidden */
   var preHideT = 0;
   function preHideShorts() {
-    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && CFG.keywords && CFG.keywords.length;
+    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && kws.n > 0;
     if (!on) { root.classList.remove('ytf-shorts-check'); return; }
     if (root.classList.contains('ytf-shorts-check')) return;
     root.classList.add('ytf-shorts-check');
@@ -225,6 +225,8 @@
   }
   var kws = packRules(CFG.keywords, false);
   var hideCh = packRules(CFG.hideChannels, true), showKw = packRules(CFG.showKeywords, false), showCh = packRules(CFG.showChannels, true);
+  /* the raw lines are not read again: only the packed rules are, so the config copy does not stay alive next to them */
+  CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
   var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0;
 
   function kwMatches(kw, hayNorm) {
