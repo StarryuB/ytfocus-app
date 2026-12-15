@@ -7,10 +7,11 @@ const strip=t=>t.split('\n').filter(l=>!/^\s*(\/\/|\/\*|\*)/.test(l)).join('\n')
 const all=files.map(f=>[f,strip(fs.readFileSync(f,'utf8'))]);
 const ui=n=>strip(fs.readFileSync(J+'ui/'+n,'utf8'));
 let fail=0;const ok=(c,m)=>{if(!c){console.log('FAIL '+m);fail++}else console.log('ok '+m)};
-const fields=[['HomeScreen.kt',ui('HomeScreen.kt')],['TopicsUi.kt',ui('TopicsUi.kt')]];
-ok(all.reduce((n,[,t])=>n+(t.match(/BasicTextField\(/g)||[]).length,0)===2,'exactly 2 text boxes in the app: keyword box (Home) and topic Field (Topics)');
-for(const [f,t] of fields){
- const blk=t.slice(t.indexOf('BasicTextField('),t.indexOf('BasicTextField(')+1800);
+const fields=[['HomeScreen.kt (keywords box)',ui('HomeScreen.kt'),0],['TopicsUi.kt (topic Field)',ui('TopicsUi.kt'),0],['HomeScreen.kt (whitelist box)',ui('HomeScreen.kt'),1]];
+ok(all.reduce((n,[,t])=>n+(t.match(/BasicTextField\(/g)||[]).length,0)===3,'exactly 3 text boxes in the app: keyword box (Home), topic Field (Topics) and the channel whitelist box (Home)');
+for(const [f,t,nth] of fields){
+ const at=nth?t.indexOf('BasicTextField(',t.indexOf('BasicTextField(')+1):t.indexOf('BasicTextField(');
+ const blk=t.slice(at,at+1800);
  ok(/autoCorrectEnabled = false/.test(blk)&&/KeyboardCapitalization\.None/.test(blk),f+': auto-correct off, no auto-capitalisation (a keyword is stored as typed)');
  ok(!/keyboardType|KeyboardType\./.test(blk),f+': keyboard type left at text, so Telex composition is untouched (a password type may switch composing off in some keyboards, not measured here)');
  ok(/fieldKeys\(/.test(blk),f+': Tab and Esc handled by fieldKeys');

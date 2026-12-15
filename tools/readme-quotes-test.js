@@ -58,7 +58,10 @@ const total = groups.reduce((a, g) => a + g[1].length, 0);
 for (const [readme, res, marker] of [['docs/GUIDE.md', 'values', '- **Hide page elements**']]) {
   const S = strings('app/src/main/res/' + res + '/strings.xml').by, line = R(readme).split('\n').find(l => l.startsWith(marker));
   ok(!!line, readme + ' has the toggle bullet'); if (!line) continue;
-  ok(line.includes(total + ' toggles'), readme + ' toggle count is ' + total);
+  /* the bullet counts the app's toggles (Config.TOGGLE_FIELDS); the group listing below covers the 29 on Home, the
+     channel whitelist has its own switch on its own page and its own bullet */
+  const cfgN = [...R('app/src/main/java/com/ytfocus/app/inject/FilterConfig.kt').match(/val TOGGLE_FIELDS = listOf\(([\s\S]*?)\n        \)/)[1].matchAll(/"(\w+)"/g)].length;
+  ok(line.includes(cfgN + ' toggles'), readme + ' toggle count is ' + cfgN);
   let rest = line.replace(/\u201c|\u201d/g, '"'), pos = 0;
   for (const [cap, keys] of groups) {
     const c = S[cap], at = rest.indexOf(c + ':', pos);

@@ -26,7 +26,7 @@ for(const dir of dirs)for(const f of fs.readdirSync(dir)){if(!/\.html(\.gz)?$/.t
  const miss=vid.filter(c=>!c.querySelector(TS)).length;nf++;ncards+=cards.length;nads+=ads.length;nvid+=vid.length;if(ads.length)adPages.push(f+':'+ads.length);
  ok(sh===0&&miss===0,f+': shadow markers '+sh+', cards '+cards.length+' ('+ads.length+' ad, '+vid.length+' video), video cards without light-DOM title '+miss)}
 ok(nads===15,'in-feed ad cards across the fixtures: '+nads+' (every one an ad slot, none a video card) ['+adPages.join(', ')+']');
-ok(nvid===1176,'video cards across the fixtures: '+nvid+' ('+nf+' files), every one with a light-DOM title');
+ok(nvid===1215,'video cards across the fixtures: '+nvid+' ('+nf+' files), every one with a light-DOM title');
 const src=fs.readFileSync(process.env.INJ||path.join(root,'app/src/main/assets/injection.js'),'utf8');
 const w8=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const dom=new JSDOM('<!doctype html><body><div id="h"></div><div id="l"><ytm-video-with-context-renderer><h3>skibidi light</h3></ytm-video-with-context-renderer></div></body>',{url:'https://m.youtube.com/',runScripts:'outside-only',pretendToBeVisual:true});

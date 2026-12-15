@@ -55,7 +55,7 @@ ok(hits(/TextUnit\(|\.dp\.value|fontSize\s*=.*\.dp/).length===0,'no text size is
 const lines=hits(/\blines\s*=\s*\d/).map(h=>h.split(':')[0]).sort();
 ok(JSON.stringify(lines)===JSON.stringify(['HexAtoms.kt','HomeScreen.kt']),'finite lines = N only in Entry value (HexAtoms) and the Home "!" mark (HomeScreen): '+JSON.stringify(lines));
 const maxl=hits(/\bmaxLines\s*=/).map(h=>h.split(':')[0]).sort();
-ok(JSON.stringify(maxl)===JSON.stringify(['HexAtoms.kt','HomeScreen.kt','TopicsUi.kt']),'maxLines only in Label (HexAtoms), the Keywords box (HomeScreen), the topic Field (TopicsUi): '+JSON.stringify(maxl));
+ok(JSON.stringify(maxl)===JSON.stringify(['HexAtoms.kt','HomeScreen.kt','HomeScreen.kt','TopicsUi.kt']),'maxLines only in Label (HexAtoms), the Keywords box and the channel whitelist box (HomeScreen), the topic Field (TopicsUi): '+JSON.stringify(maxl));
 const ent=src['HexAtoms.kt'].split('\n').find(l=>/Label\(shown, muted = true, lines = 2/.test(l))||'';
 ok(/clearAndSetSemantics\s*\{[^}]*text\s*=\s*AnnotatedString\(spoken\)/.test(ent),'Entry value (2 lines, ellipsis) speaks the FULL string "spoken", so a cut on screen is not a cut in TalkBack');
 const sp=src['HexAtoms.kt'].match(/val spoken = [^\n]*/)||[''];
@@ -86,7 +86,7 @@ ok(tb.indexOf('RowTitle(title, note)')>0&&tb.indexOf('RowTitle(title, note)')<tb
 ok(/\.clickable\(role = role/.test(eb)&&/semantics\(mergeDescendants = true\)/.test(eb),'Entry: clickable (merges children) for an action, mergeDescendants for a state-only row: one TalkBack stop per row');
 ok(/\.toggleable\(on, enabled = enabled, role = Role\.Switch/.test(tb),'Toggle: toggleable Role.Switch merges title, note and state into one stop');
 ok(/if \(label != null\) contentDescription = label/.test(tb),'Toggle: an explicit label replaces the merged title and note');
-const lb=hits(/\blabel = /);ok(lb.length===2&&/\$title\. \$note/.test(src['HomeScreen.kt'])&&/topic_on_named/.test(src['TopicsUi.kt']),'the 2 label call sites (Home setting rows, named topic switch) keep the title, and the note where there is one: '+JSON.stringify(lb));
+const lb=hits(/\blabel = /);ok(lb.length===3&&/\$title\. \$note/.test(src['HomeScreen.kt'])&&/topic_on_named/.test(src['TopicsUi.kt']),'the 3 label call sites (Home setting rows, the channel whitelist switch, the named topic switch) keep the title, and the note where there is one: '+JSON.stringify(lb));
 ok(!/Modifier\.size\(38\.dp, 23\.dp\)[^\n]*(contentDescription|text\s*=)/.test(tb),'the switch drawing has no text of its own: no duplicate with the state the toggle speaks');
 // 5. fixed dp sizes: none holds text (they are lines, the switch drawing, icons, the 48 dp back target, the step bar)
 const RXF=/\.(size|height|width)\(\s*\d+(\.\d+)?\.dp(\s*,\s*\d+(\.\d+)?\.dp)?\s*\)/g;

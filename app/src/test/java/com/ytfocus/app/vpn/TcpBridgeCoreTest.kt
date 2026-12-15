@@ -308,10 +308,24 @@ class TcpBridgeCoreTest {
         val blk = pattern(1400, 4); var sent = 0; val t0 = System.nanoTime()
         /* half the rule deadline, both scaled by Slow: a window that never reopens fails here with its own message, not as a rule timeout */
         val sendDeadline = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(60_000)
+        var shutSince = 0L
         while (sent < total && System.currentTimeMillis() < sendDeadline) {
             val inflight = (c.sndNxt - rx.lastAck) and M
             val room = rx.lastWin - inflight
-            if (room >= 1) { val k = minOf(1400, total - sent, room.toInt()); c.data(blk.copyOf(k)); sent += k } else Thread.sleep(1)
+            if (room >= 1) { val k = minOf(1400, total - sent, room.toInt()); c.data(blk.copyOf(k)); sent += k; shutSince = 0L }
+            else {
+                /* A real stack does not sit on a shut window with bytes unacknowledged: after its retransmission timeout it
+                   repeats from snd.una (and later probes the window). The bridge may drop a segment that overran the window
+                   it had advertised, and those bytes are never acknowledged, so a client that sends each byte once waits for
+                   ever. The pattern repeats every segment, so repeating blk at snd.una is the same byte stream. */
+                val now = System.currentTimeMillis()
+                if (shutSince == 0L) shutSince = now
+                if (inflight > 0 && now - shutSince >= com.ytfocus.app.Slow.ms(200)) {
+                    c.data(blk.copyOf(minOf(1400L, inflight).toInt()), seq = rx.lastAck, advance = false)
+                    shutSince = now
+                }
+                Thread.sleep(1)
+            }
         }
         val sendS = (System.nanoTime() - t0) / 1e9
         assertTrue("client sent everything before the deadline (window never reopened): sent=$sent of $total", sent >= total)
@@ -366,7 +380,28 @@ class TcpBridgeCoreTest {
         Thread.sleep(com.ytfocus.app.Slow.ms(200)); val th0 = com.ytfocus.app.StableBaseline.threads(); val fd0 = fds()
         for (round in 1..10) {
             val cs = (0 until cap).map { C(30000 + it, srv.port) }
-            cs.forEach { it.syn(); }
+            /* A real stack retransmits a SYN it got no answer to, and the bridge may answer one with a RST while its worker
+               pool is full: 256 idle workers are held for 10 s after a flow ends, so a round that follows a full one can be
+               refused for a while (docs/KNOWN_LIMITS.md, tier 3). The handshake is retried inside the same poll window; the
+               round still has to reach exactly `cap` upstream connections, and nothing is relaxed about the leak. */
+            val open = java.util.Collections.synchronizedSet(HashSet<Int>())
+            val deadline = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(15_000)
+            while (open.size < cap && System.currentTimeMillis() < deadline) {
+                for (i in 0 until cap) if (!open.contains(i)) cs[i].send(cs[i].pkt(0x02, cs[i].isn, 0, mss = 1460))
+                var seen = 0
+                while (seen < cap * 2) {
+                    val p = wire.q.poll() ?: break
+                    seen++
+                    val i = p.dPort - 30000
+                    if (i !in 0 until cap || !p.syn || !p.hasAck || open.contains(i)) continue
+                    val c = cs[i]
+                    c.serverIsn = p.seq; c.rcvNxt = (p.seq + 1) and M; c.sndNxt = (c.isn + 1) and M
+                    c.send(c.pkt(0x10, c.sndNxt, c.rcvNxt))
+                    open.add(i)
+                }
+                if (open.size < cap) Thread.sleep(100)
+            }
+            assertEquals("round $round: all $cap connected upstream (${srv.conns.get()}, handshakes ${open.size})", cap, open.size)
             cs.forEach { it.data("x".toByteArray()) }
             assertTrue("round $round: all $cap connected upstream (${srv.conns.get()})", pollUntil(15_000) { srv.conns.get() >= round * cap })
             cs.forEach { it.send(it.pkt(0x04, it.sndNxt, 0)) }

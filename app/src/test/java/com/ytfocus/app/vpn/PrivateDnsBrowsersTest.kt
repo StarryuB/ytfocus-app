@@ -84,9 +84,11 @@ class PrivateDnsBrowsersTest {
         for (p in l) assertTrue(p, Regex("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+").matches(p))
         assertTrue(l.containsAll(listOf("com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary", "org.cromite.cromite")))
     }
-    /** Decision (3): the filter covers the Chrome family and Cromite only; every other browser connects directly. The README says so (see readmeSaysOnlyChromeAndCromiteAreFiltered). */
-    @Test fun onlyTheChromeFamilyAndCromiteAreFiltered() {
-        assertEquals(setOf("com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary", "org.cromite.cromite"), Browsers.ALLOWED.toSet())
+    /** Superseded by lane/rc-browsers: the catalog now holds every browser the picker can turn on, and which of them the tun
+     *  covers is the user's choice (BrowserSelectionTest). This test keeps the catalog itself from drifting by accident. */
+    @Test fun theCatalogIsTheSupportedSet() {
+        assertEquals(13, Browsers.ALLOWED.size)
+        assertEquals(Browsers.CATALOG.map { it.pkg }, Browsers.ALLOWED)
     }
 
     // ================================================ VpnPlan
@@ -156,7 +158,7 @@ class PrivateDnsBrowsersTest {
     }
     @Test fun theEstablishedSetIsRecordedBeforeTheBrowserCheckAndTheWatchIsRegisteredAfterTheNetworkCallback() {
         val s = svc
-        val rec = s.indexOf("establishedBrowsers=usableBrowsers()"); val may = s.indexOf("StartGate.mayEstablish(")
+        val rec = s.indexOf("establishedBrowsers=covered"); val may = s.indexOf("StartGate.mayEstablish(")
         assertTrue(rec in 0 until may)
         assertTrue(s.indexOf("registerPackageWatch()", s.indexOf("networkcallbackregistrationfailed")) > 0)
     }
@@ -165,11 +167,12 @@ class PrivateDnsBrowsersTest {
         assertTrue(svcBetween("privatefunabortStaleStart()", "/**[stopStartId]").contains("unregisterPackageWatch()"))
     }
 
-    // ================================================ README (decision 3)
-    @Test fun readmeSaysOnlyChromeAndCromiteAreFiltered() {
+    // ================================================ README
+    /** lane/rc-browsers: the guide says the picker decides, and names the browsers it offers. */
+    @Test fun readmeSaysThePickerDecidesWhichBrowsersAreFiltered() {
         val en = readDoc("docs/GUIDE.md")
-        assertTrue(en.contains("Only Chrome and Cromite are filtered"))
-        for (d in listOf(en)) { assertTrue(d.contains("Opera")); assertTrue(d.contains("Vivaldi")) }
+        assertTrue(en.contains("Only the browsers you turn on are filtered"))
+        for (d in listOf(en)) { assertTrue(d.contains("Opera")); assertTrue(d.contains("Vivaldi")); assertTrue(d.contains("Brave")); assertTrue(d.contains("Firefox")) }
     }
 
     private fun readDoc(n: String) = listOf("../$n", n).map { File(it) }.first { it.isFile }.readText()

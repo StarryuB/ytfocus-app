@@ -264,10 +264,10 @@ fun isCaInstalledOrNull(ctx: Context): Boolean? = try {
     val ks = KeyStore.getInstance("AndroidCAStore")
     ks.load(null)
     val scan = CaInstall.scanStore(ours, ks.aliases().toList()) { ks.getCertificate(it)?.encoded }
-    android.util.Log.i("YTF-CA", "isCaInstalled total=${scan.total} user=${scan.userAliases} matched=${scan.matched} errors=${scan.errors}")
+    com.ytfocus.app.Dbg.i("YTF-CA", "isCaInstalled total=${scan.total} user=${scan.userAliases} matched=${scan.matched} errors=${scan.errors}")   /* Dbg: a release build prints nothing (the CA scan used to be the one place that bypassed it) */
     CaInstall.verdict(scan).also { if (it == true) runCatching { com.ytfocus.app.vpn.StopAlert.clearCaReplaced(ctx.applicationContext) } }   /* the "install again" notice is stale once the store has it */
 } catch (e: Exception) {
-    android.util.Log.w("YTF-CA", "isCaInstalled failed: " + e.javaClass.simpleName)
+    com.ytfocus.app.Dbg.w("YTF-CA", "isCaInstalled failed: " + e.javaClass.simpleName)
     null
 }
 

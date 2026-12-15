@@ -1,0 +1,311 @@
+name: Release
+# The release pipeline on GitHub Actions, built on the tools the repo already has:
+# tools/release.sh does the build and the signing, tools/release/gates.sh runs the gates,
+# tools/release/package.py assembles the bundle, tools/release/prepare.py moves the version.
+#
+#   repro    builds the tree twice - the second time from a copy at another path - and fails
+#            unless both signed APKs have the same sha256. tools/release.sh re-signs with
+#            apksigner, which drops the AGP "SDKP" block that changes between builds, so the
+#            artifact depends on the source tree and not on the run (see the header of
+#            tools/release.sh for the measurement behind that).
+#   release  runs every gate against the built APK, packages APK + .sha256 + notes + manifest,
+#            and creates the GitHub release only when asked, then reads the asset back to
+#            compare its sha256.
+#
+# Free-plan: ubuntu-latest only, Gradle and the SDK come from the runner cache, and the
+# two-build proof is one job, so a dry run costs a single run.
+#
+# Dispatch it, or push a branch named lane/release-probe* to run both jobs with nothing
+# published and a throwaway key (workflow_dispatch only exists once this file is on main).
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump when version is empty"
+        type: choice
+        options: [next, major, none]
+        default: none
+      version:
+        description: "Explicit versionName; empty = take it from bump"
+        type: string
+        default: ""
+      scope:
+        description: "repro-only = the two-build proof only; full = every gate, the package, and the release when publish=true"
+        type: choice
+        options: [full, repro-only]
+        default: full
+      signing:
+        description: "ephemeral = throwaway RSA key made in this run; secret = RELEASE_KEYSTORE_B64"
+        type: choice
+        options: [ephemeral, secret]
+        default: ephemeral
+      publish:
+        description: "Create the GitHub release from the built artifacts"
+        type: boolean
+        default: false
+  push:
+    branches: ['lane/release-probe*']
+
+permissions:
+  contents: write
+
+env:
+  # wall-clock bounds in the JVM suite scale with this; a 2-core runner is ~30% slower than the dev box
+  YTF_SLOW_FACTOR: '2'
+  BUILD_TOOLS: '36.0.0'
+
+jobs:
+  repro:
+    name: two builds, one sha256
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      version_code: ${{ steps.plan.outputs.version_code }}
+      sha256: ${{ steps.compare.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK platform 36 and build-tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+          cache-read-only: false
+      - name: Version, changelog and release notes
+        id: plan
+        run: |
+          python3 tools/release/prepare.py --bump "${{ inputs.bump || 'none' }}" --version "${{ inputs.version }}" \
+            --out release-plan.json
+          python3 tools/release/prepare.py --check
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.RELEASE_KS_PASS }}
+        run: |
+          set -eu
+          if [ "${{ inputs.signing || 'ephemeral' }}" = "secret" ]; then
+            if [ -z "${KS_B64:-}" ] || [ -z "${KS_PASS:-}" ]; then
+              echo "::error::signing=secret needs the RELEASE_KEYSTORE_B64 and RELEASE_KS_PASS repo secrets"
+              exit 1
+            fi
+            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            printf 'YTF_KS_PASS=%s\n' "$KS_PASS" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -storetype PKCS12 -alias ytf \
+              -keyalg RSA -keysize 2048 -validity 10000 -storepass throwaway-throwaway \
+              -keypass throwaway-throwaway -dname "CN=YTFocus throwaway, O=pipeline reproducibility test" \
+              > /dev/null 2>&1
+            echo "YTF_KS_PASS=throwaway-throwaway" >> "$GITHUB_ENV"
+          fi
+          echo "YTF_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Build 1
+        run: |
+          set -eu
+          chmod +x tools/release.sh
+          # no pipe: a failure must fail the step, and its last lines must be in the log
+          YTF_ONLINE=1 YTF_OUT="$GITHUB_WORKSPACE/out1" tools/release.sh -j 2 > build1.log 2>&1 || {
+            tail -40 build1.log
+            echo "::group::gradle log"
+            tail -80 "$GITHUB_WORKSPACE/out1/release-build.log" 2>/dev/null || true
+            echo "::endgroup::"
+            exit 1; }
+          tail -20 build1.log
+          test -n "$(ls "$GITHUB_WORKSPACE"/out1/ytfocus-*.apk 2>/dev/null || true)" || {
+            echo "::error::build 1 produced no APK"; ls -R "$GITHUB_WORKSPACE/out1" || true; exit 1; }
+      - name: Build 2, from a copy of the tree at another path
+        run: |
+          set -eu
+          rm -rf "$RUNNER_TEMP/tree2"
+          mkdir -p "$RUNNER_TEMP/tree2"
+          tar -c --exclude=.git --exclude=build --exclude=.gradle --exclude=.kotlin . | tar -x -C "$RUNNER_TEMP/tree2"
+          cd "$RUNNER_TEMP/tree2"
+          chmod +x tools/release.sh
+          YTF_ONLINE=1 YTF_OUT="$GITHUB_WORKSPACE/out2" tools/release.sh -j 2 > build2.log 2>&1 || {
+            tail -40 build2.log
+            echo "::group::gradle log"
+            tail -80 "$GITHUB_WORKSPACE/out2/release-build.log" 2>/dev/null || true
+            echo "::endgroup::"
+            exit 1; }
+          tail -20 build2.log
+          test -n "$(ls "$GITHUB_WORKSPACE"/out2/ytfocus-*.apk 2>/dev/null || true)" || {
+            echo "::error::build 2 produced no APK"; ls -R "$GITHUB_WORKSPACE/out2" || true; exit 1; }
+      - name: Compare the two builds
+        id: compare
+        run: |
+          set -eu
+          A=$(ls "$GITHUB_WORKSPACE"/out1/ytfocus-*.apk | head -1)
+          B=$(ls "$GITHUB_WORKSPACE"/out2/ytfocus-*.apk | head -1)
+          # an empty path would make both hashes empty and read as "equal": never compare nothing
+          [ -s "$A" ] && [ -s "$B" ] || { echo "::error::a build produced no APK to compare"; exit 1; }
+          H1=$(sha256sum "$A" | cut -d' ' -f1)
+          H2=$(sha256sum "$B" | cut -d' ' -f1)
+          {
+            echo "commit $GITHUB_SHA"
+            echo "build_1 $(basename "$A") $H1"
+            echo "build_2 $(basename "$B") $H2"
+            echo "equal $([ "$H1" = "$H2" ] && echo yes || echo no)"
+          } | tee repro.txt
+          {
+            echo "### Two builds, one sha256"
+            echo
+            echo "| build | APK | sha256 |"
+            echo "|---|---|---|"
+            echo "| 1 | $(basename "$A") | \`$H1\` |"
+            echo "| 2, other path | $(basename "$B") | \`$H2\` |"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$H1" != "$H2" ]; then
+            echo "::error::two builds of the same tree produced different APKs: $H1 vs $H2"
+            python3 tools/release/normalize-apk.py --compare "$A" "$B" | tee -a repro.txt
+            exit 1
+          fi
+          echo "sha256=$H1" >> "$GITHUB_OUTPUT"
+          echo "APK-SHA256 $H1" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repro
+          path: |
+            out1/*.apk
+            out1/*.sha256
+            repro.txt
+            release-plan.json
+          retention-days: 14
+
+  release:
+    name: gates, package, publish
+    needs: repro
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scope == 'full')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Android SDK platform 36 and build-tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+          cache-read-only: false
+      - name: jsdom for the node checks
+        run: |
+          mkdir -p "$RUNNER_TEMP/jsd"
+          npm install --prefix "$RUNNER_TEMP/jsd" --no-save --no-audit --no-fund jsdom@31.0.1
+          echo "NODE_PATH=$RUNNER_TEMP/jsd/node_modules" >> "$GITHUB_ENV"
+          echo "JSDOM_PATH=$RUNNER_TEMP/jsd/node_modules/jsdom" >> "$GITHUB_ENV"
+          JSDOM_DIR="$RUNNER_TEMP/jsd" sh -c 'bash tools/setup-node-modules.sh'
+          # tools/entry-value-slack-test.js measures text with Pillow, as ci.yml does
+          python3 -m pip install --user pillow
+      - name: Same version the build used
+        run: |
+          python3 tools/release/prepare.py --bump none --version "${{ needs.repro.outputs.version }}" \
+            --out release-plan.json
+          python3 tools/release/prepare.py --check
+      - uses: actions/download-artifact@v4
+        with:
+          name: repro
+          path: repro
+      - name: Certificate to hold the APK to
+        id: certpin
+        # apk-cert-continuity compares the new APK against tools/release/cert-pin.txt, the fingerprint a
+        # real release signs with. A probe run signs with a throwaway key made in that run, so it has no
+        # continuity to check; the pin is empty and the gate is skipped by name (below), never silently.
+        run: |
+          set -eu
+          if [ "${{ inputs.signing || 'ephemeral' }}" != "secret" ]; then
+            echo "ephemeral key in this run: no certificate pin to hold to"
+            echo "pin=" >> "$GITHUB_OUTPUT"
+          elif [ -f tools/release/cert-pin.txt ]; then
+            echo "pin=tools/release/cert-pin.txt" >> "$GITHUB_OUTPUT"
+          else
+            echo "no tools/release/cert-pin.txt yet: this is the first release from this pipeline"
+            echo "pin=" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Gates
+        env:
+          APK: ${{ github.workspace }}/repro/out1/${{ format('ytfocus-{0}-vc{1}.apk', needs.repro.outputs.version, needs.repro.outputs.version_code) }}
+          APK_SHA256: ${{ needs.repro.outputs.sha256 }}
+          CERT_FP_PIN: ${{ steps.certpin.outputs.pin }}
+        run: |
+          if [ -n "$CERT_FP_PIN" ]; then
+            sh tools/release/gates.sh --out release-gates.json
+          else
+            # only the certificate gate may be missing here; any other gate that does not run still fails
+            sh tools/release/gates.sh --out release-gates.json --allow-skip apk-cert-continuity
+          fi
+      - name: Package
+        id: pack
+        run: |
+          set -eu
+          BT="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          APK="repro/out1/ytfocus-${{ needs.repro.outputs.version }}-vc${{ needs.repro.outputs.version_code }}.apk"
+          FP=$("$BT/apksigner" verify --print-certs "$APK" 2>&1 | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+          # an unread certificate must stop the package step, not be recorded as "not read"
+          [ -n "$FP" ] || { echo "::error::could not read the signer certificate from $APK"; exit 1; }
+          # the line to commit as tools/release/cert-pin.txt, so the next release is held to this key
+          echo "certificate pin for the next release: $FP" >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/release/package.py \
+            --apk "$APK" \
+            --version "${{ needs.repro.outputs.version }}" \
+            --version-code "${{ needs.repro.outputs.version_code }}" \
+            --commit "$GITHUB_SHA" \
+            --cert-fp "$FP" \
+            --gates release-gates.json \
+            --notes "docs/RELEASE_NOTES_${{ needs.repro.outputs.version }}.md" \
+            --out-dir dist \
+            --signing "${{ inputs.signing || 'ephemeral' }}" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          test "$(sha256sum dist/*.apk | cut -d' ' -f1)" = "${{ needs.repro.outputs.sha256 }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ytfocus-release-${{ needs.repro.outputs.version }}
+          path: dist/*
+          retention-days: 30
+      - name: Create the GitHub release
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          V="${{ needs.repro.outputs.version }}"
+          VC="${{ needs.repro.outputs.version_code }}"
+          FLAGS=""
+          if [ "${{ inputs.signing }}" = "ephemeral" ]; then FLAGS="--prerelease"; fi
+          gh release create "v$V" \
+            "dist/ytfocus-$V-vc$VC.apk" \
+            "dist/ytfocus-$V-vc$VC.apk.sha256" \
+            "dist/release-notes-$V.md" \
+            "dist/release-manifest.json" \
+            --target "$GITHUB_SHA" --title "YTFocus $V (versionCode $VC)" \
+            --notes-file "dist/release-notes-$V.md" $FLAGS
+      - name: Read the published asset back and compare its sha256
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          V="${{ needs.repro.outputs.version }}"
+          VC="${{ needs.repro.outputs.version_code }}"
+          rm -rf "$RUNNER_TEMP/published" && mkdir -p "$RUNNER_TEMP/published"
+          gh release download "v$V" --pattern "*.apk" --dir "$RUNNER_TEMP/published"
+          GOT=$(sha256sum "$RUNNER_TEMP/published/ytfocus-$V-vc$VC.apk" | cut -d' ' -f1)
+          echo "published sha256 $GOT" >> "$GITHUB_STEP_SUMMARY"
+          test "$GOT" = "${{ needs.repro.outputs.sha256 }}"

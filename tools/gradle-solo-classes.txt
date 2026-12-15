@@ -1,0 +1,11 @@
+# JVM test classes that run alone, in their own CI job, instead of in one of the four shards.
+#
+# A class belongs here when it measures time or throughput against the machine it runs on, so a
+# neighbour class running in the same JVM (or a faster runner) can turn it red with no code change.
+# TcpBridgeCoreTest is the case that proved it: it failed three sharded CI runs in two different
+# shards (maxFlows...: "round 3: all 256 connected upstream (513)", then fastClientAgainstSlowOrigin
+# "sent=4469215 of 8388608"), and passes alone. See docs/CI.md.
+#
+# One fully qualified class name per line; anything after # is a comment. Every name here must be a
+# class in app/src/test/java, and tools/gradle-shard-classes.py --verify fails if it is not.
+com.ytfocus.app.vpn.TcpBridgeCoreTest

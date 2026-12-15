@@ -112,7 +112,8 @@ internal fun privateDnsNote(mode: PrivateDnsMode): Int? =
     if (mode == PrivateDnsMode.STRICT) R.string.home_private_dns_strict else null
 
 @Composable
-fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () -> Unit, openCert: () -> Unit, openSettings: () -> Unit, openStatus: () -> Unit = {},
+fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () -> Unit, openBrowsers: () -> Unit = {}, openCert: () -> Unit, openSettings: () -> Unit, openStatus: () -> Unit = {},
+               openWhitelist: () -> Unit = {},
                /* tests only: fixed values replace the real certificate-store and Private DNS reads; null = read them as always */
                caInstalledOverride: Boolean? = null, caDaysOverride: Int? = null, privateDnsOverride: PrivateDnsMode? = null) {
     val ctx = LocalContext.current
@@ -128,6 +129,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
     val vpnError by YtVpnService.lastError.collectAsState()
     val config by remember(ctx) { Settings.configFlow(ctx) }.collectAsState(initial = Config())
     val rawKw by remember(ctx) { Settings.rawKeywordsFlow(ctx) }.collectAsState(initial = emptyList())
+    val rawWhite by remember(ctx) { Settings.rawWhitelistFlow(ctx) }.collectAsState(initial = emptyList())
     val topics by remember(ctx) { Settings.topicsFlow(ctx) }.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var denied by rememberSaveable { mutableStateOf(false) }
@@ -136,6 +138,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
     var certInstalled by rememberSaveable { mutableStateOf<Boolean?>(caInstalledOverride) }
     var caDays by rememberSaveable { mutableStateOf(caDaysOverride ?: Int.MAX_VALUE) }
     var notifOn by remember { mutableStateOf(HomeReads.last.notifOn) }
+    var browserCount by remember { mutableStateOf(HomeReads.last.browsers) }
     /* CaTrustState.paused reads the clock: keep a Compose state copy, refreshed on resume and every 5 s, or the PAUSED note would not appear/disappear */
     var pausedNow by remember { mutableStateOf(CaTrustState.paused) }
     var alwaysOn by remember { mutableStateOf(HomeReads.last.alwaysOn) }
@@ -152,7 +155,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
         val obs = LifecycleEventObserver { _, ev ->
             if (ev == Lifecycle.Event.ON_RESUME) {
                 val g = HomeReads.begin()
-                scope.launch(Dispatchers.IO) { val r = HomeReads.read(ctx, YtVpnService.isRunning.value, g) ?: return@launch; alwaysOn = r.alwaysOn; if (privateDnsOverride == null) privateDns = r.dns; armed = r.armed; down = r.down; bgRestricted = r.bgRestricted; restrictBackgroundStatus = r.restrictBg; notifOn = r.notifOn; filtersBad = r.filtersBad }
+                scope.launch(Dispatchers.IO) { val r = HomeReads.read(ctx, YtVpnService.isRunning.value, g) ?: return@launch; alwaysOn = r.alwaysOn; if (privateDnsOverride == null) privateDns = r.dns; armed = r.armed; down = r.down; bgRestricted = r.bgRestricted; restrictBackgroundStatus = r.restrictBg; notifOn = r.notifOn; filtersBad = r.filtersBad; browserCount = r.browsers }
                 proxyHits = com.ytfocus.app.vpn.ProxyWatch.count
                 echHits = com.ytfocus.app.vpn.EchWatch.count
                 /* the error line says "install Chrome": once it is installed the line must go (the service only clears it on a new start) */
@@ -192,7 +195,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 val l = kotlinx.coroutines.withContext(Dispatchers.IO) { HomeReads.light(ctx, isRunning) }
-                alwaysOn = l.alwaysOn; armed = l.armed; down = l.down; notifOn = l.notifOn
+                alwaysOn = l.alwaysOn; armed = l.armed; down = l.down; notifOn = l.notifOn; browserCount = l.browsers
                 delay(HomeReads.LIGHT_POLL_MS)
             }
         }
@@ -302,8 +305,14 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             RuleLine()
             Entry(stringResource(R.string.keywords_title), value = "${rawKw.size}  ›", action = { LastOpened.key = "keywords"; openKeywords() }, mod = rowFocus("keywords"))
             RuleLine()
+            Entry(stringResource(R.string.whitelist_title), value = "${rawWhite.size}  ›", action = { LastOpened.key = "whitelist"; openWhitelist() }, mod = rowFocus("whitelist"))
+            RuleLine()
             val onlyTopics = topics.count { it.enabled && it.show }
             Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) + "  ›" else "${topics.count { it.enabled }}  ›", action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
+            RuleLine()
+            /* how many installed browsers the filter covers: the picker's own count, so a row that says "2" opens a page with 2 switches on */
+            /* the count comes from HomeReads: a PackageManager read never runs on Main (HomeColdStartTest) */
+            Entry(stringResource(R.string.browsers_title), value = "$browserCount  ›", action = { LastOpened.key = "browsers"; openBrowsers() }, mod = rowFocus("browsers"))
         }
         Card {
             /* the value is words, not a glyph: a "…" told the user nothing about whether the certificate is installed,
@@ -628,4 +637,52 @@ private fun AttentionLive(quiet: Boolean = false, content: @Composable () -> Uni
 internal object LastOpened {
     var key: String? = null
     fun take(): String? { val k = key; key = null; return k }
+}
+
+/** Channel whitelist: only videos from the channels named here stay. Runs beside the hide rules, never instead of them;
+    a card whose channel cannot be read is left alone (better a leak than hiding a channel the user wanted). */
+@Composable
+fun WhitelistPage(back: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val config by remember(ctx) { Settings.configFlow(ctx) }.collectAsState(initial = com.ytfocus.app.inject.Config())
+    val raw by remember(ctx) { Settings.rawWhitelistFlow(ctx) }.collectAsState(initial = null as List<String>?)
+    var text by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
+    var committed by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
+    /* a keystroke is not a DataStore write */
+    LaunchedEffect(committed) { val t = committed ?: return@LaunchedEffect; delay(300); Settings.setWhitelist(ctx, t) }
+    val leave: () -> Unit = { scope.launch { text?.let { Settings.setWhitelist(ctx, it) }; back() } }
+    if (raw == null) { PageScaffold(stringResource(R.string.whitelist_title), leave) {}; return }
+    var tfv by rememberSaveable(stateSaver = BoundedTextFieldValueSaver) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(raw!!.joinToString("\n"))) }
+    PageScaffold(stringResource(R.string.whitelist_title), leave) {
+        Card {
+            val on = stringResource(R.string.t_whitelistOn)
+            Toggle(on, stringResource(R.string.whitelist_on_note), config.whitelistOn, label = on + ". " + stringResource(R.string.whitelist_on_note)) { v ->
+                scope.launch { Settings.setToggle(ctx, "whitelistOn", v) }
+            }
+        }
+        Card {
+            val ink = colorResource(R.color.ink)
+            BasicTextField(
+                value = tfv,
+                onValueChange = { tfv = it; val (t, c) = ImeCommit.onValue(it); text = t; if (c) committed = t },
+                minLines = 4,
+                maxLines = 12,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).fieldKeys(androidx.compose.ui.platform.LocalFocusManager.current),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None, autoCorrectEnabled = false),
+                textStyle = TextStyle(color = ink, fontFamily = inter, fontSize = HexTokens.InputSp.sp, lineHeight = (HexTokens.InputSp + HexTokens.LineExtraSp).sp),
+                cursorBrush = SolidColor(ink),
+                decorationBox = { field ->
+                    Box(Modifier.fillMaxWidth().padding(vertical = HexTokens.FieldPadDp.dp)) {
+                        if (tfv.text.isEmpty()) Label(stringResource(R.string.whitelist_hint), muted = true, lines = Int.MAX_VALUE)
+                        field()
+                    }
+                }
+            )
+        }
+        val shown = text ?: raw!!.joinToString("\n")
+        val count = com.ytfocus.app.inject.KeywordText.lines(shown).count { it.isNotBlank() }
+        Label(stringResource(R.string.whitelist_count, count), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        Label(stringResource(R.string.whitelist_note), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp))
+    }
 }

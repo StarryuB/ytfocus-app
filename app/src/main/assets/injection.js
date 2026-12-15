@@ -99,7 +99,9 @@
      same as the JSON side; Hide keywords and Hide channels still block it. The context sticks across watch -> watch (autoplay, next in playlist)
      and ends at the first page that is neither a watch page nor Library. */
   var LIB_RE = /^\/(feed\/(library|history|playlists|you)|playlist)(?:[\/?#]|$)/;
-  var WATCH_RE = /^\/(watch|live\/[\w-]+|v\/[\w-]+)\/?$/;
+  /* /embed/ID is the player alone: an embedded player on another site is still a youtube.com document, so it gets this script too and a
+     blocked video must not play there either */
+  var WATCH_RE = /^\/(watch|embed\/[\w-]+|live\/[\w-]+|v\/[\w-]+)\/?$/;
   var ownCtx = false;
   try { if (document.referrer) ownCtx = LIB_RE.test(new URL(document.referrer).pathname) && WATCH_RE.test(location.pathname); } catch (e) { /* no referrer */ }
   function noteNav() {
@@ -123,7 +125,8 @@
      and is revealed once the overlay title is known and allowed; 2.5 s safety so a page without a title never stays hidden */
   var preHideT = 0;
   function preHideShorts() {
-    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && CFG.keywords && CFG.keywords.length;
+    /* runs before the rules are packed (line ~226), so it reads the raw list on that first call and the count after */
+    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (kws ? kws.n : (CFG.keywords ? CFG.keywords.length : 0)) > 0;
     if (!on) { root.classList.remove('ytf-shorts-check'); return; }
     if (root.classList.contains('ytf-shorts-check')) return;
     root.classList.add('ytf-shorts-check');
@@ -196,10 +199,77 @@
     if (!text) return null;
     return { mode: mode, text: text, excl: excl };
   }
-  var kws = arr(CFG.keywords).map(parseKw).filter(Boolean);
-  function chanKw(l) { return arr(l).map(function (x) { return parseKw('=' + jtrim(String(x)).replace(/^[=^]+/, '')); }).filter(Boolean); }
-  var hideCh = chanKw(CFG.hideChannels), showKw = arr(CFG.showKeywords).map(parseKw).filter(Boolean), showCh = chanKw(CFG.showChannels);
-  var topicActive = kws.length > 0 || hideCh.length > 0 || showKw.length > 0 || showCh.length > 0;
+  function chanLine(x) { return '=' + jtrim(String(x)).replace(/^[=^]+/, ''); }
+  function chanKw(l) { return arr(l).map(function (x) { return parseKw(chanLine(x)); }).filter(Boolean); }
+  /* The list the page matches with is packed instead of one object per line: a box can hold 2000 lines and the objects
+     cost about 2 KB each (docs/KEYWORD-MEMORY.md). Only the phrases stay strings; the mode and the exclusions go into
+     typed arrays. anyOf still takes a plain array of parseKw results, which the vectors and the fuzzers build. */
+  /* A list from the app is {p:1, l:[...]}: one canonical line per rule, already normalised, so the page only splits it.
+     A list from a hand-built config, a fixture or a vector is an array of raw lines and goes through parseKw. */
+  function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord) {
+    var s = String(line), seg = s.split(' !'), head = seg[0], m = 0, j, e, w;
+    if (head.charAt(0) === '=') { m = 1; head = head.slice(1); }
+    else if (head.charAt(0) === '^') { m = 2; head = head.slice(1); }
+    if (!head) return;
+    mode.push(m); txt.push(head);
+    exStart.push(exTxt.length); exCnt.push(seg.length - 1);
+    for (j = 1; j < seg.length; j++) { e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1); if (!e) continue; exTxt.push(e); exWord.push(w ? 1 : 0); }
+  }
+  function packRules(lines, chan, packed) {
+    if (packed) {
+      var pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
+      for (var q = 0; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw);
+      return { n: pt.length, txt: pt, mode: Uint8Array.from(pm), exTxt: pe, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw) };
+    }
+    var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
+    for (i = 0; i < a.length; i++) {
+      if (Array.isArray(a[i])) {
+        /* already parsed by the app: [mode, phrase, excl text, excl word flag, ...] */
+        var pp = a[i], ph = String(pp[1] || '');
+        if (!ph) continue;
+        mode.push(pp[0] | 0); txt.push(ph);
+        exStart.push(exTxt.length); exCnt.push((pp.length - 2) >> 1);
+        for (j = 0; j < (pp.length - 2) >> 1; j++) { exTxt.push(String(pp[2 + j * 2] || '')); exWord.push(pp[3 + j * 2] ? 1 : 0); }
+        continue;
+      }
+      k = parseKw(chan ? chanLine(a[i]) : a[i]);
+      if (!k) continue;
+      mode.push(k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0);
+      txt.push(k.text);
+      exStart.push(exTxt.length);
+      exCnt.push(k.excl.length);
+      for (j = 0; j < k.excl.length; j++) { x = k.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); }
+    }
+    return { n: txt.length, txt: txt, mode: Uint8Array.from(mode), exTxt: exTxt, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord) };
+  }
+  function rsN(l) { return l.txt ? l.n : l.length; }
+  function rsText(l, i) { return l.txt ? l.txt[i] : l[i].text; }
+  function rsMode(l, i) { if (l.txt) return l.mode[i]; var m = l[i].mode; return m === 'word' ? 1 : m === 'starts' ? 2 : 0; }
+  function rsExcl(l, i, hay) {
+    if (!l.txt) return exclOk(l[i], hay);
+    var n = l.exCnt[i], s = l.exStart[i], j, t;
+    for (j = 0; j < n; j++) { t = l.exTxt[s + j]; if (l.exWord[s + j] ? wordHit(t, hay) : hay.indexOf(t) !== -1) return false; }
+    return true;
+  }
+  /* The app already normalised these lines (JsonFilter.packForPage), so the page takes the parsed form when the config
+     carries it and only parses the raw lines when it does not (hand-built configs, the fixtures, the vectors). */
+  /* A list arrives parsed from the app ([mode, phrase, excl text, excl word flag, ...] per rule) and as raw lines from a
+     hand-built config, a fixture or a vector; packRules handles both. */
+  var kws = packRules(CFG.keywords, false, CFG.kwp === 1);
+  var hideCh = packRules(CFG.hideChannels, true, CFG.kwp === 1), showKw = packRules(CFG.showKeywords, false, CFG.kwp === 1), showCh = packRules(CFG.showChannels, true, CFG.kwp === 1);
+  /* the raw lines are not read again: only the packed rules are, so the config copy does not stay alive next to them */
+  CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
+  /* Channel whitelist: one normalisation rule for both sides (NFKC, case, runs of spaces, the " - Topic" and "VEVO"
+     suffixes), applied to the names the box holds and to a card's own channel. Empty list = no effect. */
+  var WHITE_SUFFIX = /(?:\s*[-\u2013\u2014]\s*topic|\s*vevo)$/;
+  function whiteName(raw) { return norm(String(raw || '')).replace(WHITE_SUFFIX, '').trim(); }
+  var whiteList = arr(CFG.whitelist).map(whiteName).filter(Boolean);
+  var whiteOn = !!CFG.whitelistOn && whiteList.length > 0;
+  var whiteSet = null;
+  function onWhite(ch) { if (!whiteSet) { whiteSet = {}; for (var i = 0; i < whiteList.length; i++) whiteSet[whiteList[i]] = 1; } return whiteSet[ch] === 1; }
+  /* why the last cardBlocked said yes: the DOM marker keeps a whitelist hide apart from a keyword hide */
+  var blockReason = '';
+  var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0 || whiteOn;
 
   function kwMatches(kw, hayNorm) {
     if (!kwBase(kw, hayNorm)) return false;
@@ -259,59 +329,64 @@
     if (end < hay.length && LN_RE.test(String.fromCodePoint(hay.codePointAt(end)))) return false;
     return true;
   }
+  /* Index for a text scan: the phrases sorted by their first two code units, so one binary search per text position
+     gives the handful of phrases that can start there. A trie cost one node object per character of every phrase
+     (3.3 MB at 2000 keywords, docs/KEYWORD-MEMORY.md); this costs 8 bytes per phrase and no per-character node.
+     One-character phrases (rare) are kept aside and tried directly. Decisions are still memoised by text. */
   function buildIdx(list) {
-    var next = new Map(), out = [[]], from = [], chs = [], to = [], n = 1, i, j;
-    for (i = 0; i < list.length; i++) {
-      var t = list[i].text, node = 0;
-      for (j = 0; j < t.length; j++) {
-        var key = node * 65536 + t.charCodeAt(j), nx = next.get(key);
-        if (nx === undefined) { nx = n++; next.set(key, nx); from.push(node); chs.push(t.charCodeAt(j)); to.push(nx); out.push([]); }
-        node = nx;
-      }
-      out[node].push(i);
+    var n = rsN(list), i, t, key = new Uint32Array(n), tmp = [], single = [];
+    for (i = 0; i < n; i++) {
+      t = rsText(list, i);
+      if (!t) continue;
+      if (t.length < 2) { single.push(i); continue; }
+      key[i] = ((t.charCodeAt(0) << 16) | t.charCodeAt(1)) >>> 0;
+      tmp.push(i);
     }
-    var children = new Array(n), fail = new Int32Array(n), dict = new Int32Array(n).fill(-1);
-    for (i = 0; i < from.length; i++) (children[from[i]] || (children[from[i]] = [])).push(i);
-    var q = [], qi = 0, e;
-    (children[0] || []).forEach(function (x) { q.push(to[x]); });
-    while (qi < q.length) {
-      var u = q[qi++], ce = children[u] || [];
-      for (e = 0; e < ce.length; e++) {
-        var v = to[ce[e]], c = chs[ce[e]], f = fail[u];
-        while (f !== 0 && !next.has(f * 65536 + c)) f = fail[f];
-        var g = next.get(f * 65536 + c); g = g === undefined ? 0 : g;
-        fail[v] = g === v ? 0 : g;
-        q.push(v);
-      }
-      var fu = fail[u]; dict[u] = out[fu].length ? fu : dict[fu];
-    }
-    return { n: list.length, next: next, out: out, fail: fail, dict: dict, memo: new Map() };
+    tmp.sort(function (a, b) {
+      if (key[a] !== key[b]) return key[a] < key[b] ? -1 : 1;
+      var x = rsText(list, a), y = rsText(list, b);
+      return x < y ? -1 : x > y ? 1 : a - b;
+    });
+    var m = tmp.length, ord = new Int32Array(m), skeys = new Uint32Array(m);
+    for (i = 0; i < m; i++) { ord[i] = tmp[i]; skeys[i] = key[tmp[i]]; }
+    return { n: n, keys: skeys, ord: ord, single: Int32Array.from(single), memo: new Map() };
   }
   function anyOf(list, hayNorm) {
-    if (!hayNorm || !list.length) return false;
+    if (!hayNorm || !rsN(list)) return false;
     var ix = list._ytfIx;
-    if (!ix || ix.n !== list.length) { ix = buildIdx(list); list._ytfIx = ix; }
+    if (!ix || ix.n !== rsN(list)) { ix = buildIdx(list); list._ytfIx = ix; }
     var hit = ix.memo.get(hayNorm);
     if (hit !== undefined) return hit;
-    var res = false, node = 0, i, k, ks, x, kw, st, exMemo = null;
+    var res = false, i, k, p, ph, kwMode, st, exMemo = null, ok, lo, hi, mid, want, c;
+    var keys = ix.keys, ord = ix.ord, nk = keys.length, single = ix.single, ns = single.length;
     scan: for (i = 0; i < hayNorm.length; i++) {
-      var c = hayNorm.charCodeAt(i);
-      while (node !== 0 && !ix.next.has(node * 65536 + c)) node = ix.fail[node];
-      var nx = ix.next.get(node * 65536 + c); node = nx === undefined ? 0 : nx;
-      x = ix.out[node].length ? node : ix.dict[node];
-      while (x > 0) {
-        ks = ix.out[x];
-        for (k = 0; k < ks.length; k++) {
-          kw = list[ks[k]]; st = i + 1 - kw.text.length;
-          if (kw.mode === 'starts' && st !== 0) continue;
-          if (kw.mode === 'word' && !isWordAt(hayNorm, st, i + 1)) continue;
-          ytfStats.verif++;
-          /* the exclusions depend on the text only, not on where the hit is: one scan per keyword per text (a keyword hit at every position of a long text rescanned it each time) */
-          var ok = exMemo === null ? undefined : exMemo.get(ks[k]);
-          if (ok === undefined) { ok = exclOk(kw, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(ks[k], ok); }
-          if (ok) { res = true; break scan; }
-        }
-        x = ix.dict[x];
+      c = hayNorm.charCodeAt(i);
+      for (k = 0; k < ns; k++) {
+        p = single[k]; ph = rsText(list, p);
+        if (ph !== hayNorm.charAt(i)) continue;
+        kwMode = rsMode(list, p);
+        if (kwMode === 2 && i !== 0) continue;
+        if (kwMode === 1 && !isWordAt(hayNorm, i, i + 1)) continue;
+        ytfStats.verif++;
+        ok = exMemo === null ? undefined : exMemo.get(p);
+        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok) { res = true; break scan; }
+      }
+      if (i + 1 >= hayNorm.length) continue;
+      want = ((c << 16) | hayNorm.charCodeAt(i + 1)) >>> 0;   /* unsigned: a code unit above 0x7FFF makes <<16 negative */
+      lo = 0; hi = nk;
+      while (lo < hi) { mid = (lo + hi) >> 1; if (keys[mid] < want) lo = mid + 1; else hi = mid; }
+      for (k = lo; k < nk && keys[k] === want; k++) {
+        p = ord[k]; ph = rsText(list, p);
+        if (!hayNorm.startsWith(ph, i)) continue;
+        kwMode = rsMode(list, p); st = i;
+        if (kwMode === 2 && st !== 0) continue;
+        if (kwMode === 1 && !isWordAt(hayNorm, st, i + ph.length)) continue;
+        ytfStats.verif++;
+        /* the exclusions depend on the text only, not on where the hit is: one scan per keyword per text */
+        ok = exMemo === null ? undefined : exMemo.get(p);
+        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok) { res = true; break scan; }
       }
     }
     /* the memo keeps its key strings alive: bound the total characters, not only the entries (4096 x a long text was GBs). A long text is rarely asked twice and costs one linear scan, so it is not kept */
@@ -326,12 +401,16 @@
   function onLibraryPage() { return LIB_RE.test(location.pathname); }
   /* feed card: hide keywords/channels, then Show-only topics (mirror of JsonFilter.Blocker) */
   function cardBlocked(title, channel, noShow) {
+    blockReason = '';
     if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
-    if ((showKw.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
+    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) { blockReason = 'kw'; return true; }
+    if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
+      blockReason = 'kw';
       return true;
     }
+    /* the whitelist never guesses: a card whose channel cannot be named stays */
+    if (whiteOn && channel) { var wn = whiteName(channel); if (wn && !onWhite(wn)) { blockReason = 'whitelist'; return true; } }
     return false;
   }
   function anyKw(hayNorm) {
@@ -358,6 +437,23 @@
      .ytLockupMetadataViewModelMetadata (the list's channel selectors only name the older wiz__metadata / byline classes). Not in filters.json (signed). */
   var EXTRA_CHANNEL = ['.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child .ytContentMetadataViewModelMetadataText'];
   if (SEL && typeof SEL === 'object') { if (!Array.isArray(SEL.channel)) SEL.channel = []; for (var xh = 0; xh < EXTRA_CHANNEL.length; xh++) if (SEL.channel.indexOf(EXTRA_CHANNEL[xh]) < 0) SEL.channel.push(EXTRA_CHANNEL[xh]); }
+  /* ---------- YouTube Music (music.youtube.com) ----------
+     music.youtube.com is a MITM target like every *.youtube.com host, so this script runs there, but its DOM is its own: Polymer
+     ytmusic-* renderers, no h3 titles, no ytm-* containers. Selectors from a real capture of music.youtube.com (2026-12-15, headless
+     Chrome 159, signed out, fresh profile): search results 31 ytmusic-responsive-list-item-renderer, home 20 of them plus 10
+     ytmusic-two-row-item-renderer (carousel cards), a playlist page 100. Title: yt-formatted-string.title (.title-column for list items).
+     Artist: the first yt-formatted-string of .secondary-flex-columns ("Artist • Album • 2023") or .subtitle on a card. */
+  var IS_MUSIC = /(^|\.)music\.youtube\.com$/.test(location.hostname || '');
+  var MUSIC_CONT = ['ytmusic-responsive-list-item-renderer', 'ytmusic-two-row-item-renderer', 'ytmusic-player-queue-item'];
+  var MUSIC_TITLE = ['yt-formatted-string.title', '.title-column yt-formatted-string'];
+  var MUSIC_CHANNEL = ['yt-formatted-string.subtitle', '.secondary-flex-columns .flex-column yt-formatted-string'];
+  if (IS_MUSIC && SEL && typeof SEL === 'object') {
+    for (var mc = 0; mc < MUSIC_CONT.length; mc++) if (CONTAINERS.indexOf(MUSIC_CONT[mc]) < 0) CONTAINERS = CONTAINERS.concat([MUSIC_CONT[mc]]);
+    if (!Array.isArray(SEL.title)) SEL.title = [];
+    if (!Array.isArray(SEL.channel)) SEL.channel = [];
+    for (var mt = 0; mt < MUSIC_TITLE.length; mt++) if (SEL.title.indexOf(MUSIC_TITLE[mt]) < 0) SEL.title.push(MUSIC_TITLE[mt]);
+    for (var mch = 0; mch < MUSIC_CHANNEL.length; mch++) if (SEL.channel.indexOf(MUSIC_CHANNEL[mch]) < 0) SEL.channel.push(MUSIC_CHANNEL[mch]);
+  }
   var TITLE_SEL = selJoin('title');
   var CHANNEL_SEL = selJoin('channel');
 
@@ -517,10 +613,62 @@
   }
   var CHAN_CARD_TAGS = ['YTM-COMPACT-CHANNEL-RENDERER', 'YTD-CHANNEL-RENDERER', 'YTD-GRID-CHANNEL-RENDERER'];   /* tags already named in the codebase: real m-search compact-channel; ytd pair mirrors the JsonFilter channelRenderer/gridChannelRenderer branches */
     var swEp = 1;   /* bumped on navigation / page-type change / mutation overflow: every sweep mark from an older epoch is void */
+  /* One container query per pass, shared by every reader of it (the card scan, the canary, the fill spacer): each of them used to walk
+     the whole tree with the same container selector. The cache is dropped by the next mutation (domGen) and by every pass (passCards = null). */
+  var domGen = 0, passCards = null, passCardsGen = -1, lastSweepGen = -1, lastSweepUrl = '', overflowPending = false;
+  function cardsNow() {
+    if (passCards && passCardsGen === domGen) return passCards;
+    try { return CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return []; }
+  }
+  /* our own furniture: an id we created (ytf-*), or a node we marked. A mutation batch made only of these does not change the page. */
+  function ownNode(n) {
+    if (!n || n.nodeType !== 1 || !n.getAttribute) return false;
+    if ((n.id || '').indexOf('ytf-') === 0) return true;
+    return n.getAttribute('data-ytf-kw') === '1' || n.getAttribute('data-ytf-auto') === '1' || n.getAttribute('data-ytf-cell') === '1' || n.getAttribute('data-ytf-sec') === '1' || n.getAttribute('data-ytf-secs') === '1';
+  }
   function voidMarks(t) {   /* a mutation inside a card voids the mark of it and of every wrapper container above it, before anything is queued */
     if (t && t.nodeType === 3) t = t.parentElement;
     if (!t || !t.closest || !CONT_ALL) return;
     for (var a = t.closest(CONT_ALL); a; a = a.parentElement ? a.parentElement.closest(CONT_ALL) : null) a._ytfEp = 0;
+  }
+  /* ---------- a card's grid cell (nested containers) ----------
+     Real capture (m.youtube.com/results?search_query=shorts, 2026-12-15): every Shorts lockup sits in a plain grid cell
+     <div class="ytGridShelfViewModelGridShelfItem"> inside <grid-shelf-view-model>. Hiding the lockup alone left the empty cell behind:
+     a blank box in the grid. A cell is ours to hide while every card in it is hidden, and to give back as soon as one is visible again
+     (YouTube recycles the card, so the cell can come back with it). Only cells of a grid/shelf are touched, never a wrapper that is itself
+     a container (ytm-rich-item-renderer and friends are judged by scanCard, not here). */
+  var CELL_RE = /GridShelfItem/;
+  /* only the Shorts shelf: a carousel cell emptied by a keyword must keep its own elements (the endscreen/endcard control on the Music
+     captures went red when this also applied to ytmusic-carousel-shelf-renderer) */
+  var CELL_PARENTS = ['grid-shelf-view-model'];
+  function cellOf(el) {
+    var p = el.parentElement;
+    if (!p || !p.tagName) return null;
+    var cls = p.getAttribute('class') || '';
+    /* a grid cell wraps ONE item (real captures: 16/16 and 8/8 cells have exactly one element child). A div carrying the cell class with
+       more than one child is a wrapper or a recycled cell holding a list: hiding it would take unrelated cards with it, and the emptiness
+       walk inside it would read every card it holds. */
+    if (cls && CELL_RE.test(cls) && p.children.length === 1) return p;
+    return null;
+  }
+  /* the container selector, restricted to cards that are still visible: querySelector stops at the first one instead of materializing
+     every card of the cell (a recycled or cloned cell can hold a whole list, and the walk ran once per judged card). */
+  var CELL_VIS = null;
+  function cellHasVisibleCard(cell, except) {
+    if (CELL_VIS === null) {
+      try { CELL_VIS = CONTAINERS.map(function (s) { return s + ':not(.ytf-keyword-hidden)'; }).join(','); }
+      catch (e) { CELL_VIS = ''; }
+    }
+    if (!CELL_VIS) return true;
+    try { var v = cell.querySelector(CELL_VIS); return !!v && v !== except; } catch (e) { return true; }
+  }
+  function syncCell(el) {
+    var cell = cellOf(el);
+    if (!cell) return;
+    var mine = cell.getAttribute('data-ytf-cell') === '1';
+    var vis = el.classList.contains('ytf-keyword-hidden') ? cellHasVisibleCard(cell, el) : true;
+    if (vis) { if (mine) { cell.classList.remove('ytf-keyword-hidden'); cell.removeAttribute('data-ytf-cell'); } return; }
+    if (!mine) { cell.classList.add('ytf-keyword-hidden'); cell.setAttribute('data-ytf-cell', '1'); }
   }
   /* every judgement stamps the card with the current epoch; voidMarks (observer) clears the stamp on any mutation inside it, so a stamp that is still current means: judged, untouched since */
   function scanCard(el) { scanCard0(el); el._ytfEp = el.getAttribute('data-ytf-nochan') === '1' ? 0 : swEp; }
@@ -537,7 +685,7 @@
     try { if (EMPTIABLE && c.classList && c.classList.contains('ytf-keyword-hidden')) { var sec = c.closest(EMPTIABLE); if (sec) queueEmptied(sec); } } catch (e) {}
   }
   function scanCard0(el) {
-    var kwHid = el.getAttribute('data-ytf-kw') === '1';
+    var kwHid = el.getAttribute('data-ytf-kw') === '1' || el.getAttribute('data-ytf-kw') === 'whitelist';
     /* hidden by something else (shorts, mixes, search notice): leave it. Hidden by a keyword: re-judge, YT recycles cards. */
     var autoHid = el.getAttribute('data-ytf-auto') === '1';
     if (el.classList.contains('ytf-keyword-hidden') && !kwHid && !autoHid) return;
@@ -547,12 +695,12 @@
       /* a card that only CONTAINS a /shorts/ link (a multi-item watch card) stays: hide when the card is a Shorts tag or its first
          video link, in document order, is the Shorts one (the main item) */
       var sl = SHORTS_TAGS.indexOf(el.tagName) !== -1 ? el : firstItemIsShort(el);
-      if (sl) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; return; }
+      if (sl) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     /* hidePlaylist: playlist cards in a feed, as the JSON layer removes compactPlaylistRenderer. Library (own playlists) and a watch opened from it stay, same exemption. */
     if (CFG.hidePlaylist || CFG.hideMixes) {
       var lk = listKind(el) || firstItemKind(el) || (isListLockup(el) ? 'playlist' : '');
-      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; return; }
+      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
     var title = textOf(el, TITLE_SEL, true);
@@ -570,8 +718,11 @@
     /* a channel card's name is its title: the JSON layer judges it with blocks(name, name), so hideChannels and
        Show-only channels judge the name too (real m-search ytm-compact-channel-renderer; JsonFilter compactChannelRenderer branch) */
     if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) channel = title;
-    if (cardBlocked(title, channel)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); fillDirty = true; }
-    else if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; }
+    /* YouTube Music: the artist is the first flex column of "Artist • Album • 2023"; matching the whole line would let an album or a year
+       block a song. Show-only topics never apply there: they name video topics, and a music page has no channel field the JSON layer agrees on. */
+    if (IS_MUSIC && channel) channel = jtrim(channel.split('\u2022')[0]);
+    if (cardBlocked(title, channel, IS_MUSIC)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', blockReason === 'whitelist' ? 'whitelist' : '1'); fillDirty = true; syncCell(el); }
+    else { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; } syncCell(el); }
   }
 
   /* a rich section whose cards the filter all hid keeps its header: hide the section too (JSON layer removes an emptied shelf with its title).
@@ -619,6 +770,7 @@
     /* one query for every container selector (they are validated one by one in selList): 28 separate querySelectorAll calls made 28 NodeLists per scanned node */
     var nodes;
     try { nodes = CONT_ALL ? scope.querySelectorAll(CONT_ALL) : []; } catch (e) { nodes = []; }
+    if (scope === document) { passCards = nodes; passCardsGen = domGen; }
     var swp = scope === document;   /* only the global sweep skips: a card whose epoch mark is current has had no mutation, navigation or context change since its last judgement */
     for (var i = 0; i < nodes.length; i++) {
       var nd = nodes[i];
@@ -741,7 +893,7 @@
     var ih = window.innerHeight || 0;
     if (!ih) return;
     var cards = 0, allCards = null;
-    if (CONT_ALL) { try { allCards = document.querySelectorAll(CONT_ALL); cards = allCards.length; } catch (e) { /* ignore */ } }
+    if (CONT_ALL) { try { allCards = cardsNow(); cards = allCards.length; } catch (e) { /* ignore */ } }
     if (cards !== fillCards) { fillCards = cards; fillTries = 0; }
     /* the owner 2026-12-12: pull whenever the page shows no result card, also when the data layer removed every card
        (a page whose items were all filtered out of the JSON has no .ytf-keyword-hidden node at all). The stop
@@ -959,7 +1111,8 @@
 
   function checkWatchPage() {
     if (!topicActive) { if (blockedShown) clearBlocked(); return false; }
-    if (!/^\/(watch|live\/[\w-]+|v\/[\w-]+)\/?$/.test(location.pathname)) return false; /* /live/ID and /v/ID serve the same watch page in place */
+    if (!WATCH_RE.test(location.pathname)) return false; /* /live/ID and /v/ID serve the same watch page in place; /embed/ID is the player alone */
+    var embed = location.pathname.indexOf('/embed/') === 0;
     var title = curTitle();
     var channel = textOf(document.body || document, selJoin('watchChannel'), false);
     if (!channel) {
@@ -973,13 +1126,23 @@
       var oi = document.querySelector('a.slim-video-owner-icon[aria-label]');
       if (oi) channel = norm((oi.getAttribute('aria-label') || '').replace(/,\s*\d.*$/, '').replace(/\.\s*go to channel\.?$/i, ''));
     }
-    /* topics (Hide channel, Show-only) block a direct link the same way they empty the feed */
+    /* an embedded player: www.youtube.com/embed/ID renders the player alone and its document.title can stay "YouTube", so the player
+       response is the fallback. Real capture of m.youtube.com/embed/ID (2026-12-15): document.title is the video title with a " - YouTube"
+       tail and the page carries the usual watch markup. */
+    if (embed && (!title || title === 'youtube') && !channel) {
+      try {
+        var pr = window.ytInitialPlayerResponse && window.ytInitialPlayerResponse.videoDetails;
+        if (pr) { if (pr.title) title = norm(pr.title); if (pr.author) channel = norm(pr.author); }
+      } catch (e) { /* no player response in the page */ }
+    }
+    /* topics (Hide channel, Show-only) block a direct link the same way they empty the feed; never on an embed, which is one deliberate
+       video and carries no channel field the JSON layer agrees on */
     var tl = title.replace(/\s*-\s*youtube\s*$/, '');
     /* remember which side matched: only a side that actually matched may keep the overlay up later, or a channel that never
        matched anything would hold it there after the title that did match stops matching */
     var byTitle = !!(title && anyKw(title));
     var byChannel = !!(channel && anyKw(channel));
-    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked(tl, channel, ownWatch()));
+    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked(tl, channel, embed ? true : ownWatch()));
     if (byTitle || byChannel || byTopic) {
       showUnavailable({ title: tl, channel: channel, byTitle: byTitle, byChannel: byChannel, byTopic: byTopic });
       return true;
@@ -1013,7 +1176,7 @@
      enough to decide: the overlay h1 first, then a wider set of title nodes, then document.title (the keyword path). */
   var SHORTS_TITLE_FALLBACK = SHORTS_TITLE_DEFAULT.concat(['ytm-reel-player-overlay-renderer h1', 'h1']);
   function checkShortsPage() {
-    if (kws.length === 0) return false;
+    if (kws.n === 0) return false;
     if (location.pathname.indexOf('/shorts/') !== 0) {
       /* off the Shorts feed: the visit is over, so nothing about it may carry into the next visit to the same Short */
       if (skipState.path || skipState.waitPath) resetSkipState();
@@ -1079,7 +1242,7 @@
   /* The page still names this Short and the name still matches a keyword. document.title first: the carousel DOM has no reel
      h1 and no channel anchor, and curTitle() blanks the title when it equals prevPathTitle, so it cannot answer this alone. */
   function shortsStillBlocked() {
-    if (!kws.length || location.pathname.indexOf('/shorts/') !== 0) return false;
+    if (!kws.n || location.pathname.indexOf('/shorts/') !== 0) return false;
     var dt = normTitle(document.title);
     if (dt && dt !== 'youtube' && anyKw(dt)) return true;
     var t = curTitle();
@@ -1284,7 +1447,7 @@
 
   /* ---------- comments keyword filter (optional, default off) ---------- */
   function filterComments() {
-    if (!CFG.filterComments || kws.length === 0) return;
+    if (!CFG.filterComments || kws.n === 0) return;
     /* comments are a watch-page thing: on a feed the whole-document query below walked every card of the feed every 120 ms
        (counter, 2026-12-14: +114 nodes per scroll round at 60 cards, +1224 at 1000) for a page that can never match */
     if (!WATCH_RE.test(location.pathname)) return;
@@ -1378,6 +1541,16 @@
   }
   function sweepStages() {
     try { var tr = mo.takeRecords(); if (tr.length) onMut(tr); } catch (e) { /* observer not created yet */ }
+    /* A SPA navigation fires yt-navigate-finish and then yt-page-data-updated several times (3-6 on a real page), and most of those carry
+       nothing new: same URL, no page mutation since the last pass. Re-running the whole pass for them was 5.7 full-document container
+       queries per navigation (tools/filters-v2-bench.js); a pass with nothing to judge is skipped here. A real navigation always changes
+       the URL, so it always runs. The canary still sees the skipped pass: it counts sweeps 2 s apart on a static page. */
+    var sweepUrl = location.pathname + location.search;
+    /* Skip only when the previous pass FINISHED the page: same URL, no page mutation since it ended, and nothing left in the queue
+       (a batch over the 300-mark cap leaves cards for the next round; a pass that ran while work was pending is not a reason to skip). */
+    if (domGen === lastSweepGen && sweepUrl === lastSweepUrl && !overflowPending) { canary(); return; }
+    lastSweepUrl = sweepUrl;
+    passCards = null;   /* a new pass reads the tree again */
     redirectShorts();
     redirectHomeToSubs();
     hideInaptShelves();
@@ -1394,12 +1567,40 @@
     filterComments();
     fillTries = 0; fillStopped = 0; fillDirty = true; scheduleFill();
     lastSettledTitle = normTitle(document.title);
+    /* recorded at the END, and only after the full-document scan judged every card: a batch over the 300-mark cap left cards for a
+       later pass (overflowPending), so a pass that ran while that was pending is not a reason to skip the next one. */
+    lastSweepGen = domGen;
+    overflowPending = false;
   }
 
   /* ---------- observe (YouTube is a SPA: content streams in) ---------- */
   var pending = false;
   var mo = new MutationObserver(onMut);
   function onMut(muts) {
+    /* The pass cache (cardsNow) is only valid for one generation. A batch that is nothing but our own toggles (the hide just done, the
+       spacer, a notice) does not make the page a new generation: re-reading the tree would find the same cards and the same answer. */
+    var ownBatch = true;
+    for (var ob = 0; ob < muts.length && ownBatch; ob++) {
+      var om = muts[ob], ot = om.target, ours = false;
+      if (om.type === 'attributes' && om.attributeName === 'class' && ot && ot.classList && ot.getAttribute) ours = ot.classList.contains('ytf-keyword-hidden') === (ot.getAttribute('data-ytf-kw') === '1' || ot.getAttribute('data-ytf-auto') === '1' || ot.getAttribute('data-ytf-cell') === '1');
+      else if (ownNode(ot)) ours = true;
+      else if (om.type === 'childList') {
+        var allOurs = true, any = false, lists = [om.addedNodes, om.removedNodes];
+        for (var li = 0; li < 2 && allOurs; li++) {
+          var nl = lists[li];
+          for (var ni = 0; nl && ni < nl.length; ni++) {
+            var nd = nl[ni];
+            if (nd.nodeType === 3) { if ((nd.data || '').replace(/\s+/g, '') !== '') { allOurs = false; break; } continue; }
+            if (nd.nodeType !== 1) continue;
+            any = true;
+            if (!ownNode(nd)) { allOurs = false; break; }
+          }
+        }
+        ours = any && allOurs;
+      }
+      if (!ours) ownBatch = false;
+    }
+    if (!ownBatch) domGen++;
     if (muts.length > 300) swEp++;
     else for (var vj = 0; vj < muts.length; vj++) {
       var vm = muts[vj];
@@ -1463,7 +1664,7 @@
                  inside the added node was just judged by the two calls above */
               var cc = (CONT_ALL && an2[k].closest) ? an2[k].closest(CONT_ALL) : null;
               if (cc && cc !== an2[k] && !an2[k].contains(cc)) syncCard(an2[k]);
-            } else overflow = true;
+            } else { overflow = true; overflowPending = true; }
           } else if (nt !== 8) textish = true;
         }
         for (k = 0; rn2 && k < rn2.length; k++) { var rt = rn2[k].nodeType; if (rt === 1) { remEl = true; if (rn2[k].matches && CONT_ALL && rn2[k].matches(CONT_ALL)) fillDirty = true; } else if (rt !== 8) textish = true; }

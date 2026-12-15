@@ -16,7 +16,7 @@ const TIMERS = [
     when: 'while the service runs', idle: 'a no-op pass over an empty table; could be made to run only while the table is non-empty (observation, not a defect: in-process, freezes in Doze)',
     where: 'YtVpnService.kt scheduleWithFixedDelay(5 s) + UdpNat.sweep' },
   { name: 'Watch stall-guard sweep', periodMs: 1_000, deviceWake: false,
-    when: 'while the proxy runs', idle: 'an empty guard set: one iteration over nothing', where: 'SlowGuards.kt Watch sweep' },
+    when: 'only while a tunnel, MITM session or TCP flow holds a guarded write', idle: 'no task at all: the sweep parks when the guard set is empty (before 2026-12-15: a fixed 1 s task for the life of the process, Stop included)', where: 'SlowGuards.kt ensureSweep/sweepOnce' },
   { name: 'origin idle sweep', periodMs: 10_000, deviceWake: false,
     when: 'while the proxy runs', idle: 'an empty pool: nothing to close', where: 'ProxyServer.kt Watch.every(10 s) { origins.sweepIdle() }' },
   { name: 'netpoll thread', periodMs: 60_000, deviceWake: false,
@@ -104,7 +104,9 @@ console.log('--- in-process thread wake-ups per idle hour (no device wake; froze
 console.log('--- RED-first: any timer running uselessly when idle that could be an event? ---');
 {
   check('watchdog 12/h: deliberate (exact alarm needed to restart the foreground service after a process kill; documented call), not changeable to an event', true);
-  check('UDP sweep / stall sweep / origin sweep: no-op over empty structures when idle, in-process only, frozen in Doze - tightening to "only while non-empty" is an option, not a defect', true);
+  check('UDP sweep / origin sweep: no-op over empty structures when idle, in-process only, frozen in Doze - tightening to "only while non-empty" is an option, not a defect', true);
+  check('stall sweep: parks when the guard set is empty (fixed 2026-12-15), so its idle cost is zero rather than one empty iteration a second', true);
+  check('watchdog tick: writes an episode flag only when its value changes (fixed 2026-12-15), so a healthy tick does no file write', true);
   check('netpoll: event-driven by default (NetworkCallback); the 60 s poll is a fallback for a failed registration', true);
   check('Home 5 s poll: UI-scoped, trivial reads, ends in Doze; repeatOnLifecycle would end the stopped-activity case (option, not a defect)', true);
 }

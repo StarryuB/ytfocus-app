@@ -18,7 +18,9 @@ internal object HomeReads {
         val notifOn: Boolean = true,
         val filtersBad: Boolean = false,
         val bgRestricted: Boolean = false,
-        val restrictBg: Int = 1)
+        val restrictBg: Int = 1,
+        /** How many installed browsers the filter covers (the Browsers row's value): a PackageManager read, so never on Main. */
+        val browsers: Int = 0)
 
     @Volatile var last = Snapshot()
     private val gen = java.util.concurrent.atomic.AtomicInteger()
@@ -29,16 +31,17 @@ internal object HomeReads {
     @Synchronized fun publish(g: Int, s: Snapshot): Snapshot? = if (isCurrent(g)) { last = s; s } else null
 
     /** The state that changes while a screen stays open (a Stop, a failed restart, the notification switch pulled from the shade): prefs and one binder call, run on Dispatchers.IO. */
-    data class Light(val alwaysOn: AlwaysOn.Status, val armed: Boolean, val down: Int, val notifOn: Boolean)
+    data class Light(val alwaysOn: AlwaysOn.Status, val armed: Boolean, val down: Int, val notifOn: Boolean, val browsers: Int)
     const val LIGHT_POLL_MS = 5_000L
     internal fun lightRead(ctx: Context, running: Boolean): Light = Light(
         alwaysOn = AlwaysOn.status(ctx, ctx.packageName, running),
         armed = com.ytfocus.app.vpn.Watchdog.isArmed(ctx),
         down = com.ytfocus.app.vpn.Watchdog.consecutiveDown(ctx),
-        notifOn = runCatching { com.ytfocus.app.vpn.NotifNote.enabled(ctx) }.getOrDefault(true))
+        notifOn = runCatching { com.ytfocus.app.vpn.NotifNote.enabled(ctx) }.getOrDefault(true),
+        browsers = browserCount(ctx))
     /** [lightRead] and cache it for the first frame of the next screen. */
     fun light(ctx: Context, running: Boolean): Light = lightRead(ctx, running).also { l ->
-        synchronized(this) { last = last.copy(alwaysOn = l.alwaysOn, armed = l.armed, down = l.down, notifOn = l.notifOn) }
+        synchronized(this) { last = last.copy(alwaysOn = l.alwaysOn, armed = l.armed, down = l.down, notifOn = l.notifOn, browsers = l.browsers) }
     }
 
     suspend fun filtersNow(ctx: Context): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { filtersProblem(ctx) }
@@ -54,9 +57,14 @@ internal object HomeReads {
             notifOn = l.notifOn,
             filtersBad = filtersProblem(ctx),
             bgRestricted = runCatching { (ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).isBackgroundRestricted }.getOrDefault(false),
-            restrictBg = runCatching { (ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).restrictBackgroundStatus }.getOrDefault(1))
+            restrictBg = runCatching { (ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).restrictBackgroundStatus }.getOrDefault(1),
+            browsers = l.browsers)
         return publish(g, s)
     }
 }
 
 internal fun readIsCurrent(generation: Int, latest: Int): Boolean = generation == latest
+
+/** The browsers the running filter should cover, from the picker's stored choice among the installed ones. */
+internal fun browserCount(ctx: Context): Int =
+    com.ytfocus.app.vpn.BrowserSelection.effective(com.ytfocus.app.vpn.BrowserPrefs.get(ctx), com.ytfocus.app.vpn.Browsers.installed(ctx.packageManager)).size

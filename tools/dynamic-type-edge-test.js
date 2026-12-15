@@ -56,7 +56,7 @@ T('maxLines caps live only on text input fields (they scroll internally)', () =>
     const inField = calls(src, 'BasicTextField').some(bf => bf.args.includes('maxLines'));
     assert.ok(inField, 'maxLines outside an input field: ' + c.f + ':' + c.line);
   }
-  assert.ok(caps.length === 2, 'expected the keywords box (12) and the topic box (6), found ' + caps.length);
+  assert.ok(caps.length === 3, 'expected the keywords box (12), the channel whitelist box (12) and the topic box (6), found ' + caps.length);
 });
 T('the status check icon carries no meaning: null contentDescription, the state text sits next to it', () => {
   const hs = files.find(([f]) => f === 'HomeScreen.kt')[1];

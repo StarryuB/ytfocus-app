@@ -17,7 +17,7 @@ let bad=0;
 const ck=(n,ok,extra)=>{if(!ok){bad++;console.log('FAIL '+n+(extra?' ('+extra+')':''));}};
 (async()=>{
   const r=await run();
-  ck('67 rows (67 captures x 1 toggle)', r.length===67, r.length);
+  ck('71 rows (71 captures x 1 toggle)', r.length===71, r.length);
   ck('16 fundraiser elements', r.reduce((a,x)=>a+x.found,0)===16, r.reduce((a,x)=>a+x.found,0));
   ck('16 pages hold one each', r.filter(x=>x.found>0).length===16, JSON.stringify(r.filter(x=>x.found>0).map(x=>x.page)));
   ck('the rule matches every detector element (onTarget == found)', r.every(x=>x.onTarget===x.found), JSON.stringify(r.filter(x=>x.onTarget!==x.found).map(x=>[x.page,x.onTarget,x.found])));

@@ -36,12 +36,18 @@ data class Config(
     /** false (default): Show-only topics are not applied on channel pages (/@x, /channel/, /c/, /user/). */
     val showOnChannels: Boolean = false,
     val keywords: List<String> = emptyList(),
+    /** Only videos from the channels in [whitelist] stay; runs beside the hide rules, never instead of them. */
+    val whitelistOn: Boolean = false,
+    val whitelist: List<String> = emptyList(),
     val hideChannels: List<String> = emptyList(),
     val showKeywords: List<String> = emptyList(),
     val showChannels: List<String> = emptyList()
 ) {
+    /* the whitelist is a reason to run the JSON layer too: with no keywords it is the only rule that cuts cards, and without
+       this the proxy and PageInjector would leave ytInitialData untouched while the DOM layer still hid them */
     fun needsJsonFilter(): Boolean =
-        keywords.isNotEmpty() || hideChannels.isNotEmpty() || showKeywords.isNotEmpty() || showChannels.isNotEmpty() || hideShorts || hideMixes || hidePlaylist || hideInaptShelves
+        keywords.isNotEmpty() || hideChannels.isNotEmpty() || showKeywords.isNotEmpty() || showChannels.isNotEmpty() ||
+            (whitelistOn && whitelist.isNotEmpty()) || hideShorts || hideMixes || hidePlaylist || hideInaptShelves
 
     fun toJson(): String {
         val o = JSONObject()
@@ -64,10 +70,18 @@ data class Config(
         o.put("disableAutoplay", disableAutoplay); o.put("disableAnnotations", disableAnnotations)
         o.put("filterComments", filterComments)
         o.put("showOnChannels", showOnChannels)
-        o.put("keywords", JSONArray(keywords))
-        o.put("hideChannels", JSONArray(hideChannels))
-        o.put("showKeywords", JSONArray(showKeywords))
-        o.put("showChannels", JSONArray(showChannels))
+        /* the lists travel parsed (JsonFilter.packForPage): the page must not normalise every line again on each load, and a
+           second copy of the same list would double the injected config (ConfigFlowSurvivesRedTest holds it under 1 MiB) */
+        /* kwp tells the page the four lists are already canonical lines: it splits them instead of normalising every line again */
+        o.put("kwp", 1)
+        o.put("keywords", JsonFilter.packForPage(keywords, false))
+        o.put("hideChannels", JsonFilter.packForPage(hideChannels, true))
+        o.put("showKeywords", JsonFilter.packForPage(showKeywords, false))
+        o.put("showChannels", JsonFilter.packForPage(showChannels, true))
+        /* the channel whitelist is a list of names, not keyword rules: it travels raw like the box holds it, and the page
+           normalises each name with the one rule the matcher uses (whiteName, the mirror of JsonFilter.whiteName) */
+        o.put("whitelistOn", whitelistOn)
+        o.put("whitelist", JSONArray(whitelist))
         /* spliced into <script>: "<!--<script>" in a keyword puts the HTML parser in double-escaped state and swallows the page; "<" only occurs inside strings */
         return o.toString().replace("<", "\\u003c")
     }
@@ -79,7 +93,7 @@ data class Config(
             "hideMixes", "hideMerch", "hideVideoInfo", "hideHeader", "hideNotifications",
             "hideInapt", "hideExplore", "hideMoreFromYouTube", "hideSubscriptions",
             "hideInaptShelves", "hideActionBar", "hideChannelBar", "hideDescription", "hideCommentAvatars", "redirectHomeToSubs",
-            "disableAutoplay", "disableAnnotations", "filterComments", "showOnChannels"
+            "disableAutoplay", "disableAnnotations", "filterComments", "showOnChannels", "whitelistOn"
         )
         /** The page script skips hideSubscriptions while the Home redirect is on (Subscriptions is the landing page). The stored value is not changed. */
         fun isIgnored(c: Config, field: String): Boolean = field == "hideSubscriptions" && c.redirectHomeToSubs
@@ -104,6 +118,7 @@ data class Config(
             "disableAutoplay" -> c.disableAutoplay; "disableAnnotations" -> c.disableAnnotations
             "filterComments" -> c.filterComments
             "showOnChannels" -> c.showOnChannels
+            "whitelistOn" -> c.whitelistOn
             else -> false
         }
         fun with(c: Config, field: String, v: Boolean): Config = when (field) {
@@ -126,6 +141,7 @@ data class Config(
             "disableAutoplay" -> c.copy(disableAutoplay = v); "disableAnnotations" -> c.copy(disableAnnotations = v)
             "filterComments" -> c.copy(filterComments = v)
             "showOnChannels" -> c.copy(showOnChannels = v)
+            "whitelistOn" -> c.copy(whitelistOn = v)
             else -> c
         }
     }

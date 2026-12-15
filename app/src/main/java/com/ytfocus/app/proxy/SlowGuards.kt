@@ -31,11 +31,24 @@ internal object Watch {
     private val ex: ScheduledThreadPoolExecutor by lazy {
         ScheduledThreadPoolExecutor(1) { r -> Thread(r, "ytf-watch").apply { isDaemon = true } }.also { e ->
             e.removeOnCancelPolicy = true
-            e.scheduleWithFixedDelay({ sweep() }, 1, 1, TimeUnit.SECONDS)
         }
     }
-    fun add(g: StallGuardOut) { guards.add(g); ex }
+    /** A sweep is queued or running (at most one). With no guard there is nothing to check, so the sweep parks: it used to be a fixed 1 s task for the life of the process, empty set and after Stop included (one thread wake a second the app did not need). [add] starts it again. */
+    private val sweeping = java.util.concurrent.atomic.AtomicBoolean(false)
+    fun add(g: StallGuardOut) { guards.add(g); ensureSweep() }
     fun remove(g: StallGuardOut) { guards.remove(g) }
+    private fun ensureSweep() {
+        if (!sweeping.compareAndSet(false, true)) return
+        try { ex.schedule({ sweepOnce() }, 1, TimeUnit.SECONDS) } catch (_: Throwable) { sweeping.set(false) }
+    }
+    private fun sweepOnce() {
+        try { sweep() } finally {
+            if (guards.isEmpty()) {
+                sweeping.set(false)
+                if (guards.isNotEmpty()) ensureSweep()   /* a guard added between the sweep and the flag clear must not wait for the next add */
+            } else try { ex.schedule({ sweepOnce() }, 1, TimeUnit.SECONDS) } catch (_: Throwable) { sweeping.set(false) }
+        }
+    }
     private fun sweep() { val now = System.nanoTime(); for (g in guards) try { g.checkStalled(now) } catch (_: Throwable) {} }
     /** Runs [task] every [periodMs] on the watch thread (it must be short). */
     fun every(periodMs: Long, task: Runnable): ScheduledFuture<*> = ex.scheduleWithFixedDelay({ try { task.run() } catch (e: Throwable) { ProxyLog.w("watch task failed, kept: ${e.message}") } }, periodMs, periodMs, TimeUnit.MILLISECONDS)   /* an exception would end this task for good (the future keeps it, nobody reads it) */

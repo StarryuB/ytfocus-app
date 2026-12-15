@@ -6,6 +6,7 @@ internal object StartPolicy {
     fun kind(action: String?): Kind = when (action) {
         YtVpnService.ACTION_STOP -> Kind.STOP
         YtVpnService.ACTION_REFRESH_NOTIF -> Kind.REFRESH
+        YtVpnService.ACTION_BROWSERS_CHANGED -> Kind.REFRESH   /* a settings change while the filter runs: rebuild, never open a run */
         else -> Kind.START
     }
     /** Always-on starts the service with Intent("android.net.VpnService") (AOSP Vpn.startAlwaysOnVpn); a sticky restart gives a null intent. */
