@@ -1,0 +1,63 @@
+name: Demo browser recording
+# Records the demo in Chrome on the runner (Playwright video at 25 fps) against the captured
+# youtube.com shell with YTFocus's own injection payload. No emulator: it cannot draw fast enough.
+on:
+  push:
+    branches: ['demo/web*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg + Playwright
+        run: |
+          set -eux
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --user playwright
+          python3 -m playwright install --with-deps chromium
+          ffprobe -version | head -1
+      - name: Build the pages with the app's injection payload
+        run: |
+          set -eux
+          python3 demo-mirror/make_pages.py
+          ls -la demo-mirror/injected/on | head -3
+      - name: Mirror server (plain HTTP, injected pages)
+        run: |
+          set -eux
+          mkdir -p demo-mirror/serve
+          ln -sfn "$PWD/demo-mirror/site" demo-mirror/serve/site
+          ln -sfn "$PWD/demo-mirror/injected/off" demo-mirror/serve/off
+          ln -sfn "$PWD/demo-mirror/injected/on" demo-mirror/serve/on
+          cd demo-mirror/serve && nohup python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          sleep 2
+          curl -s -o /dev/null -w 'off=%{http_code} ' http://127.0.0.1:8080/off/home.html
+          curl -s -o /dev/null -w 'on=%{http_code}\n' http://127.0.0.1:8080/on/home.html
+      - name: Record
+        run: |
+          set -eux
+          python3 demo-mirror/record.py
+          ls -la out/clips out/shots
+      - name: Build the video
+        run: |
+          set -eux
+          bash demo-mirror/build.sh
+          python3 - <<'PY'
+          import subprocess, json, sys
+          j = json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-count_frames","-show_entries","stream=nb_read_frames,width,height","-show_entries","format=duration,size","-of","json","out/demo.mp4"]))
+          st=j["streams"][0]; dur=float(j["format"]["duration"]); frames=int(st["nb_read_frames"])
+          fps=frames/dur
+          print("frames=%d duration=%.1f fps=%.2f size=%s" % (frames, dur, fps, j["format"]["size"]))
+          sys.exit(0 if fps>=20 and 60<=dur<=120 else 1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-web-${{ github.run_id }}
+          path: |
+            out/**
+            /tmp/http.log
