@@ -38,36 +38,36 @@ async def finish(page, ctx, browser, name):
 async def scene_home(pw, mode, tag):
     browser, ctx, page = await new_page(pw)
     await page.goto("%s/%s/home.html" % (BASE, mode))
-    await page.wait_for_timeout(2500)
+    await page.wait_for_timeout(3200)
     await shot(page, "m-home-%s-start" % tag)
-    for _ in range(3):
+    for _ in range(4):
         await page.mouse.wheel(0, 620)
-        await page.wait_for_timeout(1100)
+        await page.wait_for_timeout(1500)
     await shot(page, "m-home-%s-end" % tag)
-    await page.wait_for_timeout(800)
+    await page.wait_for_timeout(1200)
     await finish(page, ctx, browser, "home_" + tag)
 
 async def scene_shorts_off(pw):
     browser, ctx, page = await new_page(pw)
     await page.goto("%s/off/shorts_A.html" % BASE)
-    await page.wait_for_timeout(2500)
+    await page.wait_for_timeout(3200)
     await shot(page, "m-shorts-off-start")
     for _ in range(3):
         await page.mouse.wheel(0, 400)
-        await page.wait_for_timeout(2200)
+        await page.wait_for_timeout(2800)
     await shot(page, "m-shorts-off-end")
-    await page.wait_for_timeout(800)
+    await page.wait_for_timeout(1200)
     await finish(page, ctx, browser, "shorts_off")
 
 async def scene_shorts_on(pw):
     browser, ctx, page = await new_page(pw)
     await page.goto("%s/on/shorts_A.html" % BASE)
-    await page.wait_for_timeout(3000)
+    await page.wait_for_timeout(3600)
     await shot(page, "m-shorts-on-start")
     await page.mouse.wheel(0, 400)
-    await page.wait_for_timeout(9000)
+    await page.wait_for_timeout(9500)
     await shot(page, "m-shorts-on-end")
-    await page.wait_for_timeout(800)
+    await page.wait_for_timeout(1200)
     await finish(page, ctx, browser, "shorts_on")
 
 async def main():
