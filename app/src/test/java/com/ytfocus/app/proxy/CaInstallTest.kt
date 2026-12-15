@@ -34,6 +34,22 @@ class CaInstallTest {
         for (sdk in 30..32) assertFalse("sdk $sdk", CaInstall.needsMoreSecuritySettings(sdk))
     }
 
+    @Test fun certPageGoesOneLevelDeeperOnlyWhenAnActivityAnswers() {
+        val answersAll = { _: String -> true }
+        val answersNone = { _: String -> false }
+        // AOSP 13-16: the nested activity is there, so the user lands on the page that holds Encryption & credentials
+        for (sdk in 33..36) assertEquals(CaInstall.ADVANCED_SECURITY_ACTION, CaInstall.certSettingsAction(sdk, answersAll))
+        // Android 12: Encryption & credentials is on the Security page itself, so nothing deeper is offered
+        for (sdk in 30..32) assertEquals(CaInstall.SECURITY_SETTINGS_ACTION, CaInstall.certSettingsAction(sdk, answersAll))
+        // an OEM build that ships neither activity still gets a working page
+        assertEquals(CaInstall.SECURITY_SETTINGS_ACTION, CaInstall.certSettingsAction(34, answersNone))
+        assertEquals(CaInstall.SECURITY_SETTINGS_ACTION, CaInstall.certSettingsAction(36, answersNone))
+        // only the second nested action answers (a build with the 14 hub but not the 13 advanced page)
+        assertEquals(CaInstall.MORE_SECURITY_PRIVACY_ACTION,
+            CaInstall.certSettingsAction(35) { it == CaInstall.MORE_SECURITY_PRIVACY_ACTION })
+        assertEquals(emptyList<String>(), CaInstall.nestedSecurityActions(32))
+    }
+
     @Test fun honorDetectedByManufacturerOrBrand() {
         assertTrue(CaInstall.isHonor("HONOR", "honor"))
         assertTrue(CaInstall.isHonor("HONOR", null))

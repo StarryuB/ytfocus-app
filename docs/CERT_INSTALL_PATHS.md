@@ -9,7 +9,8 @@ Read from the code (CaInstall.kt, CaExport.kt, CaInstallPrep.kt, Certs.kt, Setup
 | 30 to 32 | 11 to 12 | Downloads/YTFocus-CA-<hash>.pem, written through MediaStore.Downloads (no storage permission, no FileProvider) | Opens ACTION_SECURITY_SETTINGS; user picks Encryption & credentials, Install a certificate, CA certificate, then the file | Security |
 | 33 and later | 13 and later | Same | Same intent; one level deeper (More security settings, then Encryption & credentials) | Security (13) / Security & privacy (14 and later) |
 
-- KeyChain.createInstallIntent() is not used for a CA from API 30 (`CaInstall.needsSettingsFlow`). The `else` branch in `openCertInstall` and the `certLauncher` are therefore dead code on every supported device. They are harmless.
+- KeyChain.createInstallIntent() cannot install a CA from API 30 (AOSP CertInstaller redirects the caller to Settings), so the pre-30 branch was removed; the button always exports the PEM and opens Settings.
+- The app opens the deepest Settings page the device answers: `com.android.settings.security.SECURITY_ADVANCED_SETTINGS`, then `com.android.settings.MORE_SECURITY_PRIVACY_SETTINGS` (AOSP 13-16 export both; one tap saved), then the public `android.settings.SECURITY_SETTINGS` (`CaInstall.certSettingsAction`, resolved through the PackageManager, never assumed).
 - ACTION_MANAGE_CA_CERTIFICATES is not used. The app never opens the installer itself; Settings does.
 - The file name carries the first 4 bytes of the CA fingerprint, so an older CA's copy never looks current. Older copies are deleted first; a copy owned by another install is refused by MediaStore and the delete failure is ignored.
 

@@ -20,7 +20,6 @@ import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.PowerManager
-import android.security.KeyChain
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -96,18 +95,10 @@ private fun batteryOk(ctx: Context) =
     (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
 
 /** Saves the CA where the system installer can pick it up and opens the right Settings page. */
-private suspend fun openCertInstall(ctx: Context, onExportFailed: () -> Unit, installer: (Intent) -> Unit) {
-    val settings = CaInstall.needsSettingsFlow(Build.VERSION.SDK_INT)
-    val prep = prepareCaInstall(ctx, settings)   /* on IO: key generation and the Downloads write */
-    if (settings) {
-        if (!prep.exported) onExportFailed()   /* a line on the screen, not a Toast (gone before the user is back) */
-        ctx.startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
-    } else {
-        installer(KeyChain.createInstallIntent().apply {
-            putExtra(KeyChain.EXTRA_CERTIFICATE, prep.cert.encoded)
-            putExtra(KeyChain.EXTRA_NAME, "YTFocus CA")
-        })
-    }
+private suspend fun openCertInstall(ctx: Context, onExportFailed: () -> Unit) {
+    val prep = prepareCaInstall(ctx, true)   /* on IO: key generation and the Downloads write */
+    if (!prep.exported) onExportFailed()   /* a line on the screen, not a Toast (gone before the user is back) */
+    openCertSettings(ctx)
 }
 
 @Composable
@@ -151,7 +142,6 @@ fun SetupScreen(finish: () -> Unit) {
     }
 
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (!granted) notifDeniedCount++; tick++ }
-    val certLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { tick++ }
     val vpnLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val granted = ConsentPolicy.of(res.resultCode) == ConsentResult.GRANTED
         if (granted) vpnDenied = false else { vpnDenied = true; vpnDeniedCount++ }
@@ -183,12 +173,11 @@ fun SetupScreen(finish: () -> Unit) {
         onCert = {
             scope.launch {
                 certFailed = false; exportFailed = false
-                try { openCertInstall(ctx, { exportFailed = true }) { certLauncher.launch(it) } }
+                try { openCertInstall(ctx, { exportFailed = true }) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) {
-                    // No installer for the direct intent (some OEM builds): fall back to Settings and show the steps.
+                    // No Settings page could be opened (some OEM builds): show the steps and let the user find it.
                     certFallback = true; certFailed = true
-                    try { ctx.startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)) } catch (_: Exception) {}
                 }
             }
         },
