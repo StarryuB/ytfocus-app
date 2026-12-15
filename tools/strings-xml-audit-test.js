@@ -19,7 +19,22 @@ const oddChars = v => /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u00a0\u200b-\u200
 const dups = a => { const s = new Set(), d = []; for (const x of a) { if (s.has(x.k)) d.push(x.k); s.add(x.k); } return d; };
 const en = parse(rd('app/src/main/res/values/strings.xml')), vi = parse(rd('app/src/main/res/values-vi/strings.xml'));
 const E = new Map(en.map(x => [x.k, x])), V = new Map(vi.map(x => [x.k, x]));
-ok('only two strings files exist (values, values-vi)', walk(path.join(R, 'app/src/main/res')).filter(f => /strings.*\.xml$/.test(f)).length === 2);
+/* The language set is Languages.all in Kotlin, not a count written here: a values-<tag>/strings.xml folder and an
+   entry in Languages.all must appear together, so a third language cannot be half added (a folder nobody lists, or a
+   list entry with no strings). Each language must also carry every English key. */
+const langSrc = rd('app/src/main/java/com/ytfocus/app/Languages.kt').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+const registered = [...langSrc.matchAll(/Lang\("([a-z]{2,3})"/g)].map(m => m[1]);
+const folders = walk(path.join(R, 'app/src/main/res')).filter(f => /\/values[^/]*\/strings\.xml$/.test(f))
+  .map(f => f.split('/res/')[1].split('/')[0]).map(d => d === 'values' ? 'en' : d.replace(/^values-/, '')).sort();
+const sameSet = (a, b) => a.length > 0 && a.slice().sort().join() === b.slice().sort().join();
+ok('every strings folder is a registered language and every registered language has one (' + folders.join(',') + ')', sameSet(registered, folders));
+ok('MUTATION: a strings folder with no Languages entry is caught', !sameSet(['en', 'vi'], ['en', 'vi', 'de']));
+ok('MUTATION: a Languages entry with no strings folder is caught', !sameSet(['en', 'vi', 'de'], ['en', 'vi']));
+for (const tag of registered.filter(t => t !== 'en')) {
+  const lang = parse(rd('app/src/main/res/values-' + tag + '/strings.xml')), L = new Map(lang.map(x => [x.k, x]));
+  const missing = [...E.keys()].filter(k => !L.has(k) && !/#one$/.test(k));
+  ok('values-' + tag + ': every English key present (plural "one" forms excepted)', missing.length === 0);
+}
 ok('no duplicate keys in either file', dups(en).length === 0 && dups(vi).length === 0);
 const enOnly = [...E.keys()].filter(k => !V.has(k)).sort();
 ok('EN-only keys are exactly the four plural "one" forms (Vietnamese has only "other")', enOnly.join() === 'attn_cert_expiring#one,home_cert_expiring#one,status_ech#one,status_n_more#one');

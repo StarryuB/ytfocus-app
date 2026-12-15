@@ -12,12 +12,16 @@ function scan(m){const v=[];let b;
  if(b.en!==m.docEn) v.push('docs/a11y-device-checks.md is not what the strings and the spec give (run node tools/a11y-device-checklist.js)');
  if(b.vi!==m.docVi) v.push('docs/a11y-device-checks.vi.md is not what the strings and the spec give');
  const all=Object.values(m.src).join('\n');
+ /* A language row is drawn from Languages.all: a screen that reads Languages.labelRes draws every registered
+    language_<tag>, so the key is no longer named in the screen (LanguagesNoHardcodedTagTest keeps it that way). */
+ const langKeys=new Set([...rd(path.join(root,'app/src/main/java/com/ytfocus/app/Languages.kt')).matchAll(/Lang\("([a-z]{2,3})"/g)].map(x=>'language_'+x[1]));
+ const drawn=(text,k)=>new RegExp('R\\.string\\.'+k+'\\b').test(text)||(langKeys.has(k)&&/Languages\.(labelRes|all)/.test(text));
  gen.steps.forEach((s,i)=>{const files=s.src.map(f=>m.src[f]||'').join('\n');
   for(const g of [...s.auto,...s.says])for(const it of g)for(const k of gen.keysOf(it)){
    if(k==='app_name'){if(!/PageScaffold\("YTFocus"\)/.test(m.src['HomeScreen.kt']||'')||b.str.en.app_name!=='YTFocus'||b.str.vi.app_name!=='YTFocus')v.push('step '+(i+1)+': Home title is no longer the app name');continue;}
-   if(!new RegExp('R\\.string\\.'+k+'\\b').test(files)) v.push('step '+(i+1)+': '+k+' is not drawn by '+s.src.join(', '));
+   if(!drawn(files,k)) v.push('step '+(i+1)+': '+k+' is not drawn by '+s.src.join(', '));
    for(const l of ['en','vi']) if(!(b.str[l][k]||'').trim()) v.push('step '+(i+1)+': '+k+' empty in '+l);}
-  for(const k of gen.doKeys(s)) if(!new RegExp('R\\.string\\.'+k+'\\b').test(all)) v.push('step '+(i+1)+': label '+k+' is not drawn by any screen');});
+  for(const k of gen.doKeys(s)) if(!drawn(all,k)) v.push('step '+(i+1)+': label '+k+' is not drawn by any screen');});
  const rows=t=>(t.match(/^\| \d+ \|/gm)||[]).length;
  if(rows(m.docEn)!==gen.steps.length||rows(m.docVi)!==gen.steps.length) v.push('row count differs from the spec');
  if(gen.steps.length<15) v.push('fewer than 15 steps');

@@ -42,6 +42,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
 import com.ytfocus.app.L10n
+import com.ytfocus.app.Languages
+import com.ytfocus.app.Numbers
 import com.ytfocus.app.R
 import com.ytfocus.app.data.Settings
 import com.ytfocus.app.inject.Config
@@ -116,6 +118,8 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
                /* tests only: fixed values replace the real certificate-store and Private DNS reads; null = read them as always */
                caInstalledOverride: Boolean? = null, caDaysOverride: Int? = null, privateDnsOverride: PrivateDnsMode? = null) {
     val ctx = LocalContext.current
+    /* the app language, once per composition: the Home rows format their counts and name the language with it */
+    val langTag = L10n.current(ctx)
     /* coming back from a page: the row that opened it takes focus (keyboard and switch users do not restart from the top) */
     val backTo = remember { LastOpened.take() }
     val backFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -293,12 +297,12 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
 
         Card {
             val on = enabledToggleCount(config)
-            Entry(stringResource(R.string.section_blocks), value = "$on  ›", action = { LastOpened.key = "blocks"; openBlocks() }, mod = rowFocus("blocks"))
+            Entry(stringResource(R.string.section_blocks), value = Numbers.count(langTag, on) + "  ›", action = { LastOpened.key = "blocks"; openBlocks() }, mod = rowFocus("blocks"))
             RuleLine()
-            Entry(stringResource(R.string.keywords_title), value = "${rawKw.size}  ›", action = { LastOpened.key = "keywords"; openKeywords() }, mod = rowFocus("keywords"))
+            Entry(stringResource(R.string.keywords_title), value = Numbers.count(langTag, rawKw.size) + "  ›", action = { LastOpened.key = "keywords"; openKeywords() }, mod = rowFocus("keywords"))
             RuleLine()
             val onlyTopics = topics.count { it.enabled && it.show }
-            Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) + "  ›" else "${topics.count { it.enabled }}  ›", action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
+            Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) + "  ›" else Numbers.count(langTag, topics.count { it.enabled }) + "  ›", action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
         }
         Card {
             /* the value is words, not a glyph: a "…" told the user nothing about whether the certificate is installed,
@@ -317,7 +321,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
                 value = stringResource(if (alwaysOn.enabled) R.string.always_on_on else R.string.always_on_off) + "  ›",
                 action = { openVpnSettings { ctx.startActivity(Intent(it)) } })
             RuleLine()
-            val langName = stringResource(if (L10n.current(ctx) == "vi") R.string.language_vi else R.string.language_en)
+            val langName = stringResource(Languages.labelRes(langTag))
             Entry(stringResource(R.string.language), value = "$langName  ›", action = { LastOpened.key = "settings"; openSettings() }, mod = rowFocus("settings"))
         }
     }
