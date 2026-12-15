@@ -65,6 +65,11 @@ data class Config(
         o.put("filterComments", filterComments)
         o.put("showOnChannels", showOnChannels)
         o.put("keywords", JSONArray(keywords))
+        /* the same lists already parsed, so the page does not normalise every line again on each page load */
+        o.put("keywordsParsed", JsonFilter.packForPage(keywords, false))
+        o.put("hideChannelsParsed", JsonFilter.packForPage(hideChannels, true))
+        o.put("showKeywordsParsed", JsonFilter.packForPage(showKeywords, false))
+        o.put("showChannelsParsed", JsonFilter.packForPage(showChannels, true))
         o.put("hideChannels", JSONArray(hideChannels))
         o.put("showKeywords", JSONArray(showKeywords))
         o.put("showChannels", JSONArray(showChannels))

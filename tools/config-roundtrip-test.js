@@ -33,7 +33,12 @@ ck('toJson writes nothing else ('+puts.length+' keys)',puts.length===TF.length+l
 ck('valueOf: every branch reads the field of the same name and covers every toggle: '+diff(VO.map(m=>m[1]),TF),VO.every(m=>m[1]===m[2])&&S(VO.map(m=>m[1]))===S(TF));
 ck('with: every branch sets the field of the same name and covers every toggle: '+diff(WI.map(m=>m[1]),TF),WI.every(m=>m[1]===m[2])&&S(WI.map(m=>m[1]))===S(TF));
 const J=rd('app/src/main/assets/injection.js'),CSS=rd('app/src/main/assets/injection.css');
-const written=new Set(puts.map(p=>p[0]));
+/* the four lists also travel parsed (JsonFilter.packForPage), so the page does not normalise every line again; each
+   derived name must be <list>Parsed and its list must be one toJson writes */
+const derived=[...(tj?tj[1]:'').matchAll(/o\.put\("(\w+)", JsonFilter\.packForPage\((\w+),/g)].map(m=>[m[1],m[2]]);
+ck('scan: parsed lists are named <list>Parsed and come from a written list: '+derived.map(d=>d.join('<-')).join(' '),
+  derived.length===lists.length&&derived.every(d=>d[0]===d[1]+'Parsed'&&lists.includes(d[1])));
+const written=new Set(puts.map(p=>p[0]).concat(derived.map(d=>d[0])));
 const jsReads=[...new Set([...J.matchAll(/\bCFG\.(\w+)/g)].map(m=>m[1]))];
 ck('scan: injection.js reads CFG names ('+jsReads.length+')',jsReads.length>=10);
 ck('injection.js reads only names toJson writes: '+jsReads.filter(n=>!written.has(n)).join(','),jsReads.every(n=>written.has(n)));

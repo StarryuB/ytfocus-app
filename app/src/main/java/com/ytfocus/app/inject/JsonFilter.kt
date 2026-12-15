@@ -138,6 +138,14 @@ object JsonFilter {
                 Regex("(^|[^\\p{L}\\p{N}\\p{M}])([^\\p{L}\\p{N}\\p{M}]|$)")
             else null
         }
+        /** The parsed rule as the page needs it: mode, phrase, then (exclusion text, whole-word flag) pairs.
+            The page matches on this instead of normalising the same lines again (docs/KEYWORD-MEMORY.md). */
+        internal fun packed(): List<Any> {
+            val out = ArrayList<Any>(2 + excl.size * 2)
+            out.add(mode); out.add(phrase)
+            for (e in excl) { out.add(e.text); out.add(if (e.word) 1 else 0) }
+            return out
+        }
         fun matches(normText: String): Boolean {
             val hit = when (mode) {
                 1 -> if (wordRe != null) wordRe.containsMatchIn(normText) else wordHit(phrase, normText)
@@ -384,6 +392,20 @@ object JsonFilter {
             if (byTopic) topicHit = true
             return byKw || byTopic
         }
+    }
+
+    /** The page config's parsed keyword list: one entry per rule, [mode, phrase, excl text, excl word flag, ...].
+        Same normalisation the matcher uses (Kw), so the page never parses a line twice.
+        `chan` is the channel-list transform: the name is matched as a whole word (see injection.js chanLine). */
+    internal fun packForPage(lines: List<String>, chan: Boolean): org.json.JSONArray {
+        val out = org.json.JSONArray()
+        for (raw in lines) {
+            val line = if (chan) "=" + raw.trim().trimStart('=', '^') else raw
+            val kw = Kw(line)
+            if (kw.phrase.isEmpty()) continue
+            out.put(org.json.JSONArray(kw.packed()))
+        }
+        return out
     }
 
     /** A lockup kind whose channel the filter models (VIDEO/PLAYLIST/COURSE row 0); any other renderer is judged on the page channel. */
