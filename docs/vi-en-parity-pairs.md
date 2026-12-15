@@ -125,77 +125,92 @@ Tạo bởi `python3 tools/vi-en-parity.py --pairs`. Cột “Kết luận” l�
 | 119 | kw_warn_glued_bang | Line %1$d: put a space before "!" to make an exclusion, e.g. remix !=word. As typed, "!" is plain text. | Dòng %1$d: cần dấu cách trước “!” để tạo loại trừ, ví dụ remix !=từ. Viết liền thì “!” chỉ là ký tự bình thường. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
 | 120 | kw_warn_exclusion_only | Line %1$d: only an exclusion, no keyword before it, so this line is ignored. Write the keyword first, e.g. remix !=word. | Dòng %1$d: chỉ có loại trừ, không có từ khóa phía trước nên dòng này bị bỏ qua. Hãy viết từ khóa trước, ví dụ remix !=từ. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
 | 121 | kw_warn_double_marker | Line %1$d: = and ^ cannot be combined. Use just one of them at the start of the line. | Dòng %1$d: không dùng chung = và ^. Chỉ đặt một trong hai ở đầu dòng. | khớp |
-| 122 | notif_channel_running | YTFocus running | YTFocus đang chạy | khớp |
-| 123 | notif_channel_alerts | YTFocus alerts | Cảnh báo YTFocus | khớp |
-| 124 | notif_channel_info | YTFocus notices | Thông báo YTFocus | khớp |
-| 125 | notif_channel_running_desc | Shown while the filter is on, with a Stop button. | Hiện khi bộ lọc đang bật, có nút Dừng. | khớp |
-| 126 | notif_channel_alerts_desc | Tells you when the filter has stopped or cannot start. | Báo khi bộ lọc đã dừng hoặc không bật được. | khớp |
-| 127 | notif_channel_info_desc | Reminders such as turning YTFocus back on, auto-restart being off, or a network without IPv4. | Nhắc việc như bật lại YTFocus, tự bật lại đang tắt hay mạng không có IPv4. | khớp |
-| 128 | alert_browser_title | No supported browser | Thiếu trình duyệt | khớp (khác cách nói: phủ định có ở một bên: EN có, VI không) |
-| 129 | alert_browser_text | YTFocus needs Chrome or Cromite and found none. The filter is off. Tap to try again. | YTFocus cần Chrome hoặc Cromite nhưng không tìm thấy. Bộ lọc đang tắt. Chạm để thử lại. | khớp |
-| 130 | alert_ipv6_title | No IPv4 on this network | Không có IPv4 | lệch nhẹ: VI bỏ “on this network”; chỗ này không đổi nghĩa vì nội dung nói “Mạng này” |
-| 131 | alert_ipv6_text | This network has only IPv6, so YouTube may not load while the filter is on. Switch to a network with IPv4. | Mạng này chỉ có IPv6 nên YouTube có thể không tải được khi bật bộ lọc. Hãy đổi sang mạng có IPv4. | khớp |
-| 132 | alert_consent_title | Turn YTFocus back on | Bật lại YTFocus | khớp |
-| 133 | alert_consent_text | Android reset the VPN permission. Tap to turn the filter back on. | Android đã đặt lại quyền VPN. Chạm để bật lại bộ lọc. | khớp |
-| 134 | home_private_dns_strict | Private DNS uses a hostname. YTFocus lets it through. If pages stop loading, set Private DNS to Automatic. | DNS riêng tư đang dùng tên máy chủ. YTFocus cho nó đi qua. Nếu trang không tải, hãy đặt DNS riêng tư về Tự động. | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 135 | home_cert_missing | Certificate missing. YouTube will not load. Tap to install. | Thiếu chứng chỉ. YouTube sẽ không tải được. Chạm để cài. | khớp |
-| 136 | home_cert_paused | Filter paused for YouTube: the browser does not trust the certificate. Tap to install again. | Bộ lọc tạm dừng cho YouTube: trình duyệt chưa tin chứng chỉ. Chạm để cài lại. | khớp |
-| 137 | home_no_pages_warn | No YouTube page filtered yet. If pages look unfiltered, check the certificate is installed (Certificate page). | Chưa lọc trang YouTube nào. Nếu trang chưa được lọc, hãy kiểm tra xem chứng chỉ đã cài chưa (trang Chứng chỉ). | khớp |
-| 138 | home_canary | YouTube may have changed its layout: no video cards found on several pages. Some may stay unfiltered. | YouTube có thể đã đổi giao diện: không thấy thẻ video trên nhiều trang. Một số video có thể chưa được lọc. | khớp |
-| 139 | kw_truncated | Only the first %1$d lines or 256 KiB are kept, %2$d characters each. The rest is cut when saved. | Chỉ giữ %1$d dòng đầu, tối đa 256 KiB, mỗi dòng %2$d ký tự. Phần còn lại bị cắt khi lưu. | khớp |
-| 140 | status_title | Status | Trạng thái | khớp |
-| 141 | status_page_skipped | Pages shown without filtering: %1$d | Trang hiển thị chưa được lọc: %1$d | lệch nhẹ: EN “without filtering”, VI “chưa được lọc” (chưa = còn có thể lọc sau) |
-| 142 | status_doh_blocked | Secure DNS blocked: %1$d | DNS bảo mật bị chặn: %1$d | khớp |
-| 143 | status_doh_hint | If "Use secure DNS" in the browser has a custom provider, turn it off or choose "Automatic". | Nếu “Sử dụng DNS bảo mật” trong trình duyệt đặt nhà cung cấp tùy chỉnh, hãy tắt hoặc chọn “Automatic”. | khớp, giữ “Automatic” tiếng Anh có chủ ý (ViWalkApplyTest, tên mục trong Chrome tiếng Việt) |
-| 144 | status_none | Nothing to report. | Không có gì cần báo. | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 145 | cert_admin_hint | If "Install a certificate" is missing or grayed out, a work or school administrator may have blocked it. | Nếu thiếu hoặc không chạm được “Cài đặt chứng chỉ”, quản trị viên cơ quan hoặc trường học có thể đã chặn. | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 146 | cert_cromite_hint | Cromite ignores user certificates unless its "allow-user-certificates" setting is on (chrome://flags, search "user certificate"). Turn it on and restart Cromite. Still failing? Turn off "Use secure DNS" in Privacy and security. | Cromite bỏ qua chứng chỉ người dùng nếu mục “allow-user-certificates” chưa bật (chrome://flags, tìm “user certificate”). Bật mục đó rồi khởi động lại Cromite. Vẫn lỗi? Tắt “Sử dụng DNS bảo mật” trong Quyền riêng tư và bảo mật. | khớp |
-| 147 | cert_install_failed | Could not open the certificate installer. In Settings, search for "Install a certificate". On Samsung, search for "Install from device storage". | Không mở được trình cài chứng chỉ. Trong Cài đặt, tìm “Cài đặt chứng chỉ”. Trên Samsung, tìm “Install from device storage”. | khớp |
-| 148 | browser_get | Get Chrome | Tải Chrome | khớp |
-| 149 | cert_state_ok | Installed | Đã cài | khớp |
-| 150 | cert_state_attention | Needs attention | Cần chú ý | khớp |
-| 151 | cert_state_checking | Checking | Đang kiểm tra | khớp |
-| 152 | preset_state_added | Added | Đã thêm | khớp |
-| 153 | preset_state_add | Add | Thêm | khớp |
-| 154 | cert_expires | Expires %1$s | Hết hạn %1$s | khớp |
-| 155 | cert_expiry_unknown | Expiry unknown | Chưa rõ ngày hết hạn | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 156 | cert_export_failed | Could not save the certificate file to Downloads. Try again. | Không lưu được tệp chứng chỉ vào Tải xuống. Thử lại. | khớp |
-| 157 | cert_remove | To remove it: Encryption & credentials, then User credentials, then YTFocus CA, then Remove. | Để gỡ: Mã hóa và thông tin xác thực, rồi Thông tin xác thực người dùng, rồi YTFocus CA, rồi Gỡ. | khớp |
-| 158 | attn_battery | Battery limit may stop the filter. | Giới hạn pin có thể dừng bộ lọc. | khớp |
-| 159 | attn_data_saver | Data Saver may block YTFocus. | Trình tiết kiệm dữ liệu có thể chặn YTFocus. | khớp |
-| 160 | attn_lockdown | Network is blocked while the filter is off. | Mạng bị chặn khi bộ lọc tắt. | khớp |
-| 161 | attn_cert_missing | Missing. Tap to install. | Chưa có. Chạm để cài. | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 162 | attn_cert_untrusted | Not trusted by the browser. Tap to fix. | Trình duyệt chưa tin. Chạm để sửa. | khớp |
-| 163 | cert_reinstall | Install again | Cài lại | khớp |
-| 164 | a11y_expanded | expanded | đã mở rộng | khớp |
-| 165 | a11y_collapsed | collapsed | đã thu gọn | khớp |
-| 166 | vpn_try_again | Try again | Thử lại | khớp |
-| 167 | setup_vpn_settings | Open VPN settings | Mở cài đặt VPN | khớp |
-| 168 | setup_allow_unrestricted | Open battery settings | Mở cài đặt pin | khớp |
-| 169 | alert_lockdown_title | Network is blocked | Mạng bị chặn | khớp |
-| 170 | alert_lockdown_text | YTFocus cannot start, and Android blocks connections without VPN. Tap to open VPN settings and turn the block off. | YTFocus không bật được và Android chặn kết nối khi không có VPN. Chạm để mở cài đặt VPN và tắt mục chặn. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
-| 171 | vpn_cert_needed | Filter needs the certificate | Bộ lọc cần chứng chỉ | khớp |
-| 172 | vpn_on_idle | On, nothing filtered yet | Đang bật, chưa lọc gì | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 173 | attn_proxy | Wi-Fi proxy detected: YouTube not filtered | Phát hiện proxy Wi-Fi: YouTube không được lọc | khớp |
-| 174 | filters_reset_done | Filter list was reset | Đã đặt lại danh sách lọc | khớp |
-| 175 | retry_action | Try again | Thử lại | khớp |
-| 176 | attn_no_pages | No page filtered yet. Tap to check. | Chưa lọc trang nào. Chạm để kiểm tra. | khớp |
-| 177 | attn_cert_expired | Certificate expired. Tap to fix. | Chứng chỉ đã hết hạn. Chạm để sửa. | khớp |
-| 178 | attn_filters_failed | Not updated. Tap to try again. | Chưa cập nhật. Chạm để thử lại. | khớp |
-| 179 | filters_updated | Filter list was updated | Đã cập nhật danh sách lọc | khớp |
-| 180 | filters_title | Filter list | Danh sách lọc | khớp |
-| 181 | home_cert_expired | Certificate expired. | Chứng chỉ đã hết hạn. | khớp |
-| 182 | topic_n_keywords#one | %d keyword | %d từ khóa | khớp |
-| 183 | topic_n_keywords#other | %d keywords | %d từ khóa | khớp |
-| 184 | topic_n_channels#one | %d channel | %d kênh | khớp |
-| 185 | topic_n_channels#other | %d channels | %d kênh | khớp |
-| 186 | home_cert_expiring#other | The certificate expires in %1$d days. Then a new one is made and you need to install it again. | Chứng chỉ hết hạn sau %1$d ngày. Khi đó YTFocus tạo chứng chỉ mới và bạn cần cài lại. | khớp (khác cách nói: VI thêm YTFocus; điều kiện có ở một bên: EN không, VI có) |
-| 187 | attn_cert_expiring#other | Expires in %d days. | Hết hạn sau %d ngày. | khớp |
-| 188 | status_n_more#other | %d more | thêm %d | khớp |
-| 189 | home_pages_filtered#one | Filtered %1$d page since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | khớp |
-| 190 | home_pages_filtered#other | Filtered %1$d pages since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | khớp |
-| 191 | minutes_ago#one | %d minute ago | %d phút trước | khớp |
-| 192 | minutes_ago#other | %d minutes ago | %d phút trước | khớp |
-| 193 | status_json_skipped#one | Filtering skipped: %1$d response | Phản hồi chưa được lọc: %1$d | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 194 | status_json_skipped#other | Filtering skipped: %1$d responses | Phản hồi chưa được lọc: %1$d | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 195 | status_ech#other | %d connections used ECH and were not filtered. | %d kết nối dùng ECH nên không được lọc. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
+| 122 | kw_opt_word | Match whole words | Khớp cả từ | khớp |
+| 123 | kw_opt_word_note | A line matches only as a whole word. Start a line with ~ to keep it a substring match. | Mỗi dòng chỉ khớp khi là cả một từ; đặt ~ ở đầu dòng để dòng đó vẫn khớp chuỗi con. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
+| 124 | kw_opt_regex | Regular expressions | Biểu thức chính quy | khớp |
+| 125 | kw_opt_regex_note | Lines starting with re: are patterns, for example re:^top [0-9]+. | Dòng bắt đầu bằng re: là mẫu, ví dụ re:^top [0-9]+. | khớp |
+| 126 | kw_opt_vi | Vietnamese i and y | Tiếng Việt: i và y | khớp |
+| 127 | kw_opt_vi_note | kỹ and kĩ match each other. Also makes English my and mi match. | Kỹ và kĩ được coi là một từ. | khớp |
+| 128 | kw_export | Export list | Xuất danh sách | khớp |
+| 129 | kw_import_add | Import list, keep what is here | Nhập danh sách, giữ phần đang có | khớp |
+| 130 | kw_import_replace | Import list, replace the box | Nhập danh sách, thay cả ô | khớp |
+| 131 | kw_import_ok | %1$d lines now in the box. | Ô hiện có %1$d dòng. | khớp |
+| 132 | kw_import_bad | That file is not a keyword list. | Tệp đó không phải danh sách từ khóa. | khớp |
+| 133 | kw_export_ok | Keyword list saved. | Đã lưu từ khóa. | khớp |
+| 134 | kw_export_bad | Could not write that file. | Không ghi được tệp đó. | khớp |
+| 135 | kw_warn_regex_invalid | Line %1$d: the pattern after re: does not compile, so this line never matches. Fix the pattern or remove re:. | Dòng %1$d: mẫu sau re: không hợp lệ nên dòng này không bao giờ khớp. Sửa mẫu hoặc bỏ re:. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
+| 136 | kw_warn_regex_unsafe | Line %1$d: this pattern can backtrack exponentially on a long title, so it is ignored. Avoid nested repeats such as (a+)+ and backreferences. | Dòng %1$d: mẫu này có thể lặp lùi vô hạn trên tiêu đề dài nên bị bỏ qua. Tránh lặp lồng nhau như (a+)+ và tham chiếu ngược. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
+| 137 | notif_channel_running | YTFocus running | YTFocus đang chạy | khớp |
+| 138 | notif_channel_alerts | YTFocus alerts | Cảnh báo YTFocus | khớp |
+| 139 | notif_channel_info | YTFocus notices | Thông báo YTFocus | khớp |
+| 140 | notif_channel_running_desc | Shown while the filter is on, with a Stop button. | Hiện khi bộ lọc đang bật, có nút Dừng. | khớp |
+| 141 | notif_channel_alerts_desc | Tells you when the filter has stopped or cannot start. | Báo khi bộ lọc đã dừng hoặc không bật được. | khớp |
+| 142 | notif_channel_info_desc | Reminders such as turning YTFocus back on, auto-restart being off, or a network without IPv4. | Nhắc việc như bật lại YTFocus, tự bật lại đang tắt hay mạng không có IPv4. | khớp |
+| 143 | alert_browser_title | No supported browser | Thiếu trình duyệt | khớp (khác cách nói: phủ định có ở một bên: EN có, VI không) |
+| 144 | alert_browser_text | YTFocus needs Chrome or Cromite and found none. The filter is off. Tap to try again. | YTFocus cần Chrome hoặc Cromite nhưng không tìm thấy. Bộ lọc đang tắt. Chạm để thử lại. | khớp |
+| 145 | alert_ipv6_title | No IPv4 on this network | Không có IPv4 | lệch nhẹ: VI bỏ “on this network”; chỗ này không đổi nghĩa vì nội dung nói “Mạng này” |
+| 146 | alert_ipv6_text | This network has only IPv6, so YouTube may not load while the filter is on. Switch to a network with IPv4. | Mạng này chỉ có IPv6 nên YouTube có thể không tải được khi bật bộ lọc. Hãy đổi sang mạng có IPv4. | khớp |
+| 147 | alert_consent_title | Turn YTFocus back on | Bật lại YTFocus | khớp |
+| 148 | alert_consent_text | Android reset the VPN permission. Tap to turn the filter back on. | Android đã đặt lại quyền VPN. Chạm để bật lại bộ lọc. | khớp |
+| 149 | home_private_dns_strict | Private DNS uses a hostname. YTFocus lets it through. If pages stop loading, set Private DNS to Automatic. | DNS riêng tư đang dùng tên máy chủ. YTFocus cho nó đi qua. Nếu trang không tải, hãy đặt DNS riêng tư về Tự động. | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 150 | home_cert_missing | Certificate missing. YouTube will not load. Tap to install. | Thiếu chứng chỉ. YouTube sẽ không tải được. Chạm để cài. | khớp |
+| 151 | home_cert_paused | Filter paused for YouTube: the browser does not trust the certificate. Tap to install again. | Bộ lọc tạm dừng cho YouTube: trình duyệt chưa tin chứng chỉ. Chạm để cài lại. | khớp |
+| 152 | home_no_pages_warn | No YouTube page filtered yet. If pages look unfiltered, check the certificate is installed (Certificate page). | Chưa lọc trang YouTube nào. Nếu trang chưa được lọc, hãy kiểm tra xem chứng chỉ đã cài chưa (trang Chứng chỉ). | khớp |
+| 153 | home_canary | YouTube may have changed its layout: no video cards found on several pages. Some may stay unfiltered. | YouTube có thể đã đổi giao diện: không thấy thẻ video trên nhiều trang. Một số video có thể chưa được lọc. | khớp |
+| 154 | kw_truncated | Only the first %1$d lines or 256 KiB are kept, %2$d characters each. The rest is cut when saved. | Chỉ giữ %1$d dòng đầu, tối đa 256 KiB, mỗi dòng %2$d ký tự. Phần còn lại bị cắt khi lưu. | khớp |
+| 155 | status_title | Status | Trạng thái | khớp |
+| 156 | status_page_skipped | Pages shown without filtering: %1$d | Trang hiển thị chưa được lọc: %1$d | lệch nhẹ: EN “without filtering”, VI “chưa được lọc” (chưa = còn có thể lọc sau) |
+| 157 | status_doh_blocked | Secure DNS blocked: %1$d | DNS bảo mật bị chặn: %1$d | khớp |
+| 158 | status_doh_hint | If "Use secure DNS" in the browser has a custom provider, turn it off or choose "Automatic". | Nếu “Sử dụng DNS bảo mật” trong trình duyệt đặt nhà cung cấp tùy chỉnh, hãy tắt hoặc chọn “Automatic”. | khớp, giữ “Automatic” tiếng Anh có chủ ý (ViWalkApplyTest, tên mục trong Chrome tiếng Việt) |
+| 159 | status_none | Nothing to report. | Không có gì cần báo. | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 160 | cert_admin_hint | If "Install a certificate" is missing or grayed out, a work or school administrator may have blocked it. | Nếu thiếu hoặc không chạm được “Cài đặt chứng chỉ”, quản trị viên cơ quan hoặc trường học có thể đã chặn. | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 161 | cert_cromite_hint | Cromite ignores user certificates unless its "allow-user-certificates" setting is on (chrome://flags, search "user certificate"). Turn it on and restart Cromite. Still failing? Turn off "Use secure DNS" in Privacy and security. | Cromite bỏ qua chứng chỉ người dùng nếu mục “allow-user-certificates” chưa bật (chrome://flags, tìm “user certificate”). Bật mục đó rồi khởi động lại Cromite. Vẫn lỗi? Tắt “Sử dụng DNS bảo mật” trong Quyền riêng tư và bảo mật. | khớp |
+| 162 | cert_install_failed | Could not open the certificate installer. In Settings, search for "Install a certificate". On Samsung, search for "Install from device storage". | Không mở được trình cài chứng chỉ. Trong Cài đặt, tìm “Cài đặt chứng chỉ”. Trên Samsung, tìm “Install from device storage”. | khớp |
+| 163 | browser_get | Get Chrome | Tải Chrome | khớp |
+| 164 | cert_state_ok | Installed | Đã cài | khớp |
+| 165 | cert_state_attention | Needs attention | Cần chú ý | khớp |
+| 166 | cert_state_checking | Checking | Đang kiểm tra | khớp |
+| 167 | preset_state_added | Added | Đã thêm | khớp |
+| 168 | preset_state_add | Add | Thêm | khớp |
+| 169 | cert_expires | Expires %1$s | Hết hạn %1$s | khớp |
+| 170 | cert_expiry_unknown | Expiry unknown | Chưa rõ ngày hết hạn | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 171 | cert_export_failed | Could not save the certificate file to Downloads. Try again. | Không lưu được tệp chứng chỉ vào Tải xuống. Thử lại. | khớp |
+| 172 | cert_remove | To remove it: Encryption & credentials, then User credentials, then YTFocus CA, then Remove. | Để gỡ: Mã hóa và thông tin xác thực, rồi Thông tin xác thực người dùng, rồi YTFocus CA, rồi Gỡ. | khớp |
+| 173 | attn_battery | Battery limit may stop the filter. | Giới hạn pin có thể dừng bộ lọc. | khớp |
+| 174 | attn_data_saver | Data Saver may block YTFocus. | Trình tiết kiệm dữ liệu có thể chặn YTFocus. | khớp |
+| 175 | attn_lockdown | Network is blocked while the filter is off. | Mạng bị chặn khi bộ lọc tắt. | khớp |
+| 176 | attn_cert_missing | Missing. Tap to install. | Chưa có. Chạm để cài. | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 177 | attn_cert_untrusted | Not trusted by the browser. Tap to fix. | Trình duyệt chưa tin. Chạm để sửa. | khớp |
+| 178 | cert_reinstall | Install again | Cài lại | khớp |
+| 179 | a11y_expanded | expanded | đã mở rộng | khớp |
+| 180 | a11y_collapsed | collapsed | đã thu gọn | khớp |
+| 181 | vpn_try_again | Try again | Thử lại | khớp |
+| 182 | setup_vpn_settings | Open VPN settings | Mở cài đặt VPN | khớp |
+| 183 | setup_allow_unrestricted | Open battery settings | Mở cài đặt pin | khớp |
+| 184 | alert_lockdown_title | Network is blocked | Mạng bị chặn | khớp |
+| 185 | alert_lockdown_text | YTFocus cannot start, and Android blocks connections without VPN. Tap to open VPN settings and turn the block off. | YTFocus không bật được và Android chặn kết nối khi không có VPN. Chạm để mở cài đặt VPN và tắt mục chặn. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
+| 186 | vpn_cert_needed | Filter needs the certificate | Bộ lọc cần chứng chỉ | khớp |
+| 187 | vpn_on_idle | On, nothing filtered yet | Đang bật, chưa lọc gì | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 188 | attn_proxy | Wi-Fi proxy detected: YouTube not filtered | Phát hiện proxy Wi-Fi: YouTube không được lọc | khớp |
+| 189 | filters_reset_done | Filter list was reset | Đã đặt lại danh sách lọc | khớp |
+| 190 | retry_action | Try again | Thử lại | khớp |
+| 191 | attn_no_pages | No page filtered yet. Tap to check. | Chưa lọc trang nào. Chạm để kiểm tra. | khớp |
+| 192 | attn_cert_expired | Certificate expired. Tap to fix. | Chứng chỉ đã hết hạn. Chạm để sửa. | khớp |
+| 193 | attn_filters_failed | Not updated. Tap to try again. | Chưa cập nhật. Chạm để thử lại. | khớp |
+| 194 | filters_updated | Filter list was updated | Đã cập nhật danh sách lọc | khớp |
+| 195 | filters_title | Filter list | Danh sách lọc | khớp |
+| 196 | home_cert_expired | Certificate expired. | Chứng chỉ đã hết hạn. | khớp |
+| 197 | topic_n_keywords#one | %d keyword | %d từ khóa | khớp |
+| 198 | topic_n_keywords#other | %d keywords | %d từ khóa | khớp |
+| 199 | topic_n_channels#one | %d channel | %d kênh | khớp |
+| 200 | topic_n_channels#other | %d channels | %d kênh | khớp |
+| 201 | home_cert_expiring#other | The certificate expires in %1$d days. Then a new one is made and you need to install it again. | Chứng chỉ hết hạn sau %1$d ngày. Khi đó YTFocus tạo chứng chỉ mới và bạn cần cài lại. | khớp (khác cách nói: VI thêm YTFocus; điều kiện có ở một bên: EN không, VI có) |
+| 202 | attn_cert_expiring#other | Expires in %d days. | Hết hạn sau %d ngày. | khớp |
+| 203 | status_n_more#other | %d more | thêm %d | khớp |
+| 204 | home_pages_filtered#one | Filtered %1$d page since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | khớp |
+| 205 | home_pages_filtered#other | Filtered %1$d pages since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | khớp |
+| 206 | minutes_ago#one | %d minute ago | %d phút trước | khớp |
+| 207 | minutes_ago#other | %d minutes ago | %d phút trước | khớp |
+| 208 | status_json_skipped#one | Filtering skipped: %1$d response | Phản hồi chưa được lọc: %1$d | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 209 | status_json_skipped#other | Filtering skipped: %1$d responses | Phản hồi chưa được lọc: %1$d | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 210 | status_ech#other | %d connections used ECH and were not filtered. | %d kết nối dùng ECH nên không được lọc. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |

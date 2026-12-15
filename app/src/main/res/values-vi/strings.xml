@@ -129,17 +129,17 @@
     <string name="kw_warn_exclusion_only">Dòng %1$d: chỉ có loại trừ, không có từ khóa phía trước nên dòng này bị bỏ qua. Hãy viết từ khóa trước, ví dụ remix !=từ.</string>
     <string name="kw_warn_double_marker">Dòng %1$d: không dùng chung = và ^. Chỉ đặt một trong hai ở đầu dòng.</string>
     <string name="kw_opt_word">Khớp cả từ</string>
-    <string name="kw_opt_word_note">Mỗi dòng chỉ khớp khi là cả một từ. Đặt ~ ở đầu dòng để dòng đó vẫn khớp chuỗi con.</string>
+    <string name="kw_opt_word_note">Mỗi dòng chỉ khớp khi là cả một từ; đặt ~ ở đầu dòng để dòng đó vẫn khớp chuỗi con.</string>
     <string name="kw_opt_regex">Biểu thức chính quy</string>
     <string name="kw_opt_regex_note">Dòng bắt đầu bằng re: là mẫu, ví dụ re:^top [0-9]+.</string>
     <string name="kw_opt_vi">Tiếng Việt: i và y</string>
-    <string name="kw_opt_vi_note">kỹ và kĩ khớp với nhau. Đổi lại, my và mi trong tiếng Anh cũng khớp nhau.</string>
+    <string name="kw_opt_vi_note">Kỹ và kĩ được coi là một từ.</string>
     <string name="kw_export">Xuất danh sách</string>
     <string name="kw_import_add">Nhập danh sách, giữ phần đang có</string>
     <string name="kw_import_replace">Nhập danh sách, thay cả ô</string>
     <string name="kw_import_ok">Ô hiện có %1$d dòng.</string>
     <string name="kw_import_bad">Tệp đó không phải danh sách từ khóa.</string>
-    <string name="kw_export_ok">Đã lưu danh sách.</string>
+    <string name="kw_export_ok">Đã lưu từ khóa.</string>
     <string name="kw_export_bad">Không ghi được tệp đó.</string>
     <string name="kw_warn_regex_invalid">Dòng %1$d: mẫu sau re: không hợp lệ nên dòng này không bao giờ khớp. Sửa mẫu hoặc bỏ re:.</string>
     <string name="kw_warn_regex_unsafe">Dòng %1$d: mẫu này có thể lặp lùi vô hạn trên tiêu đề dài nên bị bỏ qua. Tránh lặp lồng nhau như (a+)+ và tham chiếu ngược.</string>
