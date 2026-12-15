@@ -28,7 +28,7 @@ internal fun attentionSet(ca: CaNote, lockdownOff: Boolean, notices: List<HomeNo
     notices.forEach {
         when (it) {
             HomeNotice.NO_PAGES -> add(Attn.NO_PAGES); HomeNotice.CANARY -> add(Attn.CANARY); HomeNotice.PRIVATE_DNS -> add(Attn.PRIVATE_DNS)
-            HomeNotice.NOTIF_OFF -> add(Attn.NOTIF_OFF); HomeNotice.PAGES_FILTERED -> add(Attn.PAGES_FILTERED); HomeNotice.PAGE_SKIPPED -> add(Attn.PAGE_SKIPPED); HomeNotice.DOH_BLOCKED -> add(Attn.DOH_BLOCKED); HomeNotice.JSON_SKIPPED -> add(Attn.JSON_SKIPPED); HomeNotice.CA -> {}
+            HomeNotice.NOTIF_OFF -> add(Attn.NOTIF_OFF); HomeNotice.PAGES_FILTERED -> add(Attn.PAGES_FILTERED); HomeNotice.PAGE_SKIPPED -> add(Attn.PAGE_SKIPPED); HomeNotice.DOH_BLOCKED -> add(Attn.DOH_BLOCKED); HomeNotice.JSON_SKIPPED -> add(Attn.JSON_SKIPPED); HomeNotice.SEL_STALE -> {}; HomeNotice.CA -> {}
         }
     }
     if (proxy) add(Attn.PROXY)

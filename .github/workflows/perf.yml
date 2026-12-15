@@ -1,0 +1,43 @@
+name: Perf
+# Performance gate: the filter's own numbers on a real Chrome, against tools/perf/budgets.json.
+# Device numbers (Home start, PSS, scroll jank on Android) come from tools/perf/device-perf.py on the rig;
+# this workflow gates the host half, which is deterministic and needs no phone.
+on:
+  push:
+    branches:
+      - main
+      - 'lane/rc-*'
+  workflow_dispatch:
+
+concurrency:
+  group: perf-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  host-bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Chrome
+        run: |
+          # the runner image ships Chrome; fail loudly here rather than measure nothing
+          command -v google-chrome || command -v google-chrome-stable || command -v chromium
+      - name: Bench (3 reps, median)
+        run: node tools/perf/host-bench.mjs --reps 3 --churn-secs 5 --out perf-host.json
+      - name: Gate against tools/perf/budgets.json
+        run: node tools/perf/gate.mjs --results perf-host.json --summary "$GITHUB_STEP_SUMMARY"
+      - name: Result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-host
+          path: perf-host.json
+          retention-days: 30
+          if-no-files-found: ignore

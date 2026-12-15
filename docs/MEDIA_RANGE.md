@@ -30,7 +30,7 @@ pass-through:
   (`Http1.kt:376 (PASS_THROUGH_DESTS)`, `Http1.kt:405-408 (rewritableKind)`), so its Range header
   is forwarded verbatim and its Accept-Encoding is preserved rather than replaced
   (`Http1.kt:410-414 (upstreamAcceptEncoding)`; pinned RelayRangeTest.kt:104, :114).
-- A 206 answer is never treated as a document: `Http1.kt:1117 (partial)` forces isHtml/isJson
+- A 206 answer is never treated as a document: `Http1.kt:1152 (partial)` forces isHtml/isJson
   false, so no injection and no JSON filtering touch the bytes, and Content-Range/Content-Length
   stay true (RelayRangeTest.kt:104-130, RelayLimitsTest.kt:1559, :1543). A 206 that lies about
   being text/html is still not rewritten (RelayRangeTest.kt:141).
@@ -45,7 +45,7 @@ pass-through:
 
 Validators are stripped only where the relay rewrites: a rewritable document GET/HEAD drops
 If-None-Match/If-Modified-Since/If-Match/If-Unmodified-Since/If-Range
-(`Http1.kt:83 (CONDITIONAL_REQ)`, `Http1.kt:1032-1043`), and when If-Range goes, Range goes with
+(`Http1.kt:83 (CONDITIONAL_REQ)`, `Http1.kt:1067-1078`), and when If-Range goes, Range goes with
 it - the origin then answers 200 with the whole page instead of a 206 spliced from a changed
 representation the filter no longer matches (CacheRewriteTest.kt:105). On a media request nothing
 is rewritten, so If-Range and Range both reach the origin and it decides 206 vs 200 per RFC 9110

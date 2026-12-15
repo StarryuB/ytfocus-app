@@ -10,9 +10,9 @@ def up_window(h):    # TcpBridge.kt:70
     return min(65535, max(16384, h // 4096))
 def first_flight(h): return min(32768, up_window(h))        # :72
 def read_buffer(h):  return min(16384, max(8192, h // 8192)) # :74
-def tail_limit(h):   return min(16 * MiB, max(4 * MiB, h // 16))        # Http1.kt:1315
-def body_limit(h):   return min(40 * MiB, max(8 * MiB, h // 5))         # Http1.kt:1328
-def heap_cap(const_cap, per_byte, h):                                    # Http1.kt:1304-1308
+def tail_limit(h):   return min(16 * MiB, max(4 * MiB, h // 16))        # Http1.kt:1350
+def body_limit(h):   return min(40 * MiB, max(8 * MiB, h // 5))         # Http1.kt:1363
+def heap_cap(const_cap, per_byte, h):                                    # Http1.kt:1339-1343
     room = (h // 3 if h < (128 << 20) else h // 5 * 2) - 16 * MiB
     return 0 if room <= 0 else min(const_cap, room // per_byte)
 DNS_QUERY_MAX = 4096
