@@ -87,7 +87,7 @@ fun DiagScreen(
             RuleLine()
             val blockText = blk?.let { DiagLog.maskKeyword(it.keyword) } ?: stringResource(R.string.diag_none)
             Entry(stringResource(R.string.diag_last_block), value = blockText, state = blockText,
-                note = blk?.let { stringResource(R.string.diag_last_block_note, pageName(it.page), DiagLog.ago(now - it.at)) })
+                note = blk?.let { stringResource(R.string.diag_last_block_note, pageName(it.page), agoText(now - it.at)) })
         }
         BigButton(stringResource(R.string.diag_export)) {
             val at = System.currentTimeMillis()
@@ -103,6 +103,18 @@ fun DiagScreen(
         Column(Modifier.fillMaxWidth()) {
             Label(stringResource(R.string.diag_privacy), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
         }
+    }
+}
+
+/** "12 s ago" in the UI language: the exported file is English, the page is not. */
+@Composable
+private fun agoText(ms: Long): String {
+    val s = ms.coerceAtLeast(0L) / 1000
+    return when {
+        s < 1 -> stringResource(R.string.diag_ago_now)
+        s < 60 -> androidx.compose.ui.res.pluralStringResource(R.plurals.diag_ago_s, s.toInt(), s.toInt())
+        s < 3600 -> androidx.compose.ui.res.pluralStringResource(R.plurals.diag_ago_min, (s / 60).toInt(), (s / 60).toInt())
+        else -> androidx.compose.ui.res.pluralStringResource(R.plurals.diag_ago_h, (s / 3600).toInt(), (s / 3600).toInt())
     }
 }
 

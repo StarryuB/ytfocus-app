@@ -33,11 +33,20 @@ class DiagShotTest {
         current = DiagStats.PageStat(DiagPage.SEARCH, 12, 9, 3, 40, 6, 5, 14),
         sweeps = 214, lastMs = 6, avgMs = 5, maxMs = 14,
         block = DiagBlock("asmr", DiagPage.SEARCH, now - 12_000),
+        recent = listOf(
+            DiagStats.PageStat(DiagPage.HOME, 41, 33, 8, 90, 5, 4, 11),
+            DiagStats.PageStat(DiagPage.FEED, 9, 6, 3, 44, 6, 5, 9)),
         startedAt = now - 252_000, updatedAt = now)
 
+    /* the harness switches the locale and the night mode through LocalContext, but Compose reads the font scale from LocalDensity,
+       which LocalContext does not replace: it is provided here, or the 2.0 case would render exactly the 1.0 PNG */
     private val harness = ScreenHarness(rule) { c ->
-        DiagScreen(back = {}, snapshotOverride = snap, runningOverride = true,
-            envOverride = DiagLog.Env("1.48", 58, c.lang, 34, running = true, evidencePages = 7, evidenceJson = 41))
+        val base = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(base.density, fontScale = c.scale)) {
+            DiagScreen(back = {}, snapshotOverride = snap, runningOverride = true,
+                envOverride = DiagLog.Env("1.48", 58, c.lang, 34, running = true, evidencePages = 7, evidenceJson = 41))
+        }
     }
 
     @Test fun diagnosticsPageRendersAtEverySize() {
