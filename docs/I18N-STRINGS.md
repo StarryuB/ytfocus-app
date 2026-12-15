@@ -35,7 +35,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | attn_data_saver | Data Saver may block YTFocus. | Trình tiết kiệm dữ liệu có thể chặn YTFocus. | El Ahorro de datos puede bloquear YTFocus. | 29 / 44 / 42 |
 | attn_filters_failed | Not updated. Tap to try again. | Chưa cập nhật. Chạm để thử lại. | No se actualizó. Toca para reintentar. | 30 / 31 / 38 |
 | attn_lockdown | Network is blocked while the filter is off. | Mạng bị chặn khi bộ lọc tắt. | La red está bloqueada mientras el filtro está desactivado. | 43 / 28 / 58 |
-| attn_no_pages | No page filtered yet. Tap to check. | Chưa lọc trang nào. Chạm để kiểm tra. | Aún no se ha filtrado ninguna página. Toca para comprobarlo. | 35 / 37 / 60 |
+| attn_no_pages | No page filtered yet. Tap to check. | Chưa lọc trang nào. Chạm để kiểm tra. | Aún no se filtró ninguna página. Toca para revisar. | 35 / 37 / 51 |
 | attn_proxy | Wi-Fi proxy detected: YouTube not filtered | Phát hiện proxy Wi-Fi: YouTube không được lọc | Proxy de Wi-Fi detectado: YouTube sin filtrar | 42 / 45 / 45 |
 | back_label | Back | Quay lại | Atrás | 4 / 8 / 5 |
 | backup_export | Save settings to a file | Lưu cài đặt ra tệp | Guardar los ajustes en un archivo | 23 / 18 / 33 |
@@ -52,7 +52,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | backup_reset_confirm | Confirm reset | Xác nhận đặt lại | Confirmar el restablecimiento | 13 / 16 / 29 |
 | backup_reset_done | Settings are back to defaults | Cài đặt đã về mặc định | Los ajustes volvieron a los valores por defecto | 29 / 22 / 47 |
 | backup_reset_note | Everything goes back to defaults | Toàn bộ cài đặt về mặc định | Todo vuelve a los valores por defecto | 32 / 27 / 37 |
-| bg_title | Background limits | Giới hạn chạy nền | Límites en segundo plano | 17 / 17 / 24 |
+| bg_title | Background limits | Giới hạn chạy nền | Límites de fondo | 17 / 17 / 16 |
 | blocks_group_app | App | Ứng dụng | Aplicación | 3 / 8 / 10 |
 | blocks_group_comments | Comments and chat | Bình luận và trò chuyện | Comentarios y chat | 17 / 23 / 18 |
 | blocks_group_feed | Home and search | Trang chủ và tìm kiếm | Inicio y búsqueda | 15 / 21 / 17 |
@@ -85,15 +85,15 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | filters_reset_done | Filter list was reset | Đã đặt lại danh sách lọc | Se restableció la lista de filtros | 21 / 24 / 34 |
 | filters_title | Filter list | Danh sách lọc | Lista de filtros | 11 / 13 / 16 |
 | filters_updated | Filter list was updated | Đã cập nhật danh sách lọc | Se actualizó la lista de filtros | 23 / 25 / 32 |
-| home_canary | YouTube may have changed its layout: no video cards found on several pages. Some may stay unfiltered. | YouTube có thể đã đổi giao diện: không thấy thẻ video trên nhiều trang. Một số video có thể chưa được lọc. | Puede que YouTube haya cambiado su diseño: no se encontraron tarjetas de vídeo en varias páginas. Algunas pueden quedar sin filtrar. | 101 / 106 / 132 |
+| home_canary | YouTube may have changed its layout: no video cards found on several pages. Some may stay unfiltered. | YouTube có thể đã đổi giao diện: không thấy thẻ video trên nhiều trang. Một số video có thể chưa được lọc. | YouTube cambió su diseño: no se ven tarjetas de vídeo; algunas quedan sin filtrar. | 101 / 106 / 82 |
 | home_cert_expired | Certificate expired. | Chứng chỉ đã hết hạn. | El certificado caducó. | 20 / 21 / 22 |
 | home_cert_expiring | The certificate expires in %1$d days. Then a new one is made and you need to install it again. | Chứng chỉ hết hạn sau %1$d ngày. Khi đó YTFocus tạo chứng chỉ mới và bạn cần cài lại. | El certificado caduca en %1$d días. Después se crea uno nuevo y tendrás que instalarlo otra vez. | 94 / 85 / 96 |
 | home_cert_missing | Certificate missing. YouTube will not load. Tap to install. | Thiếu chứng chỉ. YouTube sẽ không tải được. Chạm để cài. | Falta el certificado. YouTube no cargará. Toca para instalarlo. | 59 / 56 / 63 |
-| home_cert_paused | Filter paused for YouTube: the browser does not trust the certificate. Tap to install again. | Bộ lọc tạm dừng cho YouTube: trình duyệt chưa tin chứng chỉ. Chạm để cài lại. | Filtro en pausa para YouTube: el navegador no confía en el certificado. Toca para instalarlo de nuevo. | 92 / 77 / 102 |
-| home_no_pages_warn | No YouTube page filtered yet. If pages look unfiltered, check the certificate is installed (Certificate page). | Chưa lọc trang YouTube nào. Nếu trang chưa được lọc, hãy kiểm tra xem chứng chỉ đã cài chưa (trang Chứng chỉ). | Aún no se ha filtrado ninguna página de YouTube. Si las páginas no se ven filtradas, comprueba que el certificado esté instalado (página Certificado). | 110 / 110 / 150 |
+| home_cert_paused | Filter paused for YouTube: the browser does not trust the certificate. Tap to install again. | Bộ lọc tạm dừng cho YouTube: trình duyệt chưa tin chứng chỉ. Chạm để cài lại. | Filtro en pausa: el navegador no confía en el certificado. Toca para instalarlo otra vez. | 92 / 77 / 89 |
+| home_no_pages_warn | No YouTube page filtered yet. If pages look unfiltered, check the certificate is installed (Certificate page). | Chưa lọc trang YouTube nào. Nếu trang chưa được lọc, hãy kiểm tra xem chứng chỉ đã cài chưa (trang Chứng chỉ). | Aún no se filtró ninguna página de YouTube. Si no ves el filtro, revisa el certificado en la página Certificado. | 110 / 110 / 112 |
 | home_notifications_off | Notifications are off. You won't know if the filter stops. | Thông báo đang tắt. Bạn sẽ không biết nếu bộ lọc dừng. | Las notificaciones están desactivadas. No sabrás si el filtro se detiene. | 58 / 54 / 73 |
 | home_pages_filtered | Filtered %1$d pages since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | Se filtraron %1$d páginas desde el inicio. La última, %2$s. | 47 / 51 / 59 |
-| home_private_dns_strict | Private DNS uses a hostname. YTFocus lets it through. If pages stop loading, set Private DNS to Automatic. | DNS riêng tư đang dùng tên máy chủ. YTFocus cho nó đi qua. Nếu trang không tải, hãy đặt DNS riêng tư về Tự động. | El DNS privado usa un nombre de host. YTFocus lo deja pasar. Si las páginas dejan de cargar, pon el DNS privado en Automático. | 106 / 112 / 126 |
+| home_private_dns_strict | Private DNS uses a hostname. YTFocus lets it through. If pages stop loading, set Private DNS to Automatic. | DNS riêng tư đang dùng tên máy chủ. YTFocus cho nó đi qua. Nếu trang không tải, hãy đặt DNS riêng tư về Tự động. | El DNS privado usa un nombre de host; YTFocus lo deja pasar. Si algo no carga, ponlo en Automático. | 106 / 112 / 99 |
 | keywords_help | One keyword per line. A plain word matches anywhere in a title or channel name. =word matches that exact word only. ^word matches titles or channel names that start with it. | Mỗi dòng một từ khóa. Từ thường khớp ở bất kỳ đâu trong tiêu đề hoặc tên kênh. =từ chỉ khớp đúng từ đó. ^từ khớp tiêu đề hoặc tên kênh bắt đầu bằng từ đó. | Una palabra clave por línea. Una palabra normal coincide en cualquier parte del título o del nombre del canal. =palabra solo coincide con esa palabra exacta. ^palabra coincide con títulos o nombres de canal que empiezan por ella. | 173 / 154 / 229 |
 | keywords_hint | skibidi\n=game\n^review | skibidi\n=game\n^đánh giá | skibidi\n=game\n^reseña | 23 / 25 / 23 |
 | keywords_title | Block by keyword | Chặn theo từ khóa | Bloquear por palabra clave | 16 / 17 / 26 |
@@ -122,13 +122,13 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | preset_study | Study | Học tập | Estudio | 5 / 7 / 7 |
 | reset_filters | Reset filter list | Đặt lại danh sách lọc | Restablecer la lista de filtros | 17 / 21 / 31 |
 | retry_action | Try again | Thử lại | Reintentar | 9 / 7 / 10 |
-| section_blocks | Hide page elements | Ẩn thành phần trang | Ocultar elementos de la página | 18 / 19 / 30 |
+| section_blocks | Hide page elements | Ẩn thành phần trang | Ocultar elementos | 18 / 19 / 17 |
 | setup_allow | Allow | Cho phép | Permitir | 5 / 8 / 8 |
 | setup_allow_unrestricted | Open battery settings | Mở cài đặt pin | Abrir los ajustes de batería | 21 / 14 / 28 |
 | setup_b1 | So you know if the filter stops. | Để bạn biết khi bộ lọc dừng. | Para que sepas si el filtro se detiene. | 32 / 28 / 39 |
 | setup_b2 | Lets YTFocus filter youtube.com only. | Để YTFocus chỉ lọc youtube.com. | Permite que YTFocus filtre solo youtube.com. | 37 / 31 / 44 |
 | setup_b3 | Android asks once. Tap OK. | Android hỏi một lần. Chạm OK. | Android lo pregunta una vez. Toca Aceptar. | 26 / 29 / 42 |
-| setup_b4 | Set YTFocus to Unrestricted so Android does not stop it. | Đặt YTFocus là Không hạn chế để Android không tự tắt. | Configura YTFocus como Sin restricciones para que Android no la detenga. | 56 / 53 / 72 |
+| setup_b4 | Set YTFocus to Unrestricted so Android does not stop it. | Đặt YTFocus là Không hạn chế để Android không tự tắt. | Pon YTFocus en Sin restricciones para que Android no la detenga. | 56 / 53 / 64 |
 | setup_b5 | Open YouTube in a browser you turned on. | Mở YouTube trong một trình duyệt đã bật. | Abre YouTube en Chrome o Cromite. | 40 / 40 / 33 |
 | setup_browser_restart_note | Then close and reopen the browser once, or its first page is not filtered. | Sau đó đóng và mở lại trình duyệt một lần, nếu không trang đầu tiên sẽ không được lọc. | Luego cierra y vuelve a abrir el navegador una vez, o su primera página no se filtrará. | 74 / 86 / 87 |
 | setup_cert | Certificate | Chứng chỉ | Certificado | 11 / 9 / 11 |

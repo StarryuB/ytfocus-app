@@ -12,7 +12,7 @@
     <string name="keywords_title">Bloquear por palabra clave</string>
     <string name="keywords_hint">skibidi\n=game\n^reseña</string>
     <string name="keywords_help">Una palabra clave por línea. Una palabra normal coincide en cualquier parte del título o del nombre del canal. =palabra solo coincide con esa palabra exacta. ^palabra coincide con títulos o nombres de canal que empiezan por ella.</string>
-    <string name="section_blocks">Ocultar elementos de la página</string>
+    <string name="section_blocks">Ocultar elementos</string>
     <string name="vpn_denied">Permiso de VPN denegado</string>
     <string name="back_label">Atrás</string>
     <string name="language">Idioma</string>
@@ -77,7 +77,7 @@
     <string name="setup_t3">Activa el filtro</string>
     <string name="setup_b3">Android lo pregunta una vez. Toca Aceptar.</string>
     <string name="setup_t4">Mantén la aplicación en marcha</string>
-    <string name="setup_b4">Configura YTFocus como Sin restricciones para que Android no la detenga.</string>
+    <string name="setup_b4">Pon YTFocus en Sin restricciones para que Android no la detenga.</string>
     <string name="setup_t5">Todo listo</string>
     <string name="setup_b5">Abre YouTube en Chrome o Cromite.</string>
     <string name="setup_cert_steps">1. Cifrado y credenciales\n2. Instalar un certificado, Certificado de CA\n3. Instalar de todos modos, %1$s (en Descargas)\n¿Te pide un bloqueo de pantalla? Configúralo primero. ¿No ves \"Certificado de CA\"? Elige el tipo CA o Autoridad de certificación.</string>
@@ -125,7 +125,7 @@
     <string name="always_on_on">Activada</string>
     <string name="stop_in_vpn_settings">Desactivar en los ajustes de VPN</string>
     <string name="always_on_off">Desactivada</string>
-    <string name="bg_title">Límites en segundo plano</string>
+    <string name="bg_title">Límites de fondo</string>
     <string name="kw_warn_glued_bang">Línea %1$d: pon un espacio antes de \"!\" para crear una exclusión, por ejemplo remix !=palabra. Tal como está escrito, \"!\" es texto normal.</string>
     <string name="kw_warn_exclusion_only">Línea %1$d: solo hay una exclusión, sin palabra clave delante, así que esta línea se ignora. Escribe primero la palabra clave, por ejemplo remix !=palabra.</string>
     <string name="kw_warn_double_marker">Línea %1$d: no se pueden combinar = y ^. Usa solo uno de ellos al principio de la línea.</string>
@@ -141,11 +141,11 @@
     <string name="alert_ipv6_text">Esta red solo tiene IPv6, así que es posible que YouTube no cargue con el filtro activado. Cambia a una red con IPv4.</string>
     <string name="alert_consent_title">Vuelve a activar YTFocus</string>
     <string name="alert_consent_text">Android restableció el permiso de VPN. Toca para volver a activar el filtro.</string>
-    <string name="home_private_dns_strict">El DNS privado usa un nombre de host. YTFocus lo deja pasar. Si las páginas dejan de cargar, pon el DNS privado en Automático.</string>
+    <string name="home_private_dns_strict">El DNS privado usa un nombre de host; YTFocus lo deja pasar. Si algo no carga, ponlo en Automático.</string>
     <string name="home_cert_missing">Falta el certificado. YouTube no cargará. Toca para instalarlo.</string>
-    <string name="home_cert_paused">Filtro en pausa para YouTube: el navegador no confía en el certificado. Toca para instalarlo de nuevo.</string>
-    <string name="home_no_pages_warn">Aún no se ha filtrado ninguna página de YouTube. Si las páginas no se ven filtradas, comprueba que el certificado esté instalado (página Certificado).</string>
-    <string name="home_canary">Puede que YouTube haya cambiado su diseño: no se encontraron tarjetas de vídeo en varias páginas. Algunas pueden quedar sin filtrar.</string>
+    <string name="home_cert_paused">Filtro en pausa: el navegador no confía en el certificado. Toca para instalarlo otra vez.</string>
+    <string name="home_no_pages_warn">Aún no se filtró ninguna página de YouTube. Si no ves el filtro, revisa el certificado en la página Certificado.</string>
+    <string name="home_canary">YouTube cambió su diseño: no se ven tarjetas de vídeo; algunas quedan sin filtrar.</string>
     <plurals name="home_cert_expiring">
         <item quantity="one">El certificado caduca en %1$d día. Después se crea uno nuevo y tendrás que instalarlo otra vez.</item>
         <item quantity="other">El certificado caduca en %1$d días. Después se crea uno nuevo y tendrás que instalarlo otra vez.</item>
@@ -211,7 +211,7 @@
     <string name="attn_proxy">Proxy de Wi-Fi detectado: YouTube sin filtrar</string>
     <string name="filters_reset_done">Se restableció la lista de filtros</string>
     <string name="retry_action">Reintentar</string>
-    <string name="attn_no_pages">Aún no se ha filtrado ninguna página. Toca para comprobarlo.</string>
+    <string name="attn_no_pages">Aún no se filtró ninguna página. Toca para revisar.</string>
     <string name="attn_cert_expired">El certificado caducó. Toca para solucionarlo.</string>
     <string name="attn_filters_failed">No se actualizó. Toca para reintentar.</string>
     <string name="filters_updated">Se actualizó la lista de filtros</string>
