@@ -42,8 +42,11 @@ data class Config(
     val showKeywords: List<String> = emptyList(),
     val showChannels: List<String> = emptyList()
 ) {
+    /* the whitelist is a reason to run the JSON layer too: with no keywords it is the only rule that cuts cards, and without
+       this the proxy and PageInjector would leave ytInitialData untouched while the DOM layer still hid them */
     fun needsJsonFilter(): Boolean =
-        keywords.isNotEmpty() || hideChannels.isNotEmpty() || showKeywords.isNotEmpty() || showChannels.isNotEmpty() || hideShorts || hideMixes || hidePlaylist || hideInaptShelves
+        keywords.isNotEmpty() || hideChannels.isNotEmpty() || showKeywords.isNotEmpty() || showChannels.isNotEmpty() ||
+            (whitelistOn && whitelist.isNotEmpty()) || hideShorts || hideMixes || hidePlaylist || hideInaptShelves
 
     fun toJson(): String {
         val o = JSONObject()

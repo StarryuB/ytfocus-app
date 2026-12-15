@@ -66,4 +66,12 @@ class WhitelistTest {
         assertTrue(b.whiteHit)
         assertFalse(b.kwHit)
     }
+
+    /* The JSON layer (proxy + PageInjector) only runs when needsJsonFilter says so; a whitelist with no keywords is the one
+       case where it is the only rule, and leaving it out made the mode DOM-only. */
+    @Test fun theJsonFilterRunsForAWhitelistWithNoKeywords() {
+        assertTrue("whitelist on with names", Config(whitelistOn = true, whitelist = listOf("Blender")).needsJsonFilter())
+        assertFalse("whitelist on, empty list", Config(whitelistOn = true, whitelist = emptyList()).needsJsonFilter())
+        assertFalse("whitelist off", Config(whitelistOn = false, whitelist = listOf("Blender")).needsJsonFilter())
+    }
 }
