@@ -70,8 +70,11 @@ class WhitelistTest {
     /* The JSON layer (proxy + PageInjector) only runs when needsJsonFilter says so; a whitelist with no keywords is the one
        case where it is the only rule, and leaving it out made the mode DOM-only. */
     @Test fun theJsonFilterRunsForAWhitelistWithNoKeywords() {
-        assertTrue("whitelist on with names", Config(whitelistOn = true, whitelist = listOf("Blender")).needsJsonFilter())
-        assertFalse("whitelist on, empty list", Config(whitelistOn = true, whitelist = emptyList()).needsJsonFilter())
-        assertFalse("whitelist off", Config(whitelistOn = false, whitelist = listOf("Blender")).needsJsonFilter())
+        /* every other reason to run the JSON layer off, so the whitelist is the only one left */
+        val off = Config(hideShorts = false, hideMixes = false, hidePlaylist = false, hideInaptShelves = false)
+        assertFalse("nothing on at all", off.needsJsonFilter())
+        assertTrue("whitelist on with names", off.copy(whitelistOn = true, whitelist = listOf("Blender")).needsJsonFilter())
+        assertFalse("whitelist on, empty list", off.copy(whitelistOn = true, whitelist = emptyList()).needsJsonFilter())
+        assertFalse("whitelist off", off.copy(whitelistOn = false, whitelist = listOf("Blender")).needsJsonFilter())
     }
 }
