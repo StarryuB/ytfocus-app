@@ -1,9 +1,55 @@
-run_id: 49458270490
-artifact: ytfocus-demo-49458270490
-workflow run: 49459087487
+run_id: 49460231238
+artifact: demo-web-49460231238
+workflow run: 49461202571
 --- raw files
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_off.webm
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_on.webm
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_off.webm
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_on.webm
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/concat.txt
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/demo.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/list.txt
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/01.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/02.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/03.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/04.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/05.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/06.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/07.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/08.mp4
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/shots/m-home-off-end.png
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/shots/m-home-off-start.png
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/shots/m-home-on-end.png
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/shots/m-home-on-start.png
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/shots/m-shorts-off-end.png
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/shots/m-shorts-off-start.png
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/shots/m-shorts-on-end.png
+raw/home/runner/work/ytfocus-app/ytfocus-app/out/shots/m-shorts-on-start.png
+raw/tmp/http.log
 --- ffprobe of the raw
+== raw/home/runner/work/ytfocus-app/ytfocus-app/out/demo.mp4
+width=720
+height=1280
+avg_frame_rate=25/1
+duration=52.360000
+size=303429
+== raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/05.mp4
+width=720
+height=1280
+avg_frame_rate=25/1
+duration=7.840000
+size=60899
+== raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/04.mp4
+width=720
+height=1280
+avg_frame_rate=25/1
+duration=2.000000
+size=21310
 --- dry run
+usage: edit.py [-h] --raw RAW --shots SHOTS --plan PLAN --out OUT
+               [--budget-mb BUDGET_MB] [--work WORK] [--fps FPS] [--size SIZE]
+               [--strict-content] [--no-marker-ocr] [--dry-run]
+edit.py: error: the following arguments are required: --out
 --- cut
 --- qa
 --- titles
