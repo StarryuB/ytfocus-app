@@ -554,6 +554,45 @@
     if (!t || !t.closest || !CONT_ALL) return;
     for (var a = t.closest(CONT_ALL); a; a = a.parentElement ? a.parentElement.closest(CONT_ALL) : null) a._ytfEp = 0;
   }
+  /* ---------- a card's grid cell (nested containers) ----------
+     Real capture (m.youtube.com/results?search_query=shorts, 2026-12-15): every Shorts lockup sits in a plain grid cell
+     <div class="ytGridShelfViewModelGridShelfItem"> inside <grid-shelf-view-model>. Hiding the lockup alone left the empty cell behind:
+     a blank box in the grid. A cell is ours to hide while every card in it is hidden, and to give back as soon as one is visible again
+     (YouTube recycles the card, so the cell can come back with it). Only cells of a grid/shelf are touched, never a wrapper that is itself
+     a container (ytm-rich-item-renderer and friends are judged by scanCard, not here). */
+  var CELL_RE = /GridShelfItem/;
+  /* only the Shorts shelf: a carousel cell emptied by a keyword must keep its own elements (the endscreen/endcard control on the Music
+     captures went red when this also applied to ytmusic-carousel-shelf-renderer) */
+  var CELL_PARENTS = ['grid-shelf-view-model'];
+  function cellOf(el) {
+    var p = el.parentElement;
+    if (!p || !p.tagName) return null;
+    var cls = p.getAttribute('class') || '';
+    /* a grid cell wraps ONE item (real captures: 16/16 and 8/8 cells have exactly one element child). A div carrying the cell class with
+       more than one child is a wrapper or a recycled cell holding a list: hiding it would take unrelated cards with it, and the emptiness
+       walk inside it would read every card it holds. */
+    if (cls && CELL_RE.test(cls) && p.children.length === 1) return p;
+    return null;
+  }
+  /* the container selector, restricted to cards that are still visible: querySelector stops at the first one instead of materializing
+     every card of the cell (a recycled or cloned cell can hold a whole list, and the walk ran once per judged card). */
+  var CELL_VIS = null;
+  function cellHasVisibleCard(cell, except) {
+    if (CELL_VIS === null) {
+      try { CELL_VIS = CONTAINERS.map(function (s) { return s + ':not(.ytf-keyword-hidden)'; }).join(','); }
+      catch (e) { CELL_VIS = ''; }
+    }
+    if (!CELL_VIS) return true;
+    try { var v = cell.querySelector(CELL_VIS); return !!v && v !== except; } catch (e) { return true; }
+  }
+  function syncCell(el) {
+    var cell = cellOf(el);
+    if (!cell) return;
+    var mine = cell.getAttribute('data-ytf-cell') === '1';
+    var vis = el.classList.contains('ytf-keyword-hidden') ? cellHasVisibleCard(cell, el) : true;
+    if (vis) { if (mine) { cell.classList.remove('ytf-keyword-hidden'); cell.removeAttribute('data-ytf-cell'); } return; }
+    if (!mine) { cell.classList.add('ytf-keyword-hidden'); cell.setAttribute('data-ytf-cell', '1'); }
+  }
   /* every judgement stamps the card with the current epoch; voidMarks (observer) clears the stamp on any mutation inside it, so a stamp that is still current means: judged, untouched since */
   function scanCard(el) { scanCard0(el); el._ytfEp = el.getAttribute('data-ytf-nochan') === '1' ? 0 : swEp; }
   /* Judge the card that contains a mutated node NOW, inside the MutationObserver callback: the callback runs before the next
@@ -579,12 +618,12 @@
       /* a card that only CONTAINS a /shorts/ link (a multi-item watch card) stays: hide when the card is a Shorts tag or its first
          video link, in document order, is the Shorts one (the main item) */
       var sl = SHORTS_TAGS.indexOf(el.tagName) !== -1 ? el : firstItemIsShort(el);
-      if (sl) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; return; }
+      if (sl) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     /* hidePlaylist: playlist cards in a feed, as the JSON layer removes compactPlaylistRenderer. Library (own playlists) and a watch opened from it stay, same exemption. */
     if (CFG.hidePlaylist || CFG.hideMixes) {
       var lk = listKind(el) || firstItemKind(el) || (isListLockup(el) ? 'playlist' : '');
-      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; return; }
+      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
     var title = textOf(el, TITLE_SEL, true);
@@ -605,8 +644,8 @@
     /* YouTube Music: the artist is the first flex column of "Artist • Album • 2023"; matching the whole line would let an album or a year
        block a song. Show-only topics never apply there: they name video topics, and a music page has no channel field the JSON layer agrees on. */
     if (IS_MUSIC && channel) channel = jtrim(channel.split('\u2022')[0]);
-    if (cardBlocked(title, channel, IS_MUSIC)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); fillDirty = true; }
-    else if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; }
+    if (cardBlocked(title, channel, IS_MUSIC)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); fillDirty = true; syncCell(el); }
+    else { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; } syncCell(el); }
   }
 
   /* a rich section whose cards the filter all hid keeps its header: hide the section too (JSON layer removes an emptied shelf with its title).

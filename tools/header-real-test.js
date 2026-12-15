@@ -26,6 +26,6 @@ for(const f of files){let b=fs.readFileSync(path.join(root,f));if(f.endsWith('.g
 /* +10 mobile captures and +5 desktop captures on 2026-12-14 since the 15/6 pin: the kw6-* set, the search-results-*
    set, watch-mobile-comments, watch-tickets-desktop, home-desktop, trending-desktop, search-ad-slot and
    search-mixcards-desktop. Every one of them carries a top bar (mobile) or the masthead (desktop). */
-ck('26 mobile pages (21 + 4 real playlist-m + the v2 embed capture) and 11 desktop pages have a header ('+mob+'/'+desk+')',mob===26&&desk===11);
+ck('27 mobile pages (21 + 4 real playlist-m + the v2 embed and Shorts captures) and 11 desktop pages have a header ('+mob+'/'+desk+')',mob===27&&desk===11);
 console.log('fixtures without a match (fragments, no app shell): '+none.length);
 console.log(bad?bad+' FAILED':'ALL GREEN (hideHeader: 15 mobile + 6 desktop real pages, mobile: logo/title/Open App inside the top bar, desktop: the masthead)');process.exit(bad?1:0);

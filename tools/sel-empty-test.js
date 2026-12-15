@@ -23,7 +23,7 @@ async function run(html,url,sel,kws,sweeps){
   const hidden=new Set(),tags={},shelves={};all.forEach((e,i)=>{if(e.classList.contains('ytf-keyword-hidden')||e.hasAttribute('data-ytf-kw')){hidden.add(i);tags[i]=e.tagName;if(e.tagName==='GRID-SHELF-VIEW-MODEL')shelves[i]=Array.from(e.querySelectorAll('ytm-shorts-lockup-view-model')).map(k=>all.indexOf(k))}});
   const links=dom.window.document.querySelectorAll('a[href*="/watch?v="]').length;
   const ms=Date.now()-t0;dom.window.close();
-  return {errs,hidden,tags,shelves,beacons,links,ms};
+  return {errs,hidden,tags,shelves,beacons,links,ms,all};
 }
 (async()=>{
   let bad=0;
@@ -41,6 +41,13 @@ async function run(html,url,sel,kws,sweeps){
       const known=name==='without title'?extra.filter(i=>r.tags[i]==='YTM-SHORTS-LOCKUP-VIEW-MODEL'):[];
       if(known.length)console.log('  known: '+known.length+' shorts lockup(s) judged on aria-label when the title group is missing');
       extra=extra.filter(i=>!known.includes(i));
+      /* KNOWN, downstream of the same accepted lockup hide: the filter hides a grid cell (div.ytGridShelfViewModelGridShelfItem) whose only
+         card is hidden, so the grid keeps no empty box. With the title group gone the aria-label lockup above is hidden, so its cell is
+         hidden too. Accept a cell only when every card inside it is baseline-hidden or known. */
+      const cells=extra.filter(i=>/GridShelfItem/.test((r.all[i].getAttribute&&r.all[i].getAttribute('class'))||''));
+      const cellKnown=cells.filter(i=>Array.from(r.all[i].querySelectorAll('ytm-shorts-lockup-view-model,ytm-video-with-context-renderer,ytm-media-item,ytm-rich-item-renderer')).every(c=>{const j=r.all.indexOf(c);return base.hidden.has(j)||known.includes(j)}));
+      if(cellKnown.length)console.log('  known: '+cellKnown.length+' emptied grid cell hidden with its card');
+      extra=extra.filter(i=>!cellKnown.includes(i));
       /* KNOWN, accepted downstream of the aria-label lockup above: when that extra-hidden lockup is the last visible card of a mobile search Shorts shelf, the shelf is emptied, so the fdfd1e45 rule hides it with its header (GRID-SHELF-VIEW-MODEL). The shelf hide follows entirely from the accepted lockup hide: with full selectors the lockup stays and so does the shelf. Fixture evidence (m-search.html.gz, 'without title', kws a/e): shelf idx whose 4 ytm-shorts-lockup-view-model are 3 baseline-hidden + 1 known. Only accept a shelf every one of whose lockups is baseline-hidden or known. */
       if(known.length){
         const acc=new Set([...base.hidden,...known]);
