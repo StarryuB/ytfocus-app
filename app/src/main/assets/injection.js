@@ -285,33 +285,27 @@
     if (end < hay.length && LN_RE.test(String.fromCodePoint(hay.codePointAt(end)))) return false;
     return true;
   }
+  /* Index for a text scan: the phrases sorted by their first two code units, so one binary search per text position
+     gives the handful of phrases that can start there. A trie cost one node object per character of every phrase
+     (3.3 MB at 2000 keywords, docs/KEYWORD-MEMORY.md); this costs 8 bytes per phrase and no per-character node.
+     One-character phrases (rare) are kept aside and tried directly. Decisions are still memoised by text. */
   function buildIdx(list) {
-    var next = new Map(), out = [[]], from = [], chs = [], to = [], n = 1, i, j;
-    for (i = 0, n0 = rsN(list); i < n0; i++) {
-      var t = rsText(list, i), node = 0;
-      for (j = 0; j < t.length; j++) {
-        var key = node * 65536 + t.charCodeAt(j), nx = next.get(key);
-        if (nx === undefined) { nx = n++; next.set(key, nx); from.push(node); chs.push(t.charCodeAt(j)); to.push(nx); out.push([]); }
-        node = nx;
-      }
-      out[node].push(i);
+    var n = rsN(list), i, t, key = new Uint32Array(n), tmp = [], single = [];
+    for (i = 0; i < n; i++) {
+      t = rsText(list, i);
+      if (!t) continue;
+      if (t.length < 2) { single.push(i); continue; }
+      key[i] = ((t.charCodeAt(0) << 16) | t.charCodeAt(1)) >>> 0;
+      tmp.push(i);
     }
-    var children = new Array(n), fail = new Int32Array(n), dict = new Int32Array(n).fill(-1);
-    for (i = 0; i < from.length; i++) (children[from[i]] || (children[from[i]] = [])).push(i);
-    var q = [], qi = 0, e;
-    (children[0] || []).forEach(function (x) { q.push(to[x]); });
-    while (qi < q.length) {
-      var u = q[qi++], ce = children[u] || [];
-      for (e = 0; e < ce.length; e++) {
-        var v = to[ce[e]], c = chs[ce[e]], f = fail[u];
-        while (f !== 0 && !next.has(f * 65536 + c)) f = fail[f];
-        var g = next.get(f * 65536 + c); g = g === undefined ? 0 : g;
-        fail[v] = g === v ? 0 : g;
-        q.push(v);
-      }
-      var fu = fail[u]; dict[u] = out[fu].length ? fu : dict[fu];
-    }
-    return { n: rsN(list), next: next, out: out, fail: fail, dict: dict, memo: new Map() };
+    tmp.sort(function (a, b) {
+      if (key[a] !== key[b]) return key[a] < key[b] ? -1 : 1;
+      var x = rsText(list, a), y = rsText(list, b);
+      return x < y ? -1 : x > y ? 1 : a - b;
+    });
+    var m = tmp.length, ord = new Int32Array(m), skeys = new Uint32Array(m);
+    for (i = 0; i < m; i++) { ord[i] = tmp[i]; skeys[i] = key[tmp[i]]; }
+    return { n: n, keys: skeys, ord: ord, single: Int32Array.from(single), memo: new Map() };
   }
   function anyOf(list, hayNorm) {
     if (!hayNorm || !rsN(list)) return false;
@@ -319,25 +313,36 @@
     if (!ix || ix.n !== rsN(list)) { ix = buildIdx(list); list._ytfIx = ix; }
     var hit = ix.memo.get(hayNorm);
     if (hit !== undefined) return hit;
-    var res = false, node = 0, i, k, ks, x, kw, kwMode, st, exMemo = null;
+    var res = false, i, k, p, ph, kwMode, st, exMemo = null, ok, lo, hi, mid, want, c;
+    var keys = ix.keys, ord = ix.ord, nk = keys.length, single = ix.single, ns = single.length;
     scan: for (i = 0; i < hayNorm.length; i++) {
-      var c = hayNorm.charCodeAt(i);
-      while (node !== 0 && !ix.next.has(node * 65536 + c)) node = ix.fail[node];
-      var nx = ix.next.get(node * 65536 + c); node = nx === undefined ? 0 : nx;
-      x = ix.out[node].length ? node : ix.dict[node];
-      while (x > 0) {
-        ks = ix.out[x];
-        for (k = 0; k < ks.length; k++) {
-          kw = ks[k]; kwMode = rsMode(list, kw); st = i + 1 - rsText(list, kw).length;
-          if (kwMode === 2 && st !== 0) continue;
-          if (kwMode === 1 && !isWordAt(hayNorm, st, i + 1)) continue;
-          ytfStats.verif++;
-          /* the exclusions depend on the text only, not on where the hit is: one scan per keyword per text (a keyword hit at every position of a long text rescanned it each time) */
-          var ok = exMemo === null ? undefined : exMemo.get(kw);
-          if (ok === undefined) { ok = rsExcl(list, kw, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(kw, ok); }
-          if (ok) { res = true; break scan; }
-        }
-        x = ix.dict[x];
+      c = hayNorm.charCodeAt(i);
+      for (k = 0; k < ns; k++) {
+        p = single[k]; ph = rsText(list, p);
+        if (ph !== hayNorm.charAt(i)) continue;
+        kwMode = rsMode(list, p);
+        if (kwMode === 2 && i !== 0) continue;
+        if (kwMode === 1 && !isWordAt(hayNorm, i, i + 1)) continue;
+        ytfStats.verif++;
+        ok = exMemo === null ? undefined : exMemo.get(p);
+        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok) { res = true; break scan; }
+      }
+      if (i + 1 >= hayNorm.length) continue;
+      want = ((c << 16) | hayNorm.charCodeAt(i + 1)) >>> 0;   /* unsigned: a code unit above 0x7FFF makes <<16 negative */
+      lo = 0; hi = nk;
+      while (lo < hi) { mid = (lo + hi) >> 1; if (keys[mid] < want) lo = mid + 1; else hi = mid; }
+      for (k = lo; k < nk && keys[k] === want; k++) {
+        p = ord[k]; ph = rsText(list, p);
+        if (!hayNorm.startsWith(ph, i)) continue;
+        kwMode = rsMode(list, p); st = i;
+        if (kwMode === 2 && st !== 0) continue;
+        if (kwMode === 1 && !isWordAt(hayNorm, st, i + ph.length)) continue;
+        ytfStats.verif++;
+        /* the exclusions depend on the text only, not on where the hit is: one scan per keyword per text */
+        ok = exMemo === null ? undefined : exMemo.get(p);
+        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok) { res = true; break scan; }
       }
     }
     /* the memo keeps its key strings alive: bound the total characters, not only the entries (4096 x a long text was GBs). A long text is rarely asked twice and costs one linear scan, so it is not kept */
