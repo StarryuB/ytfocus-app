@@ -8,7 +8,8 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 const APP = path.join(__dirname, '..', 'app/src/main/java/com/ytfocus/app');
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.kt') ? [path.join(d, e.name)] : []);
 const files = walk(APP).map(f => [path.relative(APP, f), fs.readFileSync(f, 'utf8')]);
-const COMMITS = { 'ui/SetupFlow.kt': 1, 'proxy/Certs.kt': 1, 'L10n.kt': 1, 'vpn/AlwaysOn.kt': 1, 'vpn/Watchdog.kt': 13 };
+/* vpn/Watchdog.kt: 9 since the battery fix (was 13): the five episode flags write through one guarded site (flagWrite commits only on a change), so a healthy tick commits 0 times instead of 2. */
+const COMMITS = { 'ui/SetupFlow.kt': 1, 'proxy/Certs.kt': 1, 'L10n.kt': 1, 'vpn/AlwaysOn.kt': 1, 'vpn/Watchdog.kt': 9 };
 function commitDiff(fs_) {
   const got = {};
   for (const [f, s] of fs_) { const n = (s.match(/\.commit\(\)/g) || []).length; if (n) got[f] = n; }

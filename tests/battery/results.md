@@ -12,12 +12,13 @@ CPU, is there a WakeLock?
 |---|---|---|---|
 | watchdog alarm (AlarmManager WAKEUP, exact) | 5 min | armed = filter on; 5 min tick healthy, 60 s under lockdown, backoff 1/2/4/8/10 min while the service is down; disarmed by Stop | IS the idle cost: 12 device wakes/h, by design (an inexact alarm may not be allowed to start the foreground service after a process kill) |
 | UDP NAT sweeper | 5 s | while the service runs | a no-op pass over an empty table (in-process, freezes in Doze) |
-| Watch stall-guard sweep | 1 s | while the proxy runs | one iteration over an empty set |
+| Watch stall-guard sweep | 1 s, only while a guard exists | while a tunnel, MITM session or TCP flow has a guarded write | no task at all: the sweep parks when the guard set is empty (before 2026-12-15 it was a fixed 1 s task for the life of the process, Stop included) |
+| watchdog tick flag writes | per 5 min tick | armed = filter on | no write: the two episode flags are already false, and the setters write only on a change (before 2026-12-15: 2 synchronous commits, 576 a day) |
 | origin idle sweep | 10 s | while the proxy runs | an empty pool: nothing to close |
 | netpoll thread | 60 s | ONLY when registerDefaultNetworkCallback failed (fallback); normally an event-driven NetworkCallback | sleep(60 s), one link read per minute |
 | tun read loop | event | while the service runs | ZERO polls: the blocking FileInputStream read parks the thread until a packet arrives; the 5 ms sleep of TunReader covers only a non-blocking fd (tests) |
 | filter-list refresh | 24 h | event-triggered (app/service start), at most once per 24 h, one retry after 1 h offline; NOT a timer | nothing between starts |
-| Home screen status poll | 5 s | only while the Home screen is in composition and the filter runs | a stopped-but-not-destroyed Home can tick every 5 s until the process freezes in Doze (a few variable reads; repeatOnLifecycle would end even that) |
+| Home screen status poll | 5 s | only while the Home screen is in composition and the filter runs | nothing: the loops sit inside repeatOnLifecycle(STARTED), so they end when the screen leaves the foreground |
 | WakeLock | none | NONE anywhere in the app (source grep: no WakeLock, no keepScreenOn) | n/a |
 
 ## Device wake-ups per idle hour (filter on, screen off, no traffic)
@@ -36,7 +37,7 @@ awake.
 | filter off (disarmed) | 0 |
 
 In-process thread wake-ups per idle hour (no device wake): UDP sweep 720,
-stall sweep 3600, origin sweep 360, netpoll 60 (fallback only), tun loop 0,
+stall sweep 0 when the set is empty, 3600 while a guard exists, origin sweep 360, netpoll 60 (fallback only), tun loop 0,
 filter refresh 0, Home poll 720 only while Home is shown.
 
 ## Conclusion
@@ -47,6 +48,11 @@ needed to restart the foreground service after a process kill); every
 in-process sweep is an O(1) no-op over an empty structure when idle and
 freezes in Doze; network change is event-driven by default (the 60 s netpoll
 is a fallback); the tun loop blocks instead of polling. No WakeLock anywhere.
-No defect, no code change. Options noted, not defects: the three sweeps could
-run only while their structure is non-empty, and the Home poll could use
-repeatOnLifecycle.
+
+Two pieces of work nobody asked for were found on 2026-12-15 and fixed (lane
+battery-wakeups, docs/BATTERY_WAKEUPS.md): the stall sweep ran a fixed 1 s task
+for the life of the process even with no guard and after Stop (it parks now),
+and the healthy watchdog tick committed two episode flags that were already
+false, twice every 5 minutes (576 synchronous file writes a day; the setters
+write only on a change now). The Home poll already ends with the screen
+(repeatOnLifecycle), so the option noted here earlier no longer applies.
