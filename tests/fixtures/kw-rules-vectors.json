@@ -1,0 +1,372 @@
+{
+ "note": "Keyword rule vectors: the same table runs through JsonFilter.Blocker (KeywordRuleVectorsTest) and through injection.js cardBlocked (tools/kw-rules-vectors-test.js). opts: word = the box matches whole words by default, regex = re: lines allowed, viIy = Vietnamese i/y folding.",
+ "cases": [
+  {
+   "name": "accents: unaccented keyword hides accented title",
+   "title": "Nhạc Trẻ Hay",
+   "channel": "",
+   "blocked": true,
+   "kw": "nhac tre"
+  },
+  {
+   "name": "accents: accented keyword hides unaccented title",
+   "title": "Nhac Tre",
+   "channel": "",
+   "blocked": true,
+   "kw": "nhạc"
+  },
+  {
+   "name": "accents: NFD title matches NFC keyword",
+   "title": "Nhạc Tre",
+   "channel": "",
+   "blocked": true,
+   "kw": "nhạc"
+  },
+  {
+   "name": "accents: NFD keyword matches NFC title",
+   "title": "Nhạc Tre",
+   "channel": "",
+   "blocked": true,
+   "kw": "nhạc"
+  },
+  {
+   "name": "tone position: hòa matches hoà",
+   "title": "Hoà Bình",
+   "channel": "",
+   "blocked": true,
+   "kw": "hòa bình"
+  },
+  {
+   "name": "tone position: thủy matches thuỷ",
+   "title": "Thuỷ Tiên",
+   "channel": "",
+   "blocked": true,
+   "kw": "thủy"
+  },
+  {
+   "name": "d with stroke: đường matches duong",
+   "title": "Duong Pho",
+   "channel": "",
+   "blocked": true,
+   "kw": "đường"
+  },
+  {
+   "name": "d with stroke: Đ uppercase",
+   "title": "duong",
+   "channel": "",
+   "blocked": true,
+   "kw": "ĐƯỜNG"
+  },
+  {
+   "name": "full-width title",
+   "title": "ｎｈạｃ remix",
+   "channel": "",
+   "blocked": true,
+   "kw": "nhạc"
+  },
+  {
+   "name": "zero-width space inside title",
+   "title": "nh​ac hay",
+   "channel": "",
+   "blocked": true,
+   "kw": "nhạc"
+  },
+  {
+   "name": "i/y variants off by default",
+   "title": "Kĩ năng sống",
+   "channel": "",
+   "blocked": false,
+   "kw": "kỹ"
+  },
+  {
+   "name": "i/y variants on",
+   "title": "Kĩ năng sống",
+   "channel": "",
+   "blocked": true,
+   "kw": "kỹ",
+   "opts": {
+    "viIy": true
+   }
+  },
+  {
+   "name": "i/y off keeps my and mi apart",
+   "title": "Mĩ chỉ là một chữ",
+   "channel": "",
+   "blocked": false,
+   "kw": "mỹ"
+  },
+  {
+   "name": "i/y on folds my and mi together",
+   "title": "Mĩ chỉ là một chữ",
+   "channel": "",
+   "blocked": true,
+   "kw": "mỹ",
+   "opts": {
+    "viIy": true
+   }
+  },
+  {
+   "name": "contains is the default",
+   "title": "gamer life",
+   "channel": "",
+   "blocked": true,
+   "kw": "game"
+  },
+  {
+   "name": "word mode: substring does not hit",
+   "title": "gamer life",
+   "channel": "",
+   "blocked": false,
+   "kw": "game",
+   "opts": {
+    "word": true
+   }
+  },
+  {
+   "name": "word mode: ~ keeps a substring rule",
+   "title": "gamer life",
+   "channel": "",
+   "blocked": true,
+   "kw": "~game",
+   "opts": {
+    "word": true
+   }
+  },
+  {
+   "name": "word mode: = does not hit inside a word",
+   "title": "gamer life",
+   "channel": "",
+   "blocked": false,
+   "kw": "=game",
+   "opts": {
+    "word": true
+   }
+  },
+  {
+   "name": "= matches a whole word",
+   "title": "game 2",
+   "channel": "",
+   "blocked": true,
+   "kw": "=game"
+  },
+  {
+   "name": "= does not match inside a word",
+   "title": "gamer",
+   "channel": "",
+   "blocked": false,
+   "kw": "=game"
+  },
+  {
+   "name": "word mode multiword phrase",
+   "title": "nhac tre hay",
+   "channel": "",
+   "blocked": true,
+   "kw": "nhac tre",
+   "opts": {
+    "word": true
+   }
+  },
+  {
+   "name": "word mode multiword phrase, no boundary",
+   "title": "nhactre hay",
+   "channel": "",
+   "blocked": false,
+   "kw": "nhac tre",
+   "opts": {
+    "word": true
+   }
+  },
+  {
+   "name": "starts-with ^",
+   "title": "Nhạc vàng",
+   "channel": "",
+   "blocked": true,
+   "kw": "^nhac"
+  },
+  {
+   "name": "starts-with ^ does not hit mid-title",
+   "title": "hay nhạc",
+   "channel": "",
+   "blocked": false,
+   "kw": "^nhac"
+  },
+  {
+   "name": "exclusion ! blocks the plain hit only",
+   "title": "game nba",
+   "channel": "",
+   "blocked": false,
+   "kw": "game !nba"
+  },
+  {
+   "name": "exclusion ! keeps the plain hit",
+   "title": "game hay",
+   "channel": "",
+   "blocked": true,
+   "kw": "game !nba"
+  },
+  {
+   "name": "hash is a keyword, not a comment",
+   "title": "#shorts compilation",
+   "channel": "",
+   "blocked": true,
+   "kw": "#shorts"
+  },
+  {
+   "name": "regex anchors",
+   "title": "Top 10 Songs",
+   "channel": "",
+   "blocked": true,
+   "kw": "re:^top \\d+"
+  },
+  {
+   "name": "regex runs on the normalised text",
+   "title": "Nhạc Trẻ",
+   "channel": "",
+   "blocked": true,
+   "kw": "re:nhac"
+  },
+  {
+   "name": "regex alternation",
+   "title": "The Ultimate Course",
+   "channel": "",
+   "blocked": true,
+   "kw": "re:^(the|full) "
+  },
+  {
+   "name": "regex invalid is refused",
+   "title": "anything at all",
+   "channel": "",
+   "blocked": false,
+   "kw": "re:["
+  },
+  {
+   "name": "regex nested quantifier is refused",
+   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+   "channel": "",
+   "blocked": false,
+   "kw": "re:(a+)+$"
+  },
+  {
+   "name": "regex backreference is refused",
+   "title": "aa",
+   "channel": "",
+   "blocked": false,
+   "kw": "re:(a)\\1"
+  },
+  {
+   "name": "regex does not run on a very long text",
+   "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx end",
+   "channel": "",
+   "blocked": false,
+   "kw": "re:end$"
+  },
+  {
+   "name": "regex on a short text still runs",
+   "title": "the end",
+   "channel": "",
+   "blocked": true,
+   "kw": "re:end$"
+  },
+  {
+   "name": "regex off ignores the line",
+   "title": "Top 10",
+   "channel": "",
+   "blocked": false,
+   "kw": "re:^top",
+   "opts": {
+    "regex": false
+   }
+  },
+  {
+   "name": "scope hits its own channel",
+   "title": "prank video",
+   "channel": "Channel A",
+   "blocked": true,
+   "lines": [
+    "#@Channel A",
+    "prank"
+   ]
+  },
+  {
+   "name": "scope spares another channel",
+   "title": "prank video",
+   "channel": "Channel B",
+   "blocked": false,
+   "lines": [
+    "#@Channel A",
+    "prank"
+   ]
+  },
+  {
+   "name": "scope is a whole-word channel match",
+   "title": "x marks the spot",
+   "channel": "TED-Ed",
+   "blocked": true,
+   "lines": [
+    "#@TED",
+    "x"
+   ]
+  },
+  {
+   "name": "scope does not match a longer channel name",
+   "title": "x marks the spot",
+   "channel": "TEDxTalks",
+   "blocked": false,
+   "lines": [
+    "#@TED",
+    "x"
+   ]
+  },
+  {
+   "name": "#@ alone puts the rules back on every channel",
+   "title": "coroutines in kotlin",
+   "channel": "Channel B",
+   "blocked": true,
+   "lines": [
+    "#@Channel A",
+    "prank",
+    "#@",
+    "coroutines"
+   ]
+  },
+  {
+   "name": "scope applies to a regex line too",
+   "title": "Live now",
+   "channel": "Channel A",
+   "blocked": true,
+   "lines": [
+    "#@Channel A",
+    "re:^live"
+   ]
+  },
+  {
+   "name": "scoped regex spares another channel",
+   "title": "Live now",
+   "channel": "Channel B",
+   "blocked": false,
+   "lines": [
+    "#@Channel A",
+    "re:^live"
+   ]
+  },
+  {
+   "name": "scope does not block a card with no channel name",
+   "title": "prank video",
+   "channel": "",
+   "blocked": false,
+   "lines": [
+    "#@Channel A",
+    "prank"
+   ]
+  },
+  {
+   "name": "an unscoped line still blocks every channel",
+   "title": "prank video",
+   "channel": "Channel B",
+   "blocked": true,
+   "lines": [
+    "prank"
+   ]
+  }
+ ]
+}

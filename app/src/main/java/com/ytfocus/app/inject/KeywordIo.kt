@@ -9,8 +9,8 @@ data class KeywordOptions(val word: Boolean = false, val regex: Boolean = true, 
  * Export writes the lines the box holds, one per line, under a one-line header that says what the file is; the text is the same
  * syntax the box uses (KeywordRule), so an exported file can be edited in any editor and imported again.
  *
- * Import reads a text file: lines are trimmed, blank lines are dropped, a line whose first character is "#" is a comment unless it
- * is a "#@" scope line, and the result is de-duplicated with the box's own rule (KeywordText.dedupe), so importing the same file
+ * Import reads a text file: lines are trimmed, blank lines are dropped, a line starting with "# " or "##" is a comment (a "#@"
+ * line is a channel scope, and a "#shorts" line is a keyword), and the result is de-duplicated with the box's own rule (KeywordText.dedupe), so importing the same file
  * twice does not double a list. A JSON file exported by a later version ({ "format": "ytfocus-keywords", "lines": [...] }) is
  * accepted too. Nothing here touches storage: the caller writes the merged text with Settings.setKeywords.
  */
@@ -50,7 +50,8 @@ object KeywordIo {
         for (raw in KeywordText.rawLines(body)) {
             val line = KeywordText.line(raw)
             if (line.isEmpty()) continue
-            if (line.startsWith("#") && !line.startsWith(KeywordRule.SCOPE_PREFIX)) continue   /* a comment, not a keyword */
+            /* a comment is "# " or "##": "#shorts" is a keyword people block, so a bare "#" is not enough to drop a line */
+            if (line.startsWith("# ") || line == "#" || line.startsWith("##")) continue
             out.add(line)
         }
         return KeywordText.dedupe(out)

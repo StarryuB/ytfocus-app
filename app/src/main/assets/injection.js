@@ -254,8 +254,8 @@
     return false;
   }
   function kwHits(title, channel) {
-    return (title && (anyOf(kws, title) || listHit(kwsScoped, title, channel) || listHit(kwRe, title, channel))) ||
-      (channel && (anyOf(kws, channel) || listHit(kwsScoped, channel, channel) || listHit(kwRe, channel, channel))) || false;
+    return (title && (anyOf(kws, title) || listHit(kwsScoped, title, channel) || listHit(kwRe, title, channel) || listHit(kwReScoped, title, channel))) ||
+      (channel && (anyOf(kws, channel) || listHit(kwsScoped, channel, channel) || listHit(kwRe, channel, channel) || listHit(kwReScoped, channel, channel))) || false;
   }
   /* exact word without RegExp: a RegExp built from a long keyword throws "too large" and every distinct keyword costs a compile.
      Same rule as (^|[^\p{L}\p{N}\p{M}])text([^\p{L}\p{N}\p{M}]|$): the code point before and after the hit must not be a letter, digit or mark. */

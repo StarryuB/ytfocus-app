@@ -35,9 +35,7 @@ object KeywordRule {
         /** A nested quantifier such as (a+)+ backtracks exponentially on a near miss: refused, see [isUnsafe]. */
         UNSAFE_PATTERN,
         /** More than [MAX_REGEX_RULES] regex lines: the rest is ignored. */
-        TOO_MANY_PATTERNS,
-        /** "#@" with no channel after it is the "every channel" line, so it is not an error; this is a "#@" line whose channel is blank after normalisation. */
-        EMPTY_SCOPE
+        TOO_MANY_PATTERNS
     }
 
     /** (a+)+, (a*)*, ([a-z]+)* and friends: a group that already quantifies, quantified again. Linear time, no backtracking of its own. */
