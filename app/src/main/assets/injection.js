@@ -517,6 +517,19 @@
   }
   var CHAN_CARD_TAGS = ['YTM-COMPACT-CHANNEL-RENDERER', 'YTD-CHANNEL-RENDERER', 'YTD-GRID-CHANNEL-RENDERER'];   /* tags already named in the codebase: real m-search compact-channel; ytd pair mirrors the JsonFilter channelRenderer/gridChannelRenderer branches */
     var swEp = 1;   /* bumped on navigation / page-type change / mutation overflow: every sweep mark from an older epoch is void */
+  /* One container query per pass, shared by every reader of it (the card scan, the canary, the fill spacer): each of them used to walk
+     the whole tree with the same container selector. The cache is dropped by the next mutation (domGen) and by every pass (passCards = null). */
+  var domGen = 0, passCards = null, passCardsGen = -1, lastSweepGen = -1, lastSweepUrl = '', overflowPending = false;
+  function cardsNow() {
+    if (passCards && passCardsGen === domGen) return passCards;
+    try { return CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return []; }
+  }
+  /* our own furniture: an id we created (ytf-*), or a node we marked. A mutation batch made only of these does not change the page. */
+  function ownNode(n) {
+    if (!n || n.nodeType !== 1 || !n.getAttribute) return false;
+    if ((n.id || '').indexOf('ytf-') === 0) return true;
+    return n.getAttribute('data-ytf-kw') === '1' || n.getAttribute('data-ytf-auto') === '1' || n.getAttribute('data-ytf-cell') === '1' || n.getAttribute('data-ytf-sec') === '1' || n.getAttribute('data-ytf-secs') === '1';
+  }
   function voidMarks(t) {   /* a mutation inside a card voids the mark of it and of every wrapper container above it, before anything is queued */
     if (t && t.nodeType === 3) t = t.parentElement;
     if (!t || !t.closest || !CONT_ALL) return;
@@ -619,6 +632,7 @@
     /* one query for every container selector (they are validated one by one in selList): 28 separate querySelectorAll calls made 28 NodeLists per scanned node */
     var nodes;
     try { nodes = CONT_ALL ? scope.querySelectorAll(CONT_ALL) : []; } catch (e) { nodes = []; }
+    if (scope === document) { passCards = nodes; passCardsGen = domGen; }
     var swp = scope === document;   /* only the global sweep skips: a card whose epoch mark is current has had no mutation, navigation or context change since its last judgement */
     for (var i = 0; i < nodes.length; i++) {
       var nd = nodes[i];
@@ -741,7 +755,7 @@
     var ih = window.innerHeight || 0;
     if (!ih) return;
     var cards = 0, allCards = null;
-    if (CONT_ALL) { try { allCards = document.querySelectorAll(CONT_ALL); cards = allCards.length; } catch (e) { /* ignore */ } }
+    if (CONT_ALL) { try { allCards = cardsNow(); cards = allCards.length; } catch (e) { /* ignore */ } }
     if (cards !== fillCards) { fillCards = cards; fillTries = 0; }
     /* the owner 2026-12-12: pull whenever the page shows no result card, also when the data layer removed every card
        (a page whose items were all filtered out of the JSON has no .ytf-keyword-hidden node at all). The stop
@@ -1352,7 +1366,7 @@
     if (now - canaryAt < 2000) return;
     canaryAt = now;
     var hasCard = null, links = 0;
-    try { hasCard = document.querySelector(CONT_ALL); } catch (e) { return; }
+    try { hasCard = cardsNow().length > 0 ? true : null; } catch (e) { return; }
     if (hasCard) {
       canaryZero = 0;
       if (canarySent) { canaryCleared = true; try { navigator.sendBeacon('/__ytf_canary?ok=1'); } catch (e) {} }   /* selectors match again: the proxy drops the warning */
@@ -1378,6 +1392,16 @@
   }
   function sweepStages() {
     try { var tr = mo.takeRecords(); if (tr.length) onMut(tr); } catch (e) { /* observer not created yet */ }
+    /* A SPA navigation fires yt-navigate-finish and then yt-page-data-updated several times (3-6 on a real page), and most of those carry
+       nothing new: same URL, no page mutation since the last pass. Re-running the whole pass for them was 5.7 full-document container
+       queries per navigation (tools/filters-v2-bench.js); a pass with nothing to judge is skipped here. A real navigation always changes
+       the URL, so it always runs. The canary still sees the skipped pass: it counts sweeps 2 s apart on a static page. */
+    var sweepUrl = location.pathname + location.search;
+    /* Skip only when the previous pass FINISHED the page: same URL, no page mutation since it ended, and nothing left in the queue
+       (a batch over the 300-mark cap leaves cards for the next round; a pass that ran while work was pending is not a reason to skip). */
+    if (domGen === lastSweepGen && sweepUrl === lastSweepUrl && !overflowPending) { canary(); return; }
+    lastSweepUrl = sweepUrl;
+    passCards = null;   /* a new pass reads the tree again */
     redirectShorts();
     redirectHomeToSubs();
     hideInaptShelves();
@@ -1394,12 +1418,40 @@
     filterComments();
     fillTries = 0; fillStopped = 0; fillDirty = true; scheduleFill();
     lastSettledTitle = normTitle(document.title);
+    /* recorded at the END, and only after the full-document scan judged every card: a batch over the 300-mark cap left cards for a
+       later pass (overflowPending), so a pass that ran while that was pending is not a reason to skip the next one. */
+    lastSweepGen = domGen;
+    overflowPending = false;
   }
 
   /* ---------- observe (YouTube is a SPA: content streams in) ---------- */
   var pending = false;
   var mo = new MutationObserver(onMut);
   function onMut(muts) {
+    /* The pass cache (cardsNow) is only valid for one generation. A batch that is nothing but our own toggles (the hide just done, the
+       spacer, a notice) does not make the page a new generation: re-reading the tree would find the same cards and the same answer. */
+    var ownBatch = true;
+    for (var ob = 0; ob < muts.length && ownBatch; ob++) {
+      var om = muts[ob], ot = om.target, ours = false;
+      if (om.type === 'attributes' && om.attributeName === 'class' && ot && ot.classList && ot.getAttribute) ours = ot.classList.contains('ytf-keyword-hidden') === (ot.getAttribute('data-ytf-kw') === '1' || ot.getAttribute('data-ytf-auto') === '1' || ot.getAttribute('data-ytf-cell') === '1');
+      else if (ownNode(ot)) ours = true;
+      else if (om.type === 'childList') {
+        var allOurs = true, any = false, lists = [om.addedNodes, om.removedNodes];
+        for (var li = 0; li < 2 && allOurs; li++) {
+          var nl = lists[li];
+          for (var ni = 0; nl && ni < nl.length; ni++) {
+            var nd = nl[ni];
+            if (nd.nodeType === 3) { if ((nd.data || '').replace(/\s+/g, '') !== '') { allOurs = false; break; } continue; }
+            if (nd.nodeType !== 1) continue;
+            any = true;
+            if (!ownNode(nd)) { allOurs = false; break; }
+          }
+        }
+        ours = any && allOurs;
+      }
+      if (!ours) ownBatch = false;
+    }
+    if (!ownBatch) domGen++;
     if (muts.length > 300) swEp++;
     else for (var vj = 0; vj < muts.length; vj++) {
       var vm = muts[vj];
@@ -1463,7 +1515,7 @@
                  inside the added node was just judged by the two calls above */
               var cc = (CONT_ALL && an2[k].closest) ? an2[k].closest(CONT_ALL) : null;
               if (cc && cc !== an2[k] && !an2[k].contains(cc)) syncCard(an2[k]);
-            } else overflow = true;
+            } else { overflow = true; overflowPending = true; }
           } else if (nt !== 8) textish = true;
         }
         for (k = 0; rn2 && k < rn2.length; k++) { var rt = rn2[k].nodeType; if (rt === 1) { remEl = true; if (rn2[k].matches && CONT_ALL && rn2[k].matches(CONT_ALL)) fillDirty = true; } else if (rt !== 8) textish = true; }
