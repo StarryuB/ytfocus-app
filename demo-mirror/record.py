@@ -86,7 +86,7 @@ async def scene_shorts_on(pw):
     await shot(page, "m-shorts-on-start")
     await next_short(page)
     trail = []
-    for _ in range(24):
+    for _ in range(8):
         await page.wait_for_timeout(500)
         trail.append(page.url.rsplit("/", 1)[-1])
     print("short url trail:", " -> ".join(trail), flush=True)
