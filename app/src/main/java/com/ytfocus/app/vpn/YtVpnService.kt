@@ -401,12 +401,13 @@ class YtVpnService : VpnService() {
                 life("start: consent missing")
                 notifyConsentMissing()
                 if (StartGate.disarmsWatchdogForConsent(consentMissing = true)) Watchdog.disarm(this, keepWantsOn = true)
+                /* No retry brings a consent back without a screen, but the system can hand it back on its own (the user
+                   allows it again in Settings, or an Always-on start). Ask again on the probe cadence: it reads the app-op
+                   first and only starts the service when a start can work, so a blocked consent costs no start. Scheduled
+                   before failStart: the retry it would add needs an armed watchdog, and this start just disarmed it. */
+                WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(this) }, Watchdog.noAlarmFlag(this), Watchdog.schedule(this, ConsentGate.PROBE_MS, preferExact = false)) { StopAlert.clearNoAlarm(this) }
                 lastError.value = R.string.vpn_denied
                 failStart(fromWatchdog, fromBoot)
-                /* No retry brings a consent back without a screen, but the system can hand it back on its own (the user
-                   allows it again in Settings, or an Always-on start). Ask again on the probe cadence: it reads the
-                   app-op first and only starts the service when a start can work, so a blocked consent costs no start. */
-                WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(this) }, Watchdog.noAlarmFlag(this), Watchdog.schedule(this, ConsentGate.PROBE_MS, preferExact = false)) { StopAlert.clearNoAlarm(this) }
                 return START_NOT_STICKY
             }
         } catch (e: Exception) { Log.w(TAG, "prepare failed", e) }

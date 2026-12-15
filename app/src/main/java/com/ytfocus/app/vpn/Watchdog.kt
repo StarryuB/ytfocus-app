@@ -162,15 +162,19 @@ class WatchdogReceiver : BroadcastReceiver() {
             Log.i("YTFocus", "watchdog: vpn consent is blocked, probing again in " + ConsentGate.PROBE_MS / 60_000 + " min")
             return
         }
-        if (!Watchdog.isArmed(ctx)) Watchdog.arm(ctx)   /* the consent is back: the filter the user left on comes back with it */
         val lockdown = AlwaysOn.status(ctx, ctx.packageName).lockdown
         val down = Watchdog.bumpDown(ctx)
         val next = Watchdog.schedule(ctx, WatchdogBackoff.delayMs(down, lockdown))
         if (LockdownEscape.shouldAlert(lockdown, down)) WatchdogRestart.lockdownStuck({ StopAlert.showLockdownStuck(ctx) }, Watchdog.lockdownFlag(ctx))   /* the network stays blocked: say how to leave lockdown */
         WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(ctx) }, Watchdog.noAlarmFlag(ctx), next) { StopAlert.clearNoAlarm(ctx) }   /* no next alarm: the watchdog dies after this start, say so once */
         Log.w("YTFocus", "watchdog: service not running, restarting")
+        /* While the flag is off this is the probe's start (a consent the system took back and has now given back): a
+           watchdog start would be refused then (StartGate.watchdogStartAllowed), so it goes as a boot-style start, and the
+           start that works arms the watchdog itself. Arming stays the consequence of a working tunnel. */
+        val startIntent = Intent(ctx, YtVpnService::class.java)
+        if (Watchdog.isArmed(ctx)) startIntent.putExtra(YtVpnService.EXTRA_FROM_WATCHDOG, true) else startIntent.putExtra(YtVpnService.EXTRA_FROM_BOOT, true)
         /* a refused start leaves the browser unfiltered with no sign: say so */
-        if (!WatchdogRestart.attempt({ ctx.startForegroundService(Intent(ctx, YtVpnService::class.java).putExtra(YtVpnService.EXTRA_FROM_WATCHDOG, true)) }, { StopAlert.show(ctx) }, Watchdog.alertFlag(ctx)))
+        if (!WatchdogRestart.attempt({ ctx.startForegroundService(startIntent) }, { StopAlert.show(ctx) }, Watchdog.alertFlag(ctx)))
             Log.w("YTFocus", "watchdog restart failed; alert shown")
         }
     }

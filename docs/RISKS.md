@@ -32,10 +32,10 @@ Scenario: the per-install CA is valid for 730 days from the day it is generated 
 Frequency (estimate): certain for any install that lives 2 years; zero for a build that is replaced sooner. Nobody has reached it yet, since 1.0 is not released. The risk grows after the first release anniversary.
 
 What the app does:
-- 30 days before the end Home shows a note (`CaHealth.kt:16 (CA_WARN_DAYS)`, threshold `CaHealth.kt:3 (CA_WARN_DAYS)`). Once the date has passed the same note moves to the top tier, because the filter no longer works (`HomeAttention.kt:17 (attnTier)`).
+- 30 days before the end Home shows a note (`CaHealth.kt:3 (CA_WARN_DAYS)`, threshold `CaHealth.kt:3 (CA_WARN_DAYS)`). Once the date has passed the same note moves to the top tier, because the filter no longer works (`HomeAttention.kt:17 (attnTier)`).
 - The next time the CA is loaded after the end date, the old one is thrown away and a new one is generated (`Certs.kt:131 (checkValidity)` makes the parse fail, `Certs.kt:145 (loadOrGenerateCaReport)` replaces it). A long-running process re-reads it too (`Certs.kt:92 (caMaterial)`).
 - A replaced CA reopens the setup wizard at the certificate step on the next app open (`Certs.kt:108 (reopenSetup)`).
-- Until the user installs the new CA, the browser rejects each handshake. After 3 failures in 5 minutes a host is let through unfiltered for 5 minutes, then 10, 20, 40 and 60 minutes while the failures continue (`MitmFailPolicy.kt:38 (until)`).
+- Until the user installs the new CA, the browser rejects each handshake. After 3 failures in 5 minutes a host is let through unfiltered for 5 minutes, then 10, 20, 40 and 60 minutes while the failures continue (`MitmFailPolicy.kt:20 (until)`).
 
 How the user recovers: open the app, follow the Certificate screen and install the new certificate (the step is the same as the first install). Pages load unfiltered in the meantime.
 
@@ -49,14 +49,14 @@ Frequency (estimate): a few times a week on a phone with a strict battery manage
 
 What the app does:
 - The system's sticky restart brings the service back with a null intent (`YtVpnService.kt:257 (START_STICKY)`).
-- If the maker does not restart it, the watchdog alarm does: every 5 minutes while the filter runs (`Watchdog.kt:266 (RUNNING_MS)`, chosen in `Watchdog.kt:271 (plan)`), then 1, 2, 4, 8 and 10 minutes while it stays down (`Watchdog.kt:231 (MAX_MS)`).
-- A failed system or boot start is retried after 20 s (`Watchdog.kt:197 (BOOT_RESTART_MS)`).
-- A swipe from the recent apps list pulls the alarm forward to 5 s (`Watchdog.kt:222 (TaskRemovedPolicy)`).
-- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:209 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:954 (notifyStoppedIfUnexpected)`, text `strings.xml:63 (alert_stopped_title)`).
+- If the maker does not restart it, the watchdog alarm does: every 5 minutes while the filter runs (`Watchdog.kt:270 (RUNNING_MS)`, chosen in `Watchdog.kt:275 (plan)`), then 1, 2, 4, 8 and 10 minutes while it stays down (`Watchdog.kt:235 (MAX_MS)`).
+- A failed system or boot start is retried after 20 s (`Watchdog.kt:227 (BOOT_RESTART_MS)`).
+- A swipe from the recent apps list pulls the alarm forward to 5 s (`Watchdog.kt:244 (TaskRemovedPolicy)`).
+- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:255 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:1002 (notifyStoppedIfUnexpected)`, text `strings.xml:63 (alert_stopped_title)`).
 
 Fail mode: open. While the process is dead the browser goes direct and nothing is filtered. No alert is posted while it is down, because nothing is running to post one (docs/RESTART_PATHS.md, row 3).
 
-How the user recovers: open the app (it re-arms the restart, `MainActivity.kt:95 (rearmDelayMs)`, `Watchdog.kt:201 (rearmDelayMs)`), or wait up to 5 minutes. To make it rare: set the app's battery use to Unrestricted (README.md, "Battery").
+How the user recovers: open the app (it re-arms the restart, `MainActivity.kt:95 (rearmDelayMs)`, `Watchdog.kt:231 (rearmDelayMs)`), or wait up to 5 minutes. To make it rare: set the app's battery use to Unrestricted (README.md, "Battery").
 
 Gap: force-stop from Settings, with Always-on off and the app never opened again, stays off and silent. Android gives the app no callback. Not fixable in the app (docs/RESTART_PATHS.md, row 5).
 
@@ -67,7 +67,7 @@ Scenario: the user turned on Always-on VPN and "Block connections without VPN" i
 Frequency (estimate): low. It needs an opt-in the app only suggests, so maybe a few percent of users. It rides on rank 2, so a user with it on sees a dead app as a dead network.
 
 What the app does:
-- The tick stays at 60 s while lockdown is on, even when the service is running (`Watchdog.kt:17 (INTERVAL_MS)`, `Watchdog.kt:271 (plan)`). Down time is therefore usually about a minute, longer in Doze (rank 5).
+- The tick stays at 60 s while lockdown is on, even when the service is running (`Watchdog.kt:17 (INTERVAL_MS)`, `Watchdog.kt:275 (plan)`). Down time is therefore usually about a minute, longer in Doze (rank 5).
 - After 3 failed ticks a "Network is blocked" alert is posted: tap it to open the VPN settings and turn the block off (`AlwaysOn.kt:55 (LockdownEscape)`, text `strings.xml:202 (alert_lockdown_title)`).
 - Home shows the same line when the filter is off and lockdown is on (`AlwaysOn.kt:49 (LockdownNote)`).
 - A user start that fails with lockdown on alerts at once, since no retry follows it (`StartGate.kt:53 (lockdownAlert)`).
@@ -88,7 +88,7 @@ Frequency (estimate): about one in ten installs meets it once, mostly at first s
 What the app does:
 - Missing certificate: a Home note (`HomeAttention.kt:26 (CaNote.MISSING)`).
 - Rejected handshakes pause the host as in rank 1 (`MitmFailPolicy.kt:7 (threshold)`). Only certificate alerts count, so a closed tab or a dropped network does not trip it (docs/KNOWN_LIMITS.md, "Untrusted certificate, silent close").
-- A CA that cannot be read at start is retried up to 6 times with a back-off, then given up with one alert (`StartGate.kt:32 (CaFailPolicy)`, `StartGate.kt:33 (MAX_RETRIES)`, `YtVpnService.kt:1006 (notifyCaFailed)`).
+- A CA that cannot be read at start is retried up to 6 times with a back-off, then given up with one alert (`StartGate.kt:34 (CaFailPolicy)`, `StartGate.kt:35 (MAX_RETRIES)`, `YtVpnService.kt:1054 (notifyCaFailed)`).
 
 How the user recovers: reinstall the certificate from the app's Certificate screen. The pauses end as soon as the app sees it installed.
 
@@ -110,7 +110,7 @@ Scenario: the user starts a different VPN app, or revokes the permission in Sett
 
 Frequency (estimate): common for people who also run a work or privacy VPN, perhaps one in five users, several times a month.
 
-What the app does: `YtVpnService.kt:934 (onRevoke)` disarms the watchdog (the restart must not fight the other VPN), posts the "filter stopped" alert and tears down. The watchdog does not restart it, by design (docs/RESTART_PATHS.md, intro).
+What the app does: `YtVpnService.kt:982 (onRevoke)` disarms the watchdog (the restart must not fight the other VPN), posts the "filter stopped" alert and tears down. The watchdog does not restart it, by design (docs/RESTART_PATHS.md, intro).
 
 Fail mode: open, with an alert. How the user recovers: tap the alert to start again (the other VPN then stops).
 
@@ -158,7 +158,7 @@ Scenario: a network with no IPv4 at all. The filter hides IPv6 addresses of YouT
 
 Frequency (estimate): rare, some mobile carriers abroad. Most IPv6-only networks have 464XLAT and work.
 
-What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:483 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
+What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:484 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
 
 How the user recovers: press Stop, or switch network.
 
@@ -168,7 +168,7 @@ On a phone whose app heap is under about 175 MiB the rewrite limits drop, and at
 
 ## 12. No exact-alarm permission (score 4)
 
-On Android 12 and 12L the user can switch "Alarms and reminders" off. The inexact alarm is used (`Watchdog.kt:125 (setAndAllowWhileIdle)`), and an alert is posted when no alarm can be set (`WatchdogRestart.kt:71 (showNoAlarm)`). The receiver re-arms when the permission returns (`Watchdog.kt:231 (ExactAlarmReceiver)`). Frequency (estimate): rare, only users who change the switch. Recovery: turn the permission back on.
+On Android 12 and 12L the user can switch "Alarms and reminders" off. The inexact alarm is used (`Watchdog.kt:125 (setAndAllowWhileIdle)`), and an alert is posted when no alarm can be set (`WatchdogRestart.kt:71 (showNoAlarm)`). The receiver re-arms when the permission returns (`Watchdog.kt:253 (ExactAlarmReceiver)`). Frequency (estimate): rare, only users who change the switch. Recovery: turn the permission back on.
 
 ## 13. The filter-list signing key cannot be rotated (score 4)
 
@@ -176,8 +176,8 @@ One ECDSA public key is built into the app (`FilterList.kt:305 (PUBLIC_KEY_B64)`
 
 ## 14. Private DNS or an unlisted DoH server hides names (score 3)
 
-Strict Private DNS sends names to the provider, so the filter does not see them. Home notes it (`HomeAttention.kt:9 (PRIVATE_DNS)`, `HomeScreen.kt:110 (privateDnsNote)`). Only 34 DoH host names and 11 addresses are blocked. Frequency (estimate): Private DNS is a common setting (Android default is "automatic", which is handled); strict mode and an unlisted DoH server are uncommon. Effect: filtering is weaker, nothing breaks. Recovery: set Private DNS to automatic or off.
-Strict Private DNS sends names to the provider, so the filter does not see them. Home notes it (`HomeAttention.kt:9 (PRIVATE_DNS)`, `HomeScreen.kt:109 (privateDnsNote)`). Only 34 DoH host names and 11 addresses are blocked. Frequency (estimate): Private DNS is a common setting (Android default is "automatic", which is handled); strict mode and an unlisted DoH server are uncommon. Effect: filtering is weaker, nothing breaks. Recovery: set Private DNS to automatic or off.
+Strict Private DNS sends names to the provider, so the filter does not see them. Home notes it (`HomeAttention.kt:9 (PRIVATE_DNS)`, `HomeScreen.kt:111 (privateDnsNote)`). Only 34 DoH host names and 11 addresses are blocked. Frequency (estimate): Private DNS is a common setting (Android default is "automatic", which is handled); strict mode and an unlisted DoH server are uncommon. Effect: filtering is weaker, nothing breaks. Recovery: set Private DNS to automatic or off.
+Strict Private DNS sends names to the provider, so the filter does not see them. Home notes it (`HomeAttention.kt:9 (PRIVATE_DNS)`, `HomeScreen.kt:111 (privateDnsNote)`). Only 34 DoH host names and 11 addresses are blocked. Frequency (estimate): Private DNS is a common setting (Android default is "automatic", which is handled); strict mode and an unlisted DoH server are uncommon. Effect: filtering is weaker, nothing breaks. Recovery: set Private DNS to automatic or off.
 
 ## Not covered here
 

@@ -78,9 +78,11 @@ class VpnStopPathsModelTest {
     @Test fun onlyFiveSitesDisarmTheWatchdogInTheService() {
         /* Stop, onRevoke, consent missing, CA failed too often, no browser twice: nothing else may turn the watchdog off.
            Four more calls sit behind `if (stopRequested)` in the failed-start and CrashRestart paths: a Stop that arrived meanwhile, so they are the Stop site again, not a sixth reason. svc is the whitespace-free flat source (SrcPin.flatOf), so the guarded-call pattern below carries no spaces either. */
-        val all = Regex("""Watchdog\.disarm\(this\)""").findAll(svc).count()
+        val all = Regex("""Watchdog\.disarm\(""").findAll(svc).count()
         val afterStop = Regex("""if\(stopRequested\)Watchdog\.disarm\(this\)""").findAll(svc).count()
         assertEquals(5, all - afterStop)
+        /* the consent site is the one that ends the retry and keeps the user's "on"; every other reason ends both */
+        assertEquals("only the consent site keeps the choice", 1, Regex("""Watchdog\.disarm\(this,keepWantsOn=true\)""").findAll(svc).count())
     }
 
     @Test fun aBrowserRemovalIsARebuildNotAStopAndPostsNoStoppedAlert() {
