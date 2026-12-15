@@ -1,6 +1,5 @@
 package com.ytfocus.app.inject
 
-import org.json.JSONArray
 import org.json.JSONObject
 
 /** The 20 Unhook-style toggles + keyword list. Defaults match the user's requested list (all on). */
@@ -64,10 +63,14 @@ data class Config(
         o.put("disableAutoplay", disableAutoplay); o.put("disableAnnotations", disableAnnotations)
         o.put("filterComments", filterComments)
         o.put("showOnChannels", showOnChannels)
-        o.put("keywords", JSONArray(keywords))
-        o.put("hideChannels", JSONArray(hideChannels))
-        o.put("showKeywords", JSONArray(showKeywords))
-        o.put("showChannels", JSONArray(showChannels))
+        /* the lists travel parsed (JsonFilter.packForPage): the page must not normalise every line again on each load, and a
+           second copy of the same list would double the injected config (ConfigFlowSurvivesRedTest holds it under 1 MiB) */
+        /* kwp tells the page the four lists are already canonical lines: it splits them instead of normalising every line again */
+        o.put("kwp", 1)
+        o.put("keywords", JsonFilter.packForPage(keywords, false))
+        o.put("hideChannels", JsonFilter.packForPage(hideChannels, true))
+        o.put("showKeywords", JsonFilter.packForPage(showKeywords, false))
+        o.put("showChannels", JsonFilter.packForPage(showChannels, true))
         /* spliced into <script>: "<!--<script>" in a keyword puts the HTML parser in double-escaped state and swallows the page; "<" only occurs inside strings */
         return o.toString().replace("<", "\\u003c")
     }
