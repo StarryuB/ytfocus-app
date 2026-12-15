@@ -1,5 +1,6 @@
 package com.ytfocus.app.inject
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** The 20 Unhook-style toggles + keyword list. Defaults match the user's requested list (all on). */
