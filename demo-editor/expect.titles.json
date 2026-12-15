@@ -1,0 +1,36 @@
+{
+  "_comment": "What the finished video must show, per scene. Titles come from the mirror's fixed content list (3 Home videos and 2 Shorts contain 'Minecraft'). Add the other five Home titles once the content lane confirms them; 'present' only needs the titles that carry the claim.",
+  "01-home-off": {
+    "present": [
+      "I Survived 100 Days in Minecraft Hardcore",
+      "Minecraft But Every Block Is Lava",
+      "Building a Minecraft Castle in Survival Mode"
+    ],
+    "absent": []
+  },
+  "02-shorts-off": {
+    "present": [
+      "Minecraft parkour but the floor is lava",
+      "I built a Minecraft house in 60 seconds"
+    ],
+    "absent": []
+  },
+  "04-home-on": {
+    "present": [],
+    "absent": [
+      "I Survived 100 Days in Minecraft Hardcore",
+      "Minecraft But Every Block Is Lava",
+      "Building a Minecraft Castle in Survival Mode"
+    ]
+  },
+  "05-shorts-on": {
+    "present": [
+      "Cat refuses to move from the keyboard",
+      "Golden retriever tries ice cream for the first time"
+    ],
+    "absent": [
+      "Minecraft parkour but the floor is lava",
+      "I built a Minecraft house in 60 seconds"
+    ]
+  }
+}

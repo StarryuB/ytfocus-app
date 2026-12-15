@@ -1,13 +1,15 @@
 name: Demo editor
 # Cuts the demo out of a recording run's artifact: trims the waiting, joins the
-# scenes in the requested order, encodes 720x1280 under the size budget, and runs
-# frame QA. Nothing is recorded here, so it costs no emulator time.
+# scenes in the requested order, encodes 720x1280 under the size budget, runs
+# frame QA, and reads the titles back out of the finished video.
+# Records nothing itself, so it costs no emulator time.
 on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Recording run id to edit (its artifact must be ytfocus-demo-<run_id>)"
-        required: true
+        description: "Recording run id to edit. Leave empty to take the newest demo/mirror run that has an artifact."
+        required: false
+        default: ""
       artifact:
         description: "Artifact name (default ytfocus-demo-<run_id>)"
         required: false
@@ -16,8 +18,6 @@ on:
         description: "Maximum size of the final mp4, in MB"
         required: false
         default: "14"
-  push:
-    branches: ['demo/editor*']
 permissions:
   contents: read
   actions: read
@@ -25,32 +25,52 @@ jobs:
   edit:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: ffmpeg
+      - name: Tools
         run: |
           set -eux
-          ffmpeg -version | head -1 || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
+          ffmpeg -version | head -1
+          python3 -V
+          python3 -m pip install --quiet --break-system-packages numpy pillow \
+            || python3 -m pip install --quiet numpy pillow
           python3 -c "import numpy, PIL; print('numpy', numpy.__version__, 'pillow', PIL.__version__)"
+          tesseract --version | head -1 || true
+          gh --version | head -1
+
+      - name: Resolve the recording run
+        id: pick
+        run: |
+          set -eux
+          RID="${{ inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID=$(gh api "repos/$REPO/actions/runs?per_page=30" \
+              --jq '[.workflow_runs[] | select(.head_branch|startswith("demo/mirror")) | select(.status=="completed") | select(.conclusion=="success") | select(.id|tostring)] | .[0]' 2>/dev/null | tr -d '"')
+          fi
+          [ -n "$RID" ] || { echo "no recording run found"; exit 1; }
+          NAME="${{ inputs.artifact }}"
+          if [ -z "$NAME" ]; then NAME="ytfocus-demo-$RID"; fi
+          echo "run_id=$RID" >> "$GITHUB_ENV"
+          echo "artifact=$NAME" >> "$GITHUB_ENV"
+          echo "editing run $RID, artifact $NAME"
 
       - name: Fetch the recording artifact
-        if: inputs.run_id != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -eux
-          NAME="${{ inputs.artifact }}"
-          [ -n "$NAME" ] || NAME="ytfocus-demo-${{ inputs.run_id }}"
           rm -rf raw && mkdir -p raw
-          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" -n "$NAME" -D raw
-          find raw -type f \( -name '*.mp4' -o -name '*.png' \) | sort | head -40
+          gh run download "$run_id" --repo "$REPO" -n "$artifact" -D raw
+          find raw -type f | sort | head -60
+          du -sh raw
 
       - name: Cut, order, encode
         run: |
           set -eux
-          mapfile -t RAWS < <(find raw -name '*.mp4' | sort)
-          [ "${#RAWS[@]}" -gt 0 ] || { echo "no mp4 in the artifact"; exit 1; }
+          mapfile -t RAWS < <(find raw -name '*.mp4' -size +100k | sort)
+          [ "${#RAWS[@]}" -gt 0 ] || { echo "the artifact has no usable mp4"; ls -la raw; exit 1; }
           SHOTS=$(dirname "${RAWS[0]}")
           ARGS=(); for r in "${RAWS[@]}"; do ARGS+=(--raw "$r"); done
           python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
@@ -64,20 +84,36 @@ jobs:
             --timeline out/demo-final.mp4.json --report out/demo-final.qa.json \
             --sheet out/demo-final.flags.png --scenes-sheet out/demo-final.scenes.png
 
+      - name: Read the titles back
+        run: |
+          set -eux
+          if [ -f demo-editor/verify_titles.py ] && [ -f demo-editor/expect.titles.json ]; then
+            python3 demo-editor/verify_titles.py --video out/demo-final.mp4 \
+              --timeline out/demo-final.mp4.json --expect demo-editor/expect.titles.json \
+              --report out/demo-final.titles.json || echo "title check reported a problem (see report)"
+          else
+            echo "verify_titles.py or expect.titles.json missing; skipped"
+          fi
+
       - name: Summary
         if: always()
         run: |
           {
-            echo "## Demo edit"
+            echo "## Demo edit (recording run $run_id)"
             ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/demo-final.mp4 || true
             python3 - <<'PY' || true
-          import json
-          qa = json.load(open("out/demo-final.qa.json"))
-          tl = json.load(open("out/demo-final.mp4.json"))
-          print("scenes:")
-          for s in tl["scenes"]:
-              print(f"  {s['name']:14s} {s['final_start']:6.2f}-{s['final_end']:6.2f}  {s['label']}")
-          print("defects:", qa["flags"] or "none")
+          import json, os
+          if os.path.exists("out/demo-final.mp4.json"):
+              tl = json.load(open("out/demo-final.mp4.json"))
+              print("scenes:")
+              for s in tl["scenes"]:
+                  print(f"  {s['name']:14s} {s['final_start']:6.2f}-{s['final_end']:6.2f}  {s['label']}")
+          if os.path.exists("out/demo-final.qa.json"):
+              qa = json.load(open("out/demo-final.qa.json"))
+              print("defects:", qa["flags"] or "none")
+          if os.path.exists("out/demo-final.titles.json"):
+              t = json.load(open("out/demo-final.titles.json"))
+              print("title problems:", t["problems"] or "none")
           PY
           } >> "$GITHUB_STEP_SUMMARY"
 
