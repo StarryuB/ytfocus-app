@@ -51,7 +51,7 @@ class SettingsBackupMigrationTest {
         assertEquals(1, r.schema)
         assertFalse(r.settings.toggles["hideShorts"]!!)
         assertEquals("every toggle the file does not have takes its default", Config.valueOf(Config(), "hideHome"), r.settings.toggles["hideHome"])
-        assertEquals(29, r.settings.toggles.size)
+        assertEquals(30, r.settings.toggles.size)
         assertEquals("skibidi\n=game", r.settings.keywords)
         assertTrue("schema 1 had no topics", r.settings.topics.isEmpty())
         assertNull("schema 1 did not say the language: the install keeps its own", r.settings.language)
@@ -130,7 +130,7 @@ class SettingsBackupMigrationTest {
         assertEquals("2026-12-15T02:10:00Z", doc.getString("exportedAt"))
         assertEquals("1.48", doc.getString("appVersion"))
         assertEquals("every toggle is written, at its default when the map has none",
-            29, doc.getJSONObject("settings").getJSONObject("toggles").length())
+            30, doc.getJSONObject("settings").getJSONObject("toggles").length())
     }
 
     /* ---------- refusals ---------- */
@@ -193,7 +193,7 @@ class SettingsBackupMigrationTest {
     @Test fun toggleKeysThisBuildDoesNotKnowAreIgnored() {
         val t = toggles("hideShorts" to false).put("fromAFutureBuild", true)
         val r = ok(v1(t))
-        assertEquals(29, r.settings.toggles.size)
+        assertEquals(30, r.settings.toggles.size)
         assertFalse(r.settings.toggles.containsKey("fromAFutureBuild"))
     }
 

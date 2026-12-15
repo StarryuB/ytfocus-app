@@ -656,7 +656,7 @@ fun WhitelistPage(back: () -> Unit) {
     var tfv by rememberSaveable(stateSaver = BoundedTextFieldValueSaver) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(raw!!.joinToString("\n"))) }
     PageScaffold(stringResource(R.string.whitelist_title), leave) {
         Card {
-            val on = stringResource(R.string.whitelist_on)
+            val on = stringResource(R.string.t_whitelistOn)
             Toggle(on, stringResource(R.string.whitelist_on_note), config.whitelistOn, label = on + ". " + stringResource(R.string.whitelist_on_note)) { v ->
                 scope.launch { Settings.setToggle(ctx, "whitelistOn", v) }
             }

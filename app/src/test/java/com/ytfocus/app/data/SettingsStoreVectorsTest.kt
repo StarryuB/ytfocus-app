@@ -25,7 +25,7 @@ import java.io.File
 import java.nio.file.Files
 
 /**
- * lane/settings-store-vectors. tests/fixtures/settings-store-vectors.json (tools/gen-settings-store-vectors.py): the 29 toggles with their spec defaults, raw prefs of every type
+ * lane/settings-store-vectors. tests/fixtures/settings-store-vectors.json (tools/gen-settings-store-vectors.py): the 30 toggles with their spec defaults, raw prefs of every type
  * (a wrong type reads as the default, never throws), unknown keys, setToggle/setKeywords, restart (a second store on the same file), old topics JSON, unreadable topics JSON,
  * and the org.json coercion of show/enabled (Android semantics). JS side: tools/settings-store-vectors-test.js. NOT run here (no JVM on the rig).
  */
@@ -38,7 +38,7 @@ class SettingsStoreVectorsTest {
         val t = fx.getJSONObject("toggles")
         assertEquals(t.length(), Config.TOGGLE_FIELDS.size)
         for (k in Config.TOGGLE_FIELDS) assertEquals("default of $k", t.getBoolean(k), Config.valueOf(Config(), k))
-        assertEquals(29, Config.TOGGLE_FIELDS.size)
+        assertEquals(30, Config.TOGGLE_FIELDS.size)
     }
 
     private fun write(ds: DataStore<Preferences>, p: JSONObject) = runBlocking {

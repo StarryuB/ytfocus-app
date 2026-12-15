@@ -11,7 +11,7 @@
     <string name="cert_install">Install certificate</string>
     <string name="keywords_title">Block by keyword</string>
     <string name="whitelist_title">Only these channels</string>
-    <string name="whitelist_on">Only these channels</string>
+    <string name="t_whitelistOn">Only these channels</string>
     <string name="whitelist_on_note">Videos from other channels are hidden</string>
     <string name="whitelist_note">One channel name per line. A card whose channel cannot be read is left alone.</string>
     <string name="whitelist_hint">Channel names, one per line</string>

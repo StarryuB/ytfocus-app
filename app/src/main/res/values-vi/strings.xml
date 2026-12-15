@@ -11,7 +11,7 @@
     <string name="cert_install">Cài chứng chỉ</string>
     <string name="keywords_title">Chặn theo từ khóa</string>
     <string name="whitelist_title">Chỉ các kênh này</string>
-    <string name="whitelist_on">Chỉ các kênh này</string>
+    <string name="t_whitelistOn">Chỉ các kênh này</string>
     <string name="whitelist_on_note">Video từ kênh khác bị ẩn</string>
     <string name="whitelist_note">Mỗi dòng một tên kênh. Thẻ không đọc được tên kênh thì để nguyên.</string>
     <string name="whitelist_hint">Tên kênh, mỗi dòng một tên</string>

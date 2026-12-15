@@ -55,7 +55,7 @@ check('hideInapt on by default, hideInaptShelves off by default (1.0 notes)', /v
   check('CSP header dropped only when stripCsp: injected HTML true, other responses false (1.0 notes)', /name in SKIP_RESP && \(stripCsp \|\| !name\.startsWith\("content-security-policy"\)\)/.test(h1) && /stripCsp = isInjectableType\(header\(respHeaders, "content-type"\)\)/.test(h1) && /clientResponseHeaders\(respHeaders, stripCsp = false/.test(h1) && N.en10.includes('removes this header only on YouTube HTML it injects code into') ); }
 check('bundled filter list version (1.0 notes)', N.en10.includes('bundled filter list in this build is version ' + JSON.parse(rd('filters/filters.json')).version + '.') );
 check('lockdown notification after 3 down ticks (1.0 notes)', /AFTER = 3\b/.test(rd(J + 'vpn/AlwaysOn.kt')) && N.en10.includes('after 3 failed restarts the app posts a notification'));
-check('29 toggles (1.0 notes)', [...ctor.matchAll(/^\s*val (\w+): Boolean = (true|false),?/gm)].length === 29 && N.en10.includes('29 toggles'));
+check('30 toggles (1.0 notes)', [...ctor.matchAll(/^\s*val (\w+): Boolean = (true|false),?/gm)].length === 30 && N.en10.includes('30 toggles'));
 check('certificate limited to youtube.com (Name Constraints)', /CA_PERMITTED_DNS = "youtube\.com"/.test(rd(J + 'proxy/Certs.kt')) && N.en10.includes('limited to youtube.com by a Name Constraints extension'));
 check('filter list signature is ECDSA P-256 over SHA-256', /SHA256withECDSA/.test(rd(J + 'inject/FilterList.kt')) && N.en10.includes('ECDSA P-256'));
 check('proxy auth header name', new RegExp('HEADER = "' + (N.en10.match(/\(the (X-YTF-Auth) header\)/) || [, '?'])[1] + '"').test(rd(J + 'proxy/ProxyAuth.kt')));
