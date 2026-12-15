@@ -6,8 +6,8 @@ Read from the code (CaInstall.kt, CaExport.kt, CaInstallPrep.kt, Certs.kt, Setup
 
 | API | Android | File | Install path | Entry label on screen |
 |---|---|---|---|---|
-| 30 to 33 | 11 to 13 | Downloads/YTFocus-CA-<hash>.pem, written through MediaStore.Downloads (no storage permission, no FileProvider) | Opens ACTION_SECURITY_SETTINGS; user picks Encryption and credentials, Install a certificate, CA certificate, then the file | Security |
-| 34 and later | 14 and later | Same | Same intent; one level deeper (More security settings, then Encryption and credentials) | Security and privacy |
+| 30 to 32 | 11 to 12 | Downloads/YTFocus-CA-<hash>.pem, written through MediaStore.Downloads (no storage permission, no FileProvider) | Opens ACTION_SECURITY_SETTINGS; user picks Encryption & credentials, Install a certificate, CA certificate, then the file | Security |
+| 33 and later | 13 and later | Same | Same intent; one level deeper (More security settings, then Encryption & credentials) | Security (13) / Security & privacy (14 and later) |
 
 - KeyChain.createInstallIntent() is not used for a CA from API 30 (`CaInstall.needsSettingsFlow`). The `else` branch in `openCertInstall` and the `certLauncher` are therefore dead code on every supported device. They are harmless.
 - ACTION_MANAGE_CA_CERTIFICATES is not used. The app never opens the installer itself; Settings does.

@@ -32,7 +32,7 @@ for(const L of ['en']){
   for(const g of groups){const nm=val(L==='en'?sEn:sVi,g);ok(nm&&t.includes(nm),tag+'section name "'+nm+'" listed');}
   for(const p of ['preset_code','preset_study','preset_games','preset_drama']){const nm=val(L==='en'?sEn:sVi,p);ok(nm&&t.includes(nm),tag+'preset "'+nm+'" listed');}
   // tokens from setup_cert_steps_14 as decided for the label work (D2/D3) (both menu names; Google path, support.google.com/pixelphone/answer/2844832)
-  const caEn=['Settings > Security & privacy > More security & privacy (or More security settings) > Encryption & credentials > Install a certificate > CA certificate > Install anyway'];
+  const caEn=['Settings > Security & privacy > More security settings > Encryption & credentials > Install a certificate > CA certificate > Install anyway'];
   const caVi=['Cài đặt > Bảo mật và quyền riêng tư > Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác) > Mã hóa và thông tin xác thực > Cài đặt chứng chỉ > Chứng chỉ CA > Vẫn cài đặt'];
   for(const s of (L==='en'?caEn:caVi))ok(t.includes(s),tag+'Android 14+ CA path equals the ca-paths path');
   ok(L==='en'?/administrator of this device[^.]*blocked/.test(t):/quản trị viên của thiết bị[^.]*chặn/.test(t),tag+'admin-block hint (cert_admin_hint) present');

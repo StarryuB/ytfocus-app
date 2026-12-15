@@ -46,11 +46,13 @@ object CaInstall {
     fun needsSettingsFlow(sdk: Int): Boolean = sdk >= 30
 
     /**
-     * Android 14+ nests the CA installer one level deeper (Settings > Security & privacy >
-     * More security settings > Encryption & credentials); 11-13 reach Encryption & credentials
-     * directly from Security. The on-screen steps must start from the right entry label.
+     * Android 13+ nests the CA installer one level deeper: the page ACTION_SECURITY_SETTINGS opens
+     * lists "More security settings", and "Encryption & credentials" is inside it (AOSP 13
+     * security_dashboard_settings.xml, and the same in 14, 15 and 16). Android 11 and 12 reach
+     * Encryption & credentials directly from Security. The on-screen steps must start from the
+     * right entry label.
      */
-    fun needsMoreSecuritySettings(sdk: Int): Boolean = sdk >= 34
+    fun needsMoreSecuritySettings(sdk: Int): Boolean = sdk >= 33
 
     /** Stock Cromite ignores user-installed CAs unless its AllowUserCertificates feature is on (Cromite docs/FEATURES.md), so a Cromite user needs a hint. */
     fun cromiteNeedsUserCertFlag(isInstalled: (String) -> Boolean): Boolean = isInstalled("org.cromite.cromite")

@@ -29,9 +29,9 @@ class CaInstallTest {
         assertArrayEquals(cert.encoded, back.encoded)
     }
 
-    @Test fun androidFourteenPlusNestsCaInstallerUnderMoreSecuritySettings() {
-        for (sdk in 34..36) assertTrue("sdk $sdk", CaInstall.needsMoreSecuritySettings(sdk))
-        for (sdk in 30..33) assertFalse("sdk $sdk", CaInstall.needsMoreSecuritySettings(sdk))
+    @Test fun androidThirteenPlusNestsCaInstallerUnderMoreSecuritySettings() {
+        for (sdk in 33..36) assertTrue("sdk $sdk", CaInstall.needsMoreSecuritySettings(sdk))
+        for (sdk in 30..32) assertFalse("sdk $sdk", CaInstall.needsMoreSecuritySettings(sdk))
     }
 
     @Test fun honorDetectedByManufacturerOrBrand() {

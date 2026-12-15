@@ -11,7 +11,7 @@ Verified in the code (`proxy/CaInstall.kt`, `ui/CaExport.kt`, `ui/SetupScreen.kt
 Can be done without a person:
 - Check the file exists: `adb shell ls /sdcard/Download/ | grep '^YTFocus-CA-.*\.pem$'`. Fail the step if there is none or more than one.
 - Open Settings at Security: `adb shell am start -a android.settings.SECURITY_SETTINGS` (the script already does this).
-- Read each screen with `adb shell uiautomator dump /sdcard/Download/v.xml` and `adb pull`, tap a node by its text with `input tap` at the centre of its bounds. The menu path is: Encryption and credentials, Install a certificate, CA certificate, the warning, the file picker. Android 14 and later has one more level (Security and privacy, More security settings), see `needsMoreSecuritySettings`.
+- Read each screen with `adb shell uiautomator dump /sdcard/Download/v.xml` and `adb pull`, tap a node by its text with `input tap` at the centre of its bounds. The menu path is: Encryption and credentials, Install a certificate, CA certificate, the warning, the file picker. Android 13 and later has one more level (More security settings), see `needsMoreSecuritySettings`.
 
 Cannot be done without a person, or not verified:
 - The "Install anyway" warning and the file picker are system screens. Labels differ by vendor and language, so node text must be read per device, not hard coded. Not verified on any device.

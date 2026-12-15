@@ -86,7 +86,7 @@
     <string name="setup_t5">All set</string>
     <string name="setup_b5">Open YouTube in a browser you turned on.</string>
     <string name="setup_cert_steps">1. Encryption &amp; credentials\n2. Install a certificate, CA certificate\n3. Install anyway, %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
-    <string name="setup_cert_steps_14">1. Settings, Security &amp; privacy\n2. More security &amp; privacy (or More security settings), Encryption &amp; credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
+    <string name="setup_cert_steps_14">1. More security settings\n2. Encryption &amp; credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
     <string name="setup_skip">Not now</string>
     <string name="setup_skip_cert">Skip for now (YouTube won\'t be filtered)</string>
     <string name="setup_skip_cert_note">You can install the certificate later in Settings.</string>

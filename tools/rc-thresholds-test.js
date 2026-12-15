@@ -21,6 +21,6 @@ chk('soak owner named (proposed)',s1>=0&&/Owner \(proposed\): the rig owner runs
 const w=find(en,/Watch the rig for 1 h/);
 chk('rig-watch owner named (proposed)',w>=0&&/Owner \(proposed\): the rig watch reports/.test(en[w]));
 const l=find(en,/Home, certificate row/);
-chk('live-region line gives both Android paths',l>=0&&en[l].includes('Android 11 to 13:')&&en[l].includes('Android 14 and newer:')&&en[l].includes('Security & privacy > More security & privacy'));
-chk('Android 14 path in live-region line is marked not checked on a device',/not checked on a device/.test(en[l]));
+chk('live-region line gives both Android paths',l>=0&&en[l].includes('Android 11 and 12:')&&en[l].includes('Android 13 and newer:')&&en[l].includes('More security settings > Encryption & credentials'));
+chk('Android 13+ path in live-region line is marked not checked on a device',/not checked on a device/.test(en[l]));
 console.log((f?'FAILED ':'PASSED ')+ok+' ok, '+f+' fail');process.exit(f?1:0);

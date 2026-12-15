@@ -29,14 +29,13 @@ class LabelApplyTest {
         assertTrue(block.indexOf("skippedBattery = true") > list)
     }
 
-    /** D2: both menu names, on Android 14 and later. */
-    @Test fun androidFourteenStepsNameBothMenus() {
+    /** D2: the one menu Android 13 and later shows after the app's own button (AOSP security_advanced_settings). */
+    @Test fun androidThirteenStepsNameTheNestedMenu() {
         val en = res("values", "setup_cert_steps_14")
-        assertTrue(en, en.contains("More security &amp; privacy (or More security settings), Encryption &amp; credentials"))
-        assertTrue(en, en.indexOf("Security &amp; privacy") in 0 until en.indexOf("More security &amp; privacy"))
+        assertTrue(en, en.contains("1. More security settings\\n2. Encryption &amp; credentials, Install a certificate"))
         val vi = res("values-vi", "setup_cert_steps_14")
-        assertTrue(vi, vi.contains("Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác), Mã hóa và thông tin xác thực"))
-        assertTrue(readme, readme.contains("Security & privacy > More security & privacy (or More security settings) > Encryption & credentials"))
+        assertTrue(vi, vi.contains("1. Chế độ cài đặt bảo mật khác\\n2. Mã hóa và thông tin xác thực, Cài đặt chứng chỉ"))
+        assertTrue(readme, readme.contains("Security & privacy > More security settings > Encryption & credentials"))
     }
 
     /** D3, D4: the app's own labels for the same items. */
