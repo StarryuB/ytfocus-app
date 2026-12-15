@@ -22,7 +22,8 @@ function fakeList(total, wrong) {
      positions 0..total-1 are exactly the list under test */
   const good = [];
   for (const s of REAL.containers) if (typeof s === 'string') good.push(s);
-  for (const g of Object.keys(REAL)) for (const s of REAL[g]) if (typeof s === 'string' && good.indexOf(s) < 0) good.push(s);
+  /* a group whose value is not an array is a data object, not a selector list (selectors.events, selectors.renderers): the page script skips it, so this walk must too */
+  for (const g of Object.keys(REAL)) { if (!Array.isArray(REAL[g])) continue; for (const s of REAL[g]) if (typeof s === 'string' && good.indexOf(s) < 0) good.push(s); }
   const out = { containers: [] };
   for (const g of Object.keys(REAL)) if (g !== 'containers') out[g] = [];
   const goodCount = total - wrong;

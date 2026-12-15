@@ -9,7 +9,7 @@ for(const e of extra)files.push(e);
 const COMMITTED=new Set(files.slice(0,files.length-extra.length).map(f=>path.basename(f)));
 const docs=files.map(f=>{let b=fs.readFileSync(f);if(f.endsWith('.gz'))b=zlib.gunzipSync(b);return {name:path.basename(f),doc:new JSDOM(b.toString()).window.document};});
 const sels=[];
-for(const [g,arr] of Object.entries(fl.selectors))for(const s of arr)if(s.trim())sels.push({src:'selectors.'+g,sel:s});
+for(const [g,arr] of Object.entries(fl.selectors)){if(!Array.isArray(arr))continue;for(const s of arr)if(s.trim())sels.push({src:'selectors.'+g,sel:s});}
 const css=fl.css.replace(/\/\*[\s\S]*?\*\//g,'');
 for(const m of css.matchAll(/([^{}]+)\{[^}]*\}/g)){let depth=0,cur='';const parts=[];for(const ch of m[1]){if('([' .includes(ch))depth++;if(')]'.includes(ch))depth--;if(ch===','&&depth===0){parts.push(cur);cur=''}else cur+=ch}parts.push(cur);
  for(let p of parts){p=p.trim();if(!p||p.startsWith('@'))continue;const q=p.replace(/^html\.ytf-[a-z-]+(\.ytf-[a-z-]+)*\s*/,'').replace(/^html\[[^\]]*\]\s*/,'').trim();sels.push({src:'css',sel:q||p,full:p});}}

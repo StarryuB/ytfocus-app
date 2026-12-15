@@ -21,7 +21,9 @@ data class FilterList(
     /** Remote kill switch: an accepted list with disabled=true is saved (it raises the version floor) but never applied; the bundled list stays active. */
     val disabled: Boolean = false,
     /** Versions that must never be used again: saving this list deletes a cached copy of any of them. */
-    val revoke: List<Int> = emptyList()
+    val revoke: List<Int> = emptyList(),
+    /** Optional JSON renderer-key overrides (filters.json "renderers"); a group the list does not name keeps its built-in set. */
+    val rendererKeys: Map<String, List<String>> = emptyMap()
 ) {
     companion object {
         const val SCHEMA = 1
@@ -31,6 +33,15 @@ data class FilterList(
             "containers", "title", "channel", "shortsLink", "shortsTags", "searchResults", "searchCards",
             "watchChannel", "watchChannelBar", "shortsChannel", "comments", "autonav", "guideTitle", "guideSection"
         )
+        /** Optional groups: a list without them is still valid, and injection.js keeps its built-in values for them. */
+        val OPTIONAL_EVENT_KEYS = listOf("navigateFinish", "pageDataUpdated", "navigationStart")
+        /** Optional selector groups: copied into the selectors JSON when the list carries them; injection.js has a built-in default
+            for each, so an older list that lacks them still filters. */
+        val OPTIONAL_SELECTOR_KEYS = listOf("commentText")
+        /** A YouTube SPA event name: lower case, digits and dashes, no spaces and nothing that can end the script tag it is spliced into. */
+        private val EVENT_NAME = Regex("^[a-z][a-z0-9-]{0,63}$")
+        /** A JSON renderer key: camelCase, the shape YouTube uses (videoRenderer, reelShelfRenderer). */
+        private val RENDERER_KEY = Regex("^[a-z][A-Za-z0-9]{1,63}$")
 
         const val MAX_VERSION = 1_000_000L
         const val MAX_DEPTH = 16
@@ -281,13 +292,58 @@ data class FilterList(
                     if (kws.any { it.isEmpty() || it.length > 200 || !strOk(it) }) return null
                     presets.add(Preset(id, p.optBoolean("show", false), kws))
                 }
+                /* optional group: the three YouTube SPA event names injection.js listens to. Absent (or absent in part) means the
+                   script keeps its built-in name for the missing entries, so an older list never leaves the filter deaf to navigation. */
+                val ev = JSONObject()
+                if (sel.has("events")) {
+                    val e = sel.optJSONObject("events") ?: return null
+                    for (k in OPTIONAL_EVENT_KEYS) {
+                        if (!e.has(k)) continue
+                        val v = e.opt(k) as? String ?: return null
+                        if (!EVENT_NAME.matches(v)) return null
+                        ev.put(k, v)
+                    }
+                }
+                /* optional: JSON renderer-key overrides. A group that is absent keeps the built-in set in RendererKeys, so a list
+                   that names nothing, or names only one group, cannot switch the JSON layer off. */
+                val rk = LinkedHashMap<String, List<String>>()
+                if (o.has("renderers")) {
+                    val ro = o.optJSONObject("renderers") ?: return null
+                    for (g in RendererKeys.GROUPS) {
+                        if (!ro.has(g)) continue
+                        val a = ro.optJSONArray(g) ?: return null
+                        if (a.length() == 0 || a.length() > 200) return null
+                        val one = ArrayList<String>()
+                        for (i in 0 until a.length()) {
+                            val s = a.opt(i) as? String ?: return null
+                            if (!RENDERER_KEY.matches(s)) return null
+                            one.add(s)
+                        }
+                        rk[g] = one
+                    }
+                }
+                /* optional selector groups: validated like the required ones and copied through, so a group injection.js reads is not
+                   dropped on the way to the page (commentText was in the file but never reached the script before this). */
+                val optSel = JSONObject()
+                for (k in OPTIONAL_SELECTOR_KEYS) {
+                    if (!sel.has(k)) continue
+                    val a = sel.optJSONArray(k) ?: return null
+                    if (a.length() == 0 || a.length() > 200) return null
+                    for (i in 0 until a.length()) {
+                        val s = a.opt(i) as? String ?: return null
+                        if (!selectorOk(s)) return null
+                    }
+                    optSel.put(k, a)
+                }
                 /* only the known groups go into injection.js (extra keys were never validated); "<" cannot end the <script> it is spliced into */
                 val clean = JSONObject()
                 for (k in REQUIRED) clean.put(k, sel.getJSONArray(k))
+                for (k in OPTIONAL_SELECTOR_KEYS) if (optSel.has(k)) clean.put(k, optSel.getJSONArray(k))
+                if (ev.length() > 0) clean.put("events", ev)
                 /* a list that revokes its own version is refused: the floor escape (a lower list revoking a runaway
                    cached version) is safe only while no list can name itself, or a same-version body re-applies over the cache */
                 if (version in revoke) return null
-                FilterList(version, css, clean.toString().replace("<", "\\u003c"), presets, disabled, revoke)
+                FilterList(version, css, clean.toString().replace("<", "\\u003c"), presets, disabled, revoke, rk)
             } catch (_: Throwable) { null }
         }
 
@@ -607,6 +663,7 @@ object Filters {
                     bundledList = base
                     current = FilterList.effective(base, if (resetGuard.stillValid(gen)) cached else s.loadList())
                     initDone = true
+                    RendererKeys.applyFrom(current.rendererKeys)
                     FilterConfig.reload()
                 }
             } catch (_: Throwable) { } finally { done.countDown() }
@@ -628,6 +685,7 @@ object Filters {
         if (!s.restoreFrom(undoDir(ctx))) return false
         resetGuard.restored()
         current = FilterList.effective(bundledList ?: fallback(), s.loadList())
+        RendererKeys.applyFrom(current.rendererKeys)
         FilterConfig.reload()
         undoDir(ctx).deleteRecursively()
         true
@@ -643,6 +701,7 @@ object Filters {
         val cleared = s.clear()
         /* the list in memory follows the disk: a cache that could not be deleted would come back at the next start, so it stays applied now */
         current = if (cleared) bundledList ?: fallback() else FilterList.effective(bundledList ?: fallback(), s.loadList())
+        RendererKeys.applyFrom(current.rendererKeys)
         FilterConfig.reload()
         return cleared
     }
@@ -660,7 +719,7 @@ object Filters {
             try {
                 val o = FilterUpdater.update(current, s, fetcher, System.currentTimeMillis(), force,
                     extraUrls = { FilterSources.pinnedUrls(fetcher) }) { n ->
-                    resetGuard.runIfValid(gen) { current = FilterList.effective(bundledList ?: fallback(), n); FilterConfig.reload() }
+                    resetGuard.runIfValid(gen) { current = FilterList.effective(bundledList ?: fallback(), n); RendererKeys.applyFrom(current.rendererKeys); FilterConfig.reload() }
                 }
                 if (!resetGuard.stillValid(gen)) { if (resetGuard.clearsStale(gen)) s.clear(); return@Thread }   /* Reset ran while this download was in flight: what it saved goes too, unless Undo put the old cache back since */
                 if (o == FilterUpdater.Outcome.UPDATED || o == FilterUpdater.Outcome.UNCHANGED) s.markSuccess(System.currentTimeMillis())
