@@ -72,10 +72,11 @@ jobs:
           import subprocess, json, sys
           j = json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=r_frame_rate,nb_frames","-show_entries","format=duration","-of","json","out/demo-raw.mp4"]))
           st = j["streams"][0]; dur = float(j["format"]["duration"])
-          num, den = st["r_frame_rate"].split("/"); fps = float(num)/float(den)
-          print("fps=%.2f duration=%.1f frames=%s" % (fps, dur, st.get("nb_frames")))
-          ok = fps >= 15 and dur >= 90
-          print("USABLE" if ok else "NOT USABLE: fps>=15 and duration>=90 required")
+          frames = int(st.get("nb_frames") or 0)
+          fps = frames / dur if dur > 0 else 0.0
+          print("nb_frames=%d duration=%.1f fps_calculated=%.2f (r_frame_rate=%s)" % (frames, dur, fps, st.get("r_frame_rate")))
+          ok = fps >= 20 and dur >= 90
+          print("USABLE" if ok else "NOT USABLE: nb_frames/duration>=20 and duration>=90 required")
           sys.exit(0 if ok else 1)
           PY
 
