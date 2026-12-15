@@ -25,7 +25,15 @@ object KeywordRule {
     /** More regex lines than this are ignored, so a pasted list cannot make every card pay for hundreds of patterns. */
     const val MAX_REGEX_RULES = 50
     const val REGEX_PREFIX = "re:"
+    /** "ch:Name": block every video of that channel, whatever its title (the box's own channel rule; Topics have their own list). */
+    const val CHANNEL_PREFIX = "ch:"
     const val SCOPE_PREFIX = "#@"
+    /** A single evaluation of a pattern that takes longer than this is refused from then on: the card is judged as if the line were not there. */
+    @Volatile var regexSingleBudgetMs: Double = 8.0
+    /** Patterns refused for running too long, in the order they were refused (bounded). The UI can say how many lines are off. */
+    val disabledPatterns = java.util.concurrent.ConcurrentLinkedQueue<String>()
+    fun reportSlowPattern(pattern: String) { if (disabledPatterns.size < 100) disabledPatterns.add(pattern) }
+    fun clearSlowPatterns() { disabledPatterns.clear() }
     /** The scope that means "every channel" (a "#@" line with nothing after it). */
     const val SCOPE_ALL = ""
 
@@ -62,6 +70,21 @@ object KeywordRule {
         else -> null
     }
 
+    /** The channel a "ch:" line blocks, normalised; null when the line is not a channel rule. */
+    fun channelOf(line: String, viIy: Boolean = false): String? {
+        val s = line.trim()
+        if (!s.startsWith(CHANNEL_PREFIX)) return null
+        val name = JsonFilter.norm(s.substring(CHANNEL_PREFIX.length).trim().trimStart('=', '^'), viIy)
+        return name.ifEmpty { null }
+    }
+
+    /** The channel names a box blocks outright ("ch:" lines), in order, duplicates dropped. */
+    fun channelLines(lines: List<String>, viIy: Boolean = false): List<String> {
+        val out = LinkedHashSet<String>()
+        for (l in lines) channelOf(l, viIy)?.let { out.add(it) }
+        return out.toList()
+    }
+
     /** The channel a "#@" line scopes to, normalised; null when the line is not a scope line. */
     fun scopeOf(line: String, viIy: Boolean = false): String? {
         val s = line.trim()
@@ -81,6 +104,7 @@ object KeywordRule {
         for (raw in lines) {
             scopeOf(raw, viIy)?.let { scope = it; return@let }
             if (raw.trim().startsWith(SCOPE_PREFIX)) continue
+            if (channelOf(raw, viIy) != null) continue   /* a "ch:" line is a channel rule, not a keyword */
             val kw = JsonFilter.Kw(raw, scope, defaultWord, allowRegex, viIy)
             if (!kw.enabled) continue
             if (kw.mode == 3) { if (regex >= MAX_REGEX_RULES) continue; regex++ }

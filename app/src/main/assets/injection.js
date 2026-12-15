@@ -167,7 +167,10 @@
    */
   var KWO = CFG.kw || {};
   var KW_OPTS = { word: !!KWO.word, regex: KWO.regex !== false, viIy: !!KWO.viIy };
+  var ytfStats = { verif: 0, reOff: [] };
   var MAX_RE_TEXT = 400, MAX_RE_RULES = 50, MAX_RE_PATTERN = 120, MAX_SCOPED = 200;
+  /* a pattern that takes longer than this for one card is switched off for the session (KeywordRule.regexSingleBudgetMs); a test may lower it through CFG.kw.reBudgetMs */
+  var RE_SINGLE_MS = (CFG.kw && typeof CFG.kw.reBudgetMs === 'number') ? CFG.kw.reBudgetMs : 8;
   /* a group that already quantifies, quantified again: exponential backtracking on a near miss (KeywordRule.isUnsafe) */
   var NESTED_Q = /\([^()]*[*+][^()]*\)\s*[*+]/;
   var BACKREF = /\\[1-9]/;
@@ -202,11 +205,17 @@
   /* The whole box: "#@Channel" sets the scope of the lines under it. Splits into what the automaton can hold (literal, every channel),
      the scoped literal rules and the regex rules, because the automaton only matches plain substrings. */
   function parseList(lines) {
-    var out = { lit: [], scoped: [], re: [], reScoped: [] }, scope = '', reN = 0, scopedN = 0;
+    var out = { lit: [], scoped: [], re: [], reScoped: [], ch: [] }, scope = '', reN = 0, scopedN = 0;
     var arr0 = arr(lines);
     for (var i = 0; i < arr0.length; i++) {
       var line = String(arr0[i] || '');
       if (jtrim(line).indexOf('#@') === 0) { scope = foldIy(norm(jtrim(line).slice(2).trim())); continue; }
+      /* "ch:Name": block the whole channel, whatever the title says */
+      if (jtrim(line).indexOf('ch:') === 0) {
+        var chName = foldIy(norm(jtrim(line).slice(3).trim().replace(/^[=^]+/, '')));
+        if (chName) out.ch.push(chName);
+        continue;
+      }
       var k = parseKw(line, scope);
       if (!k) continue;
       if (k.mode === 're') {
@@ -222,11 +231,11 @@
     return out;
   }
   var kwAll = parseList(CFG.keywords);
-  var kws = kwAll.lit, kwsScoped = kwAll.scoped, kwRe = kwAll.re, kwReScoped = kwAll.reScoped;
+  var kws = kwAll.lit, kwsScoped = kwAll.scoped, kwRe = kwAll.re, kwReScoped = kwAll.reScoped, chBox = kwAll.ch;
   function chanKw(l) { return arr(l).map(function (x) { return parseKw('=' + jtrim(String(x)).replace(/^[=^]+/, ''), ''); }).filter(Boolean); }
   var hideCh = chanKw(CFG.hideChannels), showAll = parseList(CFG.showKeywords), showKw = showAll.lit, showKwScoped = showAll.scoped,
     showRe = showAll.re.concat(showAll.reScoped), showCh = chanKw(CFG.showChannels);
-  var kwCount = kws.length + kwsScoped.length + kwRe.length + kwReScoped.length;
+  var kwCount = kws.length + kwsScoped.length + kwRe.length + kwReScoped.length + chBox.length;
   var topicActive = kwCount > 0 || hideCh.length > 0 || showKw.length > 0 || showKwScoped.length > 0 || showRe.length > 0 || showCh.length > 0;
 
   /* a scoped rule only judges a card from its channel (whole word, normalised) */
@@ -239,9 +248,22 @@
     }
     return true;
   }
+  /* "ch:" lines: the channel name must match as a whole word, like hideChannels */
+  function chBoxHit(channelNorm) {
+    if (!channelNorm || !chBox.length) return false;
+    channelNorm = foldIy(channelNorm);
+    for (var i = 0; i < chBox.length; i++) if (wordHit(chBox[i], channelNorm)) return true;
+    return false;
+  }
   function kwBase(kw, hayNorm) {
     if (!hayNorm) return false;
-    if (kw.mode === 're') return hayNorm.length <= MAX_RE_TEXT && kw.re.test(hayNorm);
+    if (kw.mode === 're') {
+      if (kw.off || hayNorm.length > MAX_RE_TEXT) return false;
+      var t0 = performance.now(), hit = kw.re.test(hayNorm), ms = performance.now() - t0;
+      /* one slow pattern must not stall every card: it is switched off for the session and counted */
+      if (ms > RE_SINGLE_MS) { kw.off = true; if (ytfStats.reOff.length < 100) ytfStats.reOff.push(kw.text); try { root.setAttribute('data-ytf-re-off', String(ytfStats.reOff.length)); } catch (e) {} }
+      return hit;
+    }
     if (kw.mode === 'contains') return hayNorm.indexOf(kw.text) !== -1;
     if (kw.mode === 'starts') return hayNorm.startsWith(kw.text); /* indexOf(...) === 0 scanned the whole title on a miss */
     /* exact word: boundaries on non-letter/digit */
@@ -283,7 +305,6 @@
   /* Many keywords: one Aho-Corasick pass per text instead of one indexOf per keyword (20 000 keywords x 500 cards = 10 M indexOf calls).
      Candidates found by the automaton are verified with the same rules as kwMatches (mode, word boundaries, "!" exclusions), so the
      answer is the one of `list.some(kwMatches)`. Same design as JsonFilter.MatchIndex. Decisions are memoised by text (bounded). */
-  var ytfStats = { verif: 0 };
   function exclOk(kw, hay) {
     for (var xi = 0; xi < kw.excl.length; xi++) {
       var ex = kw.excl[xi];
@@ -369,7 +390,7 @@
   /* feed card: hide keywords/channels, then Show-only topics (mirror of JsonFilter.Blocker) */
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
-    if (kwHits(title, channel) || (channel && anyOf(hideCh, channel))) return true;
+    if (kwHits(title, channel) || (channel && anyOf(hideCh, channel)) || (channel && chBoxHit(channel))) return true;
     if ((showKw.length || showKwScoped.length || showRe.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel)) ||
         listHit(showKwScoped, title, channel) || listHit(showKwScoped, channel, channel) || listHit(showRe, title, channel) || listHit(showRe, channel, channel)) return false;

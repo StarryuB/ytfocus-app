@@ -367,6 +367,52 @@
    "lines": [
     "prank"
    ]
+  },
+  {
+   "name": "ch: blocks the whole channel whatever the title says",
+   "title": "calm piano lofi",
+   "channel": "ForrestKnight",
+   "blocked": true,
+   "lines": [
+    "ch:ForrestKnight"
+   ]
+  },
+  {
+   "name": "ch: is a whole-word channel match",
+   "title": "calm piano lofi",
+   "channel": "ForrestKnightX",
+   "blocked": false,
+   "lines": [
+    "ch:ForrestKnight"
+   ]
+  },
+  {
+   "name": "ch: does not block a card with no channel name",
+   "title": "calm piano lofi",
+   "channel": "",
+   "blocked": false,
+   "lines": [
+    "ch:ForrestKnight"
+   ]
+  },
+  {
+   "name": "a ch: line is not a keyword",
+   "title": "ch:ForrestKnight",
+   "channel": "",
+   "blocked": false,
+   "lines": [
+    "ch:ForrestKnight"
+   ]
+  },
+  {
+   "name": "ch: and keywords live together",
+   "title": "calm piano lofi",
+   "channel": "ForrestKnight",
+   "blocked": true,
+   "lines": [
+    "prank",
+    "ch:ForrestKnight"
+   ]
   }
  ]
 }

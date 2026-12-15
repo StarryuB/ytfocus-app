@@ -14,16 +14,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const check = (n, ok, extra) => { ok ? pass++ : fail++; if (!ok) console.log(' FAIL', n, extra === undefined ? '' : JSON.stringify(extra)); };
 
-function load() {
+function load(extraTitles) {
   const errs = [];
   const dom = new JSDOM('<!doctype html><html><head></head><body><ytm-app><ytm-watch>' + FX + '</ytm-watch></ytm-app></body></html>',
     { url: 'https://m.youtube.com/watch?v=dzUc9vrsldM', runScripts: 'outside-only', pretendToBeVisual: true });
   dom.window.addEventListener('error', e => errs.push(String(e && e.message || e)));
   dom.__errs = errs;
+  if (extraTitles && extraTitles.length) {
+    const d = dom.window.document, list = d.querySelector('[section-identifier="related-items"] ytm-video-with-context-renderer');
+    if (list) for (const [i, t] of extraTitles.entries()) {
+      const c = list.cloneNode(true);
+      c.querySelector('.media-item-headline').textContent = t;
+      c.querySelectorAll('a[href*="/watch"]').forEach(a => a.setAttribute('href', '/watch?v=extra' + i));
+      list.parentNode.appendChild(c);
+    }
+  }
   return dom;
 }
-function run(cfg) {
-  const dom = load(), w = dom.window, d = w.document;
+function run(cfg, extraTitles) {
+  const dom = load(extraTitles), w = dom.window, d = w.document;
   const st = d.createElement('style'); st.textContent = css; d.head.appendChild(st);
   const full = Object.assign({ keywords: [], hideChannels: [], showKeywords: [], showChannels: [], kw: { word: false, regex: true, viIy: false } }, cfg);
   try { w.eval(js.replace('__YTF_SELECTORS__', SELJ).replace('__YTF_CONFIG__', JSON.stringify(full))); } catch (e) { dom.__errs.push('eval: ' + e.message); }
@@ -32,8 +41,8 @@ function run(cfg) {
 const related = d => [...d.querySelectorAll('[section-identifier="related-items"] ytm-video-with-context-renderer')];
 const hid = el => el.classList.contains('ytf-keyword-hidden');
 const titleOf = el => ((el.querySelector('.media-item-headline') || {}).textContent || '').trim();
-async function hiddenTitles(cfg, wait) {
-  const dom = run(cfg); await sleep(wait || 500);
+async function hiddenTitles(cfg, wait, extraTitles) {
+  const dom = run(cfg, extraTitles); await sleep(wait || 500);
   const d = dom.window.document;
   const out = { hidden: related(d).filter(hid).map(titleOf), total: related(d).length, errs: dom.__errs, marked: related(d).filter(hid).every(c => c.getAttribute('data-ytf-kw') === '1') };
   dom.window.close();
@@ -105,6 +114,23 @@ async function hiddenTitles(cfg, wait) {
   {
     const r = await hiddenTitles({ keywords: ['re:[', '#@Philipp Lackner', 'kotlin', 're:(a+)+'] });
     check('R6 a good scoped rule still works next to refused lines', r.hidden.length === 3, r.hidden);
+  }
+  // R7 "ch:" blocks the whole channel: the Laravel card goes although its title holds no keyword
+  {
+    const r = await hiddenTitles({ keywords: ['ch:ForrestKnight'] });
+    check('R7 a "ch:" line blocks its channel whatever the title says', r.hidden.length === 1 && /Laravel/.test(r.hidden[0]), r.hidden);
+  }
+  // R8 a pattern over the time budget switches itself off, says so on the page, and stops judging later cards
+  {
+    const dom = run({ keywords: ['re:^abc'], kw: { word: false, regex: true, viIy: false, reBudgetMs: 0.000001 } }, ['abc one', 'abc two']);
+    await sleep(500);
+    const d = dom.window.document, cards = related(d);
+    const marked = d.documentElement.getAttribute('data-ytf-re-off');
+    const tail = cards.slice(-2).map(hid);
+    check('R8 a pattern over the budget is reported on the page', marked === '1', marked);
+    /* the first judgement may hide its card; every later pass judges with the pattern off, so at rest neither card is hidden */
+    check('R8b once the pattern is off no card it would match stays hidden', tail[0] === false && tail[1] === false, tail);
+    dom.window.close();
   }
   console.log(fail ? `FAIL ${fail} of ${pass + fail} checks` : `OK ${pass} checks`);
   process.exit(fail ? 1 : 0);

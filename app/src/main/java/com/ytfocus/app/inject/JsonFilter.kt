@@ -122,6 +122,9 @@ object JsonFilter {
         val enabled: Boolean
         private val wordRe: Regex?
         private val re: Regex?
+        /** A pattern that ran past the budget: judged as absent from then on (KeywordRule.regexSingleBudgetMs). */
+        @Volatile private var off = false
+        fun isOff(): Boolean = off
         /** Exclusions: "=game !nba" matches game unless the text also contains nba (contains-match, normalised). */
         private class Ex(val text: String, val word: Boolean) {
             fun hits(t: String) = if (word) wordHit(text, t) else t.contains(text)
@@ -165,7 +168,18 @@ object JsonFilter {
             val hit = when (mode) {
                 1 -> if (wordRe != null) wordRe.containsMatchIn(normText) else wordHit(phrase, normText)
                 2 -> normText.startsWith(phrase)
-                3 -> { val rx = re; rx != null && normText.length <= KeywordRule.MAX_REGEX_TEXT && rx.containsMatchIn(normText) }
+                3 -> {
+                    val rx = re
+                    if (rx == null || off || normText.length > KeywordRule.MAX_REGEX_TEXT) false
+                    else {
+                        val t0 = System.nanoTime()
+                        val hit = rx.containsMatchIn(normText)
+                        val ms = (System.nanoTime() - t0) / 1e6
+                        /* a pattern that blows the budget is switched off for the rest of the session and reported: one slow line must not stall every card */
+                        if (ms > KeywordRule.regexSingleBudgetMs) { off = true; KeywordRule.reportSlowPattern(phrase) }
+                        hit
+                    }
+                }
                 else -> normText.contains(phrase)
             }
             return hit && excl.none { it.hits(normText) }
@@ -374,11 +388,13 @@ object JsonFilter {
         private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^'), viIy = viIy) }.filter { it.enabled }
         val hideKw = kws(cfg.keywords)
         val hideCh = chans(cfg.hideChannels)
+        /** "ch:Name" lines: the whole channel is blocked, whatever the title says. */
+        val boxCh = KeywordRule.channelLines(cfg.keywords, viIy).map { Kw("=" + it, viIy = viIy) }.filter { it.enabled }
         val showKw = if (exemptShow) emptyList() else kws(cfg.showKeywords)
         val showCh = if (exemptShow) emptyList() else chans(cfg.showChannels)
         val showActive = showKw.isNotEmpty() || showCh.isNotEmpty()
         val exempt = exemptShow
-        val active = hideKw.isNotEmpty() || hideCh.isNotEmpty() || showActive
+        val active = hideKw.isNotEmpty() || hideCh.isNotEmpty() || boxCh.isNotEmpty() || showActive
         /** In-place edits that are not a whole-element removal (e.g. the Mix hero of a search card): the tree changed, so it must be re-serialised. */
         @JvmField var edited = 0
         /** Why cards were dropped: a hide keyword/channel ("kw") or a Show-only topic that nothing matched ("topic").
@@ -390,7 +406,7 @@ object JsonFilter {
         fun blocksContainer(title: String, channel: String): Boolean {
             if (title.isEmpty() && channel.isEmpty()) return false
             fun kw(k: Kw) = k.inScope(channel) && ((title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel)))
-            if (hideKw.any { kw(it) } || (channel.isNotEmpty() && hideCh.any { it.matches(channel) })) { kwHit = true; return true }
+            if (hideKw.any { kw(it) } || (channel.isNotEmpty() && (hideCh.any { it.matches(channel) } || boxCh.any { it.matches(channel) }))) { kwHit = true; return true }
             return false
         }
         /** Same rule as cardBlocked in injection.js: a keyword is tried on the title and on the channel separately (a phrase never spans both, ^ means start of the title). */
@@ -400,7 +416,7 @@ object JsonFilter {
             /* both causes can hold for one card (a hide keyword AND falling outside the Show-only topic): the empty-state
                page must then say "both", so the keyword test may not short-circuit the topic test
                (owner 2026-12-10: a card that hit both showed the keyword wording) */
-            val byKw = hideKw.any { kw(it) } || (channel.isNotEmpty() && hideCh.any { it.matches(channel) })
+            val byKw = hideKw.any { kw(it) } || (channel.isNotEmpty() && (hideCh.any { it.matches(channel) } || boxCh.any { it.matches(channel) }))
             val byTopic = showActive && !(showKw.any { kw(it) } || (channel.isNotEmpty() && showCh.any { it.matches(channel) }))
             if (byKw) kwHit = true
             if (byTopic) topicHit = true
