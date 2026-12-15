@@ -31,35 +31,37 @@ column is 8.3 MB at every size, so it is the 200 cards' own DOM, not the index; 
 
 ## Where the 2 KB per line goes
 
-The same list, stored three ways, same harness, same 2 000 and 10 000 lines:
+Measured by switching parts of the page off in a copy of `injection.js`, same harness, 2 000 and 10 000 lines:
 
-| representation | 2 000 lines | 10 000 lines |
+| what is kept | 2 000 lines | 10 000 lines |
 | --- | --- | --- |
-| `{mode, text, excl: [{text, word}]}` per line (what the tree does now) | 4.4 MB | 20.4 MB |
-| the same objects with the exclusion list always empty | 4.35 MB | 19.8 MB |
-| the normalised phrase string only | 0.78 MB | 2.18 MB |
-| current, with `CFG.keywords` dropped right after parsing | 4.19 MB | 19.6 MB |
+| the whole list as it is now (rules + automaton) | 4.22 MB | 19.17 MB |
+| the same, with the automaton never built (`anyOf` returns false) | 0.88 MB | 2.30 MB |
+| the normalised phrase strings only, no rules, no automaton | 0.78 MB | 2.18 MB |
+| `CFG.keywords` dropped right after parsing, automaton still built | 4.10 MB | 19.60 MB |
 
-So the cost is the rule object per line, not the configuration it came from: dropping the raw `CFG.keywords` array
-after parsing saves 0.3-0.6 MB, while keeping only the normalised strings saves 3.6 MB at the cap and 18 MB at 10 000.
-Exclusions are not the driver either (removing them changes almost nothing); the per-line object itself, its `mode`
-string and the arrays that hold them are.
+So the split at the cap is roughly: **the automaton 3.3 MB, the phrase strings 0.85 MB, the rule objects 0.25 MB**.
+The Aho-Corasick trie is the cost, not the rule list, and it is built on the first scan rather than at page load.
 
-## The change that would fix it
+An earlier probe that reported "0.78 MB if the list is kept as strings" was measuring this same strings figure while
+silently switching the automaton off: an array of strings has no `.text`, so `anyOf` threw and no trie was built. The
+number was right for the strings and wrong as a statement about the list.
 
-Store the list packed instead of one object per line:
+## What was tried: packing the rules
 
-- `txt: string[]` the normalised phrases (the only part that is real data),
-- `mode: Uint8Array` one byte per line (0 contains, 1 exact word, 2 starts-with),
-- `exTxt: string[]` the exclusion texts, `exStart: Uint32Array` and `exCnt: Uint8Array` (where a line's exclusions
-  begin and how many), `exWord: Uint8Array` the whole-word flag of each exclusion.
+The rules are now packed (`packRules` in `injection.js`): the phrases stay strings and the mode and the exclusions go
+into typed arrays, with `anyOf` reading either shape. Behaviour is identical (all gates and the new differential test
+below), and it saves **0.23 MB at the cap** (4.68 MB before, 4.45 MB after, median of five runs of
+`tools/keyword-index-heap-bench.js` at 2 000 lines) and 1.2 MB at 10 000. That is 5%, not the 4x the strings-only
+figure suggested, because the objects were never the cost.
 
-That is 6 bytes of metadata per line plus the strings, and it is expected to land near the 0.8-1.0 MB measured for
-strings only at the cap, against 4.4 MB now. `parseKw` keeps its normalisation exactly as it is; it becomes the
-builder of the packed form rather than the producer of retained objects.
+## The change that would actually fix it
 
-Only four places read the rules: `buildIdx` (needs the phrase), `anyOf` (phrase, mode, exclusions), `exclOk` and the
-`.length` tests in `cardBlocked` / `topicActive` / the Shorts paths. The automaton and the memo are untouched.
+Replace the trie with something that does not need one node object per character. The cheapest shape for a list this
+size is a bucket index on the first characters of each phrase (a `Uint32Array` of bucket starts over the sorted
+phrases, then a linear scan inside the bucket): a few hundred KB for any list size instead of 3.3 MB at the cap, and
+for 2 000 lines the average bucket holds one or two phrases, so the scan is a handful of `indexOf` calls per text.
+It has to keep the memo, the counter hooks and the same verdicts; the same gates below are the proof.
 
 ## How to prove nothing changed
 
