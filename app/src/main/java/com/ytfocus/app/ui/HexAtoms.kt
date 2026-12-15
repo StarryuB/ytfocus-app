@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.ytfocus.app.R
 
 @Composable
-fun Label(text: String, size: Int = 15, weight: FontWeight = FontWeight.Normal,
+fun Label(text: String, size: Int = HexTokens.RowTitleSp, weight: FontWeight = FontWeight.Normal,
           muted: Boolean = false, lines: Int = 1, mod: Modifier = Modifier) {
     BasicText(text, mod, style = TextStyle(fontFamily = inter, fontWeight = weight, fontSize = size.sp,
         lineHeight = (size + HexTokens.LineExtraSp).sp, color = colorResource(if (muted) R.color.quiet else R.color.ink)),
@@ -101,11 +101,11 @@ fun Entry(title: String, note: String? = null, value: String = "›", action: ((
     val density = androidx.compose.ui.platform.LocalDensity.current
     /* click stays next to the row: the 48 dp minimum on the container must sit within the source window the a11y sweeps scan */
     val click = if (action != null) Modifier.spaceActivates(action).clickable(role = role, onClick = action).semantics { entrySelected(role, value)?.let { selected = it } } else Modifier
-    BoxWithConstraints(Modifier.fillMaxWidth().then(mod).then(click).then(group).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+    BoxWithConstraints(Modifier.fillMaxWidth().then(mod).then(click).then(group).heightIn(min = HexTokens.RowMinDp.dp).padding(horizontal = 16.dp, vertical = HexTokens.RowPadDp.dp),
         contentAlignment = Alignment.CenterStart) {
         /* the value sits right of the title; when the longest word of the title and the value do not fit one row (large font, narrow screen) it goes under the title */
         val valueSp = if (value == "›") HexTokens.ChevronSp else HexTokens.ValueSp
-        val maxWordDp = maxOf(longestWordDp(measurer, density, title, FontWeight.Medium, 15), if (note != null) longestWordDp(measurer, density, note, FontWeight.Normal, HexTokens.NoteSp) else 0f)
+        val maxWordDp = maxOf(longestWordDp(measurer, density, title, FontWeight.Medium, HexTokens.RowTitleSp), if (note != null) longestWordDp(measurer, density, note, FontWeight.Normal, HexTokens.NoteSp) else 0f)
         /* the column the value would get beside the title (its 140 dp cap, or what the title leaves) */
         val valueColumnDp = minOf(140f, maxWidth.value - maxWordDp - 10f)
         /* a value that needs more than its 2 lines in that column (a big font, a long translation) goes under the title: wrapping strands the chevron on a line of its own */
@@ -146,7 +146,7 @@ private fun longestWordDp(m: androidx.compose.ui.text.TextMeasurer, d: androidx.
 fun Toggle(title: String, note: String?, on: Boolean, enabled: Boolean = true, disabledReason: String? = null, label: String? = null, change: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.5f).spaceActivates({ if (enabled) change(!on) }).toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = change)
         .semantics { if (!enabled && disabledReason != null) stateDescription = disabledReason; if (label != null) contentDescription = label }
-        .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        .heightIn(min = HexTokens.ToggleMinDp.dp).padding(horizontal = 16.dp, vertical = HexTokens.RowPadDp.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         /* the title wraps without a cap so a large system font (2.0x) does not truncate (the longest title needs 4 lines at 2.0x in 248 dp) */
         RowTitle(title, note)

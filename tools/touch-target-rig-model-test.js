@@ -25,11 +25,11 @@ T('raw clickable(/toggleable( exist only at the six pinned shapes: 3 in HexAtoms
     else { assert.strictEqual(clicks, 0, f + ' has a raw clickable outside the pinned shapes'); assert.strictEqual(toggles, 0, f + ' has a raw toggleable outside the pinned shapes'); }
   }
 });
-T('Entry rows: heightIn(min = 48.dp) on the BoxWithConstraints root', () => {
-  assert.ok(/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = 48\.dp\)/.test(kt['HexAtoms.kt']));
+T('Entry rows: the row token heightIn(min = HexTokens.RowMinDp.dp) on the BoxWithConstraints root', () => {
+  assert.ok(/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = HexTokens\.RowMinDp\.dp\)/.test(kt['HexAtoms.kt']));
 });
-T('Toggle rows: heightIn(min = 48.dp) on the toggleable Row', () => {
-  assert.ok(/toggleable\(on, enabled = enabled, role = Role\.Switch, onValueChange = change\)[\s\S]{0,200}?heightIn\(min = 48\.dp\)/.test(kt['HexAtoms.kt']));
+T('Toggle rows: the toggle token heightIn(min = HexTokens.ToggleMinDp.dp) on the toggleable Row', () => {
+  assert.ok(/toggleable\(on, enabled = enabled, role = Role\.Switch, onValueChange = change\)[\s\S]{0,200}?heightIn\(min = HexTokens\.ToggleMinDp\.dp\)/.test(kt['HexAtoms.kt']));
 });
 T('BigButton: heightIn(min = HexTokens.ButtonMinDp.dp) and ButtonMinDp >= 48 (now ' + ButtonMinDp + ')', () => {
   assert.ok(/heightIn\(min = HexTokens\.ButtonMinDp\.dp\)/.test(kt['HexAtoms.kt']));

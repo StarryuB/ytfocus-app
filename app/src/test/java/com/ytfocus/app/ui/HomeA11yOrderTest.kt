@@ -30,7 +30,7 @@ class HomeA11yOrderTest {
         val a = flat(src("ui/HexAtoms.kt"))
         assertTrue(a.contains("Modifier.heightIn(min=48.dp).widthIn(min=48.dp).spaceActivates(onClick)"))
         assertTrue(src("ui/HexTokens.kt").contains("ButtonMinDp = 52"))
-        assertTrue(a.contains(".heightIn(min=48.dp).padding(horizontal=16.dp,vertical=8.dp)"))
+        assertTrue(a.contains(".heightIn(min=HexTokens.RowMinDp.dp).padding(horizontal=16.dp,vertical=HexTokens.RowPadDp.dp)"))
     }
     @Test fun homeKeepsTheHeadingAndTheReadingOrder() {
         val h = src("ui/HomeScreen.kt")

@@ -10,7 +10,9 @@ const count=(re)=>files.reduce((n,f)=>n+(code(f).match(re)||[]).length,0);
 ck('no traversalIndex / isTraversalGroup: reading order is the layout order',count(/traversalIndex|isTraversalGroup|traversalGroup/g)===0);
 ck('no focusProperties/focusOrder override (Tab order = layout order)',count(/focusProperties|focusOrder|FocusOrder/g)===0);
 // headings
-ck('PageScaffold title is a heading',/Label\(title, size = 22[\s\S]{0,120}heading\(\)/.test(all['Page.kt']));
+const titleSp=+(/const val TitleSp = (\d+)/.exec(all['HexTokens.kt'])||[])[1];
+ck('TitleSp token is Hex 26 sp',titleSp===26);
+ck('PageScaffold title is a heading',/Label\(title, size = HexTokens\.TitleSp[\s\S]{0,120}heading\(\)/.test(all['Page.kt']));
 ck('Section caption is a heading',/Label\(caption[\s\S]{0,160}heading\(\)/.test(all['Page.kt']));
 ck('exactly 2 heading sites',count(/\bheading\(\)/g)===2);
 // every page goes through PageScaffold (so every page has a heading and the same order)

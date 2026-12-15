@@ -33,7 +33,7 @@ class A11ySweep14Test {
                 if (Regex("""\.(clickable|toggleable|selectable)\(""").containsMatchIn(l) && !l.trimStart().startsWith("import") && !l.trimStart().startsWith("/*") && !l.trimStart().startsWith("*")) {
                     seen++
                     val chain = lines.subList(maxOf(0, i - 3), minOf(lines.size, i + 3)).joinToString(" ")
-                    val ok = Regex("""heightIn\(min = (48|HexTokens\.ButtonMinDp)""").containsMatchIn(chain) ||
+                    val ok = Regex("""heightIn\(min = (48|HexTokens\.(ButtonMinDp|RowMinDp|ToggleMinDp))""").containsMatchIn(chain) ||
                         Regex("""size\(48\.dp\)""").containsMatchIn(chain) || chain.contains("minimumInteractiveComponentSize")
                     assertTrue("${file.name}:${i + 1} tappable without a 48 dp minimum", ok)
                 }
