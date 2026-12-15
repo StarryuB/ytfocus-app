@@ -258,7 +258,7 @@ class YtVpnService : VpnService() {
             return START_NOT_STICKY
         }
         val browsersChanged = intent?.action == ACTION_BROWSERS_CHANGED
-        if (browsersChanged || StartPolicy.kind(intent?.action) == StartPolicy.Kind.REFRESH) {
+        if (StartPolicy.kind(intent?.action) == StartPolicy.Kind.REFRESH || browsersChanged) {
             /* Language changed while the filter runs: rebuild the foreground
                notification. attachBaseContext froze the locale at creation, so
                plain getString would stay in the old language.
