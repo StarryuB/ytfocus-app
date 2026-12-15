@@ -7,8 +7,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.ytfocus.app.L10n
 import com.ytfocus.app.inject.Config
 import com.ytfocus.app.inject.Topic
 import com.ytfocus.app.inject.Topics
@@ -137,6 +139,12 @@ internal object SettingsStore {
     val KEYWORDS = stringPreferencesKey("keywords")
     val TOPICS = stringPreferencesKey("topics")
 
+    /** The stored format's own version, written by every restore and reset. A file from before this key existed reads as [STORED_SCHEMA].
+        The key names are the format (see the class comment), so a change of shape adds a key with a default; this number is here so a
+        change that cannot be expressed that way (a value whose meaning changes) has a version to migrate from. */
+    val SCHEMA_KEY = intPreferencesKey("prefs_schema")
+    const val STORED_SCHEMA = 1
+
     /** The user's last choice for the filter switch, so opening the app can bring it back (see AutoStart). */
     val WANT_ON = booleanPreferencesKey("want_on")
 
@@ -226,6 +234,48 @@ internal object SettingsStore {
     suspend fun setWantOn(ds: DataStore<Preferences>, value: Boolean) {
         guarded("edit") { ds.edit { it[WANT_ON] = value } }
     }
+    /* ---------- backup and restore (data/SettingsBackup.kt, data/SettingsBackupIo.kt) ---------- */
+
+    /** Everything a backup carries, read from the store; null when the store cannot be read (a damaged file is replaced by the
+        corruption handler first, so this is a real I/O failure, not a torn file). [language] comes from L10n: it lives in its own
+        SharedPreferences file because attachBaseContext reads it before the store opens. */
+    suspend fun snapshot(ds: DataStore<Preferences>, language: String?): BackupSettings? {
+        val map = runCatching { ds.data.first() }.getOrNull()?.asMap() ?: return null
+        val toggles = HashMap<String, Boolean>(Config.TOGGLE_FIELDS.size * 2)
+        for (f in Config.TOGGLE_FIELDS) toggles[f] = (map[booleanPreferencesKey(f)] as? Boolean) ?: Config.valueOf(Config(), f)
+        /* topics JSON that cannot be read exports as none rather than as a half list; the file on disk is left as it is (see unreadable()) */
+        return BackupSettings(toggles, (map[KEYWORDS] as? String).orEmpty(), Topics.parse(map[TOPICS] as? String) ?: emptyList(), language, map[WANT_ON] as? Boolean)
+    }
+
+    /** Replaces every stored setting in ONE transaction: a write that fails leaves the previous settings whole (DataStore writes a
+        temp file and renames it), so an import is all or nothing. Returns false when the write failed. */
+    suspend fun applyBackup(ds: DataStore<Preferences>, s: BackupSettings): Boolean {
+        var ok = false
+        guarded("restore") {
+            ds.edit { p ->
+                /* every toggle is written, including the ones at their default: a restore replaces the settings, it does not merge them */
+                for (f in Config.TOGGLE_FIELDS) p[booleanPreferencesKey(f)] = s.toggles[f] ?: Config.valueOf(Config(), f)
+                p[KEYWORDS] = com.ytfocus.app.inject.KeywordText.clamp(s.keywords)
+                p[TOPICS] = Topics.toJson(s.topics)
+                if (s.wantOn != null) p[WANT_ON] = s.wantOn
+                p[SCHEMA_KEY] = STORED_SCHEMA
+            }
+            ok = true   /* only after the write went through */
+        }
+        return ok
+    }
+
+    /** Back to a fresh install: every toggle at its default, no keywords, no topics. The filter switch (WANT_ON) is kept: resetting
+        the settings must not stop the filter behind the user's back. The language is L10n's and is reset by the screen. */
+    suspend fun resetSettings(ds: DataStore<Preferences>): Boolean {
+        var ok = false
+        guarded("reset") {
+            ds.edit { p -> val want = p[WANT_ON]; p.clear(); if (want != null) p[WANT_ON] = want; p[SCHEMA_KEY] = STORED_SCHEMA }
+            ok = true
+        }
+        return ok
+    }
+
 
     /** null = the user never chose (a fresh install: setup finishing counts as "on"); false = the user pressed Stop.
         A read failure is "off": a damaged file must not start the filter behind the user's back. */
@@ -262,4 +312,9 @@ object Settings {
     suspend fun setToggle(ctx: Context, field: String, value: Boolean) = SettingsStore.setToggle(ctx.dataStore, field, value)
     suspend fun setWantOn(ctx: Context, value: Boolean) = SettingsStore.setWantOn(ctx.dataStore, value)
     suspend fun wantOn(ctx: Context): Boolean? = SettingsStore.wantOn(ctx.dataStore)
+
+    /* Backup and restore: the document is built and checked in SettingsBackup, the files in SettingsBackupIo, the write here. */
+    internal suspend fun backupSnapshot(ctx: Context): BackupSettings? = SettingsStore.snapshot(ctx.dataStore, L10n.current(ctx))
+    internal suspend fun applyBackup(ctx: Context, s: BackupSettings): Boolean = SettingsStore.applyBackup(ctx.dataStore, s)
+    internal suspend fun resetSettings(ctx: Context): Boolean = SettingsStore.resetSettings(ctx.dataStore)
 }

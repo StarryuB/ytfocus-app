@@ -221,4 +221,18 @@
     <string name="browsers_none">Chưa cài trình duyệt nào YTFocus lọc được.</string>
     <string name="browsers_last_one">Bộ lọc cần ít nhất một trình duyệt</string>
     <string name="browsers_firefox_note">Firefox giữ kho chứng chỉ riêng nên chỉ tin chứng chỉ YTFocus sau khi bật mục dùng chứng chỉ của hệ thống trong about:config (chỉ Firefox Beta và Nightly mở được about:config).</string>
+    <string name="backup_export">Lưu cài đặt ra tệp</string>
+    <string name="backup_import">Nạp cài đặt từ tệp</string>
+    <string name="backup_reset">Đặt lại toàn bộ cài đặt</string>
+    <string name="backup_reset_confirm">Xác nhận đặt lại</string>
+    <string name="backup_reset_note">Toàn bộ cài đặt về mặc định</string>
+    <string name="backup_exported">Đã lưu %1$s</string>
+    <string name="backup_export_failed">Không lưu được tệp</string>
+    <string name="backup_imported">Đã nạp cài đặt</string>
+    <string name="backup_imported_old">Đã nạp cài đặt từ phiên bản %1$d</string>
+    <string name="backup_import_failed">Tệp không phải bản sao lưu YTFocus</string>
+    <string name="backup_import_newer">Bản sao lưu của bản YTFocus mới hơn</string>
+    <string name="backup_import_damaged">Tệp sao lưu bị hỏng</string>
+    <string name="backup_import_too_large">Tệp quá lớn</string>
+    <string name="backup_reset_done">Cài đặt đã về mặc định</string>
 </resources>
