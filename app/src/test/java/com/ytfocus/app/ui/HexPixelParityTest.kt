@@ -43,6 +43,7 @@ class HexPixelParityTest {
             "topics" -> TopicsPage(back = {}, edit = {})
             "cert" -> CertScreen(back = {})
             "settings" -> SettingsScreen(back = {}, pick = {})
+            "setup" -> SetupScreen(finish = {})
             else -> {}
         }
     }
@@ -67,7 +68,7 @@ class HexPixelParityTest {
             "rule" to 0xFF343940.toInt()
         )
 
-        val SCREENS = listOf("home", "blocks", "keywords", "topics", "cert", "settings")
+        val SCREENS = listOf("home", "blocks", "keywords", "topics", "cert", "settings", "setup")
     }
 
     @Test
@@ -100,10 +101,14 @@ class HexPixelParityTest {
 
             for (row in HexPixel.compare(hex, ours)) {
                 /* Home is the one screen Hex publishes a frame of, so it is held to every metric. Every other screen
-                   has no original: its numbers are measured and reported for the reader, and the invariants it
-                   shares with Hex (the 20 dp page margin, the 14 dp card corner, the palette) are pinned by
-                   HexTokensTest and HexSpacingGuardTest. */
-                val asserted = name == "home"
+                   is held to the invariants that come from that frame wherever the surface exists: the 20 dp page
+                   margin, the 14 dp card corner, the row pitch of a plain row card, and the palette. */
+                val hasCard = ours.cards.isNotEmpty() && ours.cards.first().h > 40 * ours.density
+                val asserted = name == "home" || when (row.metric) {
+                    "side margin", "card radius" -> hasCard
+                    "row pitch" -> hasCard && ours.rowPitchPx.isNotEmpty() && ours.rowPitchPx.first() in 45..62
+                    else -> false
+                }
                 val pass = !asserted || row.pass
                 if (!pass) failures += "${c.tag} ${row.metric}: Hex ${fmt(row.hex)} ${row.unit}, ours ${fmt(row.ours)} ${row.unit} (delta ${fmt(row.delta)}, tol ${fmt(row.tol)})"
                 report.appendLine("| ${c.tag} | ${row.metric} | ${fmt(row.hex)} | ${fmt(row.ours)} | ${fmt(row.delta)} | ±${fmt(row.tol)} ${row.unit} | ${if (pass) "ok" else "**MISS**"}${if (!asserted) " (info)" else ""} |")
@@ -119,7 +124,7 @@ class HexPixelParityTest {
                     "quiet" -> ours.quiet != ours.ink
                     else -> true
                 }
-                val asserted = name == "home" || label == "page" || label == "ink"
+                val asserted = name == "home" || label == "page" || label == "ink" || (label == "sheet" && ours.cards.isNotEmpty())
                 val ok = !present || HexPixel.near(target, got, 12)
                 if (!ok && asserted) failures += "${c.tag} colour $label: Hex ${HexPixel.hex(target)}, ours ${HexPixel.hex(got)}"
                 report.appendLine("| ${c.tag} | colour $label | ${HexPixel.hex(target)} | ${HexPixel.hex(got)} | | exact | ${if (ok) "ok" else if (asserted) "**MISS**" else "info"}${if (!present) " (absent)" else ""} |")

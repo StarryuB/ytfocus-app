@@ -111,10 +111,62 @@ object HexPixel {
         return -1
     }
 
+    /** The longest contiguous run of [color] in row [y]. */
+    fun longestRun(img: Img, y: Int, color: Int, tol: Int = 10): Int {
+        var best = 0; var run = 0
+        val base = y * img.w
+        for (x in 0 until img.w) {
+            if (near(img.argb[base + x], color, tol)) { run++; if (run > best) best = run } else run = 0
+        }
+        return best
+    }
+
+    /**
+     * Cards are the wide uniform bands of a page. Colour frequency alone cannot find them: on a dark page the 1 dp
+     * rules cover about 4% of the screen and the off-state of eight switches is not far behind, so the second most
+     * common colour is not reliably the card fill; and a page with no card would hand the part to the button.
+     * A row is a card row when its own most common colour is neither the page nor the ink and runs across most of
+     * the content width.
+     */
+    fun cardBands(img: Img, page: Int, ink: Int, mergePx: Int): List<Pair<IntRange, Int>> {
+        val out = ArrayList<Pair<IntRange, Int>>()
+        var start = -1; var last = -1
+        val bandColours = HashMap<Int, Int>(8)
+        val wide = (img.w * 0.7).toInt()
+        fun close() {
+            if (start >= 0) {
+                /* the band's colour is the one most of its rows had: a rule line inside a card is 1 dp tall and must
+                   not name the card */
+                out.add(start..last to (bandColours.maxByOrNull { it.value }?.key ?: page))
+                bandColours.clear()
+            }
+        }
+        for (y in 0 until img.h) {
+            val counts = HashMap<Int, Int>(256)
+            val base = y * img.w
+            for (x in 0 until img.w) { val c = img.argb[base + x]; counts[c] = (counts[c] ?: 0) + 1 }
+            var rowColour = page
+            var isCard = false
+            for (e in counts.entries.sortedByDescending { it.value }.take(3)) {
+                /* a shade within antialiasing distance of the page is still the page: a text row is not a card */
+                if (dist(e.key, page) <= 12 || near(e.key, ink, 30)) continue
+                /* the colour has to own most of the row, not be one unbroken run: a row of text inside a card still
+                   belongs to the card, and its glyphs split the fill into short runs */
+                if (e.value >= wide) { rowColour = e.key; isCard = true; break }
+            }
+            if (isCard) {
+                if (start < 0) { start = y } else if (y - last > mergePx) { close(); start = y }
+                last = y
+                bandColours[rowColour] = (bandColours[rowColour] ?: 0) + 1
+            }
+        }
+        close()
+        return out
+    }
+
     /**
      * Longest vertical run of ink inside [box] against [bg]: the cap height of the line it crosses.
-     *
-     * This is a raster reading of type, so it carries about a pixel of antialiasing slack at each end and it is
+     *     * This is a raster reading of type, so it carries about a pixel of antialiasing slack at each end and it is
      * read from different words on the two apps. The harness therefore holds type to ±1.6 sp; the exact sp values
      * are pinned by HexTokensTest and HexSpacingGuardTest, and this bound catches a whole size step of drift.
      */
@@ -229,22 +281,20 @@ object HexPixel {
 
     fun measure(img: Img, density: Float): Measured {
         val pal = palette(img, 16)
-        /* The page colour is read at the frame's own top-left corner: on a page whose cards cover most of the
-           screen the most common colour is the card fill, not the page. */
-        val page = img.at(2, 2)
+        /* The page colour is read at the middle of the top edge: that is the status bar of a device screenshot or
+           the page padding of a capture, and unlike a corner pixel it is never a rounded display corner. */
+        val page = img.at(img.w / 2, 2)
         val pageLum = luminance(page)
-        // the sheet is the most common colour that is not the page and covers a real area
-        val sheet = pal.drop(1).firstOrNull { it.second > img.w * img.h / 50 && abs(luminance(it.first) - pageLum) > 0.02 }?.first ?: page
-        val sheetLum = luminance(sheet)
         // ink is whatever stands out furthest from the page among colours that cover a real area; this works in
         // both palettes (light: the darkest text, dark: the lightest text)
         val ink = pal.filter { it.second > 300 }.maxByOrNull { abs(luminance(it.first) - pageLum) }?.first ?: page
+        // the sheet is the colour of the cards the page actually draws; a page without a card has no sheet
+        val bands = cardBands(img, page, ink, mergePx = (6 * density).toInt())
+        val sheet = bands.groupBy { it.second }.maxByOrNull { g -> g.value.sumOf { it.first.last - it.first.first } }?.key ?: page
 
         fun isText(c: Int) = dist(c, page) > TEXT_MIN && dist(c, sheet) > TEXT_MIN
 
-        // cards: sheet-coloured rows, merged across the 1 dp rules that split a card into row segments
-        val cardRows = rowBands(img, sheet, 10, img.w / 3, mergePx = (6 * density).toInt())
-        val cards = cardRows.mapNotNull { boxOfRows(img, it, sheet, 10) }.filter { it.w > img.w / 2 }
+        val cards = bands.mapNotNull { (rows, colour) -> boxOfRows(img, rows, colour, 10) }.filter { it.w > img.w / 2 }
         val gaps = cards.zipWithNext().map { it.second.t - it.first.b - 1 }
 
         // the rule: the colour of a long horizontal line inside the widest card
