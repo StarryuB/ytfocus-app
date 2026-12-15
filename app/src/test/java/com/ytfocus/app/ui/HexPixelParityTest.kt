@@ -44,6 +44,7 @@ class HexPixelParityTest {
             "cert" -> CertScreen(back = {})
             "settings" -> SettingsScreen(back = {}, pick = {})
             "setup" -> SetupScreen(finish = {})
+            "status" -> StatusPage(back = {})
             "probe" -> HexProbePage()
             else -> {}
         }
@@ -83,7 +84,7 @@ class HexPixelParityTest {
             "rule" to 0xFF343940.toInt()
         )
 
-        val SCREENS = listOf("home", "blocks", "keywords", "topics", "cert", "settings", "setup")
+        val SCREENS = listOf("home", "status", "blocks", "keywords", "topics", "cert", "settings", "setup")
     }
 
     @Test
@@ -152,10 +153,14 @@ class HexPixelParityTest {
             for (row in HexPixel.compare(hex, ours)) {
                 /* Home is the one screen Hex publishes a frame of, so it is held to every metric. Every other screen
                    is held to the invariants that come from that frame wherever the surface exists: the 20 dp page
-                   margin, the 14 dp card corner, the row pitch of a plain row card, and the palette. */
+                   margin, the card width that follows from it, the 14 dp card corner, and the row pitch of a row card.
+                   Two rows stay info on those screens because the screen does not carry the same surface: "block gap"
+                   measures the space between the first two card bands, which on Keywords is a note line and on Blocks
+                   is a 1 dp rule inside one card, and "button height" only means anything where the screen draws a
+                   primary button (Home). Asserting those there would pin a coincidence, not a design number. */
                 val hasCard = ours.cards.isNotEmpty() && ours.cards.first().h > 40 * ours.density
                 val asserted = name == "home" || when (row.metric) {
-                    "side margin", "card radius" -> hasCard
+                    "side margin", "card width", "card radius" -> hasCard
                     "row pitch" -> hasCard && ours.rowPitchPx.isNotEmpty() && ours.rowPitchPx.first() in 45..62
                     else -> false
                 }
@@ -180,7 +185,8 @@ class HexPixelParityTest {
                 report.appendLine("| ${c.tag} | colour $label | ${HexPixel.hex(target)} | ${HexPixel.hex(got)} | | exact | ${if (ok) "ok" else if (asserted) "**MISS**" else "info"}${if (!present) " (absent)" else ""} |")
             }
 
-            if (name == "home" && lang == "en" && !night) sideBySide(hexImg, img, File(outDir, "home-en-light-side-by-side.png"))
+            /* every screen carries the reference beside it: Hex left, this screen right, same 1080x1920 frame */
+            if (lang == "en" && !night) sideBySide(hexImg, img, File(outDir, "$name-en-light-side-by-side.png"))
         }
 
         val misses = report.lines().count { it.contains("**MISS**") }
