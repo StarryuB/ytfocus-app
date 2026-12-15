@@ -179,44 +179,50 @@ step "9. RECORD"
 CHROME_MAIN=com.android.chrome/com.google.android.apps.chrome.Main
 tab(){ adb shell input tap "$1" 1180; }   # 90 Home, 270 Shorts in the page's own bottom bar
 adb shell rm -f /sdcard/demo.mp4
-adb shell 'screenrecord --time-limit 200 --bit-rate 6000000 --size 720x1280 /sdcard/demo.mp4' &
+adb shell 'screenrecord --time-limit 260 --bit-rate 6000000 --size 720x1280 /sdcard/demo.mp4' &
 RECPID=$!
 sleep 4
-say "scene 1: filter OFF, Home"
+say "scene 1: filter OFF, Home, scrolled through"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 4
-tab 90; sleep 6
+tab 90; sleep 7
+shot m-home-off-start
 adb shell input swipe 360 950 360 480 400; sleep 3
 adb shell input swipe 360 950 360 480 400; sleep 3
 adb shell input swipe 360 950 360 480 400; sleep 3
-shot rec-1-home-off
+shot m-home-off-end
 say "scene 2: filter OFF, Shorts A -> B -> C -> D"
-tab 270; sleep 7
-shot rec-2-short-a
-adb shell input swipe 360 950 360 260 220; sleep 5; shot rec-2-short-b
-adb shell input swipe 360 950 360 260 220; sleep 5; shot rec-2-short-c
-adb shell input swipe 360 950 360 260 220; sleep 5; shot rec-2-short-d
-say "scene 3: turn the filter on in the app"
-adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 3
-tap_text 'Turn filter on' || true
-sleep 7; shot rec-3-app-on; dump_ui app-on
-say "scene 4: filter ON, Home"
-adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 3
-tab 90; sleep 8
-shot rec-4-home-on
-adb shell input swipe 360 950 360 480 400; sleep 3
-adb shell input swipe 360 950 360 480 400; sleep 3
-shot rec-4b-home-on-scrolled
-say "scene 5: filter ON, Shorts A -> one swipe -> D"
 tab 270; sleep 8
-shot rec-5-short-a
-adb shell input swipe 360 950 360 260 220; sleep 12
-shot rec-5-short-after-swipe; dump_ui short-after
-say "scene 6: the app's keyword list and Filter is on"
-adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 3
+shot m-shorts-off-start
+adb shell input swipe 360 950 360 260 220; sleep 5
+adb shell input swipe 360 950 360 260 220; sleep 5
+adb shell input swipe 360 950 360 260 220; sleep 5
+shot m-shorts-off-end
+say "scene 3: the app, filter off"
+adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 4
+shot m-app-off; dump_ui app-off
+say "scene 4: turn the filter on"
+tap_text 'Turn filter on' || true
+sleep 8
+shot m-app-on; dump_ui app-on
+say "scene 5: filter ON, Home"
+adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 3
+tab 90; sleep 9
+shot m-home-on-start
+adb shell input swipe 360 950 360 480 400; sleep 3
+adb shell input swipe 360 950 360 480 400; sleep 3
+shot m-home-on-end
+say "scene 6: filter ON, Shorts A -> one swipe -> D"
+tab 270; sleep 9
+shot m-shorts-on-start
+adb shell input swipe 360 950 360 260 220; sleep 14
+shot m-shorts-on-end; dump_ui short-on-end
+say "scene 7: the app's keyword list and Filter is on"
+adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 4
 tap_text 'Block by keyword' || true
-sleep 4; shot rec-6-keywords; dump_ui keywords
-adb shell input keyevent 4; sleep 3
-shot rec-7-home-on; dump_ui home-on
+sleep 4
+shot m-app-final-start; dump_ui final-start
+adb shell input keyevent 4; sleep 4
+shot m-app-final-end; dump_ui final-end
 sleep 3
 say "stop recording"
 adb shell 'pkill -INT screenrecord' >/dev/null 2>&1
