@@ -64,15 +64,12 @@ data class Config(
         o.put("disableAutoplay", disableAutoplay); o.put("disableAnnotations", disableAnnotations)
         o.put("filterComments", filterComments)
         o.put("showOnChannels", showOnChannels)
-        o.put("keywords", JSONArray(keywords))
-        /* the same lists already parsed, so the page does not normalise every line again on each page load */
-        o.put("keywordsParsed", JsonFilter.packForPage(keywords, false))
-        o.put("hideChannelsParsed", JsonFilter.packForPage(hideChannels, true))
-        o.put("showKeywordsParsed", JsonFilter.packForPage(showKeywords, false))
-        o.put("showChannelsParsed", JsonFilter.packForPage(showChannels, true))
-        o.put("hideChannels", JSONArray(hideChannels))
-        o.put("showKeywords", JSONArray(showKeywords))
-        o.put("showChannels", JSONArray(showChannels))
+        /* the lists travel parsed (JsonFilter.packForPage): the page must not normalise every line again on each load, and a
+           second copy of the same list would double the injected config (ConfigFlowSurvivesRedTest holds it under 1 MiB) */
+        o.put("keywords", JsonFilter.packForPage(keywords, false))
+        o.put("hideChannels", JsonFilter.packForPage(hideChannels, true))
+        o.put("showKeywords", JsonFilter.packForPage(showKeywords, false))
+        o.put("showChannels", JsonFilter.packForPage(showChannels, true))
         /* spliced into <script>: "<!--<script>" in a keyword puts the HTML parser in double-escaped state and swallows the page; "<" only occurs inside strings */
         return o.toString().replace("<", "\\u003c")
     }

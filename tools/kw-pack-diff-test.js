@@ -9,7 +9,7 @@ const a = src.indexOf('function norm(s)'), b = src.indexOf('function onChannelPa
 if (a < 0 || b < 0) { console.log('FAIL slice markers moved (function norm(s) / function onChannelPage)'); process.exit(1) }
 const body = src.slice(a, b);
 const E = new Function('var CFG={keywords:[],hideChannels:[],showKeywords:[],showChannels:[]};function arr(x){return Array.isArray(x)?x:[];}' + body +
-  '; return {norm:norm,parseKw:parseKw,kwMatches:kwMatches,anyOf:anyOf,packRules:packRules,packParts:packParts,chanKw:chanKw};')();
+  '; return {norm:norm,parseKw:parseKw,kwMatches:kwMatches,anyOf:anyOf,packRules:packRules,chanKw:chanKw};')();
 
 const corpus = require(path.join(root, 'tools/corpus/corpus.js')).map(x => x[0]);
 
@@ -101,7 +101,7 @@ console.log('nested prefixes: ' + nChecks + ' texts, ' + nHits + ' hits, ' + nDi
 /* the production path against the fallback path: the app sends the list already parsed (packParts, JsonFilter.packForPage)
    and the page parses the raw lines only when the config has no parsed field (packRules). Both must answer the same. */
 const partsOf = list => list.map(k => [k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0, k.text].concat(k.excl.flatMap(e => [e.text, e.word ? 1 : 0])));
-const fromParts = E.packParts(partsOf(objList));
+const fromParts = E.packRules(partsOf(objList), false);
 let pChecks = 0, pDiff = 0, pHits = 0;
 for (const t of texts) {
   const h = E.norm(t);

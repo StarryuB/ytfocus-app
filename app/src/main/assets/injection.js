@@ -205,6 +205,15 @@
   function packRules(lines, chan) {
     var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
     for (i = 0; i < a.length; i++) {
+      if (Array.isArray(a[i])) {
+        /* already parsed by the app: [mode, phrase, excl text, excl word flag, ...] */
+        var pp = a[i], ph = String(pp[1] || '');
+        if (!ph) continue;
+        mode.push(pp[0] | 0); txt.push(ph);
+        exStart.push(exTxt.length); exCnt.push((pp.length - 2) >> 1);
+        for (j = 0; j < (pp.length - 2) >> 1; j++) { exTxt.push(String(pp[2 + j * 2] || '')); exWord.push(pp[3 + j * 2] ? 1 : 0); }
+        continue;
+      }
       k = parseKw(chan ? chanLine(a[i]) : a[i]);
       if (!k) continue;
       mode.push(k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0);
@@ -226,19 +235,10 @@
   }
   /* The app already normalised these lines (JsonFilter.packForPage), so the page takes the parsed form when the config
      carries it and only parses the raw lines when it does not (hand-built configs, the fixtures, the vectors). */
-  function packParts(parts) {
-    var n = parts.length, mode = new Uint8Array(n), txt = new Array(n), exTxt = [], exStart = new Uint32Array(n), exCnt = new Uint32Array(n), exWord = [], i, j, p, c;
-    for (i = 0; i < n; i++) {
-      p = parts[i]; txt[i] = String(p[1] || ''); mode[i] = p[0] | 0;
-      exStart[i] = exTxt.length; c = (p.length - 2) >> 1; exCnt[i] = c;
-      for (j = 0; j < c; j++) { exTxt.push(String(p[2 + j * 2] || '')); exWord.push(p[3 + j * 2] ? 1 : 0); }
-    }
-    return { n: n, txt: txt, mode: mode, exTxt: exTxt, exStart: exStart, exCnt: exCnt, exWord: exWord };
-  }
-  var kws = CFG.keywordsParsed ? packParts(CFG.keywordsParsed) : packRules(CFG.keywords, false);
-  var hideCh = CFG.hideChannelsParsed ? packParts(CFG.hideChannelsParsed) : packRules(CFG.hideChannels, true),
-    showKw = CFG.showKeywordsParsed ? packParts(CFG.showKeywordsParsed) : packRules(CFG.showKeywords, false),
-    showCh = CFG.showChannelsParsed ? packParts(CFG.showChannelsParsed) : packRules(CFG.showChannels, true);
+  /* A list arrives parsed from the app ([mode, phrase, excl text, excl word flag, ...] per rule) and as raw lines from a
+     hand-built config, a fixture or a vector; packRules handles both. */
+  var kws = packRules(CFG.keywords, false);
+  var hideCh = packRules(CFG.hideChannels, true), showKw = packRules(CFG.showKeywords, false), showCh = packRules(CFG.showChannels, true);
   /* the raw lines are not read again: only the packed rules are, so the config copy does not stay alive next to them */
   CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
   var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0;

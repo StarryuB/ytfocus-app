@@ -61,7 +61,11 @@ five runs per size, min and max reported because the spread is tiny:
 1. **The rules are packed** (`packRules`): the phrases stay strings and the mode and the exclusions go into typed
    arrays, and `anyOf` reads either shape. That alone saved 0.23 MB at the cap, because the objects were never the
    cost.
-2. **The trie is replaced by a bucket index**: the phrases are sorted by their first two code units and each text
+2. **The app sends the lists parsed** (`JsonFilter.packForPage`): each rule travels as `[mode, phrase, exclusions]` in the
+   same field the raw lines used, so the page never normalises a line twice and the injected config does not grow a second
+   copy of the same list (the 1 MiB bound in `ConfigFlowSurvivesRedTest`). Page-side eval fell from 15.5 ms p50 to 7.5 ms
+   at 2 000 lines and from 42.3 ms to 7.9 ms at 10 000.
+3. **The trie is replaced by a bucket index**: the phrases are sorted by their first two code units and each text
    position costs one binary search plus a scan of that one bucket. One-character phrases are kept aside. That is
    where the memory went: 3.3 MB of trie nodes at the cap became 16 KB of index. The raw `CFG.keywords` and the other
    three lists are dropped once packed, since nothing reads them afterwards (the Shorts check now asks the packed
