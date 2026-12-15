@@ -378,7 +378,7 @@ mobile = a fixture without "desktop" in its name. Rank = how visible the row is 
 | 13 | hideActionBar | 4 | 3 | 1 | MOBILE PARTIAL |
 | 14 | hideChannelBar | 4 | 2 | 1 | MOBILE PARTIAL |
 | 15 | hideVideoInfo | 6 | 1 | 5 | MOBILE PARTIAL |
-| 16 | hideDescription | 4 | 1 | 2 | MOBILE PARTIAL |
+| 16 | hideDescription | 5 | 1 | 3 | MOBILE PARTIAL |
 | 17 | hideHeader | 4 | 3 | 1 | MOBILE PARTIAL |
 | 18 | hideSidebar | 4 | 1 | 3 | MOBILE PARTIAL |
 | 19 | hideNotifications | 2 | 0 | 0 | NO EVIDENCE |
