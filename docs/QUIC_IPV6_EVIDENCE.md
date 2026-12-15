@@ -8,8 +8,13 @@ This file holds the evidence in two halves.
 - **JVM half (measured, in this tree).** The app's own decision code is run with realistic inputs and the result is
   printed as the table below. It is a measurement of the code that decides, not a device run: it cannot see what Chrome
   does with an ICMP error.
-- **Device half (to measure).** `tools/rig-quic-ipv6.sh` drives a real browser on a device and records the UI tree,
-  the UDP :443 sockets and Chrome's netlog. Its rows go to tests/quic-ipv6/results.md. No device row exists yet.
+- **Device half (measured on a device, 2026-12-15 21:14-21:26 +07).** Measured on a clean Android container
+  (`ytf-five-clean`, ADB 5562) by counting UDP/443 packets with `tcpdump` on `eth0` and `tun0` while the same page was
+  loaded with the filter off and on. Result: with the filter on, no UDP/443 packet left on either interface in 3 of 3
+  runs and the document came back over HTTP/1.1 through the app's proxy; with the filter off, one run loaded the same
+  page over h3 with 400 UDP/443 packets in 103 ms. The block is per-uid, not global: a raw UDP/443 probe from the shell
+  uid left 5 of 5 packets on eth0, from the browser's uid 5 of 5 went into tun0 and none left. Two things are still not
+  measured: the shared-Google-frontend case, and a real QUIC handshake (see the caveats in that section).
 
 ## How the two routes are closed
 
@@ -34,11 +39,11 @@ Run: `gradle :app:testDebugUnitTest --tests "*QuicIpv6BypassEvidenceTest*"` (or 
 row per case and fails if a case stops behaving as its row says.
 
 **Where each row was measured.** All sixteen rows below are JVM measurements of the decision code, taken in this tree
-on 2026-12-15 (sixteen cases, sixteen pass). None of them is a device measurement: the device half has no row yet, so
-no row in this file claims what Chrome does with an ICMP error or what a real IPv6 network does. The device rows are
-owed by `tools/rig-quic-ipv6.sh`; the emulator this was tried on never brought up a tun (tun0 count 0, empty logcat,
-prefs/appops/`am start-foreground-service` all tried independently by the browser-coverage lane too), so the device
-half stays empty until a real rig runs it.
+on 2026-12-15 (sixteen cases, sixteen pass). None of them is a device measurement. The device measurements are in the
+next section: packet counts on a real Android container, not a replay of the decision code. The emulator this was first
+tried on never brought up a tun (tun0 count 0, empty logcat, prefs/appops/`am start-foreground-service` all tried
+independently by the browser-coverage lane too), which is why the device half was measured on a clean container rig
+instead.
 
 | Case | Verdict | Evidence |
 | --- | --- | --- |
@@ -79,56 +84,99 @@ Four rows deserve their own reading, because they are the ones a device run coul
   shows the IPv6-only notice once per episode; but this is the one configuration where the "no IPv6 route" argument does
   not hold, and it is why the IPv6 row must be measured on a device that really has IPv6, not assumed.
 
-## Device half: how to measure, and what each field means
+## Device half: measured
 
-The device row has to answer four things about one page, and the harness writes all four into
-`tests/quic-ipv6/results.md`:
+Measured 2026-12-15, 21:14-21:26 +07, on the clean Android container `ytf-five-clean` (ADB 5562), same page every run:
+`https://m.youtube.com/results?search_query=neovim+setup`. Method: `tcpdump -p -n -q -i eth0` (and `tun0` with the VPN
+on), filter `udp port 443`, 14 s or `-c 5000`; CDP navigated the page again with the cache off and the service worker
+bypassed; the same page, the same budget.
 
-1. **Did the VPN hold?** `tun after` counts `tun[0-9]` interfaces once the page has loaded. A run that starts with a
-   tun and ends without one is a row about a broken tunnel, not about QUIC.
-2. **Was the page filtered?** `keyword visible` comes from `uiautomator dump`: the page as the accessibility tree sees
-   it. `yes` means the keyword is still on screen.
-3. **How long did the page take?** `load` is the seconds from `am start` to the moment the marker text
-   (`--marker`, default `YouTube`) is in that tree. A timeout is written as `timeout>N`, never as a number, so it
-   cannot be mistaken for a fast load.
-4. **How many connections fell back to TCP?** the netlog line counts `"protocol":"QUIC"` and `"protocol":"HTTP/1.1"`
-   entries for the page; the HTTP/1.1 count is the number of connections that did not use QUIC.
+| run | filter | tun0 | document protocol | UDP/443 on eth0 | UDP/443 on tun0 | css#ytf-css |
+| --- | --- | --- | --- | --- | --- | --- |
+| off-1 | off | absent | h3 | 400 (`-c 400` cap) | - | 0 |
+| off-2 | off | absent | h2 | 0 | - | 0 |
+| off-3 | off | absent | h2 | 0 | - | 0 |
+| off-4 | off | absent | h2 | 0 | - | 0 |
+| on-1 | on | UP | http/1.1 | 0 | 0 | 1 |
+| on-2 | on | UP | http/1.1 | 0 | 0 | 1 |
+| on-3 | on | UP | http/1.1 | 0 | 0 | 1 |
 
-The before/after pair is two runs of the same page, one with the filter off and one with it on:
+off-1: 400 packets in 103 ms (14:18:45.280 to 14:18:45.383), 43 out and 357 in, destination 142.251.110.139:443.
+on-*: tun0 UP, the uid 10088 rule sends the browser into table tun0; the document still answered 200 but over
+http/1.1, and not one UDP/443 packet appeared on either interface in the same 14 s.
+
+What the rows mean. With the filter off Chrome really did try QUIC and loaded the page over h3 (one run measured it),
+so UDP/443 is live on this path. With the filter on no UDP/443 left the device and the page always came back over
+http/1.1: Chrome was pushed through the app's proxy, the same result the original rig 5555 gave, and no QUIC attempt
+appeared in 3 of 3 runs. One run showing 0 packets with the filter off proves nothing on its own, because QUIC is
+optional and Chrome went back to h2; the evidence is the triple (filter, protocol, packet count), not a single zero.
+
+### UDP/443 from a process that is not the browser (filter on), 21:24-21:26
+
+While the filter was on and tun0 UP, 5 UDP/443 datagrams were sent to 142.251.110.139:443 with `toybox nc` and counted
+on eth0 and tun0.
+
+| sender uid | pushed into the VPN? | packets into tun0 | packets out on eth0 |
+| --- | --- | --- | --- |
+| 2000 (shell) | no (only 10088/20088/0 are routed into tun0) | 0 | 5/5 |
+| 10088 (Cromite's uid) | yes | 5/5 | 0 |
+
+- uid 2000: all 5 packets went out on eth0, for example 172.17.0.3.45212 > 142.251.110.139.443. So with the filter on
+  the app does **not** block QUIC globally; other apps keep sending QUIC out.
+- uid 10088: all 5 packets went into tun0 (10.10.0.2.60694/45990/46938/44569/48587 > 142.251.110.139.443) and none
+  left on eth0; attempt 4 got "Connection refused" from the tun0 peer (10.10.0.2). For a routed uid the QUIC packet is
+  swallowed inside tun0, which is why Chrome falls back to http/1.1 through the proxy, not because the app blocks QUIC
+  globally.
+
+Commands: `docker exec --user 10088:10088 ytf-five-clean /system/bin/sh -c "printf ... | toybox nc -u -n -w 1 -q 1
+142.251.110.139 443"` and `tcpdump -p -n -q -i eth0` / `-i tun0 'udp port 443'`. `nc` does not exit after sending, so
+each run was wrapped in `timeout 3`; each run still created exactly one datagram. Files: `udp-uid4-*.txt`,
+`udp-shell-*.txt`, `udp-uid4-sender.log`.
+
+### Caveats, as measured
+
+1. **No real QUIC client on the device.** There is no curl, python3 or openssl on it, so the probe sends raw UDP/443
+   datagrams through `toybox nc`: it proves the path a QUIC packet takes, not a complete QUIC handshake.
+2. **Chrome's DNS in the clean container is broken.** Every name gives `net::ERR_NAME_NOT_RESOLVED`, with the VPN off
+   too (off-1..off-4 show it before pinning). The Android shell resolves fine and the container can ping 8.8.8.8:53, so
+   this is a fault of the clean container, not of YTFocus. To measure at all, the names were pinned with
+   `--host-resolver-rules=MAP m.youtube.com/www.youtube.com/consent.youtube.com 142.251.110.139` in
+   `/data/local/tmp/chrome-command-line`: DNS only, hostname, TLS and path unchanged. The second
+   `net::ERR_NAME_NOT_RESOLVED` in each run is a subresource name that was not in the pinned list.
+3. **The shared Google frontend case did not run.** `m.youtube.com` and `www.youtube.com` resolved to different
+   addresses (142.251.14.138 and 142.251.157.119), so there was no single shared address to test. Recorded and
+   skipped: that case is still open, and it is the one the JVM table flags as the possible leak.
+4. **Scope of the conclusion.** It holds for this page on this container: filter on means no UDP/443 and http/1.1
+   through the proxy. It is not a "QUIC is blocked globally for every app" conclusion, and the uid-2000 row shows the
+   opposite.
+
+### What the harness adds when a rig is available
+
+`tools/rig-quic-ipv6.sh` drives a real browser on a device and writes one row per run to `tests/quic-ipv6/results.md`
+(no row yet). Each row answers four things: did the VPN hold (`tun after`), was the page filtered (`keyword visible`
+from `uiautomator dump`), how long the page took (seconds to the `--marker` text, a timeout written as `timeout>N`), and
+how many connections fell back to TCP (netlog `HTTP/1.1` entries).
 
 ```
 sh tools/rig-quic-ipv6.sh --scenario quic --expect-filter off --marker YouTube --keyword "<blocked keyword>" --url "<page>"
 sh tools/rig-quic-ipv6.sh --scenario quic --expect-filter on  --marker YouTube --keyword "<blocked keyword>" --url "<page>"
-```
-
-`--expect-filter off` refuses to run while a tun is up and `--expect-filter on` refuses to run without one, so neither
-number can be taken in the wrong state. Then the shared-address case, which is the one still open:
-
-```
 sh tools/rig-quic-ipv6.sh --scenario shared --keyword "<blocked keyword>" --url "<page>"
 sh tools/rig-quic-ipv6.sh --scenario shared --keyword "<blocked keyword>" --url "<page>" --expect-filter off
 ```
 
-- `--scenario quic` writes `/data/local/tmp/chrome-command-line` with `--enable-quic` and
-  `--origin-to-force-quic-on=www.youtube.com:443` (needs `adb root`), opens the page and reads it back. If Chrome
-  ignores that file the row's `forced_flag=0` says so, and the run then only proves what the browser did on its own.
-- `--scenario shared` first resolves both names on the device (`ping -c 1`) and writes `NOT APPLICABLE` with both
-  addresses when they differ, so a row can never claim to have exercised the shared-address case without one shared
-  address. When they do share one, it opens google.com first so that address is learned as another site, then the page.
-- `--scenario ipv6` first counts global IPv6 addresses on the device. With none it writes
-  `NOT MEASURED: the emulator has no IPv6`, which is a result, not a pass.
-
-Per row: `keyword visible` from `uiautomator dump`, `udp443` counts UDP sockets to port 443 before and after (a QUIC
-attempt), and the netlog counts `"protocol":"QUIC"` and `"protocol":"HTTP/1.1"` entries and whether the force-QUIC flag
-reached Chrome. A page that is still there while the netlog shows QUIC is a leak; a page that is gone while QUIC was
-refused is the filter working.
+`--expect-filter off` refuses to run while a tun is up and `--expect-filter on` refuses to run without one, so the
+before/after pair cannot be taken twice in the same state. `--scenario shared` resolves both names on the device first
+and writes `NOT APPLICABLE` with both addresses when they differ, so a row can never claim to have exercised the
+shared-address case without one shared address.
 
 ## Limits
 
 - The JVM half proves the decision, not the browser: it cannot show that Chrome honours an ICMP error on a QUIC socket.
-  Only the device half can.
+  The device half shows it for one page on one container: the page fell to http/1.1 with the filter on, and one
+  unfiltered run loaded it over h3.
 - An emulator has no IPv6 by default, so the IPv6 row will read "not measured" there; a real network with IPv6 is
-  needed for it.
-- QUIC to addresses learned for another site is forwarded on purpose. If the `shared` device row comes back as a leak,
-  the cheap fix is to stop trusting "other" addresses that were also seen in a YouTube DNS answer, or to widen the
-  YouTube name set, not to block QUIC for everything.
+  needed for it. The container rig above was IPv4 only, so the device half says nothing about IPv6 yet.
+- QUIC to addresses learned for another site is forwarded on purpose, and the shared-address case did not run on the
+  device (the two names resolved to different addresses). If it comes back as a leak, the cheap fix is to stop trusting
+  "other" addresses that were also seen in a YouTube DNS answer, or to widen the YouTube name set, not to block QUIC for
+  everything.
