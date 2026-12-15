@@ -63,7 +63,7 @@ async function settle(w) { const t0 = Date.now(); let last = -1, quiet = 0; whil
     await sleep(50);
     const heapEval = mb();
     const c = w.document.getElementById('c');
-    const titles = Array.from({ length: CARDS }, (_, i) => (i % 10 === 0 ? lines[i % lines.length].replace(/^[=^~]|^re:|^#@.*$/gm, '').trim() || 'kw' + i : pick(C)));
+    const titles = Array.from({ length: CARDS }, (_, i) => (lines.length && i % 10 === 0 ? lines[i % lines.length].replace(/^[=^~]|^re:|^#@.*$/gm, '').trim() || 'kw' + i : pick(C)));
     c.innerHTML = titles.map((t, i) => card(i, t)).join('');
     await settle(w);
     const buildMs = w.__ft.length ? w.__ft[0] : 0;
