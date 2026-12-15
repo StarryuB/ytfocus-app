@@ -1,5 +1,5 @@
 # scanCard ancestors (jsdom stand-in, NOT phone/Chrome/JVM)
-before = a58d22e2 (abf17af6~1), after = abf17af6. Bench: tools/scan-card-ancestors-bench.js <rev> [N] [secs]. 50 title mutations/s, 1 keyword, 4-core dev box.
+before = a58d22e2 (abf17af6~1), after = abf17af6. Bench: tools/scan-card-ancestors-bench.js <rev> [N] [secs]. 50 title mutations/s, 1 keyword, 4-core build box.
 depth = containers per card (1 = video-with-context; 2 = rich-item > compact-video; 3 = rich-item > lockup > compact-video).
 
 scanCard calls (deterministic, N=2000, 8 s): depth1 399/399, depth2 399 -> ~797, depth3 399 -> ~1195 (x1, x2, x3).

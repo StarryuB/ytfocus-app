@@ -126,6 +126,7 @@ class ProxyServer(
     private val origins = OriginPool(vpn)
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile private var idleSweep: java.util.concurrent.ScheduledFuture<*>? = null
+    @Volatile private var caWatch: java.util.concurrent.ScheduledFuture<*>? = null
     @Volatile private var stopped = false
     val isStopped: Boolean get() = stopped
 
@@ -139,6 +140,12 @@ class ProxyServer(
         }
         idleSweep = Watch.every(10_000) { origins.sweepIdle() }   /* idle origin sockets past their TTL are closed even when their host is never borrowed again */
         if (stopped) idleSweep?.cancel(false)   /* stop() ran before this field was set: it had nothing to cancel */
+        /* The pause must end by itself once the CA is trusted. Home only sees a transition (not installed -> installed) while it is
+           composed, so a CA installed from Settings while the app was killed or in the background left the pause and the notice on,
+           with filtering off, even though the store held the CA (2026-12-13, clean install). Only runs while paused: the store scan
+           costs a keystore read, and a missing or unreadable store leaves the pause alone. */
+        caWatch = Watch.every(10_000) { if (CaTrustState.paused) CaTrustState.recheck(isCaInstalledOrNull(vpn)) }
+        if (stopped) caWatch?.cancel(false)
         val server = ServerSocket(port, 64, InetAddress.getByName("127.0.0.1"))
         if (!publishUnlessStopped(server, { stopped }) { serverSocket = it }) { ProxyLog.i("proxy stopped before it bound; socket released"); return }
         ProxyLog.i("YTFocus proxy listening on 127.0.0.1:$port")
@@ -165,6 +172,7 @@ class ProxyServer(
     fun stop() {
         stopped = true
         idleSweep?.cancel(false)
+        caWatch?.cancel(false)
         live.closeAll()   /* running tunnels and MITM sessions end now, not at their idle limit */
         try { serverSocket?.close() } catch (_: Exception) {}
         pool.shutdownNow()

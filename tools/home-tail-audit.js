@@ -9,7 +9,9 @@ const home=hs.slice(hs.indexOf('funHomeScreen('),hs.indexOf('funBlocksPage('));
 const stat=hs.slice(hs.indexOf('funStatusPage('),hs.indexOf('privatefunAttentionRow'));
 let bad=0;const L=[];const row=(n,ok)=>{L.push((ok?'GREEN ':'RED   ')+n);if(!ok)bad++;};const ok=(n,v)=>{L.push((v?'ok    ':'FAIL  ')+n);if(!v)bad++;};const info=n=>L.push('info  '+n);
 const S={
- homeClearsDenied:home.includes('LaunchedEffect(isRunning){if(isRunning){denied=false;noDialog=false}}'),
+ /* the block also sets Settings.setWantOn(ctx, true) after clearing the two flags (a start by another route is the
+    user's intent, 2026-12-14), so an exact literal no longer matches: the behaviour H1 checks is the two resets */
+ homeClearsDenied:/LaunchedEffect\(isRunning\)\{if\(isRunning\)\{denied=false;noDialog=false/.test(home),
  homePoll:home.includes('LaunchedEffect(isRunning){lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){while(true){vall=kotlinx.coroutines.withContext(Dispatchers.IO){HomeReads.light(ctx,isRunning)}alwaysOn=l.alwaysOn;armed=l.armed;down=l.down;notifOn=l.notifOndelay(HomeReads.LIGHT_POLL_MS)}}}'),
  statusPoll:stat.includes('LaunchedEffect(running){owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED){while(true){vall=kotlinx.coroutines.withContext(Dispatchers.IO){HomeReads.light(ctx,running)}lockdown=l.alwaysOn.lockdown;armed=l.armed;down=l.down;notifOn=l.notifOndelay(HomeReads.LIGHT_POLL_MS)}}}'),
  lightReads:hr.includes('funlight(ctx:Context,running:Boolean):Light=lightRead(ctx,running).also{l->')&&hr.includes('AlwaysOn.status(ctx,ctx.packageName,running)')&&hr.includes('armed=com.ytfocus.app.vpn.Watchdog.isArmed(ctx)')&&hr.includes('down=com.ytfocus.app.vpn.Watchdog.consecutiveDown(ctx)')&&hr.includes('NotifNote.enabled(ctx)')&&hr.includes('last=last.copy(alwaysOn=l.alwaysOn,armed=l.armed,down=l.down,notifOn=l.notifOn)'),

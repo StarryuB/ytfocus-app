@@ -29,7 +29,7 @@ c=compile([],[{name:'S',show:true,keywords:['game !nba'],channels:[]}]);chk(fals
 // disabled topics contribute nothing
 c=compile([],[{...A,enabled:false},H]);chk(false,c,'cooking','X','disabled show topic: no show-only');c=compile([],[{...H,enabled:false}]);chk(false,c,'spoiler','X','disabled hide topic hides nothing');
 // source pins
-const tp=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/inject/Topics.kt'),'utf8'),st=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/data/Settings.kt'),'utf8');
+const tp=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/inject/Topics.kt'),'utf8'),st=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/work/Settings.kt'),'utf8');
 const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
 ok(/val on = topics\.filter \{ it\.enabled \}/.test(tp)&&/val show = on\.filter \{ it\.show \}/.test(tp)&&/val hide = on\.filter \{ !it\.show \}/.test(tp),'compile splits enabled topics by mode');
 ok(/Topics\.compile\(c\.copy\(keywords = kw\), Topics\.fromJson\(p\.str\(TOPICS\)\)\)/.test(st),'config recompiled from stored topics on each prefs emission');

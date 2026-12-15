@@ -44,8 +44,10 @@ class SetupSkipCertTest {
         val s = src()
         assertTrue(s.contains("varskippedCertbyrememberSaveable{mutableStateOf(false)}"))
         val step2 = s.substringAfter("2->{").substringBefore("3->{")
-        assertTrue("step 2 has the setup_skip action", step2.contains("Action(stringResource(R.string.setup_skip)){onSkip()}"))
-        assertTrue(s.contains("SetupFlow.stepFor(notif,cert,running,battery,skippedBattery,skippedNotif,skippedCert)"))
+        assertTrue("step 2 has the skip action", step2.contains("Action(stringResource(R.string.setup_skip_cert)){onSkip()}"))
+        assertTrue("the skip label says YouTube will not be filtered", step2.contains("setup_skip_cert"))
+        assertTrue("a line under it says the certificate can come later", step2.contains("Label(stringResource(R.string.setup_skip_cert_note)"))
+        assertTrue(s.contains("SetupFlow.stepFor(notif,cert,running,battery,skippedBattery||first.skipBattery,skippedNotif||first.skipNotif,skippedCert||first.skipCert)"))
         assertTrue(s.contains("step==SetupFlow.CERT->skippedCert=true"))
     }
 }

@@ -4,7 +4,7 @@ const { sanitize } = require('./capture-sanitize.js');
 let f = 0; const ok = (n, c) => { if (!c) { f++; console.log('FAIL', n); } else console.log('PASS', n); };
 const sample = {
   responseContext: { visitorData: 'CgtSECRETvisitor', serviceTrackingParams: [{ service: 'GFEEDBACK' }] },
-  topbar: { accountName: { simpleText: 'Account Example' }, email: 'someone@gmail.com' },
+  topbar: { accountName: { simpleText: 'Account Example' }, email: 'user@example.com' },
   contents: { richGridRenderer: { contents: [
     { richItemRenderer: { content: { videoRenderer: { videoId: 'abc', title: { runs: [{ text: 'Hello Account Example fans' }] }, trackingParams: 'TP', navigationEndpoint: { clickTrackingParams: 'CT', watchEndpoint: { videoId: 'abc', params: 'PPP' } } } } } },
     { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'EpgBSECRETtoken' } } } } ] } }

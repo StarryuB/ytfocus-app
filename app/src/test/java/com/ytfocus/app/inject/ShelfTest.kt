@@ -7,12 +7,12 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 
-/** hideInaptShelves (JSON layer, default off). Real captures: /data/ytfocus/real4en (hl=en search, WEB). In them the
+/** hideInaptShelves (JSON layer, default off). Real captures: /work/ytf/real4en (hl=en search, WEB). In them the
  *  "People also search for" text is shelfRenderer.subtitle, and the title is the topic ("Messi song"). */
 class ShelfTest {
     @get:org.junit.Rule val isolatedFilterState = com.ytfocus.app.proxy.IsolatedFilterState()
     @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
-    private val dir = File(System.getenv("YTF_REAL4EN_DIR") ?: "/data/ytfocus/real4en")
+    private val dir = File(System.getenv("YTF_REAL4EN_DIR") ?: "/work/ytf/real4en")
     private val quiet = Config(hideShorts = false, hidePlaylist = false, hideMixes = false)
     @Before fun reset() { JsonFilter.resetEmptyStreak() }
 

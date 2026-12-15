@@ -14,7 +14,7 @@ A. battery: 77 keyword/title cases; 21 differ from what a user would expect (0 a
   TRAP "ai" vs "He said the main thing": user expects no match, got match -- contains mode substring
   TRAP "=ai" vs "A.I. will change everything": user expects match, got no match -- dots split the letters: "a.i." has no word ai
   TRAP "=don" vs "Don't stop": user expects no match, got match -- apostrophe splits the word
-  TRAP "=s" vs "owner's channel": user expects no match, got match -- possessive s
+  TRAP "=s" vs "the owner's channel": user expects no match, got match -- possessive s
   TRAP "=covid" vs "COVID19 update": user expects match, got no match -- digit glued
   TRAP "^how to" vs "\"How to\" cook rice": user expects match, got no match -- a leading quote/bracket/emoji defeats ^
   TRAP "^how to" vs "[4K] How to cook rice": user expects match, got no match -- leading tag defeats ^

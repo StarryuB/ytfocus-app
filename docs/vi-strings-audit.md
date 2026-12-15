@@ -16,7 +16,7 @@ Chỉ đọc. Không chữ VI nào bị đổi. Cây: vi-strings-audit chồng l
 | "bấm" thay vì "chạm" | 1 chỗ, xem dưới |
 | Nút hoặc dòng ngắn quá dài | không có chuỗi nào dài quá 1,5 lần EN khi EN <= 30 ký tự |
 
-## Cần owner xem
+## Cần the owner xem
 
 1. cert_admin_hint: "Nếu thiếu hoặc không bấm được “Cài đặt chứng chỉ”, ..." dùng "bấm" cho thao tác chạm màn hình. Quy ước là "Chạm": "không chạm được". README.vi.md dòng 27 có cùng câu (đã đối chiếu: README ghi "không bấm được"). Nếu đổi chuỗi thì phải đổi README.vi.md theo, vì DocTermsTest ghim hint của Cromite nhưng không ghim câu này; hai bên nên giống nhau.
 2. Plurals tiếng Việt: topic_n_keywords, topic_n_channels, home_pages_filtered, minutes_ago, status_json_skipped có thêm item quantity="one" trong values-vi. Tiếng Việt chỉ dùng "other", nên item "one" không bao giờ được chọn. Vô hại. Gỡ hay giữ là việc dọn dẹp, không ảnh hưởng người dùng.
@@ -25,4 +25,4 @@ Chỉ đọc. Không chữ VI nào bị đổi. Cây: vi-strings-audit chồng l
 
 ## Guard test
 
-StringsParityTest đã có: sameKeys, samePlaceholders (chỉ <string>), noEmptyValues, sameLineBreaksInStepLists, viIsActuallyTranslated. Thiếu: plurals. Thêm PluralsParityTest (3 test: cùng tên plural, cùng bộ placeholder cho từng plural, VI luôn có item "other" và không item rỗng). Theo đọc, cả 3 xanh trên cây này. Không thêm guard cho "bấm" vì sẽ đỏ ngay ở cert_admin_hint (chữ VI là của owner).
+StringsParityTest đã có: sameKeys, samePlaceholders (chỉ <string>), noEmptyValues, sameLineBreaksInStepLists, viIsActuallyTranslated. Thiếu: plurals. Thêm PluralsParityTest (3 test: cùng tên plural, cùng bộ placeholder cho từng plural, VI luôn có item "other" và không item rỗng). Theo đọc, cả 3 xanh trên cây này. Không thêm guard cho "bấm" vì sẽ đỏ ngay ở cert_admin_hint (chữ VI là của the owner).

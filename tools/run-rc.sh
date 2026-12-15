@@ -5,8 +5,8 @@ cd "$(dirname "$0")/.."
 export YTF_REQUIRE_REAL=1
 export PARITY_MIN_PASS=395   # pinned: the number of gates the RC run must pass (all of them, none skipped under PARITY_STRICT_SKIP); a caller's PARITY_MIN_PASS is overwritten here, not honored
 export PARITY_STRICT_SKIP=1   # a test that says SKIPPED: is a failure in the release gate
-export YTF_FILTERS_REPO=${YTF_FILTERS_REPO:-/data/ytfocus/pub-filters}   # clone of ytfocus-filters for dry-run-release-test.js (without it the test says SKIPPED:, which fails the gate here through PARITY_STRICT_SKIP)
-real=${YTF_REAL_DIR:-/data/ytfocus}
+export YTF_FILTERS_REPO=${YTF_FILTERS_REPO:-/work/ytf/pub-filters}   # clone of ytfocus-filters for dry-run-release-test.js (without it the test says SKIPPED:, which fails the gate here through PARITY_STRICT_SKIP)
+real=${YTF_REAL_DIR:-/work/ytf}
 if ! ls -d "$real"/real* >/dev/null 2>&1; then echo "RC FAILED: no $real/real* directory (real captured pages)"; exit 1; fi
 if [ -z "$(find "$real"/real* -type f 2>/dev/null | head -1)" ]; then echo "RC FAILED: $real/real* has no files (empty capture dirs would make the real-data tests skip)"; exit 1; fi
 bash tools/run-parity.sh || exit 1

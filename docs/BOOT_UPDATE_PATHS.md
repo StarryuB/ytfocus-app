@@ -8,10 +8,14 @@ Sources: developer.android.com/develop/background-work/services/fgs/restrictions
 
 | Receiver | Broadcast | Does |
 | --- | --- | --- |
-| `BootReceiver` | `BOOT_COMPLETED` | the user's choice (`Watchdog.wantsOn`): reset the down count, set the 20 s fallback alarm (`BootStart.preArm`), start the service with the boot extra; a refusal keeps that alarm |
-| `ReplaceReceiver` | `MY_PACKAGE_REPLACED` | same as boot |
+| `BootReceiver` | `BOOT_COMPLETED` | armed watchdog, or not armed but the user's last choice is on (see "The boot gate"): reset the down count, start the service with the boot extra; a refusal sets the 20 s alarm |
+| `ReplaceReceiver` | `MY_PACKAGE_REPLACED` | same as boot: the same gate and the same start |
 | `ExactAlarmReceiver` | exact-alarm permission changed or granted (API 31 and 32) | armed and not running: 20 s alarm |
 | `WatchdogReceiver` | the watchdog alarm | not armed: nothing. Running: reset the down count. Down: next alarm, then start with the watchdog extra; a refusal posts alert id 2 once per down episode |
+
+## The boot gate (reboot and app update)
+
+Both receivers make one decision, in `bootLikeStart`: the filter comes back when the watchdog is armed, or when it is not armed but the user's own last choice says on (`Settings.wantOn` true). It does not come back when the user pressed Stop (`wantOn` false) or when the app was never set up (`wantOn` null). Armed alone cannot be the only condition: the disarms that are not the user's Stop, such as no usable browser for a moment, the CA unreadable, or another VPN taking the tunnel, clear the armed flag while the choice stays on, and a reboot then left the filter down until the user opened the app. When the gate passes on `wantOn` alone the receiver arms the watchdog before starting, so a start that fails still takes the retry-and-tell path. The rule is `bootStartAllowed(armed, wantOn) = armed || wantOn == true` in `Watchdog.kt`.
 
 Not received: `LOCKED_BOOT_COMPLETED`. Nothing in the manifest is direct boot aware, so the system delivers `BOOT_COMPLETED` after the first unlock, when the credential storage (the watchdog preferences, the saved settings, the CA) can be read. An Always-on VPN start before the first unlock waits for the same unlock.
 

@@ -7,10 +7,14 @@ const home=rd('ui/HomeScreen.kt'),att=rd('ui/HomeAttention.kt'),hex=rd('ui/HexAt
 let fail=0,okc=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else{okc++;console.log('ok',n);}};
 const homeBody=home.slice(home.indexOf('PageScaffold("YTFocus")'),home.indexOf('fun BlocksPage'));
 // (1) every error the service can set has a one-tap action
-const ids=[...new Set([...svc.matchAll(/lastError\.value = (?:if \(browserFound\) )?R\.string\.(\w+)(?: else R\.string\.(\w+))?/g)].flatMap(m=>[m[1],m[2]]).filter(Boolean))].sort();
-ck('service sets exactly these errors: '+ids.join(', '),ids.join()==='browser_missing,ca_failed,vpn_denied,vpn_failed');
+const ids=[...new Set([...svc.matchAll(/lastError\.value = (?:if \((?:[^()]|\([^()]*\))*\) )?R\.string\.(\w+)(?: else R\.string\.(\w+))?/g)].flatMap(m=>[m[1],m[2]]).filter(Boolean))].sort();
+ck('service sets exactly these errors: '+ids.join(', '),ids.join()==='alert_consent_text,browser_missing,ca_failed,vpn_failed');
 const ea=att.slice(att.indexOf('internal fun errorAction'),att.indexOf('/** The one start-error line'));
 ck('errorAction: vpn_failed RETRY, ca_failed OPEN_CERT, browser_missing GET_BROWSER or OPEN_VPN_SETTINGS',/vpn_failed -> ErrorAction\.RETRY/.test(ea)&&/ca_failed -> ErrorAction\.OPEN_CERT/.test(ea)&&/browser_missing -> if \(lockdownOff\) ErrorAction\.OPEN_VPN_SETTINGS else ErrorAction\.GET_BROWSER/.test(ea));
+/* A consent Android reset after a reboot is the one error the service sets that is not a failure: the line says "tap to
+   turn the filter back on", so it must carry the same one-tap Retry as vpn_failed. vpn_denied is no longer set by the
+   service (boot-consent patch 2026-12-14): it stays the id the UI uses for a refusal the user just made. */
+ck('alert_consent_text (VPN permission reset after a reboot) is a RETRY action',/alert_consent_text -> ErrorAction\.RETRY/.test(ea));
 ck('vpn_denied: Retry action is drawn',/startError == R\.string\.vpn_denied \|\| errorAction\(startError\) == ErrorAction\.RETRY\) Action\(stringResource\(R\.string\.retry_action\)\)/.test(homeBody));
 for(const [n,re] of [['retry',/ErrorAction\.RETRY[^\n]*\n?[^\n]*Action\(stringResource\(R\.string\.retry_action\)\)/],['reinstall',/Action\(stringResource\(R\.string\.cert_reinstall\)\)/],['browser',/Action\(stringResource\(R\.string\.browser_get\)\)/],['always-on',/Action\(stringResource\(R\.string\.always_on_title\)\)/]])
   ck('action '+n+' is an Action (48 dp button with role)',re.test(homeBody));

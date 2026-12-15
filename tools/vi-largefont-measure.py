@@ -26,10 +26,9 @@ ap=argparse.ArgumentParser(); ap.add_argument("--res",default="app/src/main/res"
 ap.add_argument("--ui",default="app/src/main/java/com/ytfocus/app/ui"); ap.add_argument("--all",action="store_true"); A=ap.parse_args()
 def rd(f): return open(f"{A.ui}/{f}",encoding="utf-8").read()
 tok=dict((m.group(1),int(m.group(2))) for m in re.finditer(r"const val (\w+Sp) = (\d+)",rd("HexTokens.kt")))
-tokdp=dict((m.group(1),int(m.group(2))) for m in re.finditer(r"const val (\w+Dp) = (\d+)",rd("HexTokens.kt")))
-M=tokdp["PageMarginDp"]
+M=int(re.search(r"\.padding\(horizontal = (\d+)\.dp\)",rd("Page.kt")).group(1))
 atoms=rd("HexAtoms.kt")
-E=int(re.search(r"heightIn\(min = (?:48\.dp|HexTokens\.RowMinDp\.dp)\)\.padding\(horizontal = (\d+)\.dp",atoms).group(1))
+E=int(re.search(r"heightIn\(min = 48\.dp\)\.padding\(horizontal = (\d+)\.dp",atoms).group(1))
 G=int(re.search(r"horizontalArrangement = Arrangement\.spacedBy\((\d+)\.dp\)",atoms).group(1))   # the gap between title and value in the Entry/Toggle Row
 SW=int(re.search(r"Box\(Modifier\.size\((\d+)\.dp",atoms).group(1))
 VMAX=int(re.search(r"widthIn\(max = (\d+)\.dp\)",atoms).group(1))

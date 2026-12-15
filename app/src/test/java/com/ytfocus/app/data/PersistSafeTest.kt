@@ -114,7 +114,7 @@ class PersistSafeTest {
 
     // ---- (5) language default ----
     @Test fun languageDefaultsToTheDeviceLanguage() {
-        /* owner 2026-11-30 18:54 asked for an English UI: the default is English whatever the device language is */
+        /* the owner 2026-11-30 18:54 asked for an English UI: the default is English whatever the device language is */
         assertEquals("en", L10n.defaultFor(Locale("vi")))
         assertEquals("en", L10n.defaultFor(Locale("vi", "VN")))
         for (l in listOf(Locale.ENGLISH, Locale.FRENCH, Locale.JAPANESE, Locale("de", "DE"))) assertEquals("en", L10n.defaultFor(l))

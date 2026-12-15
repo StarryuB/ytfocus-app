@@ -1,8 +1,8 @@
 // Seeded keyword vectors over real youtubei JSON (unauthenticated captures) with an independent oracle (plain JS, no JsonFilter code).
 // Output: tests/fixtures/json-corpus/*.json.gz (visitorData scrubbed) and tests/fixtures/json-corpus-vectors.json.
-// Run: node corpus-vectors-gen.mjs [CAPDIR=/data/ytfocus/wire-captures] ; read by app/src/test/.../inject/JsonCorpusTest.kt (NOT COMPILED, NOT RUN).
+// Run: node corpus-vectors-gen.mjs [CAPDIR=/work/ytf/wire-captures] ; read by app/src/test/.../inject/JsonCorpusTest.kt (NOT COMPILED, NOT RUN).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import zlib from 'node:zlib';
-const CAP = process.argv[2] || '/data/ytfocus/wire-captures'; const R = new URL('../../', import.meta.url).pathname;
+const CAP = process.argv[2] || '/work/ytf/wire-captures'; const R = new URL('../../', import.meta.url).pathname;
 const FILES = ['api-mob-next', 'api-mob-next-cont0', 'api-mob-search', 'api-mob-browse-channel', 'api-desk-next', 'api-desk-next-cont1', 'api-desk-search'];
 const SEEDS = 24;
 const MODEL = new Set(['lockupViewModel', 'shortsLockupViewModel', 'videoRenderer', 'videoWithContextRenderer', 'compactVideoRenderer', 'endScreenVideoRenderer']);

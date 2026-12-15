@@ -1,6 +1,6 @@
 // lane/watch-live: jsdom test of keyword / show-only filtering on a mobile /watch page.
 // Structure follows the real m.youtube.com watch DOM captured on the rig (2026-12-07,
-// /data/ytf-capture/watchlive/watch-dom.html): ytm-single-column-watch-next-results-renderer >
+// /work/ytf-capture/watchlive/watch-dom.html): ytm-single-column-watch-next-results-renderer >
 // ytm-item-section-renderer[section-identifier="related-items"] > lazy-list > ytm-video-with-context-renderer.
 // Run: node watch-live-test.mjs
 import { readFileSync } from 'node:fs';

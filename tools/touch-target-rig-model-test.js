@@ -26,10 +26,10 @@ T('raw clickable(/toggleable( exist only at the six pinned shapes: 3 in HexAtoms
   }
 });
 T('Entry rows: heightIn(min = 48.dp) on the BoxWithConstraints root', () => {
-  assert.ok(/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = (?:48|HexTokens\.RowMinDp)\.dp\)/.test(kt['HexAtoms.kt']));
+  assert.ok(/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = 48\.dp\)/.test(kt['HexAtoms.kt']));
 });
 T('Toggle rows: heightIn(min = 48.dp) on the toggleable Row', () => {
-  assert.ok(/toggleable\(on, enabled = enabled, role = Role\.Switch, onValueChange = change\)[\s\S]{0,200}?heightIn\(min = (?:48|HexTokens\.ToggleMinDp)\.dp\)/.test(kt['HexAtoms.kt']));
+  assert.ok(/toggleable\(on, enabled = enabled, role = Role\.Switch, onValueChange = change\)[\s\S]{0,200}?heightIn\(min = 48\.dp\)/.test(kt['HexAtoms.kt']));
 });
 T('BigButton: heightIn(min = HexTokens.ButtonMinDp.dp) and ButtonMinDp >= 48 (now ' + ButtonMinDp + ')', () => {
   assert.ok(/heightIn\(min = HexTokens\.ButtonMinDp\.dp\)/.test(kt['HexAtoms.kt']));
@@ -59,6 +59,6 @@ T('model: every touch target >= 48 dp at font 1.0, 1.3 and 2.0', () => {
   assert.ok(kwImeFloor >= 48, 'IME-open keywords floor ' + kwImeFloor + ' dp under 48');
 });
 T('checks can fail', () => {
-  assert.ok(!/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = (?:48|HexTokens\.RowMinDp)\.dp\)/.test('Row(Modifier)'), 'a tree without the floor must fail the Entry pin');
+  assert.ok(!/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = 48\.dp\)/.test('Row(Modifier)'), 'a tree without the floor must fail the Entry pin');
 });
 if (failed) { console.log('FAIL ' + failed + ' of ' + n); process.exit(1); } else console.log('ALL GREEN (' + n + ' checks)');

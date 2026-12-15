@@ -1,7 +1,7 @@
 // Channel box in the topic editor. Source pins (NOT COMPILED, NOT RUN: no JVM) + real chanKw/anyOf (injection.js).
 // Answers: (1) any text is accepted and stored: Topics.mergeText -> KeywordText.line (trim, cut at 200 cp), blank lines dropped, 2000 lines max. (2) case and accents are kept as typed; only matching folds (the editor shows what you typed, so there is nothing to misread;
 // "TED" and "ted" are the same entry to the filter). (3) duplicates are stored as typed (2 lines) and counted once by compile (dedupeKey: NFKC, case, spaces; accents stay distinct). (4) the channel box shows NO lint (KeywordWarnings(ch, max = 0)): only the over-limit notice;
-// a pasted URL, @handle or UC id is saved verbatim and never matches a display name, silently (known from channel-matching; a warning needs a new string = owner's decision, so this is a proposal, not a RED).
+// a pasted URL, @handle or UC id is saved verbatim and never matches a display name, silently (known from channel-matching; a warning needs a new string = the owner's decision, so this is a proposal, not a RED).
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const R=p=>fs.readFileSync(path.join(root,p),'utf8');
 const ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),kt=R('app/src/main/java/com/ytfocus/app/inject/KeywordText.kt'),inj=R('app/src/main/assets/injection.js');

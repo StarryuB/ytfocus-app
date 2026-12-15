@@ -2,18 +2,87 @@
 
 Only items checked by a test or on the rig are under "Verified". Everything else is listed under "Not verified".
 
-## Unreleased (VPN lifecycle)
-- Fix: a VPN consent the system took back (a reboot resets the app-op `ACTIVATE_VPN`; the unused-app revocation does the same) no longer forgets that the user left the filter on. The retry is disarmed, the choice is kept (`Watchdog.wantsOn`), and the app-op is read again every 15 minutes (`ConsentGate`, `VpnConsent.mode`), so the filter comes back on its own once the consent is there: a reboot, an update, an Always-on start, the app opening or the probe all restore it. Before, the app posted notification 3 and stayed off until the user pressed Start. (unit tests `ConsentGateTest`, `BootArmTest`; not run on a device)
-- Fix: after a reboot or an app update the 20 s fallback alarm is set before the service start (`BootStart.preArm`), so a start whose process dies before `startForeground` is still restarted instead of leaving the filter off until the app is opened. (`BootArmTest`; not run on a device)
-- Fix: a run that is up and dead at the same time (tun descriptor closed, proxy thread gone or stopped, tun loop flag stuck false) is torn down and restarted instead of black-holing the browser for the rest of the process's life. Checked once a minute from inside the run (`HealthProbe`), so an idle phone costs nothing and "no traffic" is never a fault. (`HealthProbeTest`; not run on a device)
+## 1.0 (versionCode 78)
+Release candidate: the launch build of YTFocus. versionName 1.0, versionCode 78, continuing from versionCode 77 so a build already installed upgrades in place.
+- The release build is reproducible: `tools/release.sh` builds the release, re-signs it with apksigner (which drops AGP's per-build dependency block) and verifies the signature, and two separate `--fresh` runs on one commit gave the same sha256, so the artifact depends only on the source tree. (5241981be)
+- Nothing in the app changed between 1.67 and this build: the filter, the proxy, the UI, the settings and the topics are the 1.67 tip. Everything the app does is in the 1.12 to 1.67 sections below, each with the test or rig run that pins it. (7d9f56af)
+## 1.67 (versionCode 77)
+- The JSON filter is faster: 10.07 ms to 3.26 ms at p95 on a 202 KB youtubei response, output byte-identical (144/144). (`JsonLatencyTest`, `JsonByteIdentityRedTest`) (d5b8ecdb)
+- A reboot or an app update brings the filter back when the user left it on, not only while the watchdog is armed: the gate reads the synchronous `user_on` flag that only Start and Stop change. (`tools/boot-update-model-test.js`) (3c356afe)
+- The rebuild debounce counts on the monotonic clock and is clamped to 60 s, so a clock set back cannot stop the tunnel rebuild. (`RebuildGate.waitMs`, `tools/thread-lifetime-test.js`) (43949119)
+- The CA pause ends by itself within 10 s once the store holds the CA, instead of waiting for Home to see the transition. (`CaPauseRecheckTest`) (0d66a2d2)
+- The certificate step says what skipping costs, with a line about installing it later. (`setup_skip_cert`, `setup_skip_cert_note`) (ace66a88)
+Suite at this tip: 4625 inject tests, 332 node checks, 4647 JVM tests with one confirmed flake, 10 real YouTube pages as fixtures.
+
+## 1.66 (versionCode 76)
+- The pull no longer moves the page. Each nudge saves the scroll offset, scrolls the document to the bottom so the continuation sentinel is really in view, dispatches its events and restores the offset in the same frame, so the search header stays where the user left it while the page keeps pulling. (`tools/fill-budget-test.js`) (0636bbf2)
+
+## 1.65 (versionCode 75)
+- Nothing the app does ends a page it filtered any more. The continuation cut of 1.64 is gone: a card that survives several emptied batches is reached (pinned at six emptied batches for hide-only and twenty-one pages for Show-only), because that card can sit deeper than any fixed limit. The pull now stops only on a visible card, on a continuation sentinel that YouTube no longer sends, on YouTube own end-of-results message, or on the 60 s safety stop that logs `[ytf] fill stop`. (`LateSurvivorTest`, `tools/fill-end-test.js`) (e54d3d30)
+
+## 1.64 (versionCode 74)
+- A filtered results page now ends the way YouTube ends it. After the last consecutive batch with no card at all (3 for hide-only, 20 for Show-only, the depth measured on the rig where a match sat at continuation 9) the continuation token is released, so YouTube draws its own No results instead of leaving the page blank; a card that survives resets the count. The DOM side still pulls whenever no card is visible, scrolls the sentinel into view, stops on a visible card or on YouTube own message, and keeps a 60 s safety stop. (`EmptyStreakBoundaryTest`, `RealContinuationTest`, `tools/fill-end-test.js`) (da68d991)
+
+## 1.63 (versionCode 73)
+- The filler now scrolls the document to the bottom before it dispatches its scroll events. Measured on the rig 2026-12-12 with the previous build: query "cooking", spacer #ytf-fill at 666 px, the continuation sentinel present in the DOM, page 770 px against a 513 px viewport, 34 s of nudges and no continuation at all, because a synthetic scroll event does not move the viewport and the sentinel never enters it. The page has no visible card while this runs, so nothing moves on screen. (`tools/fill-end-test.js`, `tools/fill-test.js`) (da68d991)
+
+## 1.62 (versionCode 72)
+- A results page with no visible card keeps pulling continuations, whichever layer removed the cards. The filler used to nudge only when a .ytf-keyword-hidden node existed, so a search whose items were all cut in the JSON layer (no hidden node in the DOM at all) never pulled again and stayed blank (measured on the rig 2026-12-12: query "cooking", 0 cards, 0 visible, 25 s and two swipes). The pull now starts whenever no result card is visible, stops on the first visible card or on YouTube's own end-of-results message, and ends after 60 s with neither, logging `[ytf] fill stop` instead of hanging the page. (`tools/fill-end-test.js`, `tools/fill-test.js`, `tools/fill-cap-test.js`, `tools/fill-refill-test.js`) (da68d991)
+
+## 1.61 (versionCode 71)
+- A filtered search page is never left blank, and the filter never stops pulling. Two caps used to end such a page: the JSON layer cut the continuation token after 5 fully filtered batches (20 in Show-only), so YouTube ended the list and the page had nothing left to draw; and the DOM filler stopped nudging after 6 tries / 20 per page. Both are gone. The continuation token is now always kept, in both token forms (continuationItemRenderer, continuationItemViewModel) and in every position, so a page whose batches are all blocked keeps paging until an unblocked card survives; the nudge loop stops only when an unblocked card is visible. (`tools/fill-cap-test.js`, `tools/fill-refill-test.js`, `tools/fill-budget-test.js`, `EmptyStreakBoundaryTest`, `RealContinuationTest`) (0636bbf2)
+
+## 1.60 (versionCode 70)
+- A blocked card is hidden before it is ever painted. A card whose title arrives in a mutation after the card itself used to be judged one frame late (the rAF batch), so it could be painted once and then vanish: measured on m-search 2026-12-12, 100% of hidden cards had a 1-frame gap (2-35 ms) between entering the DOM and being hidden, 51-128 cards per query. The observer now judges the card that contains a changed node synchronously in its own callback, which runs before the next paint. Same two queries, two runs each: every hidden card is hidden in the frame it enters the DOM (0 one frame later), 106/106 and 125/129 on "tingles", 8/8 and 9/9 on "rain sounds". The 300 ms hold that guarded untitled cards is gone: it never ran in any measured run (held = 0), so the title is there before the first judgement. (`tools/kw-hide-before-paint-test.js`) (c1b622e5)
+
+## 1.59 (versionCode 69)
+- A page the filter emptied still loads more. The infinite-scroll sentinel (ytm-continuation-item-renderer) used to sit inside the block the filter hid, at height 0, so YouTube never asked for the next page (measured 2026-12-12: 0 visible cards, 27 hidden nodes, 18 s, no request). The sweep now never hides a block that holds a sentinel and hides its cards one by one; with the sentinel alive the same page pulled 60 -> 155 cards and 16 -> 97 visible in six scroll rounds. The filler now keys on visible cards instead of page height, so a tall page whose cards are all hidden still nudges. (`tools/continuation-sentinel-test.js`) (28fd4d30)
+
+## 1.58 (versionCode 68)
+- A blocked video shows "Video unavailable" again instead of a blank page. m.youtube.com enforces Trusted Types, so the icon's innerHTML write threw after the page had already been hidden and before the overlay was added: body had 121 children, none visible, no overlay (measured 2026-12-12 in Chromium with a mobile user agent on m.youtube.com). The icon is now built with createElementNS/setAttribute, the page is hidden only after the overlay is in the DOM, and sweep() is wrapped in a try/catch that logs the error instead of dropping every later stage silently. (`tools/tt-overlay-test.js`) (e24a63ef)
+
+## 1.57 (versionCode 67)
+- A blocked search query no longer takes the page with it. On the m.youtube.com variant where the only match for the results list wraps the whole page (topbar, pivot bar), hiding that container left a white page: no search box, no bottom nav (rig 2026-12-12: "asmr" white while "guitar" on the same build kept both bars). The rule now uses the first match that holds no page chrome and, when there is none, hides the result cards themselves. (`tools/search-qb-chrome-test.js`) (e503fa4e)
+
+## 1.56 (versionCode 66)
+- The feed spacer can no longer grow without limit: a document whose `scrollHeight` reads 0 made it add another 1.5 screens on every pass (measured 2700 px against a 1350 px cap). It is now `min(need - h, need)`, so it tops the page up to 1.5 screens and never more; one element, no pointer events, removed as soon as nothing is hidden, nudges still 6/20 per round/page. (`tools/fill-budget-test.js`) (0636bbf2)
+- Not verified: no device run. docs/KNOWN_LIMITS.md records the two deliberate exceptions to "hidden must not hold space": this spacer, and the Shorts `visibility: hidden` skip state. (426bc4eb)
+
+## 1.55 (versionCode 65)
+- hideSidebar, hideDescription and hidePlaylist hid nothing on the mobile site: their rules named only desktop selectors. They now name `ytm-single-column-watch-next-results-renderer`, `ytm-crawler-description` and `panel-container`, counted before and after on committed captures (1 -> 0 each). hideSidebar and hideRecommended no longer claim the same element. (`tools/toggle-real-hidden-test.js`) (d4130360)
+- Not verified: no device run. disableAnnotations is recorded as doing nothing on today's YouTube (annotations retired in 2019, 0 of its 3 selectors in any capture); it stays in the UI but is not a working toggle. (`docs/toggle-status.md`) (426bc4eb)
+
+## 1.54 (versionCode 64)
+- The mixes toggle now hides the mix card the mobile site draws: a mix in a signed-out `m.youtube.com` results page is `ytm-compact-radio-renderer`, and the rule named only `ytd-radio-renderer`, `ytd-compact-radio-renderer` and `ytm-radio-renderer`. (`tools/css-sync-test.js`, `tools/selector-coverage-pin-test.js`) (206ca6df)
+- Not verified: the measurement behind it is a live signed-out capture, not a device run. 39 of the 69 distinct selector strings in `filters.json` were seen on a real page and 30 were not; none were deleted. (`docs/SELECTOR_LIVE_VERIFICATION.md`) (426bc4eb)
+
+## 1.53 (versionCode 63)
+- The "Results hidden" page is removed: hiding is CSS only (the script adds a class, `filters.json` hides it), nothing is inserted in its place, and a search page whose container the selectors cannot find is left as YouTube has it. (`tools/search-hide-css-only-test.js`) (024f95ea)
+- A rich section emptied by the round that hid its last card is hidden in that same round, instead of keeping its header and an empty gap until the next sweep. (`tools/rich-section-emptied-test.js`) (2bfb279b)
+- A blocked Short's Next-button wait window no longer survives the visit: coming back to the same Short gives the button its grace again instead of showing the unavailable page ~250 ms in. (`tools/shorts-skip-test.js`) (47d31d3e)
+- After the Next press the wait follows the page's load state, not a guessed deadline; the Shorts path never concludes "last Short", never shows the unavailable page and never navigates back - when nothing arrives it undoes its own hiding and leaves the page as YouTube has it. (`tools/shorts-skip-test.js`, `tools/shorts-flash-test.js`, `tools/shorts-overlay-test.js`) (47d31d3e)
+
+## 1.52 (versionCode 62)
+- The "Video unavailable" overlay's state is captured once, when it goes up, and never rewritten while it stays up: a sweep that still matches no longer overwrites it with the overlay's own placeholder, so the overlay stays while the real title still matches. (`tools/watch-overlay-follows-page-test.js`) (0ea1a1e3)
+
+## 1.51 (versionCode 61)
+- A channel that never matched no longer keeps the "Video unavailable" overlay up after the title that did match stops matching. (`tools/watch-overlay-follows-page-test.js`) (0ea1a1e3)
+
+## 1.50 (versionCode 60)
+- The "Video unavailable" overlay clears when the same watch page stops matching on the title, not only on the channel, and a channel that arrives late no longer drops a block the title still justifies. (`tools/watch-overlay-follows-page-test.js`) (0ea1a1e3)
+
+## 1.49 (versionCode 59)
+- Opening the app for the first time after an install turns the filter on in that same session, with no second open. (`FirstOpenSessionTest`) (3826461e)
+- Leaving a blocked video gives the feed its spacer and the "Hidden by YTFocus filter" line back, so an all-filtered feed keeps loading. (`tools/fill-after-blocked-test.js`) (0ea1a1e3)
+- The "Video unavailable" overlay follows the page it was raised for and clears when the same watch page stops matching. (`tools/watch-overlay-follows-page-test.js`) (0ea1a1e3)
 
 ## 1.48 (versionCode 58)
-- The interface starts in English on every device; Vietnamese stays a choice in Settings. (`L10nDefaultEnChoiceTest`)
-- Settings has a Topics row that opens the Topics screen. (`A11ySweep13Test`, `keyboard-nav-more-test.js`)
-- Setup is three screens instead of four: notifications and the battery exemption share screen 1. (`SetupFlowTest`, `WizardFlowOracleTest`)
-- Hide Home Feed works on mobile again: the rules keyed on `ytm-browse[page-subtype]` matched 0 elements and were removed. (`css-sync-test.js`, `header-search-test.js`)
-- The "Results hidden" page names the filter that hid the results: keyword, topic, or both. (`tools/blocked-cause-test.js`)
-- The filter comes back on its own when the app is opened after a process kill. (`AutoStartTest`, `FgsPathsPinTest`)
+- The interface starts in English on every device; Vietnamese stays a choice in Settings. (`L10nDefaultEnChoiceTest`) (ccd9b281)
+- Settings has a Topics row that opens the Topics screen. (`A11ySweep13Test`, `keyboard-nav-more-test.js`) (f00ee9be)
+- Setup is three screens instead of four: notifications and the battery exemption share screen 1. (`SetupFlowTest`, `WizardFlowOracleTest`) (26635c33)
+- Hide Home Feed works on mobile again: the rules keyed on `ytm-browse[page-subtype]` matched 0 elements and were removed. (`css-sync-test.js`, `header-search-test.js`) (ccd9b281)
+- The "Results hidden" page names the filter that hid the results: keyword, topic, or both. (node check removed in 1.53 with the page) (9fd4b997)
+- The filter comes back on its own when the app is opened after a process kill. (`AutoStartTest`, `FgsPathsPinTest`) (b0b72411)
 
 ## Unreleased (docs and small fixes)
 - Fix: MitmFailPolicy remembers at most 256 hosts per table. (f1c9002f)

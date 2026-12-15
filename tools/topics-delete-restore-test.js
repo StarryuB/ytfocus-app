@@ -5,7 +5,7 @@
 // (4) no default topic is seeded: a fresh install has none, any topic (preset or not) deletes the same way, zero topics is a normal state (empty list, Add and Presets rows, filter = global keywords only).
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const R=p=>fs.readFileSync(path.join(root,p),'utf8');
-const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),st=R('app/src/main/java/com/ytfocus/app/data/Settings.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt');
+const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),st=R('app/src/main/java/com/ytfocus/app/work/Settings.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt');
 let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 chk(/data class Topic\([\s\S]*?val keywords: List<String>[\s\S]*?val channels: List<String>/.test(tp),'keywords and channels are fields of Topic (owned, no orphans)');
 chk((st.match(/stringPreferencesKey\("/g)||[]).length>0&&/val TOPICS = stringPreferencesKey\("topics"\)/.test(st)&&/val KEYWORDS = stringPreferencesKey\(/.test(st),'topics and the global keyword box are two separate prefs keys');

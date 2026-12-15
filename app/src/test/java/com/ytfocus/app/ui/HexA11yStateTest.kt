@@ -47,7 +47,7 @@ class HexA11yStateTest {
                 if (Regex("""\.(clickable|toggleable)\(""").containsMatchIn(line)) {
                     seen++
                     val ctx = l.subList(maxOf(0, i - 1), minOf(l.size, i + 3)).joinToString(" ")
-                    if (!Regex("""48\.dp|ButtonMinDp|RowMinDp|ToggleMinDp""").containsMatchIn(ctx)) bad += "$n:${i + 1}"
+                    if (!Regex("""48\.dp|ButtonMinDp""").containsMatchIn(ctx)) bad += "$n:${i + 1}"
                 }
             }
         }

@@ -31,9 +31,12 @@ function build(d,sel){ /* sel without the leading html... part; descendant chain
   const els=parts.map(p=>mk(d,p));for(let i=0;i<els.length-1;i++)els[i].appendChild(els[i+1]);
   return {top:els[0],leaf:els[els.length-1]};
 }
-async function load(url,on,sels){
+async function load(url,on,sels,pageClasses){
   const dom=new JSDOM('<!doctype html><html><head></head><body></body></html>',{url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:new VirtualConsole()});
-  const d=dom.window.document;const st=d.createElement('style');st.textContent=fl.css;d.head.appendChild(st);
+  const d=dom.window.document;
+  /* a rule may be gated on a second class on <html> that the page script sets (ytf-mix-page on a Mix page): the
+     fixture has to be in that page state, exactly like the real page, or the rule is being tested out of context */
+  for(const c of pageClasses||[])d.documentElement.classList.add(c);const st=d.createElement('style');st.textContent=fl.css;d.head.appendChild(st);
   const leaves=[];for(const s of sels){const {top,leaf}=build(d,s);d.body.appendChild(top);leaves.push([s,leaf])}
   const cfg={keywords:[],showKeywords:[],showOnChannels:true};for(const k of Object.keys(FLAGS))cfg[k]=on.includes(k);
   try{dom.window.eval(src.replace('__YTF_SELECTORS__',JSON.stringify(fl.selectors)).replace('__YTF_CONFIG__',JSON.stringify(cfg)));dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated'))}catch(e){console.log('NOTE eval threw '+e.message.slice(0,80))}
@@ -46,9 +49,13 @@ async function load(url,on,sels){
     if(REAL.has(k))continue;const full=selsFor(FLAGS[k]);if(!full.length)continue;
     for(const s of full){
       const attr=(s.match(/data-ytf-page="(\w+)"/)||[])[1];
-      const url=attr==='explore'?'https://m.youtube.com/feed/explore':attr==='subscriptions'?'https://m.youtube.com/feed/subscriptions':'https://m.youtube.com/watch?v=abc';
+      const pageClasses0=[...((s.match(/^html((?:\.[\w-]+|\[[^\]]+\])*)\s/)||[,''])[1]).matchAll(/\.([\w-]+)/g)].map(m=>m[1]).filter(c=>c!==FLAGS[k]);
+      const url=attr==='explore'?'https://m.youtube.com/feed/explore':attr==='subscriptions'?'https://m.youtube.com/feed/subscriptions':pageClasses0.indexOf('ytf-mix-page')>=0?'https://m.youtube.com/watch?v=abc&list=RDabc':'https://m.youtube.com/watch?v=abc';
       const inner=s.replace(/^html(\.[\w-]+|\[[^\]]+\])*\s*/,'');
-      let on,off;try{on=await load(url,[k],[inner]);off=await load(url,[],[inner])}catch(e){t(k+' '+s,false,e.message);continue}
+      /* the flag class is the one under test; any other class in the html prefix is page state (e.g. ytf-mix-page) */
+      const htmlPrefix=(s.match(/^html((?:\.[\w-]+|\[[^\]]+\])*)\s/)||[,''])[1];
+      const pageClasses=[...htmlPrefix.matchAll(/\.([\w-]+)/g)].map(m=>m[1]).filter(c=>c!==FLAGS[k]);
+      let on,off;try{on=await load(url,[k],[inner],pageClasses);off=await load(url,[],[inner],pageClasses)}catch(e){t(k+' '+s,false,e.message);continue}
       total++;
       const [,l1]=on.leaves[0],[,l0]=off.leaves[0];
       t(k+' ON hides  '+inner,on.w.getComputedStyle(l1).display==='none',attr?'(page '+on.w.document.documentElement.getAttribute('data-ytf-page')+')':'');

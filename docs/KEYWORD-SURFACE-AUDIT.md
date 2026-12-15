@@ -27,7 +27,7 @@ JSON = JsonFilter.kt branch; DOM = tag in filters.json selectors.containers (sca
 | searchSuggestionRenderer | yes: a suggestion holding a hide keyword is dropped | n/a (JSON drops before render) | NO real capture | gap row (DOM/capture) |
 | macroMarkersListItemRenderer (chapters) | NO | NO | real: desk-search, real3 search_shorts | by design: chapters belong to the playing video; the /watch page-block covers its title |
 | shelfRenderer / reelShelfRenderer titles | NO (flags own shelves: hideShorts / inapt) | NO | real: channel_playlists_mob, real-ch-*, api-desk-next | a shelf title is not a card |
-| postRenderer (community posts in channel home shelves) | NO | NO | REAL: real-ch-MKBHD + real-ch-3Blue1Brown (12 posts each: text/image/poll; one MKBHD post embeds a videoId) | NOT a definite bug: posts are not video cards. DECISION FOR OWNER: should a keyword judge post text, and a post with an embedded video? |
+| postRenderer (community posts in channel home shelves) | NO | NO | REAL: real-ch-MKBHD + real-ch-3Blue1Brown (12 posts each: text/image/poll; one MKBHD post embeds a videoId) | NOT a definite bug: posts are not video cards. DECISION FOR KHANG: should a keyword judge post text, and a post with an embedded video? |
 | notificationRenderer | NO | NO | NO real capture | gap row |
 | miniplayerRenderer | NO | NO | NO real capture | gap row |
 | Shorts caption (reel player title) | NO | NO | NO capture of the caption key | hideShorts kills the /shorts page; keyword on the PLAYING Short: no rule, gap row |

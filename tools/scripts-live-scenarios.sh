@@ -1,11 +1,11 @@
 #!/bin/bash
 # RIG SCENARIOS (not yet run): filter toggle and keyword change mid-session. Run on rig-b when emulator-5554 is free.
 # Pre: app has keyword "=game !nba" only (datastore p1.pb), /dev/tun exists (su 0 mknod /dev/tun c 10 200), VPN on, CA installed.
-# Helpers on rig-b: /data/tmp/{cdp.js,show.js,e2e.js}. Each step prints one JSON line; expected values below.
+# Helpers on rig-b: /tmp/{cdp.js,show.js,e2e.js}. Each step prints one JSON line; expected values below.
 A="adb -s emulator-5554"; PK=com.ytfocus.app
 fwd(){ $A forward --remove tcp:9333 2>/dev/null; $A forward tcp:9333 localabstract:chrome_devtools_remote; }
 tun(){ $A shell ip addr | grep -c tun; }
-cdp_count(){ node /data/tmp/e2e.js "=game !nba" "${1:-python game development tutorial}" 2>&1 | tail -1 | cut -c1-200; }
+cdp_count(){ node /tmp/e2e.js "=game !nba" "${1:-python game development tutorial}" 2>&1 | tail -1 | cut -c1-200; }
 ui_tap_text(){ $A shell uiautomator dump /sdcard/u.xml >/dev/null; python3 - "$1" <<'PY'
 import re,sys,subprocess
 x=subprocess.run(["adb","-s","emulator-5554","shell","cat","/sdcard/u.xml"],capture_output=True,text=True).stdout

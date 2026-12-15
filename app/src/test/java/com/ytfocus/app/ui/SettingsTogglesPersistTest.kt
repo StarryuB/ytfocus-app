@@ -12,7 +12,7 @@ import org.junit.Test
 class SettingsTogglesPersistTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private val home = SrcPin.flatOf("src/main/java/com/ytfocus/app/ui/HomeScreen.kt")
-    private val settings = SrcPin.flatOf("src/main/java/com/ytfocus/app/data/Settings.kt")
+    private val settings = SrcPin.flatOf("src/main/java/com/ytfocus/app/work/Settings.kt")
     private val vpn = SrcPin.flatOf("src/main/java/com/ytfocus/app/vpn/YtVpnService.kt")
     private val fc = SrcPin.flatOf("src/main/java/com/ytfocus/app/inject/FilterConfig.kt")
 

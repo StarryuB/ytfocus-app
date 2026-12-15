@@ -8,7 +8,7 @@ const tok=t=>[...t.matchAll(/\b(BigButton|Entry|Toggle|Action|BasicTextField|Fie
 const ORDER={
  HomeScreen:['HomeScreen.kt','BigButton Action:retry_action Action:cert_reinstall Action:always_on_title Action:browser_get AttentionRow Entry:status_title Entry:section_blocks Entry:keywords_title Entry:topics_title Entry:setup_cert Entry:always_on_title Entry:language'],
  BlocksPage:['HomeScreen.kt','Toggle'],
- KeywordsPage:['HomeScreen.kt','BasicTextField Entry:kw_opt_word Entry:kw_opt_regex Entry:kw_opt_vi Entry:kw_export Entry:kw_import_add Entry:kw_import_replace Entry:topic_syntax_title'],
+ KeywordsPage:['HomeScreen.kt','BasicTextField Entry:topic_syntax_title'],
  StatusPage:['HomeScreen.kt','Entry:setup_cert AttentionRow'],
  TopicsPage:['TopicsUi.kt','Entry:topic_deleted Entry Entry Entry:topics_add'],
  TopicEditPage:['TopicsUi.kt','Field:topic_name Entry:topic_mode_show Entry:topic_mode_hide Toggle:topic_on Entry:topic_delete Field:topic_keywords Field:topic_channels Entry:topic_syntax_title'],

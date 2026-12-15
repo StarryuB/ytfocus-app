@@ -15,7 +15,7 @@ const mk=(kw)=>JSON.stringify({hideShorts:false,hideMixes:false,hidePlaylist:fal
   if(h!==!!exp){bad++;console.log('MISMATCH',n,kw,'hidden',h,'expected',!!exp)}
  }
  /* aria fallback: empty headline node, aria carries the title + byline + stats + duration; keyword only in the channel name must NOT hide */
- for(const [kw,exp,n] of [[['overview'],1,'aria title word'],[['blender'],0,'aria: channel name is not title'],[['views'],0,'aria: stats are not title'],[['hand'],1,'literal by inside title kept']]){
+ for(const [kw,exp,n] of [[['overview'],1,'aria title word'],[['blender'],1,'aria: channel name hides by channel match (not read as the title)'],[['views'],0,'aria: stats are not title'],[['hand'],1,'literal by inside title kept']]){
   const t=kw[0]==='hand'?'Made by hand tips':'Overview of things';
   const html=`<body><ytm-rich-item-renderer><ytm-compact-video-renderer><h4 class="YtmCompactMediaItemHeadline"><span aria-label="${t} by Blender 346,289 views 3 weeks ago 28 minutes" role="text"></span></h4></ytm-compact-video-renderer></ytm-rich-item-renderer></body>`;
   const dom=new JSDOM(html,{url:'https://m.youtube.com/@X/videos',runScripts:'outside-only',pretendToBeVisual:true});

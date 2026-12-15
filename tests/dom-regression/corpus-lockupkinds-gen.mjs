@@ -1,6 +1,6 @@
 // lane lockup-kinds oracle: non-video lockupViewModel cards of real-ch-3Blue1Brown. Plain JS, helper lines copied from corpus-modes-gen.mjs. Run: node corpus-lockupkinds-gen.mjs
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'; import zlib from 'node:zlib';
-const REAL2 = process.argv[2] || '/data/ytfocus/real2'; const R = new URL('../../', import.meta.url).pathname; const CD = R + 'tests/fixtures/json-corpus/';
+const REAL2 = process.argv[2] || '/work/ytf/real2'; const R = new URL('../../', import.meta.url).pathname; const CD = R + 'tests/fixtures/json-corpus/';
 const SEEDS = 27;
 const MODEL = ['lockupViewModel', 'shortsLockupViewModel', 'videoRenderer', 'videoWithContextRenderer', 'compactVideoRenderer', 'gridVideoRenderer', 'endScreenVideoRenderer',
   'channelVideoPlayerRenderer', 'channelFeaturedVideoRenderer', 'gridPlaylistRenderer', 'compactRadioRenderer', 'channelRenderer', 'compactChannelRenderer', 'gridChannelRenderer'];

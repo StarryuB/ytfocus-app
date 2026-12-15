@@ -15,7 +15,7 @@ Every notification the app posts, read from the code. Nothing here was measured 
 | 7 | No IPv4 on this network | `ytfocus_info` | default | "No IPv4 on this network" / "Không có IPv4" | opens Home | a start on a network with IPv4, a Stop, or the tap |
 | 8 | Certificate replaced | `ytfocus_alert2` | high | "Filter needs the certificate" / "Bộ lọc cần chứng chỉ" | opens the Certificate page | the store scan finds the certificate installed (`Certs.kt:268 (StopAlert.clearCaReplaced)`), or the tap (autoCancel) |
 
-Ids 2 and 4 to 8 posted by the helper use autoCancel and `setOnlyAlertOnce`. The service's own ids 2 and 3 use both too (`YtVpnService.kt:968 (nm.notify(2, Notification.Builder)`, `YtVpnService.kt:991 (nm.notify(3, Notification.Builder)`). All text is picked in the app language (L10n). The helper is `WatchdogRestart.kt:80 (post)`.
+Ids 2 and 4 to 8 posted by the helper use autoCancel and `setOnlyAlertOnce`. The service's own ids 2 and 3 use both too (`YtVpnService.kt:986 (nm.notify(2, Notification.Builder)`, `YtVpnService.kt:1019 (nm.notify(3, Notification.Builder)`). All text is picked in the app language (L10n). The helper is `WatchdogRestart.kt:80 (post)`.
 
 Bodies:
 - 2: "The VPN stopped, so YouTube is no longer filtered. Tap to turn it back on." / "VPN đã dừng nên YouTube không còn được lọc. Chạm để bật lại." The unreadable-certificate variant shows the `ca_failed` text (`WatchdogRestart.kt:63 (showCaFailed)`).
@@ -28,20 +28,20 @@ Bodies:
 
 ## Where each one is posted
 
-- 2: the service when the filter went off without a Stop (`YtVpnService.kt:954 (notifyStoppedIfUnexpected)`), the watchdog when a restart is refused (`Watchdog.kt:147 (WatchdogRestart.attempt)`), and the certificate variant after six unreadable reads (`YtVpnService.kt:311 (StopAlert.showCaFailed)`).
+- 2: the service when the filter went off without a Stop (`YtVpnService.kt:959 (notifyStoppedIfUnexpected)`), the watchdog when a restart is refused (`Watchdog.kt:158 (WatchdogRestart.attempt)`), and the certificate variant after six unreadable reads (`YtVpnService.kt:320 (StopAlert.showCaFailed)`).
 - 3: the service when VPN consent is missing at start.
 - 4: when no restart alarm can be set (`WatchdogRestart.kt:71 (showNoAlarm)`), once per episode.
-- 5: the watchdog tick while the network stays blocked, once per down episode (`Watchdog.kt:145 (WatchdogRestart.lockdownStuck)`): a notice the user dismissed does not come back at the next tick. A failed start under lockdown (the user pressed Start) and a revoke post it every time and mark the episode. A running tick or a Stop ends the episode.
-- A restart the system makes with no intent (a sticky restart) does not start the filter while the watchdog is disarmed, so a process that dies right after the user's Stop does not bring the filter back (`YtVpnService.kt:266 (StartGate.stickyStartAllowed)`).
-- 6: a failed start for a missing browser that nothing will retry (`YtVpnService.kt:174 (StopAlert.showBrowserMissing)`).
-- 7: a started filter whose tun was built for a network without IPv4 (`YtVpnService.kt:440 (WatchdogRestart.ipv6Notice)`), once per episode (`WatchdogRestart.kt:35 (ipv6Notice)`).
+- 5: the watchdog tick while the network stays blocked, once per down episode (`Watchdog.kt:154 (WatchdogRestart.lockdownStuck)`): a notice the user dismissed does not come back at the next tick. A failed start under lockdown (the user pressed Start) and a revoke post it every time and mark the episode. A running tick or a Stop ends the episode.
+- A restart the system makes with no intent (a sticky restart) does not start the filter while the watchdog is disarmed, so a process that dies right after the user's Stop does not bring the filter back (`YtVpnService.kt:275 (StartGate.stickyStartAllowed)`).
+- 6: a failed start for a missing browser that nothing will retry (`YtVpnService.kt:182 (StopAlert.showBrowserMissing)`).
+- 7: a started filter whose tun was built for a network without IPv4 (`YtVpnService.kt:456 (WatchdogRestart.ipv6Notice)`), once per episode (`WatchdogRestart.kt:35 (ipv6Notice)`).
 - 8: a new certificate replaced the old one (expired, rejected or damaged), possibly made while nobody has the app open (`Certs.kt:101 (StopAlert.showCaReplaced)`). The store scan (`isCaInstalledOrNull`) cancels it once the verdict says installed (`Certs.kt:268 (StopAlert.clearCaReplaced)`).
 
 ## Review findings
 
 Fixed:
 1. Id 6 opened Home with no start. The browser error line lives in the process that failed, so after the process died Home showed nothing. The tap now starts the filter, so the failure is rebuilt in the new process and Home shows the error and "Get Chrome".
-2. Ids 6 and 7 outlived their reason. A Stop left them on the shade. `Watchdog.kt:108 (disarm)` now clears both, and clears the IPv6 episode flag. The no-browser start posts id 6 after its disarm, so the order is safe.
+2. Ids 6 and 7 outlived their reason. A Stop left them on the shade. `Watchdog.kt:111 (disarm)` now clears both, and clears the IPv6 episode flag. The no-browser start posts id 6 after its disarm, so the order is safe.
 3. Id 7 came back at every start on a network without IPv4 after the user had swiped it away. It is now once per episode: a start on a network with IPv4, or a Stop, ends the episode.
 
 Reviewed, left as is:

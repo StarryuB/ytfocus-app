@@ -5,11 +5,11 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 
-/** Regression over real youtubei/v1/search captures. Runs only when YTF_REAL_DIR (default /data/ytfocus/real) exists. */
+/** Regression over real youtubei/v1/search captures. Runs only when YTF_REAL_DIR (default /work/ytf/real) exists. */
 class RealPayloadTest {
     @get:org.junit.Rule val isolatedFilterState = com.ytfocus.app.proxy.IsolatedFilterState()
     @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
-    private val dir = File(System.getenv("YTF_REAL_DIR") ?: "/data/ytfocus/real")
+    private val dir = File(System.getenv("YTF_REAL_DIR") ?: "/work/ytf/real")
     private val vr = Regex("\"videoRenderer\"")
 
     @Test fun hideKeywordsOnRealCaptures() {

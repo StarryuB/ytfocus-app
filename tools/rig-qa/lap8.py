@@ -35,7 +35,7 @@ def home():
     sh('am start -n com.ytfocus.app/.MainActivity'); time.sleep(2.5)
     for _ in range(3):
         n=dump()
-        if has(n,r'^Chặn theo từ khóa$'): return n
+        if has(n,r'^Chặn theo từ khóa$|^Block by keyword$'): return n
         back(); sh('am start -n com.ytfocus.app/.MainActivity'); time.sleep(2)
     return dump()
 pk=sh('dumpsys package com.ytfocus.app')
@@ -52,7 +52,7 @@ try:
     res('S2','NOT-RUN','cannot force pageSkipped>0 on rig')
     ok=[e for e in n if e['t'].startswith('✓')]
     cs=[e for e in n if re.search(r'^(Đã cài|Installed|Cần chú ý|Needs attention|Đang kiểm tra|Checking)$',e['d'])]
-    if not has(n,r'^Chứng chỉ$'): res('C1','FAIL','no cert row')
+    if not has(n,r'^Chứng chỉ$|^Certificate$'): res('C1','FAIL','no cert row')
     elif not cs: res('C1','NOT-RUN','no spoken state content-desc: APK lacks dd2583b (or uiautomator hides it); values='+str([(e['t'],e['d']) for e in n if re.search(r'[✓!…]',e['t'])]))
     else:
         res('C1','PASS' if ok and any(e['d'] in('Đã cài','Installed') for e in cs) and h(ok[0])>=0 else 'FAIL',str([(e['t'],e['d'],e['b']) for e in cs]))
@@ -63,19 +63,19 @@ try:
     res('C6','FAIL' if has(n,r'QUIC') else 'PASS','QUIC text at Home' if has(n,r'QUIC') else 'no QUIC at Home')
     res('K1','FAIL' if has(n,r'Mỗi dòng một từ khóa|One keyword per line') else 'PASS','help text absent from Home' )
     # C5
-    t=has(n,r'^Chứng chỉ$')
+    t=has(n,r'^Chứng chỉ$|^Certificate$')
     if t:
-        tap(t[0]); n2=dump(); res('C5','PASS' if has(n2,r'Quay lại|Back') and len(has(n2,r'Chứng chỉ'))>=1 and not has(n2,r'^Ẩn thành phần trang$') else 'FAIL',str([e['t'] for e in n2 if e['t']][:6])); n=home()
+        tap(t[0]); n2=dump(); res('C5','PASS' if has(n2,r'Quay lại|Back') and len(has(n2,r'Chứng chỉ|Certificate'))>=1 and not has(n2,r'^Ẩn thành phần trang$|^Hide page elements$') else 'FAIL',str([e['t'] for e in n2 if e['t']][:6])); n=home()
     # Keywords page
-    kr=has(n,r'^Chặn theo từ khóa$')
+    kr=has(n,r'^Chặn theo từ khóa$|^Block by keyword$')
     if not kr: res('K2','FAIL','row Chặn theo từ khóa missing')
     else:
         tap(kr[0]); n=dump()
-        on_kw=bool(has(n,r'Quay lại')) and not has(n,r'^Ẩn thành phần trang$')
+        on_kw=bool(has(n,r'Quay lại|Back')) and not has(n,r'^Ẩn thành phần trang$|^Hide page elements$')
         res('R1.pre','PASS' if on_kw else 'FAIL','on keywords page' if on_kw else str([e['t'] for e in n][:8]))
         fr,nn,allv=find_scroll(r'^Cú pháp từ khóa$|^Keyword syntax$')
         if not fr:
-            res('K2','NOT-RUN','no fold row on Keywords page: APK lacks 66e4407; help visible='+str(bool(has(allv,r'Mỗi dòng một từ khóa'))))
+            res('K2','NOT-RUN','no fold row on Keywords page: APK lacks 66e4407; help visible='+str(bool(has(allv,r'Mỗi dòng một từ khóa|One keyword per line'))))
             res('K3','NOT-RUN',''); res('K4','NOT-RUN',''); res('K5','NOT-RUN',''); res('R4','NOT-RUN','')
         else:
             vis=has(nn,r'Mỗi dòng một từ khóa|One keyword per line')
@@ -84,7 +84,7 @@ try:
             res('K5','PASS' if h(fr)>=96 else 'FAIL','row height px %d'%h(fr))
             tap(fr); n3=dump(); op=has(n3,r'Mỗi dòng một từ khóa|One keyword per line')
             res('K3','PASS' if op else 'FAIL','help shown after tap' if op else 'not shown')
-            rot(1); n4=dump(); still=bool(has(n4,r'Quay lại')) and not has(n4,r'^Ẩn thành phần trang$'); f4,n4b,a4=find_scroll(r'Mỗi dòng một từ khóa|One keyword per line',3)
+            rot(1); n4=dump(); still=bool(has(n4,r'Quay lại|Back')) and not has(n4,r'^Ẩn thành phần trang$|^Hide page elements$'); f4,n4b,a4=find_scroll(r'Mỗi dòng một từ khóa|One keyword per line',3)
             res('R1','PASS' if still else 'FAIL','landscape still on keywords page' if still else str([e['t'] for e in n4][:8]))
             res('R4','PASS' if f4 else 'FAIL','help still open after rotate' if f4 else 'help folded/lost after rotate')
             rot(0); n5=dump()
@@ -95,11 +95,11 @@ try:
         back()
     n=home()
     # Topics editor
-    tr=has(n,r'^Chủ đề$')
+    tr=has(n,r'^Chủ đề$|^Topics$')
     if tr:
         tap(tr[0]); n=dump(); pr=has(n,r'^Programming$')
         if pr:
-            tap(pr[0]); n=dump(); in_ed=bool(has(n,r'^Tên$'))
+            tap(pr[0]); n=dump(); in_ed=bool(has(n,r'^Tên$|^Name$'))
             fr,nn,allv=find_scroll(r'^Cú pháp từ khóa$|^Keyword syntax$',5)
             if not fr:
                 for i in ('T1','T2','T3','R3'): res(i,'NOT-RUN','no fold row in editor after scrolling: APK lacks it; "Đặt =" visible=%s'%bool(has(allv,r'Đặt =|Prefix =')))
@@ -111,7 +111,7 @@ try:
                 res('T2','PASS' if lng2 else 'FAIL','hint shown' if lng2 else 'not shown (after tap)')
                 rot(1); n3=dump(); a3=n3
                 f3,n3b,a3=find_scroll(r'Đặt = trước|Prefix = ',4)
-                ed=bool(has(a3,r'^Tên$|Xóa chủ đề|Cú pháp từ khóa'))
+                ed=bool(has(a3,r'^Tên$|^Name$|Xóa chủ đề|Delete topic|Cú pháp từ khóa|Keyword syntax'))
                 res('R2','PASS' if ed and has(a3,r'Programming') else 'FAIL','landscape still in Programming editor' if ed else 'left editor')
                 res('R3','PASS' if f3 else 'FAIL','hint still open after rotate' if f3 else 'hint folded/lost after rotate')
                 rot(0); f4,n4,_=find_scroll(r'^Cú pháp từ khóa$|^Keyword syntax$',4)

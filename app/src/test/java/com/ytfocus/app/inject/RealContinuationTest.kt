@@ -58,41 +58,35 @@ class RealContinuationTest {
         }
     }
 
-    @Test fun aFullyFilteredPageKeepsItsTokenUntilTheDeadSearchRuleFires() {
+        @Test fun aFullyFilteredPageAlwaysKeepsItsToken() {
         val g = items("channelGrid")
         val token = cont(g).toString()
-        for (i in 1..STREAK) {
+        for (i in 1..(STREAK + 1)) {
             val out = run(hideAll, wrap(JSONArray(g.toString())))
             val a = itemsOf(out)
             assertEquals("page $i: all 6 cards gone, only the token left", 1, a.length())
             assertEquals("page $i: token node identical", token, a.getJSONObject(0).toString())
         }
-        val last = itemsOf(run(hideAll, wrap(JSONArray(g.toString()))))
-        assertEquals("page ${STREAK + 1}: the page ends (no token), valid JSON, empty list", 0, last.length())
     }
 
     /* hide-only: the fixture's six card titles all hold "blender" or "bcon26" (checked against real-continuation.json), so these two words empty a page */
     private val hideOnlyAll = Config(keywords = listOf("blender", "bcon26"))
 
-    @Test fun aHideOnlyFeedEndsAfterEmptyStreakMaxNotTheShowOnlyOne() {
+        @Test fun aHideOnlyFeedAlsoKeepsItsToken() {
         val g = items("channelGrid")
         val token = cont(g).toString()
-        for (i in 1..JsonFilter.EMPTY_STREAK_MAX) {
+        for (i in 1..(JsonFilter.EMPTY_STREAK_MAX + 1)) {
             val a = itemsOf(run(hideOnlyAll, wrap(JSONArray(g.toString()))))
             assertEquals("page $i: all 6 cards gone, only the token left", 1, a.length())
             assertEquals("page $i: token node identical", token, a.getJSONObject(0).toString())
         }
-        val last = itemsOf(run(hideOnlyAll, wrap(JSONArray(g.toString()))))
-        assertEquals("page ${JsonFilter.EMPTY_STREAK_MAX + 1}: hide-only ends here (Show-only would go on to ${JsonFilter.SHOW_EMPTY_STREAK_MAX})", 0, last.length())
-        assertTrue(JsonFilter.EMPTY_STREAK_MAX < JsonFilter.SHOW_EMPTY_STREAK_MAX)
     }
 
-    @Test fun aHideOnlySurvivingCardResetsItsStreak() {
+        @Test fun aHideOnlySurvivingCardAndEveryLaterPageKeepTheToken() {
         val g = items("channelGrid")
         repeat(JsonFilter.EMPTY_STREAK_MAX) { run(hideOnlyAll, wrap(JSONArray(g.toString()))) }
         assertEquals(6, itemsOf(run(Config(keywords = listOf("overview")), wrap(JSONArray(g.toString())))).length())
-        for (i in 1..JsonFilter.EMPTY_STREAK_MAX) assertTrue("page $i after reset keeps the token", hasCont(run(hideOnlyAll, wrap(JSONArray(g.toString())))))
-        assertFalse("and the one after ends", hasCont(run(hideOnlyAll, wrap(JSONArray(g.toString())))))
+        for (i in 1..(JsonFilter.EMPTY_STREAK_MAX + 1)) assertTrue("page $i keeps the token", hasCont(run(hideOnlyAll, wrap(JSONArray(g.toString())))))
     }
 
     @Test fun aSurvivingCardResetsTheStreak() {
@@ -122,11 +116,11 @@ class RealContinuationTest {
         }
     }
 
-    @Test fun pageOfNonCardsDoesNotAdvanceTheStreakOfRealCardPages() {
+        @Test fun anEmptiedPageAfterANoOpPageStillKeepsItsToken() {
         val g = items("channelGrid"); val s = items("search")
         repeat(STREAK - 1) { run(hideAll, wrap(JSONArray(g.toString()))) }
         run(hideAll, wrap(s))
-        assertTrue("STREAK-1 emptied pages + a no-op page: the next emptied page is the STREAK-th and still keeps its token", hasCont(run(hideAll, wrap(JSONArray(g.toString())))))
-        assertFalse("the one after loses it", hasCont(run(hideAll, wrap(JSONArray(g.toString())))))
+        assertTrue("the next emptied page keeps its token", hasCont(run(hideAll, wrap(JSONArray(g.toString())))))
+        assertTrue("and so does the one after", hasCont(run(hideAll, wrap(JSONArray(g.toString())))))
     }
 }

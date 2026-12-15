@@ -35,8 +35,6 @@ class YtVpnService : VpnService() {
         internal const val DNS_THREADS = 8
         internal const val DNS_QUEUE = 32
         internal const val UDP_IDLE_MS = 30_000L   /* internal: the timeout scan test reads it */
-        /** How often the run checks its own invariants (HealthProbe). Once a minute: cheap next to a running tunnel, and far below the 5 minute watchdog tick that only sees a dead process. */
-        internal const val HEALTH_CHECK_MS = 60_000L
         private const val CHANNEL_ID = "ytfocus_vpn"
         private const val ALERT_CHANNEL_ID = NotifChannels.ALERTS
         private const val INFO_CHANNEL_ID = NotifChannels.INFO
@@ -47,6 +45,11 @@ class YtVpnService : VpnService() {
         internal const val EXTRA_FROM_WATCHDOG = "com.ytfocus.app.FROM_WATCHDOG"
         /** Boolean extra on the start intent of BootReceiver and ReplaceReceiver: a failed start is retried by the watchdog (no alarm is pending yet; an Always-on start is retried the same way, see StartFailPolicy.retryDelayMs). */
         internal const val EXTRA_FROM_BOOT = "com.ytfocus.app.FROM_BOOT"
+
+        /** AppOpsManager.OPSTR_ACTIVATE_VPN is @hide, so the op string itself is the API. This is the op establish() checks
+         *  (frameworks/base Vpn.java isVpnServicePreConsented): "not allowed" here means no start can succeed until the
+         *  user taps allow. */
+        internal const val OP_ACTIVATE_VPN = "android:activate_vpn"
         internal const val ACTION_REFRESH_NOTIF = "com.ytfocus.app.REFRESH_NOTIF"
         /* Browsers the filter applies to. Every browser that passes
            isUsableBrowser() is added to the VPN's allowed list; apps not in
@@ -59,7 +62,7 @@ class YtVpnService : VpnService() {
         val lastError = MutableStateFlow<Int?>(null)  /* an R.string id, never a string: Home resolves it in the current language */
         /* shared like isRunning: the late steps of a tearDown thread that outlives its instance must see a newer instance's start (a per-instance counter let an old recover thread set isRunning false over a new run) */
         private val startGen = java.util.concurrent.atomic.AtomicInteger()
-        @Volatile private var lastRebuildAt: Long? = null
+        @Volatile private var lastRebuildAt: Long? = null   /* SystemClock.elapsedRealtime(): a date change cannot stretch the rebuild gap (no line added: docs pin lines here) */
     }
 
     @Volatile private var vpnInterface: ParcelFileDescriptor? = null
@@ -75,11 +78,6 @@ class YtVpnService : VpnService() {
     /** The default network as the callback last saw it (Network.networkHandle); null when none. */
     @Volatile private var curNet: Long? = null
     @Volatile private var tcpBridgeRef: TcpBridge? = null
-    /** The run's invariant check: a dead fd or proxy inside a live process is invisible to the watchdog. */
-    @Volatile private var healthExec: java.util.concurrent.ScheduledExecutorService? = null
-    /** When the check first saw isRunning without tunUp (null while they agree): a start sets the flag before the
-     *  tun thread flips its own, and that window is not a fault (HealthProbe.MISMATCH_GRACE_MS). */
-    @Volatile private var healthMismatchSince: Long? = null
 
     private fun applyNet(p: NetPlan) {
         /* one failing reset must not skip the others, and nothing may reach the ConnectivityManager callback thread */
@@ -124,35 +122,6 @@ class YtVpnService : VpnService() {
         }
         /* no proxy build here (ensureProxy): onCreate runs BEFORE onStartCommand's startForeground, and the CA load (first run: RSA-2048 key generation) must come after it; onStartCommand builds the proxy on every path that needs one */
     }
-
-    /** The run's invariants, checked once a minute: a dead tun fd or proxy thread inside a live process is the one
-     *  failure neither the watchdog (an alarm in the system, so it only sees a dead process) nor a thread's own
-     *  recovery (it fires when the thread ends) can see. Traffic is not part of the check: an idle phone sends no
-     *  packet for minutes and that is healthy. */
-    private fun startHealthCheck(ep: Int) {
-        stopHealthCheck()
-        healthMismatchSince = null
-        val ex = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "ytf-health").apply { isDaemon = true } }
-        healthExec = ex
-        runCatching {
-            ex.scheduleWithFixedDelay({
-                Uncaught.guard("health check") {
-                    if (stopRequested || !isRunning.value || !epoch.isCurrent(ep)) return@guard
-                    val now = android.os.SystemClock.elapsedRealtime()
-                    val up = tunUp.value
-                    if (up) healthMismatchSince = null else if (healthMismatchSince == null) healthMismatchSince = now
-                    val verdict = HealthProbe.verdict(
-                        running = isRunning.value, tunUp = up,
-                        fdValid = vpnInterface?.fileDescriptor?.valid() == true,
-                        proxyAlive = proxyThread?.isAlive == true, proxyStopped = proxy?.isStopped ?: true,
-                        mismatchSinceMs = healthMismatchSince, nowMs = now)
-                    if (verdict == HealthProbe.Verdict.REBUILD) { Log.w(TAG, "health check: the tunnel or the proxy is gone"); life("health: rebuild"); recoverAfterCrash("health", ep) }
-                }
-            }, HEALTH_CHECK_MS, HEALTH_CHECK_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
-        }.onFailure { Log.w(TAG, "health check could not be scheduled", it) }
-    }
-
-    private fun stopHealthCheck() { runCatching { healthExec?.shutdownNow() }; healthExec = null }
 
     /** The tun was built for the other IP family. Called by the poll and the start path with a tun running; the one rebuild path is checkLinkChange (debounced, at most one a minute, only while the watchdog is armed, because only then does the filter start again). */
     private fun checkRebuild() {
@@ -278,6 +247,7 @@ class YtVpnService : VpnService() {
             Log.i(TAG, "stop requested via intent")
             life("stop intent")
             stopRequested = true
+            Watchdog.setUserOn(this, false)   /* the user's own choice, the one a reboot reads */
             Watchdog.disarm(this)
             tearDown(stopStartId = startId)
             /* tearDown did nothing when its gate was already closed (second Stop, Stop after onRevoke or a crash teardown): end this start ourselves, by id */
@@ -397,16 +367,18 @@ class YtVpnService : VpnService() {
            and re-binds that state, so establish() works without a screen. */
         try {
             if (VpnService.prepare(this) != null) {
-                Log.w(TAG, "vpn consent missing, user must open the app")
-                life("start: consent missing")
+                /* Two different failures wear the same Intent: the user never allowed the VPN (the appop says no, and only a
+                   tap in the app can fix it), or the consent is there but this call still did not bind it (a start while the
+                   device is still locked, an OEM that answers late). The second one is worth retrying, and calling it
+                   "denied" is a lie the user cannot act on. */
+                val allowed = activateVpnAllowed()
+                Log.w(TAG, "vpn consent missing, user must open the app (appop ACTIVATE_VPN allowed=$allowed)")
+                life("start: consent missing appop=${if (allowed) "allow" else "deny"}")
                 notifyConsentMissing()
-                if (StartGate.disarmsWatchdogForConsent(consentMissing = true)) Watchdog.disarm(this, keepWantsOn = true)
-                /* No retry brings a consent back without a screen, but the system can hand it back on its own (the user
-                   allows it again in Settings, or an Always-on start). Ask again on the probe cadence: it reads the app-op
-                   first and only starts the service when a start can work, so a blocked consent costs no start. Scheduled
-                   before failStart: the retry it would add needs an armed watchdog, and this start just disarmed it. */
-                WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(this) }, Watchdog.noAlarmFlag(this), Watchdog.schedule(this, ConsentGate.PROBE_MS, preferExact = false)) { StopAlert.clearNoAlarm(this) }
-                lastError.value = R.string.vpn_denied
+                if (StartGate.disarmsWatchdogForConsent(consentMissing = true, appOpAllowed = allowed)) Watchdog.disarm(this)
+                /* Never "VPN permission denied" for a consent one tap fixes: the wording is the same sentence the notification
+                   carries, and Home draws it with the Try again action (HomeAttention.errorAction). */
+                lastError.value = if (StartGate.consentIsTransient(appOpAllowed = allowed)) R.string.vpn_failed else R.string.alert_consent_text
                 failStart(fromWatchdog, fromBoot)
                 return START_NOT_STICKY
             }
@@ -501,7 +473,6 @@ class YtVpnService : VpnService() {
         }
         Log.i(TAG, "vpn established, tun loop started")
         life("start: running")
-        startHealthCheck(tunEpoch)
         Watchdog.arm(this, resetDown = ArmPolicy.userStart(intent != null, intent?.action, fromWatchdog))
         /* after arm: shouldTearDownOnLinkChange needs the armed watchdog (the first start is not armed before this). The link may have changed since underlyingHasV4(): the callback's first events returned early while tunRunning was false. */
         checkRebuild()
@@ -834,11 +805,11 @@ class YtVpnService : VpnService() {
         val ep = epoch.current()
         thread(name = "ytfocus-netchange") {
             try {
-                Thread.sleep(RebuildGate.waitMs(lastRebuildAt, System.currentTimeMillis()))
+                Thread.sleep(RebuildGate.waitMs(lastRebuildAt, android.os.SystemClock.elapsedRealtime()))
                 val nowV4 = underlyingHasV4()
                 latestLinkV4 = nowV4
                 if (epoch.isCurrent(ep) && RebuildGate.shouldTearDownOnLinkChange(Watchdog.isArmed(this), establishedDualStack, nowV4, stopRequested)) {
-                    lastRebuildAt = System.currentTimeMillis()
+                    lastRebuildAt = android.os.SystemClock.elapsedRealtime()
                     /* start again in seconds, not at the next minute tick */
                     Watchdog.schedule(this, RebuildGate.RESTART_MS)
                     tearDown(onlyRun = ep)
@@ -858,9 +829,9 @@ class YtVpnService : VpnService() {
         val ep = epoch.current()
         thread(name = "ytfocus-browserchange") {
             try {
-                Thread.sleep(RebuildGate.waitMs(lastRebuildAt, System.currentTimeMillis()))
+                Thread.sleep(RebuildGate.waitMs(lastRebuildAt, android.os.SystemClock.elapsedRealtime()))
                 if (epoch.isCurrent(ep) && RebuildGate.shouldTearDownOnBrowserChange(Watchdog.isArmed(this), stopRequested, establishedBrowsers, usableBrowsers())) {
-                    lastRebuildAt = System.currentTimeMillis()
+                    lastRebuildAt = android.os.SystemClock.elapsedRealtime()
                     Watchdog.schedule(this, RebuildGate.RESTART_MS)
                     tearDown(onlyRun = ep)
                 }
@@ -959,7 +930,6 @@ class YtVpnService : VpnService() {
             finally { netCallback = null }
         }
         t.step("pkgwatch") { unregisterPackageWatch() }
-        t.step("health") { stopHealthCheck() }   /* before the tunnel closes: a check that fires during the teardown must not ask for another rebuild */
         t.step("proxy") { proxy?.stop() }
         t.step("proxyThread") { proxyThread?.interrupt() }
         t.step("tunfd") { try { vpnInterface?.close() } finally { vpnInterface = null } }
@@ -1025,6 +995,16 @@ class YtVpnService : VpnService() {
                 .build())
         } catch (e: Exception) { Log.w(TAG, "alert notify failed", e) }
     }
+
+    /** AppOpsManager.OPSTR_ACTIVATE_VPN is @hide, so the op string itself is the API: "android:activate_vpn". This is the op
+     *  establish() checks (frameworks/base Vpn.java isVpnServicePreConsented). */
+    /** Whether the user allowed this app to be a VPN. establish() checks the same appop
+     *  (frameworks/base Vpn.java establish()), so a false here means no start can succeed until the user taps allow.
+     *  A throw (op not exposed on this build) reads as not allowed, which is the safe side. */
+    private fun activateVpnAllowed(): Boolean = runCatching {
+        val ops = getSystemService(android.app.AppOpsManager::class.java)
+        ops.unsafeCheckOpNoThrow(OP_ACTIVATE_VPN, applicationInfo.uid, packageName) == android.app.AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
 
     /* After a reboot or process death the system can forget the VPN consent: establish() then
        fails and the browser connects unfiltered with no visible sign. Say how to turn it back on. */

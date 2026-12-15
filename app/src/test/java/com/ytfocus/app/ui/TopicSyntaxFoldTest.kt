@@ -46,7 +46,7 @@ class TopicSyntaxFoldTest {
         rule.onNodeWithText(title).performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("tap opens the note", 1, count(syntax))
-        rule.onNodeWithText(title).performScrollTo().performClick()
+        rule.onNodeWithText(title).performClick()
         rule.waitForIdle()
         assertEquals("second tap folds it", 0, count(syntax))
     }

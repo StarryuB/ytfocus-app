@@ -9,6 +9,7 @@ class ViReadmeHApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
     private val vi get() = file("README.vi.md")
+    private val fv get() = Regex("\"version\"\\s*:\\s*(\\d+)").find(file("filters/filters.json"))!!.groupValues[1]
 
     @Test fun statusSentencesAreSplit() {
         for (s in listOf("chứng chỉ sắp hết hạn hoặc đã hết hạn, giới hạn pin. Tiếp đến là Trình tiết kiệm dữ liệu, DNS riêng tư dùng tên máy chủ",
@@ -36,5 +37,5 @@ class ViReadmeHApplyTest {
         assertTrue(vi.contains("và chứng chỉ đã hết hạn. Mục cuối được đẩy lên nhóm này từ nhóm bên dưới."))
     }
 
-    @Test fun filtersVersionIsPhienBan() { assertTrue(vi.contains("filters.json phiên bản 15") && !vi.contains("filters.json version 13")) }
+    @Test fun filtersVersionIsPhienBan() { assertTrue(vi.contains("filters.json phiên bản "+fv) && !vi.contains("filters.json version")) }
 }

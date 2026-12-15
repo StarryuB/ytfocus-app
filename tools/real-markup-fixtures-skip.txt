@@ -1,0 +1,4 @@
+# Fixtures in tools/fixtures that hold no card container by design, one per line with the reason.
+# The test still parses them; it just does not require a card container inside.
+shorts-overlay.html   # the shorts overlay fixture: overlay markup only, no cards
+

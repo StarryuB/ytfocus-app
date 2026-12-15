@@ -17,7 +17,7 @@ import java.io.File
  *    <root>/<scenario>/batch-001.response.json   the continuation response body as the proxy saw it (pre-filter)
  *    <root>/<scenario>/batch-002.response.json   ... one file per batch, NN zero-padded, in arrival order
  *    <root>/<scenario>/batch-001.request.json    optional, informational (the continuation POST body)
- *  <root> defaults to /data/shared/ytf-critic/fixtures/continuation-capture, override with -Dytf.continuation.capture=PATH.
+ *  <root> defaults to /work/shared/ytf-critic/fixtures/continuation-capture, override with -Dytf.continuation.capture=PATH.
  *
  *  manifest.json:
  *    { name: "watch-related",          free text, used in failure messages
@@ -58,7 +58,7 @@ class ContinuationReplayTest {
     }
 
     @Test fun replayCapturedContinuations() {
-        val root = File(System.getProperty("ytf.continuation.capture") ?: "/data/shared/ytf-critic/fixtures/continuation-capture")
+        val root = File(System.getProperty("ytf.continuation.capture") ?: "/work/shared/ytf-critic/fixtures/continuation-capture")
         org.junit.Assume.assumeTrue("continuation capture missing under $root (rig-only fixture; override -Dytf.continuation.capture=PATH): skipped", root.isDirectory)
         val scenarios = root.listFiles { f -> f.isDirectory }!!.sortedBy { it.name }
         assertTrue("no scenario dirs under $root", scenarios.isNotEmpty())
@@ -112,7 +112,7 @@ class ContinuationReplayTest {
      *  after switching to "Ukraine" (in the real titles of batch 6 and batch 9, one item each, verified against the
      *  capture), the very next batch loses exactly its Ukraine item and the token survives every batch. */
     @Test fun keywordChangeMidStreamAppliesAtOnce() {
-        val root = File(System.getProperty("ytf.continuation.capture") ?: "/data/shared/ytf-critic/fixtures/continuation-capture")
+        val root = File(System.getProperty("ytf.continuation.capture") ?: "/work/shared/ytf-critic/fixtures/continuation-capture")
         val dir = File(root, "watch-related")
         org.junit.Assume.assumeTrue("watch-related capture missing under $root (rig-only fixture; override -Dytf.continuation.capture=PATH): skipped", dir.isDirectory)
         val batches = dir.listFiles { f -> f.name.matches(Regex("batch-\\d+\\.response\\.json")) }!!.sortedBy { it.name }

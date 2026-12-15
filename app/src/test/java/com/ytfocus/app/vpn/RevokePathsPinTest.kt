@@ -31,9 +31,7 @@ class RevokePathsPinTest {
     @Test fun aStrayAlarmAfterADisarmIsIgnoredByTheReceiver() {
         val w = src("vpn/Watchdog.kt")
         val onRecv = w.substringAfter("class WatchdogReceiver").substringAfter("override fun onReceive(").substringAfter("{").trimStart()
-        /* the gate is armed-or-wanted: a stray alarm after a Stop has neither (Stop disarms and ends the choice), so it is
-           still ignored; the wanted-but-unarmed case is the consent probe, which must run */
-        assertTrue("the receiver's first statement is the armed-or-wanted gate", onRecv.startsWith("if (!Watchdog.isArmed(ctx) && !Watchdog.wantsOn(ctx)) return"))
+        assertTrue("the receiver's first statement is the armed gate", onRecv.startsWith("if (!Watchdog.isArmed(ctx)) return"))
         val sched = w.substringAfter("internal fun schedule(").substringBefore("\n    }\n")
         assertFalse("schedule never sets the armed flag, so a late alarm cannot re-arm a stopped watchdog", sched.contains("putBoolean("))
     }

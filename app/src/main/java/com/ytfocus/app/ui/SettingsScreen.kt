@@ -53,7 +53,7 @@ fun SettingsScreen(back: () -> Unit, pick: (String) -> Unit, openTopics: () -> U
                 scope.launch(Dispatchers.IO) { com.ytfocus.app.inject.Filters.undoReset(ctx); toReset = true; undoOpen = false }
             }, mod = Modifier.focusRequester(undoFocus).onFocusChanged { undoHeld = it.hasFocus })
         }
-        /* Topics lives on Home too; this row makes it reachable from Settings as well (owner, 2026-12-04 19:32 "chinh chu de trong cai dat") */
+        /* Topics lives on Home too; this row makes it reachable from Settings as well (the owner, 2026-12-04 19:32 "chinh chu de trong cai dat") */
         Card {
             Entry(stringResource(R.string.topics_title), value = "\u203A", action = { openTopics() })
         }

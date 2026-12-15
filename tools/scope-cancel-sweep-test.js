@@ -12,7 +12,7 @@ let failed = 0, n = 0;
 const T = (name, f) => { n++; try { f(); } catch (e) { failed++; console.log('FAIL ' + name + ' - ' + e.message); } };
 const vpn = rd('app/src/main/java/com/ytfocus/app/vpn/YtVpnService.kt');
 const wd = rd('app/src/main/java/com/ytfocus/app/vpn/Watchdog.kt');
-const st = rd('app/src/main/java/com/ytfocus/app/data/Settings.kt');
+const st = rd('app/src/main/java/com/ytfocus/app/work/Settings.kt');
 const section = (s, from, to) => { const i = s.indexOf(from); const j = s.indexOf(to, i + 1); assert.ok(i > 0 && j > i, 'section: ' + from); return s.slice(i, j); };
 T('tearDown runs no coroutine launch, no new scope, no runBlocking', () => {
   const td = section(vpn, 'private fun tearDown', 'override fun onTaskRemoved');

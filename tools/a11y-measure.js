@@ -26,8 +26,8 @@ for(const [theme,d] of [['light','values'],['night','values-night']]){
   out('info',theme,'step bar rule (todo) vs page, decoration',ratio(c.rule,c.page),3,'decorative, no requirement');
   out('info',theme,'card sheet vs page, card edge',ratio(c.sheet,c.page),3,'no border, card shape only by fill; not required for non-interactive grouping');
   out('info',theme,'divider rule vs sheet',ratio(c.rule,c.sheet),3,'decorative');
-  out('info',theme,'disabled toggle: ink at 50% on sheet',ratio(mix(c.ink,c.sheet,0.5),c.sheet),4.5,'disabled controls are exempt from 1.4.3; shown for owner');
-  out('info',theme,'disabled toggle: quiet at 50% on sheet',ratio(mix(c.quiet,c.sheet,0.5),c.sheet),4.5,'disabled controls are exempt from 1.4.3; shown for owner');
+  out('info',theme,'disabled toggle: ink at 50% on sheet',ratio(mix(c.ink,c.sheet,0.5),c.sheet),4.5,'disabled controls are exempt from 1.4.3; shown for the owner');
+  out('info',theme,'disabled toggle: quiet at 50% on sheet',ratio(mix(c.quiet,c.sheet,0.5),c.sheet),4.5,'disabled controls are exempt from 1.4.3; shown for the owner');
   out('info',theme,'warn on page',ratio(c.warn,c.page),4.5,c.warn?'':'');
   out('info',theme,'warn on sheet',ratio(c.warn,c.sheet),4.5);
 }

@@ -30,7 +30,6 @@ def inj(pair,fg,bgl,bgd,mn,fdbg,note,present):
     assert present in js, "colour no longer in injection.js: "+present
     f=[cs.ratio(fdv(fg,o),fdbg) for o in (0,8,16)] if fdbg is not None else None
     add("injection.js",pair,mn,cs.ratio(fg,bgl),cs.ratio(fg,bgd) if bgd is not None else None,min(f) if f else None,note)
-inj("Filtering hint #909090 14 px on the page",hx("909090"),W,D,4.5,D,"line 560, no own background","ytf-filtering")
 inj("Empty-search note #606060 13 px on the page",hx("606060"),W,D,4.5,D,"line 637 (EMPTY_ID), no own background","EMPTY_ID")
 inj("Blocked notice title #0f0f0f 16 px on its white",hx("0f0f0f"),W,None,4.5,D,"own #fff background; dark and force-dark: the white box stays or is darkened","ytf-blocked-notice")
 inj("Blocked notice detail #606060 13 px on its white",hx("606060"),W,None,4.5,D,"own #fff background","Blocked by the YTFocus keyword filter")

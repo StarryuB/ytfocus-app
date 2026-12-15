@@ -43,11 +43,10 @@ class UpgradePathTest {
         for (n in listOf("BootReceiver", "ReplaceReceiver")) {
             val b = classBody(n)
             assertTrue("$n checks the action", b.contains("intent.action!=Intent.ACTION_"))
-            /* the shared delay reads the user's "on" (`wantsOn`), not the alarm: a consent the system took back disarms the
-               alarm and keeps the choice, so the first boot after that still brings the filter back */
-            assertTrue("$n uses the shared delay", b.contains("bootRestartDelayMs(Watchdog.wantsOn(ctx))"))
+            /* the shared delay is the one constant bootRestartDelayMs(true) returns, so a reboot and an update wait the same 20 s */
+            assertTrue("$n uses the shared delay", b.contains("BOOT_RESTART_MS"))
             assertTrue("$n drops the old back-off", b.contains("Watchdog.resetDown(ctx)"))
-            assertTrue("$n schedules the restart", b.contains("Watchdog.schedule(ctx,delay)"))
+            assertTrue("$n schedules the restart", b.contains("Watchdog.schedule(ctx,BOOT_RESTART_MS)"))
         }
     }
     /** Stored names are a format: an update must read the flag the previous version wrote. */

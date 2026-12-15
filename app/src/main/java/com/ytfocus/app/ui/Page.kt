@@ -26,10 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ytfocus.app.R
 
-/* Page frame after Hex's settings pages (MIT, (c) 2026 Christopher Langton): 520 dp column, 20 dp side
-   margin, 12 dp top, 24 dp bottom, 16 dp between blocks, 52 dp header row with a 26 sp semibold title.
-   The back target stays 48 dp where Hex uses 44: 48 dp is the Android touch minimum.
-   HexPixelParityTest measures these numbers back off the rendered page. */
+/* Page frame after Hex's settings pages (MIT, (c) 2026 Christopher Langton), made more compact:
+   520 dp column, 16 dp side margin, 8 dp top, 12 dp between blocks, 48 dp header row with 48 dp
+   back target, 22 sp semibold title. (Hex itself: 20 / 12 / 16 dp, 52 dp row, 44 dp back, 26 sp.) */
 @Composable
 fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequester? = null, content: @Composable ColumnScope.() -> Unit) {
     if (back != null) BackHandler(onBack = back)
@@ -49,15 +48,15 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
            ime + display cutout). A second imePadding here counted it twice and left the scroll area a keyboard-height short
            in landscape, so a focused box could not be shown whole (measured 2026-12-10 on a 1280x720 phone). */
         Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) })   /* saved: a rotation or process death keeps the scroll position on every page */
-            .padding(horizontal = HexTokens.PageMarginDp.dp).padding(top = HexTokens.PageTopDp.dp, bottom = HexTokens.PageBottomDp.dp),
-            verticalArrangement = Arrangement.spacedBy(HexTokens.BlockGapDp.dp)) {
-            Row(Modifier.heightIn(min = HexTokens.HeaderMinDp.dp), verticalAlignment = Alignment.CenterVertically) {
+            .padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (back != null) Box(Modifier.size(48.dp).then(if (backFocus != null) Modifier.focusRequester(backFocus) else Modifier).spaceActivates(back).clickable(role = Role.Button, onClick = back),
                     contentAlignment = Alignment.CenterStart) {
                     Image(painterResource(R.drawable.ic_back), stringResource(R.string.back_label),
                         Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
                 }
-                Label(title, size = HexTokens.TitleSp, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE,
+                Label(title, size = 22, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE,
                     mod = Modifier.semantics { heading() })
             }
             content()

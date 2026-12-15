@@ -14,7 +14,7 @@ function flat(rel) {
   return s.replace(/\s+/g, '');
 }
 const topics = flat('app/src/main/java/com/ytfocus/app/inject/Topics.kt');
-const settings = flat('app/src/main/java/com/ytfocus/app/data/Settings.kt');
+const settings = flat('app/src/main/java/com/ytfocus/app/work/Settings.kt');
 const topicsUi = flat('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt');
 
 /* U1: the store comparison accepts both languages' defaults. */

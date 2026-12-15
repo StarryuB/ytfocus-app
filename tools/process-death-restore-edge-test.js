@@ -39,7 +39,8 @@ T('the Settings undo state survives as undoOpen; the restored window ends by dro
   assert.ok(/if \(undoOpen\) \{ kotlinx\.coroutines\.delay\([\s\S]{0,160}undoOpen = false; kotlinx\.coroutines\.withContext\(Dispatchers\.IO\) \{ com\.ytfocus\.app\.inject\.Filters\.dropUndoCopy\(ctx\) \}/.test(st));
 });
 T('the Setup step itself is derived from system reads, not saved', () => {
-  assert.ok(/val step = SetupFlow\.stepFor\(notif, cert, running, battery, skippedBattery, skippedNotif, skippedCert\)/.test(setup));
+  /* 1.68: the step also honours the skips stored on disk, so a reopen after Back lands on the same step */
+  assert.ok(/val step = SetupFlow\.stepFor\(notif, cert, running, battery,\s*skippedBattery \|\| first\.skipBattery, skippedNotif \|\| first\.skipNotif, skippedCert \|\| first\.skipCert\)/.test(setup));
 });
 T('checks can fail', () => {
   assert.ok(!/var screen by rememberSaveable/.test('var screen by remember { mutableStateOf("home") }'));

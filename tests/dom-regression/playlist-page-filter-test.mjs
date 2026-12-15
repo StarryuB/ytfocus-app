@@ -1,4 +1,4 @@
-// Playlist detail page (lane/playlist-page-filter). REAL evidence: /data/ytfocus/real3/playlist.json (desktop /playlist, logged out) has 11
+// Playlist detail page (lane/playlist-page-filter). REAL evidence: /work/ytf/real3/playlist.json (desktop /playlist, logged out) has 11
 // lockupViewModel entries, all LOCKUP_CONTENT_TYPE_VIDEO, header = pageHeaderRenderer; playlist_c1.json (continuation) is an EMPTY response
 // (no items, no continuationItemRenderer). NO capture of the playlist-page DOM, and none contains playlistVideoRenderer / ytm-playlist-video-renderer.
 // So everything below is a SYNTHETIC shape (ytd-playlist-video-renderer container IS in filters.json selectors; its inner markup is invented).

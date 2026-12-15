@@ -1,2 +1,3 @@
-# floor measured 2026-12-09, full run on rig-a at cb4fd0b7, OK 318; 319 since tools/scroll-before-click-test.js joined the suite (2026-12-15)
-319
+# floor = the number of checks the globs actually yield, counted on rig-a 2026-12-13 at 19a0f5e6: 324 tools/*-test.js + 2 app/src/test/*-test.js + oracle-probe-model.js + doc-sim.py = 328 at 63b6f617, +1 for nudge-scroll-test.js = 329, +1 for real-markup-selector-test.js = 330, +1 for real-page-hide-test.js = 331, +1 for strings-apostrophe-test.js = 332.
+# The 330 measured on 2026-12-12 was stale by 3 (files were consolidated since); a floor above the real count fails every green run.
+332

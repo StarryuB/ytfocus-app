@@ -22,7 +22,7 @@ function compute(root){
   const out={};
   for(const t of TF){
     const cls=FL[t];const sels=new Set();
-    if(cls)for(const m of css.matchAll(/([^{}]+)\{[^}]*\}/g))for(const p of m[1].split(',')){const q=p.trim();if(q.startsWith('html.'+cls+' '))sels.add(q.slice(('html.'+cls+' ').length).trim());}
+    if(cls)for(const m of css.matchAll(/([^{}]+)\{[^}]*\}/g))for(const p of m[1].split(',')){const q=p.trim();if(q.startsWith('html.'+cls)&&/[ .:[>]/.test(q.charAt(('html.'+cls).length)))sels.add(q.slice(('html.'+cls).length).trim());}
     let m=0,d=0,bad=0;const hit={};
     for(const s0 of sels){const s=s0.replace(/\[(page-subtype|data-ytf-page)="[a-z]*"\]/g,'').trim();
       for(const x of docs){let n=0;try{n=x.doc.querySelectorAll(s).length;}catch(e){bad++;}if(n){if(x.desk)d+=n;else m+=n;hit[x.name]=(hit[x.name]||0)+n;}}}

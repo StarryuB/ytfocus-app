@@ -1,6 +1,6 @@
 # Kiểm trên điện thoại thật (bản tiếng Việt, ngắn)
 
-Dành cho owner tự chạy trên điện thoại. Mỗi mục: Làm gì, Thấy gì, Đạt, Không đạt. Bản đầy đủ (tiếng Anh, có lệnh adb và tên hàm trong mã) là docs/device-checks.md. Chưa mục nào được chạy trên máy thật. Ghi kết quả vào TESTED-LOG.md: mẫu máy, phiên bản Android, trình duyệt, đạt hay không đạt.
+Dành cho the owner tự chạy trên điện thoại. Mỗi mục: Làm gì, Thấy gì, Đạt, Không đạt. Bản đầy đủ (tiếng Anh, có lệnh adb và tên hàm trong mã) là docs/device-checks.md. Chưa mục nào được chạy trên máy thật. Ghi kết quả vào TESTED-LOG.md: mẫu máy, phiên bản Android, trình duyệt, đạt hay không đạt.
 
 Bản này không có bản tiếng Anh ghép cặp, nên không nằm trong phép so khớp EN-VI. Tên màn hình và nút lấy đúng chữ trong ứng dụng tiếng Việt.
 

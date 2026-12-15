@@ -48,7 +48,7 @@ Read from the code. None of this can be measured on the redroid rig or on the JV
 
 # Fault-paths: manual checks on a real phone
 
-Five behaviours changed in the fault-path work. `ADB="adb -s SERIAL"` below; the rig script is `/data/tmp/ytf-fault-rig.sh SCENARIO` (env ADB, BR = browser package, VID, WAIT). Where a scenario exists, run it first, then do the manual part. Record Android version, phone model, browser and result in TESTED-LOG.md. Logs: `$ADB logcat -d | grep -i ytfocus`.
+Five behaviours changed in the fault-path work. `ADB="adb -s SERIAL"` below; the rig script is `/tmp/ytf-fault-rig.sh SCENARIO` (env ADB, BR = browser package, VID, WAIT). Where a scenario exists, run it first, then do the manual part. Record Android version, phone model, browser and result in TESTED-LOG.md. Logs: `$ADB logcat -d | grep -i ytfocus`.
 
 Start of every check: filter ON (Home says running), CA installed (Home certificate row shows a tick), Cromite or Chrome as the browser, Wi-Fi on, screen on.
 
@@ -57,7 +57,7 @@ Change: 3 rejected TLS handshakes in 5 minutes pause the filter for that host fo
 Steps:
 1. Settings > Security > Encryption and credentials > User credentials > YTFocus CA > remove.
 2. In the browser open https://m.youtube.com/ and reload 4 times, 10 s apart.
-3. `ADB=... WAIT=60 /data/tmp/ytf-fault-rig.sh ca-removed`.
+3. `ADB=... WAIT=60 /tmp/ytf-fault-rig.sh ca-removed`.
 Pass:
 - Within about 1 minute of the third failed load, the page loads (unfiltered), not an error page. The log has "rejected repeatedly".
 - Home (reopen the app): certificate row shows "!" and a note ("Certificate missing..." because the CA is gone from the store; after step 4 the paused note).
@@ -106,7 +106,7 @@ Fail: pages hang for more than 30 s after the toggle; service dies; socket count
 Change: AAAA answers for YouTube names are NODATA, so the browser uses IPv4 and the filter sees the traffic. The tun and the bridge carry IPv4 only.
 Needs a network that gives the phone a global IPv6 address (check: `$ADB shell ip -6 addr show scope global` prints at least one inet6). The rig prints SKIP otherwise.
 Steps:
-1. `ADB=... VID=jNQXAC9IVRw WAIT=40 /data/tmp/ytf-fault-rig.sh ipv6`.
+1. `ADB=... VID=jNQXAC9IVRw WAIT=40 /tmp/ytf-fault-rig.sh ipv6`.
 2. In the browser open https://ipv6-test.com/ or any IPv6 site (not YouTube), then YouTube.
 Pass:
 - Rig: video bytes through the tunnel above 1.5 MB, IPv6 rx delta below 500 KB, "TTFB mitm" in the log (page filtered).

@@ -6,11 +6,11 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 
-/** watch-next (/youtubei/v1/next) first pages and continuations, real captures. Skips when /data/ytfocus/real2 is absent. */
+/** watch-next (/youtubei/v1/next) first pages and continuations, real captures. Skips when /work/ytf/real2 is absent. */
 class NextRealTest {
     @get:org.junit.Rule val isolatedFilterState = com.ytfocus.app.proxy.IsolatedFilterState()
     @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
-    private val dir = File(System.getenv("YTF_REAL2_DIR") ?: "/data/ytfocus/real2")
+    private val dir = File(System.getenv("YTF_REAL2_DIR") ?: "/work/ytf/real2")
     private fun files() = (dir.listFiles { f -> f.name.startsWith("next_") && f.name.endsWith(".json") } ?: emptyArray()).sortedBy { it.name }
 
     private class L(val title: String, val type: String)

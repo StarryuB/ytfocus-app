@@ -27,6 +27,7 @@ import android.net.VpnService
 import androidx.core.content.ContextCompat
 import com.ytfocus.app.data.Settings
 import com.ytfocus.app.vpn.AutoStart
+import com.ytfocus.app.vpn.setupStateAfterResume
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -39,6 +40,7 @@ import com.ytfocus.app.ui.TopicsPage
 import com.ytfocus.app.ui.TopicEditPage
 import com.ytfocus.app.ui.SettingsScreen
 import com.ytfocus.app.ui.SetupScreen
+import com.ytfocus.app.ui.SetupFlow
 import com.ytfocus.app.ui.isSetupDone
 import com.ytfocus.app.ui.setupDoneFast
 import com.ytfocus.app.ui.YTFocusTheme
@@ -91,12 +93,24 @@ class MainActivity : ComponentActivity() {
         val setupFast = setupDoneFast(this)
         val setupState = mutableStateOf<Boolean?>(setupFast)
         if (setupFast == null) lifecycleScope.launch { setupState.value = withContext(Dispatchers.IO) { isSetupDone(this@MainActivity) } }
+        /* The wizard marks setup done inside this same session (SetupScreen -> markSetupDone). The read above would keep
+           saying "not set up" for the rest of the session, so the auto-start branch could not run until the next app open:
+           that is the first-open hole the rig measured (tun0 down at 15 s on the first open, up in 1.7 s from the second).
+           Re-read the cheap flag on every resume until it is true. */
+        lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, ev ->
+            if (ev != androidx.lifecycle.Lifecycle.Event.ON_RESUME || setupState.value == true) return@LifecycleEventObserver
+            val fast = setupDoneFast(this)
+            if (fast != null) setupState.value = setupStateAfterResume(setupState.value, fast)
+            else lifecycleScope.launch {
+                setupState.value = setupStateAfterResume(setupState.value, withContext(Dispatchers.IO) { isSetupDone(this@MainActivity) })
+            }
+        })
         /* Android 13+: without this the filter's notifications (running notice and
            the "filter stopped" alert) are silently hidden. */
         val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
         /* An OEM swipe or "clean up" force-stops the app: the system drops the watchdog alarm and nothing
            restarts the filter. Opening the app is the first chance to re-arm it. */
-        rearmDelayMs(Watchdog.wantsOn(this), YtVpnService.isRunning.value)?.let { delay ->
+        rearmDelayMs(Watchdog.isArmed(this), YtVpnService.isRunning.value)?.let { delay ->
             WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(this) }, Watchdog.noAlarmFlag(this),
                 Watchdog.schedule(this, delay)) { StopAlert.clearNoAlarm(this) }
         }
@@ -117,9 +131,13 @@ class MainActivity : ComponentActivity() {
                     }
                 }   /* no frame until the scan answered: no wrong first screen */
                 androidx.compose.runtime.LaunchedEffect(setupDone) {
+                    /* not after the user skipped step 1, and only once per install: the ask used to come back on every open, right after
+                       a Not now on the wizard's first screen. A device without a permission controller: the Home note says notifications are off. */
                     if (setupDone && Build.VERSION.SDK_INT >= 33 &&
-                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                        runCatching { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }   /* a device without a permission controller: the Home note says notifications are off */
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                        SetupFlow.shouldAskNotifications(this@MainActivity)) {
+                        if (runCatching { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }.isSuccess)
+                            SetupFlow.markNotifAsked(this@MainActivity)
                     }
                 }
                 var editing by rememberSaveable { mutableStateOf(-1) }
@@ -137,7 +155,7 @@ class MainActivity : ComponentActivity() {
                         openSettings = { screen = "settings" },
                         openStatus = { screen = "status" }
                     )
-                    "setup" -> SetupScreen(finish = { screen = "home" })
+                    "setup" -> SetupScreen(finish = { setupState.value = true; screen = "home" })
                     "blocks" -> BlocksPage(back = { screen = "home" })
                     "topics" -> TopicsPage(back = { screen = topicsFrom }, edit = { editing = it; screen = "topic" })
                     "topic" -> TopicEditPage(index = editing, back = { screen = "topics" })

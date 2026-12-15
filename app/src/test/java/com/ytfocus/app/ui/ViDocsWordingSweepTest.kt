@@ -10,6 +10,9 @@ class ViDocsWordingSweepTest {
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
     private val kl get() = file("docs/KNOWN_LIMITS.vi.md")
     private val rc get() = file("docs/RC_CHECKLIST.vi.md")
+    /* the filter-list version is read from the shipped file, not pinned here: a hard-coded 15 went stale when the list
+       moved to 17 and would have told the reader a wrong number (main, 2026-12-14) */
+    private val fv get() = Regex("\"version\"\\s*:\\s*(\\d+)").find(file("filters/filters.json"))!!.groupValues[1]
 
     @Test fun toneMarkOnTheO() {
         assertTrue(!Regex("(?i)\\b(kho|ho|xo)á").containsMatchIn(kl) && !Regex("(?i)(mã )?hoá|xoá|khoá").containsMatchIn(kl))
@@ -25,9 +28,9 @@ class ViDocsWordingSweepTest {
     }
 
     @Test fun listVersionIsPhienBan() {
-        assertTrue(file("README.vi.md").contains("filters.json phiên bản 15") && !file("README.vi.md").contains("filters.json version 13"))
+        assertTrue(file("README.vi.md").contains("filters.json phiên bản "+fv) && !file("README.vi.md").contains("filters.json version"))
         val n = file("docs/RELEASE_NOTES_1.0.vi.md")
-        assertTrue(n.contains("trong bản này là phiên bản 15") && !n.contains("là version 13"))
+        assertTrue(n.contains("trong bản này là phiên bản "+fv) && !n.contains("là version "))
     }
 
     @Test fun checklistSaysMayAoAndCaiDat() {

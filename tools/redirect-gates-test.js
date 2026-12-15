@@ -61,8 +61,11 @@ function load(url,cfg,body,pre){
    t('autoplay: switch that never turns off is clicked at most 5 times',clicks.length>=2&&clicks.length<=5);
    let ok=true;for(let i=1;i<clicks.length;i++)if(clicks[i]-clicks[i-1]<800)ok=false;
    t('autoplay: clicks are at least 800 ms apart (got '+clicks.length+')',ok);
+   /* the budget is the 20 s retry window (injection.js: the switch is clicked every 800 ms until the player is playing),
+      not a fixed 5: 20 000 / 800 = 25 clicks at most, and the loop below covers 30 s, so a retry that never stopped
+      would land about 37 and fail here. */
    for(let i=0;i<30;i++){poke();await wait(30);now+=1000}
-   t('autoplay: never more than 5 clicks even after many more sweeps',clicks.length<=5);
+   t('autoplay: the retry stops at the 20 s window, at most 25 clicks (got '+clicks.length+')',clicks.length<=25);
    s.w.close()}
   {let c=0;let now=1e12;
    const s=load('/watch?v=abcdefghijk',{disableAutoplay:true},'<button class="ytp-autonav-toggle-button" aria-checked="true"></button>',w=>{w.Date.now=()=>now;w.document.querySelector('button').addEventListener('click',()=>{c++})});

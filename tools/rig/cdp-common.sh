@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared CDP helper. source it: . /data/tmp/cdp-common.sh
+# Shared CDP helper. source it: . /tmp/cdp-common.sh
 # Needs: adb, curl, python3. Override ADB / CDP_SERIAL / CDP_PORT for tests.
 # Does NOT touch config, keywords, VPN. Every call has a timeout.
 ADB=${ADB:-adb}; CDP_SERIAL=${CDP_SERIAL:-127.0.0.1:5555}; CDP_PORT=${CDP_PORT:-9341}
@@ -53,7 +53,7 @@ cdp_eval(){
   CDP_EXPR="$expr" CDP_PID="$pid" CDP_PORT="$CDP_PORT" timeout 45 python3 - <<'PY'
 import os,sys,json,socket
 socket.setdefaulttimeout(20)
-sys.path.insert(0,os.environ.get('CDP_HELPER_DIR','/data/bn'))
+sys.path.insert(0,os.environ.get('CDP_HELPER_DIR','/work/bn'))
 from cdphelper import cdp
 try:
     r=cdp(os.environ['CDP_PID'],'Runtime.evaluate',{'expression':os.environ['CDP_EXPR'],'returnByValue':True},mid=2,port=int(os.environ['CDP_PORT']))
@@ -70,7 +70,7 @@ cdp_nav(){
   CDP_URL="$1" CDP_PID="$pid" CDP_PORT="$CDP_PORT" timeout 30 python3 - <<'PY' || return 1
 import os,sys,socket
 socket.setdefaulttimeout(20)
-sys.path.insert(0,os.environ.get('CDP_HELPER_DIR','/data/bn'))
+sys.path.insert(0,os.environ.get('CDP_HELPER_DIR','/work/bn'))
 from cdphelper import cdp
 cdp(os.environ['CDP_PID'],'Page.navigate',{'url':os.environ['CDP_URL']},mid=1,port=int(os.environ['CDP_PORT']))
 PY

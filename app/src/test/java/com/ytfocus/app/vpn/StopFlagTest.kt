@@ -17,9 +17,11 @@ class StopFlagTest {
         assertTrue(wd.substringAfter("class WatchdogReceiver").substringBefore("class ReplaceReceiver").contains("Watchdog.isArmed(ctx)"))
     }
     @Test fun bootAndReplaceReadTheFlag() {
-        /* wantsOn, not isArmed: the choice survives a consent the system took back, and the alarm does not */
-        assertTrue(wd.substringAfter("class ReplaceReceiver").substringBefore("class BootReceiver").contains("Watchdog.wantsOn(ctx)"))
-        assertTrue(wd.substringAfter("class BootReceiver").substringBefore("enum class AlarmKind").contains("Watchdog.wantsOn(ctx)"))
+        /* both ask the one shared decision (bootStartAllowed: armed, or the user's own last choice), so they cannot drift apart */
+        assertTrue(wd.substringAfter("class ReplaceReceiver").substringBefore("class BootReceiver").contains("bootLikeStart("))
+        val bootRegion = wd.substringAfter("class BootReceiver").substringBefore("enum class AlarmKind")
+        assertTrue(bootRegion.contains("bootLikeStart("))
+        assertTrue(bootRegion.contains("bootStartAllowed(armed = Watchdog.isArmed(ctx), userLeftItOn = Watchdog.userLeftItOn(ctx))"))
     }
     @Test fun taskRemovedAndLinkChangeReadTheFlag() {
         assertTrue(svc.substringAfter("override fun onTaskRemoved").substringBefore("override fun onRevoke").contains("Watchdog.isArmed(this)"))

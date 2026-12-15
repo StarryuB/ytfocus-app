@@ -4,7 +4,7 @@ import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** owner's call (through Main): docs/vi-proposals.md section F. VI only; EN and stop_vpn stay as they are. */
+/** the owner's call (through Main): docs/vi-proposals.md section F. VI only; EN and stop_vpn stay as they are. */
 class ViApplyFStringsTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()

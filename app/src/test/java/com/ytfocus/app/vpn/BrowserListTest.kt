@@ -5,7 +5,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * lane/browsers2. Decision (owner, via main): Chrome Beta, Dev and Canary are filtered browsers too. The VPN's allowed list (Browsers.ALLOWED),
+ * lane/browsers2. Decision (the owner, via main): Chrome Beta, Dev and Canary are filtered browsers too. The VPN's allowed list (Browsers.ALLOWED),
  * the manifest <queries> (package visibility for isUsableBrowser) and the browser_missing text must agree.
  * RED: Browsers does not exist, the list has only Chrome and Cromite. NOT run.
  */

@@ -1,6 +1,6 @@
 /* RED/GREEN test, VI part of bug #7: does the page script match keywords against the WHOLE aria-label of a Short card when the page language is vi?
    Fixture: tests/dom-regression/fixtures/shorts-vi-aria.html.gz = 3 REAL <ytm-shorts-lockup-view-model> cards captured by the rig from m.youtube.com/@YouTube/shorts?hl=vi&gl=VN
-   (rig-a /data/shared/ytf-critic/fixtures/shorts_vi_aria.html). Real aria-label on the h3 child (EMPTY text node): "<title>, 10 nghin luot xem – phat video ngan" (with diacritics, EN DASH U+2013, no word "Short").
+   (rig-a /work/shared/ytf-critic/fixtures/shorts_vi_aria.html). Real aria-label on the h3 child (EMPTY text node): "<title>, 10 nghin luot xem – phat video ngan" (with diacritics, EN DASH U+2013, no word "Short").
    NOT real: the <ytm-rich-item-renderer> wrapper around each card (the capture holds the bare lockup; the wrapper is copied from the real channel-shorts fixture structure) and the keyword list. Magnitude words other than "nghin" (trieu, ty) and a count with no magnitude are NOT in the capture:
    they are checked in the SYNTHETIC cases at the end (labelled), generated from the real tail by changing only the number/magnitude word.
    Usage: NODE_PATH=<jsdom> node tools/aria-suffix-bleed-vi-test.js   (INJ=<injection.js>) */

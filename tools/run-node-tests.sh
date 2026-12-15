@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Runs node tests with jsdom resolvable. Usage: tools/run-node-tests.sh tools/foo-test.js [args]   (several files: tools/run-node-tests.sh --all runs every tools/*-test.js and prints a PASS/FAIL count)
-# Most tests do a plain require('jsdom') and the repo has no package.json, so jsdom comes from NODE_PATH. Order: existing NODE_PATH with jsdom, JSDOM_DIR/node_modules, tests/dom-regression/node_modules, ./node_modules, /data/ytfocus/node_modules.
+# Most tests do a plain require('jsdom') and the repo has no package.json, so jsdom comes from NODE_PATH. Order: existing NODE_PATH with jsdom, JSDOM_DIR/node_modules, tests/dom-regression/node_modules, ./node_modules, /work/ytf/node_modules.
 set -u
 cd "$(dirname "$0")/.."
 has() { [ -d "$1/jsdom" ]; }
 found=""
-for d in ${NODE_PATH:+${NODE_PATH//:/ }} ${JSDOM_DIR:+"$JSDOM_DIR/node_modules"} tests/dom-regression/node_modules node_modules /data/ytfocus/node_modules; do
+for d in ${NODE_PATH:+${NODE_PATH//:/ }} ${JSDOM_DIR:+"$JSDOM_DIR/node_modules"} tests/dom-regression/node_modules node_modules /work/ytf/node_modules; do
   if has "$d"; then found="$(cd "$d" && pwd)"; break; fi
 done
 if [ -z "$found" ]; then
-  echo "run-node-tests: jsdom not found (looked in NODE_PATH, JSDOM_DIR/node_modules, tests/dom-regression/node_modules, node_modules, /data/ytfocus/node_modules). Run tools/setup-node-modules.sh or set JSDOM_DIR." >&2
+  echo "run-node-tests: jsdom not found (looked in NODE_PATH, JSDOM_DIR/node_modules, tests/dom-regression/node_modules, node_modules, /work/ytf/node_modules). Run tools/setup-node-modules.sh or set JSDOM_DIR." >&2
   exit 2
 fi
 export NODE_PATH="$found${NODE_PATH:+:$NODE_PATH}"

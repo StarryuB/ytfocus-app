@@ -4,7 +4,7 @@
 // (4) the cap does not lock a toggle (replaceById has no cap check; a cap only blocks adds). The only lock is "turn ON an empty topic" (disabled with topic_on_disabled; an On topic can always be turned off).
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const R=p=>fs.readFileSync(path.join(root,p),'utf8');
-const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),st=R('app/src/main/java/com/ytfocus/app/data/Settings.kt');
+const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),st=R('app/src/main/java/com/ytfocus/app/work/Settings.kt');
 let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 chk(/patch \{ s -> s\.copy\(enabled = it\) \}/.test(ui),'the switch writes the absolute new value, not a flip');
 chk(/fun patch\(f: \(Topic\) -> Topic\) = scope\.launch \{ Settings\.updateTopicById\(ctx, tid, f\) \}/.test(ui),'one launch = one by-id edit per tap, no debounce on mode / On-Off');

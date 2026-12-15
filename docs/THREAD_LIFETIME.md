@@ -10,10 +10,12 @@ Read from the code, not run on a device. `tools/thread-lifetime-test.js` checks 
 | ytfocus-proxy | tearDown stops the proxy and interrupts it | until stop returns | proxyDied, epoch gated |
 | ytfocus-recover | after its one tearDown | until the steps end (tun join up to 500 ms) | isRunning, guarded by the shared generation |
 | ytfocus-tun | tunRunning false or the fd closed; tearDown joins up to 500 ms | until the loop cleanup ran | crash report, epoch gated |
-| ytfocus-netchange, ytfocus-browserchange | after the debounce sleep (at most MIN_GAP_MS), acts only if the epoch still matches | at most one gap | lastRebuildAt, epoch gated; alarm, harmless (the receiver ignores a disarmed watchdog) |
+| ytfocus-netchange, ytfocus-browserchange | after the debounce sleep (at most MIN_GAP_MS, clamped, see below), acts only if the epoch still matches | at most one gap | lastRebuildAt, epoch gated; alarm, harmless (the receiver ignores a disarmed watchdog) |
 | ytf-udp pool (daemon, cached) | readers end when the flow socket is closed by nat.closeAll; idle threads expire after 60 s | idle workers for 60 s | none (a reader writes only its own run's tun stream) |
 | ytf-udp-sweep (daemon) | shutdownNow in the loop cleanup | until the cleanup | none |
 | ytf-dns pool (daemon) | shutdown in the loop cleanup | until the cleanup | none |
+
+The debounce wait is clamped and monotonic (`RebuildGate.waitMs`): it is `minOf(MIN_GAP_MS, maxOf(DEBOUNCE_MS, lastRebuildAt + MIN_GAP_MS - now))`, and `now` comes from `SystemClock.elapsedRealtime()`, not the wall clock. So the sleep cannot exceed MIN_GAP_MS even when the system clock is set back; a wall clock set back used to stretch the wait into hours, and the tun was then never rebuilt.
 
 ## Fields that outlive one instance
 

@@ -1,8 +1,8 @@
 # RC checklist: what to run once, in order, before the APK 1.0 goes out
 
-Short run order. The long form with every reason is RELEASING.md; the phone checks are in TESTING.md (A1 to A7) and docs/device-checks.md. Tick a box only after the command printed the expected line, and write the line down. Never put a key, a password or a keystore path in this file, in a commit or in chat. "OWNER" marks a step only owner can do or decide.
+Short run order. The long form with every reason is RELEASING.md; the phone checks are in TESTING.md (A1 to A7) and docs/device-checks.md. Tick a box only after the command printed the expected line, and write the line down. Never put a key, a password or a keystore path in this file, in a commit or in chat. "KHANG" marks a step only the owner can do or decide.
 
-Roles: one person builds and signs the APK. The filter-list owner holds the filters key. APKs are not sent to owner; he installs when he decides.
+Roles: one person builds and signs the APK. The filter-list owner holds the filters key. APKs are not sent to the owner; he installs when he decides.
 
 ## 1. Freeze
 - [ ] One commit on main is the release candidate. Record `git rev-parse HEAD`: that SHA is what every later step refers to.
@@ -11,11 +11,11 @@ Roles: one person builds and signs the APK. The filter-list owner holds the filt
 ## 2. Tests (one gradle at a time, at least 3.8 GB free RAM)
 - [ ] `bash tools/run-full-tests.sh`. Expect `BUILD SUCCESSFUL`, then a `JVM <tests> 0 0` line, then `FULLDONE`. It uses `--rerun-tasks --no-build-cache` on purpose.
 - [ ] `bash tools/run-parity.sh`. Expect `PARITY ALL PASS`. Copy the `PARITY TOTAL` line into STATUS.md.
-- [ ] `bash tools/run-rc.sh`. It needs the real captured pages (`YTF_REAL_DIR`, default `/data/ytfocus`, a `real*` directory) and sets `YTF_REQUIRE_REAL=1`. Expect no `RC FAILED` and `PARITY ALL PASS`.
+- [ ] `bash tools/run-rc.sh`. It needs the real captured pages (`YTF_REAL_DIR`, default `/work/ytf`, a `real*` directory) and sets `YTF_REQUIRE_REAL=1`. Expect no `RC FAILED` and `PARITY ALL PASS`.
 - [ ] Any test marked skipped has a reason in TESTING.md. A failing test is never skipped to get green.
 
 ## 3. Version
-- [ ] `app/build.gradle.kts`: `versionName = "1.0"`, `versionCode` above every APK ever shipped (it is 58 at 1.48; check the current value first. Android refuses a lower code over a higher one).
+- [ ] `app/build.gradle.kts`: `versionName = "1.0"`, `versionCode` above every APK ever shipped (it is 78 at 1.0; check the current value first. Android refuses a lower code over a higher one).
 - [ ] CHANGELOG.md: "Verified" only for what a test or rig run backs; the rest under "Not verified".
 - [ ] Commit "release 1.0", tag `v1.0`, record the SHA. Run section 2 again on this commit if anything but version files changed.
 
@@ -27,9 +27,9 @@ Roles: one person builds and signs the APK. The filter-list owner holds the filt
 - [ ] Do NOT sign or publish this list yet: the bundled list is not signature-checked, and the public list must not change before the 1.0 build has run on the rig. Signing and publishing is step 8, with a new version number if the list changed.
 
 ## 5. Build and sign the APK
-- [ ] Clean checkout of tag `v1.0`. Export `YTF_KEYSTORE` and `YTF_KS_PASS` without echoing them. OWNER supplies or approves the keystore; it is never in the repo.
-- [ ] `gradle assembleRelease` (the gradle under `/data/ytfocus/build`, under `flock /tmp/ytf-build.lock`). An unsigned result (no `YTF_KEYSTORE`) is a failed build.
-- [ ] `apksigner verify --print-certs <apk>` shows the release certificate. Record the SHA-256 fingerprint and compare with the previous release: a different one means Android refuses the update. They are not on PATH; on rig-a they live in the SDK at `/data/ytfocus/build/android-sdk/build-tools/36.0.0/` (35.0.0 also there): `BT=/data/ytfocus/build/android-sdk/build-tools/36.0.0; $BT/apksigner verify --print-certs <apk>` (needs `java`, found at /usr/bin/java, 21). Tried 2026-12-08 on an old test release APK: prints the signer DN and SHA-256 digest, rc=0.
+- [ ] Clean checkout of tag `v1.0`. Export `YTF_KEYSTORE` and `YTF_KS_PASS` without echoing them. KHANG supplies or approves the keystore; it is never in the repo.
+- [ ] `gradle assembleRelease` (the gradle under `/work/ytf/build`, under `flock /tmp/ytf-build.lock`). An unsigned result (no `YTF_KEYSTORE`) is a failed build.
+- [ ] `apksigner verify --print-certs <apk>` shows the release certificate. Record the SHA-256 fingerprint and compare with the previous release: a different one means Android refuses the update. They are not on PATH; on rig-a they live in the SDK at `/work/ytf/build/android-sdk/build-tools/36.0.0/` (35.0.0 also there): `BT=/work/ytf/build/android-sdk/build-tools/36.0.0; $BT/apksigner verify --print-certs <apk>` (needs `java`, found at /usr/bin/java, 21). Tried 2026-12-08 on an old test release APK: prints the signer DN and SHA-256 digest, rc=0.
 - [ ] `$BT/aapt dump badging <apk>` (tried on the same APK: first line shows package, versionCode, versionName): versionName 1.0 and the new versionCode.
 - [ ] `sha256sum ytfocus-1.0.apk > ytfocus-1.0.apk.sha256`. Put the hash in RELEASE_NOTES_1.0.md, STATUS.md and the release page.
 - [ ] Copy `app/build/outputs/mapping/release/mapping.txt` next to the APK and keep it with this RC (same folder as the `.sha256`). Release builds rename classes; without this file the class names in `lastFailure` and logs cannot be decoded back to source names. Do not discard it when the build folder is cleaned.
@@ -40,12 +40,12 @@ Roles: one person builds and signs the APK. The filter-list owner holds the filt
 - [ ] Update over an older install (an older release): Hide search shelves (`hideInaptShelves`, split from `hideInapt`) is OFF for users who had `hideInapt` on; they must switch it on to hide shelves again. Say so in the release notes. Not tested on a phone.
 - [ ] 48 h soak with this APK (takes two days; start it as soon as the APK exists). Pass: crashes 0, unplanned restarts 0, open P1 bugs 0, with start and end times. This proves the emulator, not the phone. Do not publish before it has finished with those values. Owner (proposed): the rig owner runs it and reports the start and end times; the person who builds and signs the APK ticks the box.
 
-## 7. Phone checks (OWNER's phone: only he decides when anything is installed on it)
+## 7. Phone checks (KHANG's phone: only he decides when anything is installed on it)
 Each box needs the date, device, app version and a screenshot or log name. What is not done stays listed as not verified in the release notes.
 
 ### A1 to A7
 All seven: not verified (checked at most on the Android 14 emulator, redroid, Cromite 153, or with jsdom/JVM tests). Tick a box only with the date, the device, the app version, and a screenshot or log name.
-- [ ] A1 Certificate install through Settings, incl. Honor / MagicOS path, and stock Chrome accepting it. Check: follow the setup wizard on the phone, open youtube.com in Chrome, expect no "Your connection is not private".
+- [ ] A1 Certificate install through Settings, incl. Honor / MagicOS path, and stock Chrome accepting it. Check: follow the setup wizard on the phone, open youtube.com in Chrome, expect no "Your connection is not private". Then close the browser completely (force-stop it) and open it again: the page opened right after the install loads without filtering (no `ytf-css`), and the same page is filtered after the reopen (measured on Cromite, css 0 then 1).
 - [ ] A2 Filtering in stock Chrome (the emulator used Cromite). Check: load search, home, watch and channel pages 20 times; expect the filter applied on 19 or more and no blank page.
 - [ ] A3 Android 15 and newer: foreground-service type, and restart after reboot. Check: start the filter, reboot, expect the VPN back within 120 s with no manual step.
 - [ ] A4 Battery and Doze. Check: charge to 100%, run `adb shell dumpsys batterystats --reset`, leave the filter on for 8 hours overnight with the screen off, then read `adb shell dumpsys batterystats --charged com.ytfocus.app` or Settings > Battery > Battery usage > YTFocus, and the wake-up count of the app in `adb shell dumpsys alarm`. Pass (proposed, the owner decides): `adb shell pidof com.ytfocus.app` prints the same number before and after (no unplanned restart; a release APK writes nothing to logcat, so the log cannot show one) and the app has at most 96 wake-ups in the 8 hours (the running tick is every 5 minutes, 12 an hour, docs/RESTART_PATHS.md). No battery percent limit exists in the code or docs, and none was measured (docs/ALTERNATIVES.md), so the percent is only written down.
@@ -53,6 +53,12 @@ All seven: not verified (checked at most on the Android 14 emulator, redroid, Cr
 - [ ] A6 Always-on VPN and "Block connections without VPN". Check: turn both on, kill the app process (`run-as com.ytfocus.app kill -9 <pid>`, which works only on a debuggable build (docs/RIG_TESTS.md); on the release APK it needs root, or mark this step not checkable; a force-stop from Settings clears the watchdog alarm, see device-checks.md), open Chrome; expect no network while it is down and the service back within 90 s (the app's own 60 s restart timer, which is the tick while "Block connections without VPN" is on; 90 s is a test allowance, not a guarantee).
 - [ ] A7 Update over an earlier build keeps keywords, topics, certificate and switches. Check: before the update write down from Home the number on Hide page elements, on Block by keyword and on Topics, the Certificate row text, the Always-on VPN value and the language, and from `adb shell dumpsys package com.ytfocus.app` the lines versionCode and firstInstallTime; install 1.0 with `adb install -r` over the previous APK on the phone, open the app and read the same values. Pass (proposed): every Home value is the same, firstInstallTime is the same (an update, not a reinstall), versionCode is the new one and the Certificate row says "Installed".
 
+
+### No supported browser (measured on the Android 14 rig, not on a phone)
+- [ ] On a device with neither Chrome (stable, Beta, Dev, Canary) nor Cromite installed, tap "Turn filter on". Expected: Home shows "Neither Chrome (stable, Beta, Dev, Canary) nor Cromite is installed. The filter did not start." with a "Get Chrome" button, the "No supported browser" notice arrives, and the VPN stays off (no key icon in the status bar: the service returns before it builds the tunnel). Tap "Get Chrome", install it, tap "Turn filter on": the filter starts and Home says "Filter is on".
+
+### Uninstalling the app (measured on the Android 14 rig, not on a phone)
+- [ ] Write down the certificate list (Settings > Security > Encryption and credentials > User certificates), uninstall the app, then open the list again. Expected: the YTFocus CA is still there, 1 certificate before the uninstall and 1 after it, the list unchanged; Android keeps user certificates when an app is removed. Delete it by hand there if it should not stay.
 
 ### device-checks.md
 All: not verified. Quoted by title from docs/device-checks.md (the current copy). Record the Android version and the result in docs/TESTED-LOG.md.
@@ -86,14 +92,14 @@ Install Gboard (or Unikey for Android) and set Vietnamese (Telex). Unit tests ca
 Record: keyboard app and version, Android version, and what the box held after Back.
 
 ## 8. Publish the filter list (after the soak)
-- [ ] OWNER or the list owner: sign with the real key, `FILTERS_SIGNING_KEY=<path> ./sign.sh`, expect `Verified OK`. Only the owner has the key.
+- [ ] KHANG or the list owner: sign with the real key, `FILTERS_SIGNING_KEY=<path> ./sign.sh`, expect `Verified OK`. Only the owner has the key.
 - [ ] Commit `filters.json` and `filters.json.sig` in one local commit, clone it to a fresh directory, `./verify.sh`: `Verified OK`. Push. Record the commit SHA.
 - [ ] Both URLs serve the new version and the signature verifies (raw.githubusercontent.com main, and jsDelivr pinned to the commit SHA; not `@main`).
 - [ ] The bundled `filters/filters.json` in the APK source is the same version as the published one.
 
 ## 9. Publish APK
 - [ ] GitHub release for `v1.0`: the APK, the `.sha256`, RELEASE_NOTES_1.0.md as body with the "Not verified on a real phone" section kept. State who built it, the date, the soak result, and that it has not been checked on a physical phone.
-- [ ] OWNER: tell him the release exists and where. Do not attach the APK to a message.
+- [ ] KHANG: tell him the release exists and where. Do not attach the APK to a message.
 - [ ] Download the published APK and compare its sha256 with the recorded value.
 - [ ] STATUS.md: latest APK, commit, sha256, filters version, filters commit.
 - [ ] Watch the rig for 1 h on the published list: Home shows the new list version, no signature rejections in the log. Owner (proposed): the rig watch reports; the person who builds and signs the APK ticks the box.

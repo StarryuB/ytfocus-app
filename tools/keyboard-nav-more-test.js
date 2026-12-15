@@ -11,7 +11,7 @@ const ctl=s=>[...s.matchAll(/\b(BigButton|Action)\(stringResource\(R\.string\.(\
 const got=Object.fromEntries(Object.entries(steps).map(([k,v])=>[k,ctl(v)]));
 ck('Setup has 3 steps in the source ('+Object.keys(steps).join(',')+')',['1','2','3'].every(k=>got[k])&&!got['4']);
 ck('every step starts with its BigButton (first stop of Tab), then the optional skip Action',['1','2','3'].every(k=>got[k]&&got[k][0]&&got[k][0].startsWith('BigButton:')));
-ck('steps 1, 2, 4 offer skip (the wizard can always leave); 3 offers retry and settings actions when refused',['1','2'].every(k=>got[k].includes('Action:setup_skip'))&&got['3'].includes('Action:vpn_try_again'));
+ck('steps 1 and 2 offer skip (the wizard can always leave; screen 2\'s key is setup_skip_cert); 3 offers retry and settings actions when refused',['1','2'].every(k=>got[k].some(x=>x==='Action:setup_skip'||x==='Action:setup_skip_cert'))&&got['3'].includes('Action:vpn_try_again'));
 ck('Setup controls: '+JSON.stringify(got),true);
 ck('a step change from the keyboard hands focus to the new first control (focusRequester on the column, LaunchedEffect(step), key preview)',/LaunchedEffect\(step\) \{ if \(keyUsed\) runCatching \{ primary\.requestFocus\(\) \} \}/.test(setup)&&/focusRequester\(primary\)\.onPreviewKeyEvent \{ keyUsed = true; false \}/.test(setup));
 ck('Setup preview handler returns false: it never consumes Tab, Enter or Space',/onPreviewKeyEvent \{ keyUsed = true; false \}/.test(setup));

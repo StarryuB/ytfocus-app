@@ -19,7 +19,7 @@ class A11ySweep16Test {
     }
 
     @Test fun deniedKeepsStartAndAnnouncesNote() {
-        val s3 = setup.substringAfter("            3 -> {").substringBefore("            4 -> {")
+        val s3 = setup.substringAfter("            3 -> {").substringBefore("            else -> ")
         assertTrue("Start button stays", s3.contains("BigButton(stringResource(R.string.setup_start)) { onVpn() }"))
         assertTrue("note uses the same string as Home", s3.contains("R.string.vpn_denied"))
         assertTrue("note is a polite live region", s3.contains("liveRegion = LiveRegionMode.Polite"))

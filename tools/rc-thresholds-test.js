@@ -10,7 +10,7 @@ const mins=Number(rd('app/src/main/java/com/ytfocus/app/vpn/Watchdog.kt').match(
 const a4=find(en,/A4 Battery/),a4v=find(vi,/A4 Pin/);chk('A4 on the same line number in EN and VI',a4>=0&&a4===a4v);
 const A=en[a4],AV=vi[a4v];
 chk('A4 bound: 8 hours at a tick of '+mins+' min = '+(8*60/mins)+' wake-ups',A.includes('at most '+(8*60/mins)+' wake-ups')&&AV.includes('tối đa '+(8*60/mins)+' lần thức dậy')&&A.includes('every '+mins+' minutes')&&A.includes((60/mins)+' an hour'));
-chk('A4 says proposed, the owner decides, in both',/proposed, the owner decides/.test(A)&&/đề xuất, owner quyết/.test(AV));
+chk('A4 says proposed, the owner decides, in both',/proposed, the owner decides/.test(A)&&/đề xuất, the owner quyết/.test(AV));
 chk('A4 measures with batterystats, alarm, pidof in both',['dumpsys batterystats --reset','dumpsys batterystats --charged com.ytfocus.app','dumpsys alarm','pidof com.ytfocus.app'].every(s=>A.includes(s)&&AV.includes(s)));
 chk('A4 does not invent a battery percent limit',!/(under|below|at most|dưới|tối đa) \d+ ?%/.test(A+AV));
 const a7=find(en,/A7 Update/),a7v=find(vi,/A7 Cập nhật/);chk('A7 same line number',a7>=0&&a7===a7v);

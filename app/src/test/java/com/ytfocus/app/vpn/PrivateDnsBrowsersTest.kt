@@ -150,7 +150,7 @@ class PrivateDnsBrowsersTest {
     @Test fun theBrowserCheckSharesTheDebounceAndTheRateLimitOfTheLinkRebuild() {
         val c = svcBetween("privatefuncheckBrowserChange(){", "privatefunusableBrowsers()")
         assertTrue(c.contains("rebuildPending.compareAndSet(false,true)"))
-        assertTrue(c.contains("Thread.sleep(RebuildGate.waitMs(lastRebuildAt,System.currentTimeMillis()))"))
+        assertTrue(c.contains("Thread.sleep(RebuildGate.waitMs(lastRebuildAt,android.os.SystemClock.elapsedRealtime()))"))
         assertTrue("re-checked after the wait", Regex("RebuildGate\\.shouldTearDownOnBrowserChange\\(").findAll(c).count() >= 2)
         assertTrue(c.contains("Watchdog.schedule(this,RebuildGate.RESTART_MS)") && c.contains("tearDown(onlyRun=ep)"))
     }

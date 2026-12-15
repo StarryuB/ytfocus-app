@@ -1,4 +1,4 @@
-// anyOf timing at 20 000 corpus-word keywords. Node (V8) on the dev box, NOT a phone. Budgets: dom-perf-test.js (500 cards x 20 000 keywords, first pass incl. index build < 60 ms)
+// anyOf timing at 20 000 corpus-word keywords. Node (V8) on the build box, NOT a phone. Budgets: dom-perf-test.js (500 cards x 20 000 keywords, first pass incl. index build < 60 ms)
 // scaled per card for the 6 MiB page case; the long-text cases report the growth (a quadratic anyOf would show as ~4x per doubling). Usage: node tools/anyof-perf-test.js
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');

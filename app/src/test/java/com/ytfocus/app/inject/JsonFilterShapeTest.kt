@@ -132,10 +132,9 @@ class JsonFilterShapeTest {
         assertTrue(out.contains("Python")); assertFalse(out.contains("Nhạc"))
     }
 
-    @Test fun anAllRemovedPageKeepsItsTokenUntilTheDeadSearchStreakRuns() {
+        @Test fun anAllRemovedPageAlwaysKeepsItsToken() {
         val page = """{"onResponseReceivedCommands":[{"appendContinuationItemsAction":{"continuationItems":[${vid("Nhạc 1")},$token]}}]}"""
-        for (i in 1..JsonFilter.EMPTY_STREAK_MAX) assertTrue("page $i keeps the token", run(cfg("nhac"), page).contains("TOK-1234=="))
-        assertFalse("after the streak the page ends", run(cfg("nhac"), page).contains("TOK-1234=="))
+        for (i in 1..40) assertTrue("page $i keeps the token", run(cfg("nhac"), page).contains("TOK-1234=="))
     }
 
     @Test fun aPageWithNothingToRemoveIsReturnedByteForByte() {

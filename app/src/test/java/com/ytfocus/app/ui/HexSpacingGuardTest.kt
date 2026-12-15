@@ -1,7 +1,6 @@
 package com.ytfocus.app.ui
 
 import java.io.File
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,38 +13,17 @@ class HexSpacingGuardTest {
     @Test fun pageRhythm() {
         val t = src("Page.kt")
         assertTrue(t.contains("widthIn(max = 520.dp)"))
-        assertTrue(t.contains("padding(horizontal = HexTokens.PageMarginDp.dp).padding(top = HexTokens.PageTopDp.dp, bottom = HexTokens.PageBottomDp.dp)"))
-        assertTrue(t.contains("verticalArrangement = Arrangement.spacedBy(HexTokens.BlockGapDp.dp)"))
+        assertTrue(t.contains(".padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp)"))
+        assertTrue(t.contains("verticalArrangement = Arrangement.spacedBy(12.dp)"))
         assertTrue(t.contains("Arrangement.spacedBy(8.dp)"))
-        assertTrue(t.contains("heightIn(min = HexTokens.HeaderMinDp.dp)"))
-        assertTrue(t.contains("Label(title, size = HexTokens.TitleSp, weight = FontWeight.SemiBold"))
-    }
-
-    /** The page numbers are Hex's own (HexSettings.kt), and HexPixelParityTest measures them back off the screen. */
-    @Test fun pageNumbersAreHexs() {
-        assertEquals(20, HexTokens.PageMarginDp)
-        assertEquals(12, HexTokens.PageTopDp)
-        assertEquals(24, HexTokens.PageBottomDp)
-        assertEquals(16, HexTokens.BlockGapDp)
-        assertEquals(52, HexTokens.HeaderMinDp)
-        assertEquals(26, HexTokens.TitleSp)
     }
 
     @Test fun rowsAndToggle() {
         val t = src("HexAtoms.kt")
-        assertTrue(t.contains("heightIn(min = HexTokens.RowMinDp.dp).padding(horizontal = 16.dp, vertical = HexTokens.RowPadDp.dp)"))
-        assertTrue(t.contains("heightIn(min = HexTokens.ToggleMinDp.dp)"))
+        assertTrue(t.contains("heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp)"))
         assertTrue(t.contains("Arrangement.spacedBy(10.dp)"))
         assertTrue(t.contains("Modifier.size(38.dp, 23.dp)"))
         assertTrue(t.contains("padding(start = 16.dp).height(1.dp)"))
-    }
-
-    /** A row is 52 dp (56 dp with a switch), 10 dp vertical, 16 sp Medium, all of them Hex's numbers. */
-    @Test fun rowNumbersAreHexs() {
-        assertEquals(52, HexTokens.RowMinDp)
-        assertEquals(56, HexTokens.ToggleMinDp)
-        assertEquals(10, HexTokens.RowPadDp)
-        assertEquals(16, HexTokens.RowTitleSp)
     }
 
     /** No ad-hoc top spacing on a lone Label/BasicText: the 12 dp page rhythm and the 8 dp caption gap are the only vertical spacers. */

@@ -1,6 +1,6 @@
 # Unkeyed video cards in real ytInitialData (wire captures 2026-12-07)
 
-Oracle: `node unkeyed-cards.mjs DIR [all]` lists every object with videoId / watchEndpoint under a *Renderer/*ViewModel key, whether the key is in JsonFilter.VIDEO_KEYS, and whether the subtree is dropped wholesale (OLD rules vs this lane). Desktop pages are on rig-a (/data/ytfocus/wire-captures); mobile are fixtures/wire.
+Oracle: `node unkeyed-cards.mjs DIR [all]` lists every object with videoId / watchEndpoint under a *Renderer/*ViewModel key, whether the key is in JsonFilter.VIDEO_KEYS, and whether the subtree is dropped wholesale (OLD rules vs this lane). Desktop pages are on rig-a (/work/ytf/wire-captures); mobile are fixtures/wire.
 
 | page | key | count | in VIDEO_KEYS | dropped OLD | dropped NEW | verdict |
 |---|---|---|---|---|---|---|

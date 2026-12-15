@@ -279,6 +279,11 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
         /* Attention card: at most 2 rows, tier 1 before tier 2; the card is not composed when empty (no empty slot in the page rhythm) */
         val bg = com.ytfocus.app.vpn.BackgroundLimits.pick(bgRestricted, restrictBackgroundStatus, isRunning, armed)
         val pick = pickAttention(attentionSet(caState, lockdownOff, notices, bg, isRunning && proxyHits > 0, isRunning && echHits > 0, filtersBad), certExpired = caExpired(caDays))
+        /* One row per item, as Hex does: when the attention card above already says it, the standing row below does not
+           repeat it. The card's row stays the way in (same destination). Measured on 1.0: Home said the certificate twice,
+           "Missing. Tap to install." above and "Needs attention" below (14/12/2026). */
+        val certInCard = pick.rows.any { it == Attn.CERT_MISSING || it == Attn.CERT_UNTRUSTED || it == Attn.CERT_EXPIRING }
+        val lockdownInCard = pick.rows.contains(Attn.LOCKDOWN_OFF)
         if (pick.rows.isNotEmpty()) Card {
             pick.rows.forEachIndexed { i, a ->
                 if (i > 0) RuleLine()
@@ -308,15 +313,20 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
                 certInstalled == true && caNote(certInstalled, caDays, pausedNow) == CaNote.NONE -> R.string.cert_state_ok
                 else -> R.string.cert_state_attention
             }
-            Entry(stringResource(R.string.setup_cert),
-                value = stringResource(certStateRes) + "  ›",
-                state = stringResource(certStateRes),
-                action = { LastOpened.key = "cert"; openCert() }, mod = rowFocus("cert"))
-            RuleLine()
-            Entry(stringResource(R.string.always_on_title),
-                value = stringResource(if (alwaysOn.enabled) R.string.always_on_on else R.string.always_on_off) + "  ›",
-                action = { openVpnSettings { ctx.startActivity(Intent(it)) } })
-            RuleLine()
+            /* hidden while the attention card shows it: the same fact twice on one screen is the one thing Hex never does */
+            if (!certInCard) {
+                Entry(stringResource(R.string.setup_cert),
+                    value = stringResource(certStateRes) + "  ›",
+                    state = stringResource(certStateRes),
+                    action = { LastOpened.key = "cert"; openCert() }, mod = rowFocus("cert"))
+                RuleLine()
+            }
+            if (!lockdownInCard) {
+                Entry(stringResource(R.string.always_on_title),
+                    value = stringResource(if (alwaysOn.enabled) R.string.always_on_on else R.string.always_on_off) + "  ›",
+                    action = { openVpnSettings { ctx.startActivity(Intent(it)) } })
+                RuleLine()
+            }
             val langName = stringResource(if (L10n.current(ctx) == "vi") R.string.language_vi else R.string.language_en)
             Entry(stringResource(R.string.language), value = "$langName  ›", action = { LastOpened.key = "settings"; openSettings() }, mod = rowFocus("settings"))
         }
@@ -436,62 +446,6 @@ fun KeywordsPage(back: () -> Unit) {
         if (kwOver) Label(nbspAfterNumbers(stringResource(R.string.kw_truncated, com.ytfocus.app.inject.KeywordText.MAX_LINES, com.ytfocus.app.inject.KeywordText.MAX_LINE_CHARS)), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         /* lint like the topic editor, capped at one line; the over-limit line above already covers length */
         KeywordWarnings(kwText, max = 1, includeOver = false)
-        /* The box's options and its file actions live under the box they change (no second screen). */
-        val kwOpts by remember(ctx) { Settings.keywordOptionsFlow(ctx) }.collectAsState(initial = com.ytfocus.app.inject.KeywordOptions())
-        var ioNote by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
-        val boxLines: () -> List<String> = { com.ytfocus.app.inject.KeywordText.lines(keywords ?: rawKw!!.joinToString("\n")) }
-        val exportList = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-            if (uri != null) scope.launch {
-                ioNote = try {
-                    val text = com.ytfocus.app.inject.KeywordIo.exportText(boxLines())
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        ctx.contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no output stream")
-                    }
-                    ctx.getString(R.string.kw_export_ok)
-                } catch (e: Throwable) { ctx.getString(R.string.kw_export_bad) }
-            }
-        }
-        /* One import path for both buttons: keep what the box holds, or replace it. A file that is not a list leaves the box as it was. */
-        fun importInto(replace: Boolean): (android.net.Uri?) -> Unit = { uri ->
-            if (uri != null) scope.launch {
-                val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    try { ctx.contentResolver.openInputStream(uri)?.use { com.ytfocus.app.inject.KeywordIo.readBounded(it) } } catch (e: Throwable) { null }
-                }
-                val imported = text?.let { com.ytfocus.app.inject.KeywordIo.parseImport(it) }
-                if (imported == null) ioNote = ctx.getString(R.string.kw_import_bad)
-                else {
-                    val merged = com.ytfocus.app.inject.KeywordIo.merge(boxLines(), imported, if (replace) com.ytfocus.app.inject.KeywordIo.Merge.REPLACE else com.ytfocus.app.inject.KeywordIo.Merge.APPEND)
-                    val joined = merged.joinToString("\n")
-                    tfv = androidx.compose.ui.text.input.TextFieldValue(joined)
-                    keywords = joined
-                    Settings.setKeywords(ctx, joined)
-                    ioNote = ctx.getString(R.string.kw_import_ok, merged.size)
-                }
-            }
-        }
-        val importAdd = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { importInto(false)(it) }
-        val importReplace = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { importInto(true)(it) }
-        Card {
-            Entry(stringResource(R.string.kw_opt_word), note = stringResource(R.string.kw_opt_word_note),
-                value = stringResource(if (kwOpts.word) R.string.topic_on else R.string.topic_off),
-                action = { scope.launch { Settings.setKeywordOption(ctx, "kw_word", !kwOpts.word) } })
-            RuleLine()
-            Entry(stringResource(R.string.kw_opt_regex), note = stringResource(R.string.kw_opt_regex_note),
-                value = stringResource(if (kwOpts.regex) R.string.topic_on else R.string.topic_off),
-                action = { scope.launch { Settings.setKeywordOption(ctx, "kw_regex", !kwOpts.regex) } })
-            RuleLine()
-            Entry(stringResource(R.string.kw_opt_vi), note = stringResource(R.string.kw_opt_vi_note),
-                value = stringResource(if (kwOpts.viIy) R.string.topic_on else R.string.topic_off),
-                action = { scope.launch { Settings.setKeywordOption(ctx, "kw_vi_iy", !kwOpts.viIy) } })
-        }
-        Card {
-            Entry(stringResource(R.string.kw_export), action = { exportList.launch("ytfocus-keywords.txt") })
-            RuleLine()
-            Entry(stringResource(R.string.kw_import_add), action = { importAdd.launch(arrayOf("text/plain", "application/json", "application/octet-stream")) })
-            RuleLine()
-            Entry(stringResource(R.string.kw_import_replace), action = { importReplace.launch(arrayOf("text/plain", "application/json", "application/octet-stream")) })
-        }
-        ioNote?.let { Label(it, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp)) }
         /* the long syntax note stays folded until the user taps the row (same as the topic editor) */
         var helpOpen by rememberSaveable { mutableStateOf(false) }
         Card {

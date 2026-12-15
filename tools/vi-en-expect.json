@@ -1,0 +1,83 @@
+{
+  "home": [
+    "language",
+    "section_blocks",
+    "keywords_title",
+    "topics_title",
+    "status_title",
+    "start_filter|stop_filter"
+  ],
+  "blocks": [
+    "section_blocks",
+    "t_hideShorts",
+    "t_hideHome",
+    "t_hideSidebar",
+    "t_hideComments",
+    "t_hideMerch",
+    "t_hideHeader"
+  ],
+  "keywords": [
+    "keywords_title",
+    "keywords_hint|keywords_help"
+  ],
+  "topics": [
+    "topics_title",
+    "topics_add"
+  ],
+  "topic-edit": [
+    "topic_name",
+    "topic_keywords",
+    "topic_channels"
+  ],
+  "settings": [
+    "language",
+    "language_en",
+    "language_vi",
+    "topics_title",
+    "reset_filters"
+  ],
+  "cert": [
+    "cert_title",
+    "cert_body",
+    "cert_install|cert_remove"
+  ],
+  "setup1": [
+    "setup_step_of",
+    "setup_t1",
+    "setup_b1"
+  ],
+  "setup2": [
+    "setup_t2|setup_t3",
+    "setup_allow",
+    "setup_skip_cert"
+  ],
+  "setup3": [
+    "setup_t4|setup_t5",
+    "setup_finish|setup_start"
+  ],
+  "home-on": [
+    "vpn_running",
+    "section_blocks",
+    "keywords_title",
+    "topics_title",
+    "status_title",
+    "stop_filter"
+  ],
+  "blocks-tail": [
+    "blocks_group_app",
+    "t_hideHeader",
+    "t_hideNotifications",
+    "t_showOnChannels"
+  ],
+  "keywords-full": [
+    "keywords_title"
+  ],
+  "topic-undo": [
+    "topics_title",
+    "topic_deleted",
+    "topic_undo"
+  ],
+  "notice": [
+    "attn_battery|attn_data_saver|home_no_pages_warn|home_notifications_off"
+  ]
+}

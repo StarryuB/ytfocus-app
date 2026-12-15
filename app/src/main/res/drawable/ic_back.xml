@@ -1,3 +1,6 @@
+<!-- Back arrow as Hex draws it (anomalyco/hex, MIT): a shaft with a head, 24 dp box, 1.7 dp stroke.
+     The previous path was a bare chevron (8.8 dp wide); Hex's arrow is 16 dp wide, measured on the
+     Hex screenshot at 1080x1920/420dpi. autoMirrored keeps it correct in RTL. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:autoMirrored="true" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-  <path android:strokeColor="#FF000000" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M15,5 L8,12 L15,19"/>
+    <path android:pathData="M20,12 L4,12 M11,5 L4,12 L11,19" android:strokeColor="#FF000000" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

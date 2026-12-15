@@ -7,7 +7,7 @@ format the replay harness already reads.
 
 ## Layout (same contract as watch-related/playlist-mobile)
 
-    /data/shared/ytf-critic/fixtures/continuation-capture/search-mobile-<slug>/
+    /work/shared/ytf-critic/fixtures/continuation-capture/search-mobile-<slug>/
         manifest.json
         batch-001.response.json      one pre-filter /youtubei/v1/search continuation response per file, scroll order
         batch-001.request.json       optional, informational (the continuation POST body)

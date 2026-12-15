@@ -38,10 +38,10 @@ class EmptyFastTest {
         }
     }
 
-    @Test fun continuationDroppedAfterMaxEmptyPages() {
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { run(page("Game night")) }
+        @Test fun continuationKeptAfterMaxEmptyPages() {
+        repeat(JsonFilter.EMPTY_STREAK_MAX + 30) { run(page("Game night")) }
         val out = run(page("Game night two"))
-        assertFalse("dead search must end: continuation removed", hasCont(out))
+        assertTrue("the owner 2026-12-12: a filtered search keeps paging, the continuation is never removed", hasCont(out))
         JSONObject(out) // still valid JSON
     }
 

@@ -3,7 +3,7 @@ package com.ytfocus.app.inject
 import org.junit.Assert.*
 import org.junit.Test
 
-/** REAL path (m.youtube watch with list=, rig capture 2026-12-07, /data/ytfocus/real5/watch-mix-comments.html.gz and blender-playlist-comments.html.gz):
+/** REAL path (m.youtube watch with list=, rig capture 2026-12-07, /work/ytf/real5/watch-mix-comments.html.gz and blender-playlist-comments.html.gz):
  *  contents.singleColumnWatchNextResults.playlist.playlist.contents[].playlistPanelVideoRenderer {title.runs, longBylineText.runs, videoId}.
  *  25 entries in the RD mix, 95 in the PL playlist. VIDEO_KEYS did not list it, so a keyword never removed an entry. */
 class PlaylistPanelKeywordTest {

@@ -36,6 +36,7 @@ const SCREENS = {
 };
 /* setup_skip repeats across the Setup steps, but the steps are mutually exclusive
    branches of when (step): only one Skip is ever on screen. */
+/* setup_skip is drawn on step 1 and again on the VPN step's escape: mutually exclusive branches of when (step), so one on screen */
 const KNOWN_DUPES = { Home: ['always_on_title', 'setup_cert'], Status: ['setup_cert'], Topics: [], TopicEdit: [], Settings: [], Setup: ['setup_open_settings', 'setup_skip'], Keywords: [] };
 T('the scan found the screens and their controls', () => {
   for (const [screen, keys] of Object.entries(SCREENS)) assert.ok(keys.length > 0, screen + ' scanned empty');
@@ -48,11 +49,12 @@ T('the duplicate keys per screen are exactly the known harmless set', () => {
     assert.deepStrictEqual(dupes.sort(), KNOWN_DUPES[screen], screen + ': ' + JSON.stringify(dupes));
   }
 });
-T('the Setup steps are mutually exclusive, so the repeated Skip is never doubled on screen', () => {
+T('the Setup steps are mutually exclusive, so two escapes are never on screen at once', () => {
   const su = src['SetupScreen.kt'];
   assert.ok(/when \(step\)/.test(su), 'when (step)');
   const skips = (su.match(/Action\(stringResource\(R\.string\.setup_skip\)\)/g) || []).length;
-  assert.ok(skips === 2, 'setup_skip Actions: ' + skips + ' (expected 2: screens 1 and 2 of the three-screen wizard)');
+  const certSkips = (su.match(/Action\(stringResource\(R\.string\.setup_skip_cert\)\)/g) || []).length;
+  assert.ok(skips === 2 && certSkips === 1, 'skip Actions: setup_skip ' + skips + ', setup_skip_cert ' + certSkips + ' (one per screen: 1 and the VPN escape use setup_skip, 2 uses setup_skip_cert; the steps are exclusive branches, so no screen carries two)');
 });
 T('two different keys never show the same text on one screen (EN and VI)', () => {
   for (const [screen, keys] of Object.entries(SCREENS)) {

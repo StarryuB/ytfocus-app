@@ -8,8 +8,8 @@ import org.junit.Test
 
 /** The mobile playlist continuation token is continuationItemViewModel, not continuationItemRenderer (rig capture
  *  continuation-capture/playlist-mobile, queue v49: every batch's appendContinuationItemsAction ends in one
- *  continuationItemViewModel). emptyStreakStep's dead-feed cut only removed continuationItemRenderer elements, so a fully
- *  filtered mobile playlist never lost its token and paged empty batches forever. Fixture: REAL nodes (batch-001's first
+ *  continuationItemViewModel). the owner 2026-12-12: nothing cuts a continuation any more, in either token form, so a fully
+ *  filtered mobile playlist keeps paging until a card survives. Fixture: REAL nodes (batch-001's first
  *  lockupViewModel and its continuationItemViewModel token under the captured onResponseReceivedActions wrapper), trimmed
  *  verbatim into src/test/resources/playlist-mobile-continuation.json. */
 class EmptyStreakViewModelTokenTest {
@@ -20,13 +20,13 @@ class EmptyStreakViewModelTokenTest {
 
     private fun hasToken(out: String) = out.contains("continuationItemViewModel")
 
-    @Test fun deadFeedCutsViewModelToken() {
-        /* a hide keyword on the real title empties every batch; EMPTY_STREAK_MAX=5, so the 6th emptied batch must cut the token */
+    @Test fun deadFeedKeepsViewModelToken() {
+        /* a hide keyword on the real title empties every batch; the token must survive all of them (the owner 2026-12-12) */
         FilterConfig.update(Config(keywords = listOf("Specificity")))
         var out = JsonFilter.process(fx.toString())
         assertFalse("the hide keyword must remove the real lockupViewModel (otherwise this test measures nothing)", out.contains("Specificity"))
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { out = JsonFilter.process(fx.toString()) }   /* 1 + 5 = 6 emptied batches */
-        assertFalse("dead-feed cut never fires on a continuationItemViewModel token: a fully filtered mobile playlist pages empty batches forever", hasToken(out))
+        repeat(60) { out = JsonFilter.process(fx.toString()) }
+        assertTrue("a fully filtered mobile playlist keeps its continuation token so the next batch is pulled", hasToken(out))
     }
 
     @Test fun tokenSurvivesWhileItemSurvives() {

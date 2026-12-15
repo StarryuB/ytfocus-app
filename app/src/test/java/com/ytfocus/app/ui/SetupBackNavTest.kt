@@ -32,7 +32,9 @@ class SetupBackNavTest {
     }
 
     @Test fun aFinishedSetupCannotComeBack() {
-        assertTrue(main.contains("\"setup\"->SetupScreen(finish={screen=\"home\"})"))
+        /* the finish callback now also tells the session that setup is done (FirstOpenSessionTest pins that half); the
+           literal follows the new shape, the rule is unchanged: finishing the wizard lands on home. */
+        assertTrue(main.contains("\"setup\"->SetupScreen(finish={setupState.value=true;screen=\"home\"})"))
         assertEquals("home", NotifTargets.screenFor(null, setupDone = true))
         assertEquals("setup", NotifTargets.screenFor(null, setupDone = false))
     }

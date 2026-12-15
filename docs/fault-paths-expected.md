@@ -33,7 +33,7 @@ Run: `flock /tmp/ytf-build.lock ./gradlew testDebugUnitTest --tests <class>` (JV
 
 Notes:
 - Compile risk (never compiled): HomeScreen.kt (string with a format argument, home_cert_expiring), ProxyServer.kt, MitmSession.kt, YtVpnService.kt, FilterList.kt, TcpBridge.kt. A compile error is not a test failure: send the first error lines.
-- Rig scenarios (not JVM): `/data/tmp/ytf-fault-rig.sh` on rig-b: ipv6, video-plays, vpn-drop, doze, cromite-kill, app-kill, app-force-stop, net-change, ca-removed.
+- Rig scenarios (not JVM): `/tmp/ytf-fault-rig.sh` on rig-b: ipv6, video-plays, vpn-drop, doze, cromite-kill, app-kill, app-force-stop, net-change, ca-removed.
 
 Merged tree (the service-path change merged with the settings fault-path change 6b9ed64):
 

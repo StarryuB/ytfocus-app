@@ -1,9 +1,9 @@
 // Modes oracle over real + synthetic youtubei JSON. Plain JS, shares no code with JsonFilter.
 // Modes: "=" exact word, "^" prefix, "!" exclusion, hideChannels, show-only (keywords / channels), hide+show, hidePlaylist/hideMixes flags.
 // Output: tests/fixtures/json-corpus/{real-*,synthetic-*}.json.gz (scrubbed) and tests/fixtures/json-corpus-modes-vectors.json.gz
-// Run: node corpus-modes-gen.mjs [REAL2=/data/ytfocus/real2] ; read by app/src/test/.../inject/JsonModesTest.kt (NOT COMPILED, NOT RUN).
+// Run: node corpus-modes-gen.mjs [REAL2=/work/ytf/real2] ; read by app/src/test/.../inject/JsonModesTest.kt (NOT COMPILED, NOT RUN).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'; import zlib from 'node:zlib';
-const REAL2 = process.argv[2] || '/data/ytfocus/real2'; const R = new URL('../../', import.meta.url).pathname; const CD = R + 'tests/fixtures/json-corpus/';
+const REAL2 = process.argv[2] || '/work/ytf/real2'; const R = new URL('../../', import.meta.url).pathname; const CD = R + 'tests/fixtures/json-corpus/';
 const SEEDS = 27;
 const MODEL = ['lockupViewModel', 'shortsLockupViewModel', 'videoRenderer', 'videoWithContextRenderer', 'compactVideoRenderer', 'gridVideoRenderer', 'endScreenVideoRenderer',
   'channelVideoPlayerRenderer', 'channelFeaturedVideoRenderer', 'gridPlaylistRenderer', 'compactRadioRenderer', 'channelRenderer', 'compactChannelRenderer', 'gridChannelRenderer'];
@@ -27,8 +27,34 @@ function txt(n, out = []) { if (!n || typeof n !== 'object') return out; if (Arr
   if (typeof n.simpleText === 'string' && n.simpleText) out.push(n.simpleText); if (Array.isArray(n.runs) && n.runs.length) out.push(n.runs.map(r => (r && r.text) || '').join('')); if (typeof n.content === 'string' && n.content) out.push(n.content);
   for (const [k, v] of Object.entries(n)) if (k !== 'runs' && k !== 'simpleText' && k !== 'content') txt(v, out); return out; }
 const T = (kind, c) => kind === 'videoWithContextRenderer' ? txt(c.headline).join(' ') : kind === 'lockupViewModel' ? txt(c.metadata?.lockupMetadataViewModel?.title).join(' ') : kind === 'shortsLockupViewModel' ? txt(c.overlayMetadata?.primaryText).join(' ') : [txt(c.title), txt(c.headline)].flat().join(' ');
+/* The channel a channel page's cards belong to. Those cards carry no byline (their metadata row 0 is views + age), so without this
+   model every card on a channel capture had an empty channel and the Show-only rule removed all of them, while the filter substitutes
+   the page channel (JsonFilter.channelPageName / injection.js pageChannel) and judges the card against it. Read the same three places. */
+let PAGE_CH = '';
+const pageChannelOf = doc => { const h = doc && doc.header; if (!h) return '';
+  const flat = x => typeof x === 'string' ? x : txt(x).join(' ');   /* pageTitle is a plain string in the captures, the other two are objects */
+  const p = h.pageHeaderRenderer && h.pageHeaderRenderer.pageTitle; if (p) return flat(p);
+  const v = h.pageHeaderViewModel && h.pageHeaderViewModel.title; if (v) return flat(v);
+  const c4 = h.c4TabbedHeaderRenderer && h.c4TabbedHeaderRenderer.title; if (c4) return flat(c4);
+  return ''; };
 const CH_ROW = new Set(['LOCKUP_CONTENT_TYPE_VIDEO', 'LOCKUP_CONTENT_TYPE_PLAYLIST', 'LOCKUP_CONTENT_TYPE_COURSE']); const LIST_T = new Set(['LOCKUP_CONTENT_TYPE_PLAYLIST', 'LOCKUP_CONTENT_TYPE_COURSE', 'LOCKUP_CONTENT_TYPE_PODCAST']); // mirrors JsonFilter CHANNEL_ROW_LOCKUP_TYPES / LIST_LOCKUP_TYPES (transcribed)
-const C = (kind, c) => { const o = []; for (const k of CHAN_KEYS) if (c[k]) o.push(txt(c[k]).join(' ')); if (kind === 'lockupViewModel' && CH_ROW.has(c.contentType)) { const p = c.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows?.[0]?.metadataParts?.[0]; if (p) o.push(txt(p.text).join(' ')); } return o.join(' '); };
+/* The channel of a card is its byline and nothing else. A channel page's cards carry no byline: metadataRows[0] is views + age
+   ("2,7 Tr lượt xem", "13 giờ trước"), so reading it as the channel made the oracle treat a view count as a channel name - the
+   vector showChannels ["4,5 tr luot xem"] kept a card for that reason. JsonFilterChannelPageTest.theStatsRowIsNeverReadAsTheChannel
+   pins the opposite, and the filter itself stopped reading the stats row in the kw6 lane (real-chv-MKBHD: "tr" hid 28 of 30 cards
+   before that fix). Row 0 is therefore dropped from the oracle's channel text; the page channel is not modelled here. */
+/* Row 0 of a VIDEO/PLAYLIST/COURSE lockup holds the channel ("3Blue1Brown", "Khan Academy") - except on a channel page, where it holds the
+   stats ("2,7 Tr lượt xem", "13 giờ trước"). Mirrors JsonFilter.lockupVideoChannel + STATS_PART: the row is read only when it is not a stats
+   part. Dropping the row outright (the first attempt) took the channel away from every real playlist card. */
+const STATS_PART = /^\s*(?:[\d.,]+\s*(?:[kmb]|tr|nghin|trieu)?\s*)?(?:luot xem|views?)\b|^\s*\d+\s*\S+\s*(?:truoc|ago)\b|^\s*\d+\s*(?:videos?|bai hat|tap|shorts?)\b|^(?:playlist|mix|album|podcast|course|view full playlist|danh sach phat)$|^\s*\d+(?:[.,]\d+)?\s*[kmb]?(?:\s*(?:watching|viewers?|nguoi xem))?\s*$/i;
+const C = (kind, c) => { const o = []; for (const k of CHAN_KEYS) if (c[k]) o.push(txt(c[k]).join(' '));
+  if (kind === 'lockupViewModel' && CH_ROW.has(c.contentType)) { const p = c.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows?.[0]?.metadataParts?.[0]; if (p) { const v = txt(p.text).join(' '); if (v && !STATS_PART.test(norm(v))) o.push(v); } }
+  const s = o.join(' '); if (s) return s;
+  /* the page channel stands in only for the kinds whose channel the filter models (JsonFilter.pageChannelApplies): a PODCAST/MOVIE/ALBUM
+     lockup has no channel row, so it keeps an empty channel there and a channel rule must not hide it */
+  if (CHANNEL_KINDS.has(kind)) return '';
+  if (kind === 'lockupViewModel' && !CH_ROW.has(c.contentType)) return '';
+  return PAGE_CH; };
 const ID = c => { const s = JSON.stringify(c); const ids = [...new Set([...s.matchAll(/"videoId":"([^"]+)"/g)].map(m => m[1]))].sort(); return ids.length ? ids[0] : (c.contentId || c.entityId || c.channelId || c.playlistId || ''); };
 // what the filter should do with one card
 function removedBy(kind, c, cfg, blocks) {
@@ -68,6 +94,7 @@ const ALLM = new Set([...MODEL]); const UNK = new Set(UNKEYED);
 const MODES = ['word', 'prefix', 'excl', 'hideCh', 'show', 'showCh', 'hideAndShow', 'flags', 'wordExcl'];
 const out = { model: MODEL, unkeyed: UNKEYED, modes: MODES, files: [], vectors: [], unkeyedFile: 'synthetic-unkeyed', unkeyedVectors: [] };
 for (const { name, doc, real } of FILES) {
+  PAGE_CH = norm(pageChannelOf(doc));   /* a channel page's cards inherit the page's channel, like the filter */
   const cs = cards(doc, ALLM).map(x => ({ ...x, t: norm(T(x.k, x.c)), ch: norm(C(x.k, x.c)) })); const kinds = {}; cs.forEach(x => kinds[x.k] = (kinds[x.k] || 0) + 1);
   out.files.push({ file: name, real, cards: cs.length, kinds });
   const withT = cs.filter(x => x.t); const chNames = [...new Set(cs.map(x => x.ch).filter(c => c && c.length <= 40))]; const wordsOf = t => t.match(/[a-z]{4,}/g) || [];

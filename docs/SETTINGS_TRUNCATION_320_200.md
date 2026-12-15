@@ -54,4 +54,4 @@ These grow long at 200% (see `tools/vi-largefont-measure.py`, its OVER list): th
 1. Keep the cap of 2 lines. It is not hit today.
 2. Add a Compose test for the Entry value at fontScale 2.0, width 320 dp, with the longest VI value, asserting no visual overflow. Not written: Compose tests cannot be run now.
 3. If a translator adds a longer value, re-run `tools/entry-value-slack.py` and treat a 3-line result at 0% as a failure.
-4. Decision for owner, optional: let the value column grow to 160 dp at scale 1.5 or above. It would give one line of headroom on Tiếng Việt, and take 20 dp from the title column.
+4. Decision for the owner, optional: let the value column grow to 160 dp at scale 1.5 or above. It would give one line of headroom on Tiếng Việt, and take 20 dp from the title column.

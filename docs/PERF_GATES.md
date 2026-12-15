@@ -5,7 +5,7 @@ How the performance and time-bound tests decide pass or fail. Two kinds:
 - **Counter gate**: counts work (characters walked by the keyword automaton, keyword verifications). The count does not depend on machine speed or load. It is the same on every run, so the bound is tight.
 - **Time gate**: compares a wall-clock time with a budget. The budget is scaled by a speed measured in the same run, so a loaded machine moves the budget. It catches only large slowdowns.
 
-All numbers are for jsdom under Node on the dev box, not a phone. A time gate answers "not grossly slower", not "fast".
+All numbers are for jsdom under Node on the build box, not a phone. A time gate answers "not grossly slower", not "fast".
 
 ## How the scaling works
 

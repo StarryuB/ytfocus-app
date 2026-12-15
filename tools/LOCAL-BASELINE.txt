@@ -1,4 +1,4 @@
-Known local-only failures on the rig-b dev box (not CI)
+Known local-only failures on the rig-b build box (not CI)
 
 Purpose: tools/run-node-checks.sh run on the rig-b box prints a few FAILs that CI does not
 reproduce. This file lists them so a pre-push run can be read at a glance. A FAIL that is NOT

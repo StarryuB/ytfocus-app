@@ -34,7 +34,7 @@ class EntryStackTest {
     }
 
     @Test fun targetAndValueCapAreKept() {
-        assertTrue(entry.contains("then(group).heightIn(min=HexTokens.RowMinDp.dp)"))
+        assertTrue(entry.contains("then(group).heightIn(min=48.dp)"))
         assertTrue(entry.contains("Label(shown,muted=true,lines=2"))
         assertTrue(entry.contains("elseModifier.widthIn(max=140.dp)"))
         assertEquals("one value Label", 1, com.ytfocus.app.SrcPin.count(entry, "Label(shown"))

@@ -12,7 +12,7 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 
-/** lane/fuzz-ytf: keyword box limits (owner's decision via Main 2026-12-07 21:20): 2000 lines, 200 characters (code points) per line, cut on save. SYNTHETIC. Written, NOT yet run. */
+/** lane/fuzz-ytf: keyword box limits (the owner's decision via Main 2026-12-07 21:20): 2000 lines, 200 characters (code points) per line, cut on save. SYNTHETIC. Written, NOT yet run. */
 class KeywordLimitTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     @Test fun constants() { assertEquals(2000, KeywordText.MAX_LINES); assertEquals(200, KeywordText.MAX_LINE_CHARS) }

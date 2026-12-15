@@ -17,7 +17,6 @@ Every thread, executor, timer and coroutine scope the service and the proxy crea
 | `ytf-tcp-up` | `TcpBridge` | the flow is dead after `kill`; it polls every 500 ms | up to 500 ms | none |
 | `ytf-udp` pool | `YtVpnService` field, one per service instance | each reader ends when `UdpNat.closeAll` closes its socket; the pool itself is not shut down, its idle threads end after 60 s | up to 60 s of an idle thread | none |
 | `ytf-udp-sweep` | `runTunLoop` | `shutdownNow` in the `finally` | no | none |
-| `ytf-health` | `startHealthCheck`, one per run | `stopHealthCheck` in `tearDown` (its first step) and at the next start | no | none |
 | `ytfocus-recover` | `recoverAfterCrash` | one shot | no | none |
 | `ytfocus-netchange`, `ytfocus-browserchange` | `checkLinkChange`, `checkBrowserChange` | one shot after a sleep of at most one minute (`RebuildGate.waitMs`); the sleep is not interrupted by a Stop, the epoch check ends it | up to one minute; until then `rebuildPending` stays set, so a change in the next run waits for the next event or poll | none |
 | `ytfocus-netpoll` | `startNetPoll` | the epoch and `tunRunning` checks, once per poll step | up to one poll step | none |

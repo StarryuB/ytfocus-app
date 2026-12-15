@@ -46,7 +46,7 @@ class NfcNfdExactRedTest {
     @Test fun wordBoundaryHoldsInBothForms() { // "=nhạc" must not match "nhạcsĩ" (one word), in NFC or NFD
         assertFalse(hidden(nfc("=nhạc"), nfc("Gặp nhạcsĩ hôm nay"))); assertFalse(hidden(nfd("=nhạc"), nfd("Gặp nhạcsĩ hôm nay")))
     }
-    @Test fun differentToneIsADifferentWordOrNot() { // [DECIDED: keep] norm folds marks, so "nhạc" and "nhắc" both become "nhac". Pins today's behaviour; flip if owner wants tone-sensitive exact.
+    @Test fun differentToneIsADifferentWordOrNot() { // [DECIDED: keep] norm folds marks, so "nhạc" and "nhắc" both become "nhac". Pins today's behaviour; flip if the owner wants tone-sensitive exact.
         assertTrue(hidden(nfc("=nhạc"), nfc("Nhắc lại bài cũ")))
     }
     @Test fun dWithStrokeFoldsToPlainD() { // decided: matching is accent-insensitive, đ/Đ fold to d (JsonFilter.norm)

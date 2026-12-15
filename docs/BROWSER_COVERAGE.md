@@ -32,7 +32,7 @@ Custom Tabs vs WebView: a Custom Tab runs inside the browser's own package, so a
 
 ## Rig check: QUIC cannot leak (redroid, 2026-12-08)
 
-- Setup: redroid container (not a phone), build 1.39 (versionCode 49), Cromite 153 with --origin-to-force-quic-on for www.youtube.com, m.youtube.com and i.ytimg.com (QUIC attempts to YouTube forced), filter started after a force-stop, packet capture on any interface for 60 s per run, 3 runs (job quic4, logs /data/shared/ytf-critic/quic-leak4/run1..3/log.txt).
+- Setup: redroid container (not a phone), build 1.39 (versionCode 49), Cromite 153 with --origin-to-force-quic-on for www.youtube.com, m.youtube.com and i.ytimg.com (QUIC attempts to YouTube forced), filter started after a force-stop, packet capture on any interface for 60 s per run, 3 runs (job quic4, logs /work/shared/ytf-critic/quic-leak4/run1..3/log.txt).
 - Filter OFF: 458 / 345 / 432 UDP/443 packets (QUIC flows freely).
 - Filter ON: 12-13 UDP/443 packets visible on tun0 per run; 4 per run to learned YouTube addresses, answered ICMP port-unreachable (5 ICMP in total); 0 UDP/443 packets egressed eth0; YouTube pages loaded over the TCP fallback. 3/3 PASS.
 - Proven: with QUIC forced, no UDP/443 packet toward YouTube leaves the device while the filter runs; the fail-fast into the proxied TCP path works.

@@ -7,12 +7,12 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 
-/** Real captures /data/ytfocus/real3 (rig-a, anonymous, hl=vi): search with type filters (channels, playlists, videos) and
+/** Real captures /work/ytf/real3 (rig-a, anonymous, hl=vi): search with type filters (channels, playlists, videos) and
  *  continuations, a playlist page, a watch-next with a Mix, and the guide. Skips when the directory is absent. */
 class RealCoverageTest {
     @get:org.junit.Rule val isolatedFilterState = com.ytfocus.app.proxy.IsolatedFilterState()
     @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
-    private val dir = File(System.getenv("YTF_REAL3_DIR") ?: "/data/ytfocus/real3")
+    private val dir = File(System.getenv("YTF_REAL3_DIR") ?: "/work/ytf/real3")
     private fun f(n: String) = File(dir, n).takeIf { it.isFile }
     @Before fun reset() { JsonFilter.resetEmptyStreak() }
 

@@ -1,4 +1,4 @@
-// settings-store-model: a node port of the DataStore handling in app/src/main/java/com/ytfocus/app/data/Settings.kt (corruption handler,
+// settings-store-model: a node port of the DataStore handling in app/src/main/java/com/ytfocus/app/work/Settings.kt (corruption handler,
 // guarded edits, Topics edits refused on unreadable text) over an in-memory disk. Read from the Kotlin, NOT run against it. The protobuf file
 // is a JSON text here (any text that does not parse is "corrupt"); an empty file is a valid empty store, as with DataStore.
 'use strict';

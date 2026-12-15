@@ -38,7 +38,9 @@ for(const [lang,c] of Object.entries(L)){
   // README "Home > X" paths name existing Home rows
   const homeNames=want.map(titleOf);
   const re=new RegExp(c.home+' > ([^>.:;,\\n)"`]+?)(?= >|[.:;,)\\n"`]| to | and | rồi| và )','g');
-  const bad=[];for(const m of t.matchAll(re)){const n=m[1].trim().replace(c.row,'');if(/ \($/.test(n)||/ đếm chúng|counts them/.test(n))continue;if(!homeNames.includes(n))bad.push(n);}
+  /* a trailing parenthetical is the sentence's explanation, not part of the row name: VI writes "Chứng chỉ (mở phần Cài
+     đặt của Android)" where EN writes "Certificate, which opens Android's Settings" */
+  const bad=[];for(const m of t.matchAll(re)){let n=m[1].trim().replace(c.row,'').replace(/ \(.*$/,'').trim();if(/ \($/.test(n)||/ đếm chúng|counts them/.test(n))continue;if(!homeNames.includes(n))bad.push(n);}
   ck(lang+': every "'+c.home+' > X" in '+c.readme+' names a Home row'+(bad.length?' (not rows: '+bad.join(' | ')+')':''),bad.length===0);
   ck(lang+': "Language > Reset filter list" path matches the Language page',t.includes(titleOf('language')+' > '+titleOf('reset_filters')));
 }

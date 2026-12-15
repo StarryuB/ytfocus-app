@@ -2,9 +2,9 @@
 # Full YTFocus test gate: JVM unit tests + all jsdom filter tests.
 # Usage: bash tools/run-full-tests.sh [--live]   (from repo root; ends with FULLDONE)
 cd "$(dirname "$0")/.."
-umask 022; export TMPDIR=${TMPDIR:-/data/ytfocus/tmp-build}
+umask 022; export TMPDIR=${TMPDIR:-/work/ytf/tmp-build}
 log=$(mktemp "${TMPDIR:-/tmp}/ytf-full-XXXXXX.log")
-flock /tmp/ytf-build.lock nice -n 19 /data/ytfocus/build/gradle-8.14.3/bin/gradle --offline --no-build-cache --rerun-tasks :app:cleanTestDebugUnitTest :app:testDebugUnitTest --console=plain > "$log" 2>&1
+flock /tmp/ytf-build.lock nice -n 19 /work/ytf/build/gradle-8.14.3/bin/gradle --offline --no-build-cache --rerun-tasks :app:cleanTestDebugUnitTest :app:testDebugUnitTest --console=plain > "$log" 2>&1
 grc=$?
 grep -E "FAILED|BUILD" "$log"
 # a gradle that died without a BUILD line, or a run that executed no tests, must not read as green

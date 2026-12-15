@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** owner's wording decisions on the EN audit: grayed out, setup step 4 says the same in EN and VI, one name for the data saver, "toggles", "failed TLS handshakes". */
+/** the owner's wording decisions on the EN audit: grayed out, setup step 4 says the same in EN and VI, one name for the data saver, "toggles", "failed TLS handshakes". */
 class DocEnApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()

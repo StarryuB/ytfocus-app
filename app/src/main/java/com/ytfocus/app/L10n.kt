@@ -7,7 +7,7 @@ import android.os.LocaleList
 import java.util.Locale
 
 /* Per-app language override. Stored in plain SharedPreferences so
-   attachBaseContext can read it synchronously. Default: English, whatever the device language is (owner, 2026-11-30 18:54
+   attachBaseContext can read it synchronously. Default: English, whatever the device language is (the owner, 2026-11-30 18:54
    "doi giao dien sang tieng anh"); Vietnamese is a choice on the Settings page, not the default. */
 object L10n {
     private const val PREFS = "ytfocus_lang"

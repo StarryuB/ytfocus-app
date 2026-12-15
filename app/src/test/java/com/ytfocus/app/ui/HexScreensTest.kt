@@ -12,7 +12,7 @@ class HexScreensTest {
     private fun src(n: String) = File(ui, n).readText()
 
     @Test fun fieldPad() = assertEquals(14, HexTokens.FieldPadDp)
-    @Test fun body() = assertEquals(16, HexTokens.BodySp)
+    @Test fun body() = assertEquals(15, HexTokens.BodySp)
 
     @Test fun fieldsUseFieldPad() {
         assertTrue("Topics Field padding", src("TopicsUi.kt").contains("padding(vertical = HexTokens.FieldPadDp.dp)"))

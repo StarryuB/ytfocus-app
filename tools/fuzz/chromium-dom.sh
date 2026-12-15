@@ -1,6 +1,6 @@
 set -e
 D=/tmp/fzdom; mkdir -p $D; cd $D
-R=/data/ytfocus/lane-filters
+R=/work/ytf/lane-filters
 cp $R/tools/fuzz/gen.py $R/tools/fuzz/ref.py .
 cp $R/app/src/main/assets/injection.js .
 S=${1:-1}

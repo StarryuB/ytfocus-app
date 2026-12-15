@@ -4,7 +4,7 @@ import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** owner's call (through Main): clear wording fixes in README.vi.md (docs/vi-proposals.md section E: E1 to E9, E15) and the new VI notification titles in its two quotes. Wording only: numbers, code spans and quoted phrases are the ones the EN README has. */
+/** the owner's call (through Main): clear wording fixes in README.vi.md (docs/vi-proposals.md section E: E1 to E9, E15) and the new VI notification titles in its two quotes. Wording only: numbers, code spans and quoted phrases are the ones the EN README has. */
 class ViReadmeEdApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private val r: String by lazy { listOf(File("README.vi.md"), File("../README.vi.md"), File("app/README.vi.md")).first { it.isFile }.readText() }

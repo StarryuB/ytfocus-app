@@ -1,5 +1,5 @@
-// Refill: after the 20-nudge budget is spent, a real user gesture (wheel/touch/key) refills it.
-// Fill budget: at most 20 synthetic scroll nudges (= continuation requests) per page while every continuation adds only hidden cards.
+// the owner 2026-12-12: the nudge loop has no budget to refill. It keeps pulling continuations while every card is hidden and
+// stops as soon as one unblocked card is visible.
 // counts synthetic scroll nudges while every continuation adds only hidden cards
 const fs=require('fs');const {JSDOM}=require('jsdom');
 const path=require('path');
@@ -16,25 +16,22 @@ Object.defineProperty(w,'innerHeight',{value:500});
 let nudges=0,cards=0;
 function addCard(){const e=w.document.createElement('ytm-video-with-context-renderer');e.innerHTML='<h3>zzqx video '+(++cards)+'</h3>';w.document.getElementById('c').appendChild(e)}
 for(let i=0;i<5;i++)addCard();
+{const s=w.document.createElement('ytm-continuation-item-renderer');w.document.getElementById('c').appendChild(s);}
 // YouTube simulation: each synthetic scroll event => one continuation adding 2 hidden cards (after 300ms)
 w.addEventListener('scroll',ev=>{if(ev.isTrusted)return;nudges++;w.setTimeout(()=>{addCard();addCard()},300)});
 w.eval(code);
 const flush=async(ms)=>{const end=now+ms;for(;;){q.sort((a,b)=>a.t-b.t);const n=q[0];if(!n||n.t>end)break;now=n.t;q.shift();try{n.f()}catch(e){}await new Promise(r=>setImmediate(r))}now=end;await new Promise(r=>setTimeout(r,5))};
 (async()=>{
  await flush(60000);
- const spent=nudges;
- if(spent!==20){console.log('FAIL budget not spent first: '+spent);process.exit(1)}
- await flush(10000);
- if(nudges!==spent){console.log('FAIL nudges continued without gesture: '+nudges);process.exit(1)}
- for(const ev of ['wheel','touchstart','keydown']){
-   const before=nudges;
-   w.dispatchEvent(new w.Event(ev));   // real user gesture
-   addCard();                          // YouTube answers the user's scroll with a continuation
-   await new Promise(r=>setImmediate(r)); // let the MutationObserver callback run and queue its timers
-   await flush(60000);
-   const d=nudges-before;
-   if(d<1||d>20){console.log('FAIL '+ev+' refill gave '+d+' nudges (want 1..20)');process.exit(1)}
-   console.log(ev+' refill nudges='+d);
- }
- console.log('PASS refill by user gesture, capped again at 20');
+ if(nudges<=20){console.log('FAIL the loop stopped at '+nudges+' nudges with every card hidden');process.exit(1)}
+ /* a card the filter does not hide: this is the "an unblocked video appeared" case */
+ const ok=w.document.createElement('ytm-video-with-context-renderer'); ok.innerHTML='<h3>allowed video</h3>';
+ w.document.getElementById('c').appendChild(ok);
+ w.dispatchEvent(new w.Event('wheel'));
+ await new Promise(r=>setImmediate(r));
+ await flush(20000);
+ const at=nudges;
+ await flush(20000);
+ if(nudges!==at){console.log('FAIL nudges continued after an unblocked card was visible: '+at+' -> '+nudges);process.exit(1)}
+ console.log('PASS the loop stops once an unblocked card is visible (nudges='+at+')');
  process.exit(0)})();

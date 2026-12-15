@@ -16,6 +16,9 @@ async function run(J){
   let nn=0,cards=0,req=0,inflight=false,tvis=null,reqAtVis=null;
   const add=(t)=>{const e=w.document.createElement('ytm-video-with-context-renderer');e.innerHTML='<h3>'+t+' '+(++cards)+'</h3>';w.document.getElementById('c').appendChild(e)};
   for(let i=0;i<3;i++)add('zzqx video');
+  /* a real page holds a continuation sentinel while more results exist; without one the loop now stops on
+     purpose ("no continuation at all": nothing left to pull) and never nudges. */
+  const sen=w.document.createElement('ytm-continuation-item-renderer');sen.id='sen';w.document.getElementById('c').appendChild(sen);
   w.addEventListener('scroll',ev=>{if(!ev.isTrusted)nn++;if(ev.isTrusted||inflight||tvis!==null)return;inflight=true;req++;const my=req;w.setTimeout(()=>{inflight=false;if(my===J){add('real video');tvis=now;reqAtVis=my}else{add('zzqx video');add('zzqx video')}},480)});
   w.eval(code);
   const end=120000;for(;;){q.sort((a,b)=>a.t-b.t);const n=q[0];if(!n||n.t>end||tvis!==null)break;now=n.t;q.shift();try{n.f()}catch(e){}await new Promise(r=>setImmediate(r))}

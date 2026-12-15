@@ -4,7 +4,7 @@ import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** owner's call (through Main): the five VI notification titles say the state first, so a title cut at font 2.0 still says what happened (docs/vi-proposals.md section D). EN is unchanged. */
+/** the owner's call (through Main): the five VI notification titles say the state first, so a title cut at font 2.0 still says what happened (docs/vi-proposals.md section D). EN is unchanged. */
 class ViNotifTitlesApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()

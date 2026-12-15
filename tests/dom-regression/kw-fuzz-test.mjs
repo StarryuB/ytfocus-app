@@ -129,5 +129,5 @@ const SAFE = ['Cooking pasta at home', 'hello world', 'Cách nấu ăn ngon', 'P
 }
 log(`kw-fuzz: ${pass} pass, ${fail} fail`);
 import { writeFileSync, mkdirSync } from 'node:fs';
-try { mkdirSync('/data/shared/ytf-critic', { recursive: true }); writeFileSync('/data/shared/ytf-critic/T10.txt', out.join('\n') + '\n'); } catch (e) { console.log('could not write T10.txt', e.message); }
+try { mkdirSync('/work/shared/ytf-critic', { recursive: true }); writeFileSync('/work/shared/ytf-critic/T10.txt', out.join('\n') + '\n'); } catch (e) { console.log('could not write T10.txt', e.message); }
 process.exit(fail ? 1 : 0);

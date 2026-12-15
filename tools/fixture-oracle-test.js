@@ -16,6 +16,11 @@ let seed=23331;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7ffffff
   let html=zlib.gunzipSync(fs.readFileSync(f)).toString().replace(/<script[\s\S]*?<\/script>/gi,'');
   const mk=()=>new JSDOM(html,{url:(JSON.parse(fs.readFileSync(dir+'fixture-meta.json','utf8'))[n]||{url:'https://m.youtube.com/results?search_query=lofi'}).url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:new VirtualConsole()});
   const d0=mk().window.document;
+  /* A channel page's cards carry no byline of their own, so the page's channel is part of every card's match (injection.js pageChannel):
+     the expected set must use it too, or the oracle reports the channel keyword as an over-block (real /@BlenderOfficial pages). */
+  const meta=JSON.parse(fs.readFileSync(dir+'fixture-meta.json','utf8'))[n]||{url:'https://m.youtube.com/results?search_query=lofi'};
+  const isChannelPage=/^\/(@[^\/]+|channel\/|c\/|user\/)/.test(new URL(meta.url).pathname);
+  const pageChan=isChannelPage?fold(((d0.querySelector('h1')||{}).textContent)||((d0.querySelector('meta[property="og:title"]')||{}).content)||''):'';
   const info=[];
   const cs=S.containers.join(',');
   d0.querySelectorAll(cs).forEach((el,i)=>{
@@ -36,7 +41,7 @@ let seed=23331;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7ffffff
       if(!fold(d0.title).includes(w)){bad++;console.log('BLOCKED-WITHOUT-HIT',n,'kw='+w,'| page title:',d0.title.slice(0,120))}
       continue}
     const els=[];dom.window.document.querySelectorAll(cs).forEach(el=>{if(!(el.parentElement&&el.parentElement.closest(cs)))els.push(el)});
-    info.forEach((x,k)=>{const el=els[k];if(!el)return;const exp=fold(x.title).includes(w)||fold(x.chan).includes(w);
+    info.forEach((x,k)=>{const el=els[k];if(!el)return;const exp=fold(x.title).includes(w)||fold(x.chan).includes(w)||(!!pageChan&&pageChan.includes(w));
       const got=el.classList.contains('ytf-keyword-hidden');
       if(got!==exp){bad++;console.log('MISMATCH',n,'kw='+w,'hidden',got,'expected',exp,'|',x.title.slice(0,200),'|',x.chan.slice(0,30))}});
   }

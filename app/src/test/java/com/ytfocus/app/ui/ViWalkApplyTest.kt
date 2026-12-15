@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** owner's decisions on docs/vi-walk.md: B1 (Chrome's Vietnamese label), B2, B5, B6. B3, B7, B8, B10 stay as they are. */
+/** the owner's decisions on docs/vi-walk.md: B1 (Chrome's Vietnamese label), B2, B5, B6. B3, B7, B8, B10 stay as they are. */
 class ViWalkApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()

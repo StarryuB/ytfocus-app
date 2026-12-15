@@ -101,7 +101,9 @@ class CertRowValueTest {
             }
             File(out, "cert-${c.name}-fs${c.scale}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
-            val want = ctxFor(c).getString(c.strRes)
+            /* certificate missing: the attention card is now the one place that says it (the standing Certificate row is
+               hidden while the card shows it, 14/12/2026), so the attention note is the text to find in that case */
+            val want = ctxFor(c).getString(if (c.installed == false) R.string.attn_cert_missing else c.strRes)
             val tag = "${c.name}-fs${c.scale}"
             val merged = mutableListOf<SemanticsNode>()
             all(rule.onRoot().fetchSemanticsNode(), merged)
@@ -124,10 +126,10 @@ class CertRowValueTest {
             val lines = measurer.measure(want, TextStyle(fontSize = 15.sp), constraints = Constraints(maxWidth = (w * px).toInt().coerceAtLeast(1))).lineCount
             table.append("$tag: \"$want\" node=${w.toInt()}dp rowH=$rowH can=$lines dong\n")
             if (lines > 2) failures += "$tag: gia tri \"$want\" can $lines dong trong ${w.toInt()}dp (> 2 -> bi cat)"
-            /* fs 1.0 row height must stay at the row minimum: a text value that grows the row by more than 1 dp is a layout change */
-            if (c.scale == 1.0f && rowH != null && rowH > HexTokens.RowMinDp + 3) failures += "$tag: hang cao $rowH dp o fs 1.0 (> ${HexTokens.RowMinDp + 3})"
+            /* fs 1.0 row height must stay 48 dp: a text value that grows the row by more than 1 dp is a layout change */
+            if (c.scale == 1.0f && rowH != null && rowH > 49) failures += "$tag: hang cao $rowH dp o fs 1.0 (> 49)"
             /* 49 dp on the attention row is the old height too (measured on 23720bb6): the words did not grow any row */
-            if (c.scale == 1.0f && rowH != null) table.append("$tag: rowH=$rowH dp (truoc khi sua: 48/48/49; Hex row: ${HexTokens.RowMinDp})\n")
+            if (c.scale == 1.0f && rowH != null) table.append("$tag: rowH=$rowH dp (truoc khi sua: 48/48/49)\n")
         }
         File(out, "cert-row.txt").writeText(table.toString())
         assertTrue("cert row:\n" + table + "\n" + failures.joinToString("\n"), failures.isEmpty())

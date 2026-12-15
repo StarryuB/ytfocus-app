@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.ytfocus.app.R
 import org.junit.Assert.*
@@ -40,9 +39,7 @@ class KeywordsHelpTest {
         val title = rule.activity.getString(R.string.topic_syntax_title)
         rule.waitUntil(10_000) { rule.onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue("folded by default", rule.onAllNodes(hasText(str("en"))).fetchSemanticsNodes().isEmpty())
-        /* the page is taller than this 640 dp window since the Hex page rhythm landed: the syntax row sits
-           below the fold, so scroll to it the way a user does before tapping it */
-        rule.onNodeWithText(title).performScrollTo().performClick()
+        rule.onNodeWithText(title).performClick()
         rule.waitForIdle()
         rule.onNode(hasText(str("en"))).assertExists()
     }

@@ -85,7 +85,11 @@ async function run() {
     }
   }
 
-  // ---- shorts: blocked Short is skipped via reel next (unavailable page only when it cannot move) ----
+  // ---- shorts: a blocked Short is skipped, never shown ----
+  // 47d31d3e (2026-12-11) removed the "Video unavailable" fallback on purpose: the Shorts feed has no end state, so that page
+  // was the app's own invention. The reel hides the player, presses Next in the same beat, and when nothing arrives it undoes
+  // its hiding and leaves the page exactly as YouTube has it. The two checks that used to expect the unavailable page and the
+  // skipping class at 800 ms were written before that change (e88d9a04, 2026-12-06) and were never updated with it.
   {
     const dom = loadPage('shorts');
     if (!dom) { fail++; console.log(' FAIL shorts (fixture missing)'); } else {
@@ -94,21 +98,28 @@ async function run() {
       check('shorts: fixture has channel link', !!link, link ? '' : 'no link');
       const ch = link ? link.getAttribute('href').replace(/^\/@/, '') : 'CartesianCaramel';
       const nextBtn = [...w.document.querySelectorAll('button[aria-label]')].find(b => /^next video$/i.test(b.getAttribute('aria-label') || ''));
-      let nextClicks = 0;
-      if (nextBtn) nextBtn.addEventListener('click', () => { nextClicks++; });
+      const seen = { clicks: 0, classAtClick: '', titles: [] };
+      if (nextBtn) nextBtn.addEventListener('click', () => { seen.clicks++; seen.classAtClick = w.document.documentElement.className; });
+      const title0 = w.document.title;
+      const overlay = () => !!w.document.querySelector('#ytf-unavailable') || w.document.documentElement.classList.contains('ytf-blocked');
       inject(dom, { keywords: ['=' + ch], hideChannels: [], showKeywords: [], showOnChannels: true });
       await sleep(800);
+      seen.titles.push(w.document.title);
+      const hidAt800 = w.document.documentElement.classList.contains('ytf-skipping');
+      await sleep(1400);
+      seen.titles.push(w.document.title);
+      const hidAfter = w.document.documentElement.classList.contains('ytf-skipping');
+      const appPage = seen.titles.some(t => /unavailable|khả dụng/i.test(t)) || overlay();
       if (nextBtn) {
-        // new behaviour: blocked Short is skipped (player hidden, reel next pressed), no unavailable page yet
-        check('shorts: channel-kw "=' + ch + '" presses reel next once', nextClicks === 1, 'clicks=' + nextClicks);
-        check('shorts: player hidden while skipping', w.document.documentElement.classList.contains('ytf-skipping'), 'class=' + w.document.documentElement.className.slice(0, 60));
-        check('shorts: no unavailable page while next exists', !/unavailable|khả dụng/i.test(w.document.title), 'title=' + JSON.stringify(w.document.title));
-        // path did not change (fixture next does nothing) and no history: falls back to the unavailable page after ~1s
-        await sleep(900);
-        check('shorts: next did not move and no history -> unavailable page', /unavailable|khả dụng/i.test(w.document.title), 'title=' + JSON.stringify(w.document.title));
+        check('shorts: blocked Short presses reel next exactly once', seen.clicks === 1, 'clicks=' + seen.clicks);
+        check('shorts: the player is already hidden when Next is pressed (same beat)', /ytf-skipping/.test(seen.classAtClick), 'class at click=' + JSON.stringify(seen.classAtClick));
       } else {
-        check('shorts: channel-kw "=' + ch + '" replaces page with unavailable (no next button)', /unavailable|khả dụng/i.test(w.document.title), 'title=' + JSON.stringify(w.document.title));
+        check('shorts: no Next button -> no click, page left alone', seen.clicks === 0, 'clicks=' + seen.clicks);
+        check('shorts: no Next button -> the player is hidden while it waits for one', hidAt800, 'skipping at 800 ms=' + hidAt800);
       }
+      check('shorts: no app-made unavailable page at any point', !appPage, 'titles=' + JSON.stringify(seen.titles));
+      check('shorts: after giving up, our hiding is off again', !hidAfter, 'skipping after=' + hidAfter);
+      check('shorts: the title is still the one YouTube served', w.document.title === title0, 'was ' + JSON.stringify(title0) + ', now ' + JSON.stringify(w.document.title));
     }
   }
 

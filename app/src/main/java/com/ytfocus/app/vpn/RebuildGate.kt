@@ -5,9 +5,9 @@ object RebuildGate {
     const val DEBOUNCE_MS = 5_000L
     const val MIN_GAP_MS = 60_000L
     const val RESTART_MS = 3_000L
-    /** How long to wait before re-checking the network and tearing down. */
+    /** How long to wait before re-checking the network and tearing down: at most MIN_GAP_MS, on SystemClock.elapsedRealtime() (monotonic; a wall clock set back used to stretch this into hours, so the tun was never rebuilt). */
     fun waitMs(lastRebuildAt: Long?, now: Long): Long =
-        if (lastRebuildAt == null) DEBOUNCE_MS else maxOf(DEBOUNCE_MS, lastRebuildAt + MIN_GAP_MS - now)
+        if (lastRebuildAt == null) DEBOUNCE_MS else minOf(MIN_GAP_MS, maxOf(DEBOUNCE_MS, lastRebuildAt + MIN_GAP_MS - now))
 
     /** A link change tears the tun down only while the watchdog is armed (it brings the filter back), no Stop is under way, and IPv4 really differs from what the tun was built for. */
     /** A supported browser was installed, removed, enabled or disabled: same gates as a link change (armed watchdog brings the filter back, no Stop under way). */

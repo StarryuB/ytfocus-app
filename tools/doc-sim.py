@@ -122,7 +122,6 @@ for p in ("README.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.
 m = find(r'name="topic_deleted">(.*?)</string>', vx)
 check('ViStrings.deletedAndUndo', bool(m) and m.group(1) == 'Đã xóa %1$s' and 'Đã xóa <tên>' in read('docs/RC_CHECKLIST.vi.md') and 'Đã xóa:' not in read('docs/RC_CHECKLIST.vi.md'))
 check('ViStrings.videoUnavailable', 'Video không khả dụng' in read('src/main/assets/injection.js'))
-check('ViStrings.resultsHiddenNotice', "vi ? 'Kết quả đã bị ẩn' : 'Results hidden'" in read('src/main/assets/injection.js'))
 # ---- DocViWordingTest
 vdocs = ("README.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")
 allv = '\n'.join(read(p) for p in vdocs)
@@ -303,7 +302,7 @@ _mr = next(os.path.join(root, c) for c in ('app/src/main/java', 'src/main/java')
 _use = sorted(os.path.relpath(os.path.join(d, f), _mr) for d, _, fs in os.walk(_mr) for f in fs if f.endswith('.kt') and 'ProxyAuth.HEADER' in open(os.path.join(d, f), encoding='utf-8').read())
 check('ReadmeRuntime.proxyTokenScope', len(_use) == 2 and any(u.endswith('proxy/ProxyServer.kt') for u in _use) and any(u.endswith('vpn/TcpUtil.kt') for u in _use) and 'ProxyAuth.HEADER.lowercase()' in src('proxy/ProxyServer.kt') and '"proxy-authorization"' in src('proxy/ProxyServer.kt') and 'its own proxy token (the X-YTF-Auth header)' in read('docs/RELEASE_NOTES_1.0.md'), str(_use))
 _ts = read('docs/toggle-status.md')
-check('Claims.noClassTestCount', _ts.count('none found by grep') == 4 and 'Four toggles have no test naming their class (Shorts, Notifications, Explore, Annotations)' in read('docs/RELEASE_NOTES_1.0.md'))
+check('Claims.noClassTestCount', _ts.count('none found by grep') == 1 and 'One toggle has no test naming its class (Notifications)' in read('docs/RELEASE_NOTES_1.0.md'))
 # ---- r68 pins: RC_CHECKLIST steps vs code
 _rc, _rcv = read('docs/RC_CHECKLIST.md'), read('docs/RC_CHECKLIST.vi.md')
 check('RcChecklist.certFailNote', 'rememberLauncherForActivityResult(StartActivityForResult()) { tick++ }' in src('ui/CertScreen.kt') and 'failed = true; com.ytfocus.app.proxy.SwallowLog.w("CertScreen.install"' in src('ui/CertScreen.kt') and 'tap Install on a phone with no screen lock' not in _rc and 'ứng dụng bỏ qua kết quả hộp thoại' in _rcv)

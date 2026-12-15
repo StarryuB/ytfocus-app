@@ -20,7 +20,7 @@ import java.util.Random
 
 /**
  * lane/fuzz-prefs. A prefs file that cannot be parsed must not be thrown away silently: the app starts from defaults (already so) AND the original
- * bytes stay next to it as "ytfocus_prefs.corrupt-<ms>" (newest 3 kept) (decided by owner via Main), so a user (or we) can still recover topics from it.
+ * bytes stay next to it as "ytfocus_prefs.corrupt-<ms>" (newest 3 kept) (decided by the owner via Main), so a user (or we) can still recover topics from it.
  * SYNTHETIC files. Written RED-first, NOT compiled, NOT run (gradle paused). Existing SettingsPersistenceTest / SettingsFuzzTest only check "no crash, defaults".
  * Oracle for byte-level damage: after open+read, if the file on disk changed, the corrupt original must exist as a backup, byte for byte; if the
  * damaged bytes still parsed (a cut on a field boundary is valid protobuf) no backup is required.

@@ -11,8 +11,6 @@ Read from the source, not run on a device. `tools/service-lifecycle-test.js` che
 | Running | tun loop and proxy up | true | open | armed (a user start arms it) |
 | Stopping | a tearDown has spent its gate and its steps are in flight (the recover thread, a rebuild thread, or the main thread) | true until the last step, then false | closed at the `tunfd` step | as set by the caller |
 
-In Running the run also checks its own invariants once a minute (`HealthProbe`): a closed tun descriptor, a dead or stopped proxy thread, or a `tunUp` that stays false past `HealthProbe.MISMATCH_GRACE_MS` ends the run through `recoverAfterCrash`, and the watchdog's 3 s restart takes over. Traffic is not part of the check: an idle phone sends no packet and must not be restarted.
-
 Lockdown (Always-on with "block connections without VPN") is not a state. It changes what the events post: a failed start or a revoke shows the lockdown notice (id 5), and the watchdog back-off is longer.
 
 ## Events by state

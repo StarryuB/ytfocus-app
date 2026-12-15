@@ -18,7 +18,7 @@ class MainThreadIoTest {
         assertFalse(s.contains("remember(tick) { isCaInstalled(ctx) }"))
         /* the scan moved into SetupReads.read, which the screen runs on IO */
         assertTrue(s.contains("withContext(Dispatchers.IO) { SetupReads.read(ctx) }"))
-        assertTrue(s.contains("fun read(ctx: Context): Snap = Snap(notifOk(ctx), isCaInstalled(ctx), batteryOk(ctx))"))
+        assertTrue(s.contains("fun read(ctx: Context): Snap = Snap(notifOk(ctx), isCaInstalled(ctx), batteryOk(ctx),"))
     }
     @Test fun setupWaitsForTheFirstScanInsteadOfGuessingAStep() {
         val s = src("SetupScreen.kt")

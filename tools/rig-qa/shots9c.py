@@ -1,6 +1,6 @@
 import re,subprocess,time,os
 exec(open('/tmp/fin/tk9.py').read().split("def edits")[0])
-D='/data/shared/ytf-critic/shots/layout/'; os.makedirs(D,exist_ok=True)
+D='/work/shared/ytf-critic/shots/layout/'; os.makedirs(D,exist_ok=True)
 def shot(name):
     p=D+name+'.png'
     open(p,'wb').write(subprocess.run(A+['exec-out','screencap','-p'],capture_output=True).stdout); print('SHOT',p,os.path.getsize(p),flush=True)

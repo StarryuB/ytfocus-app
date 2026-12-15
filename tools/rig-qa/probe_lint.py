@@ -28,6 +28,10 @@ EXTERNAL_OK = {  # absence probes: the probe asserts the text is NOT on the Home
 UI_EXTERNAL = {  # Android system UI the rig taps (file picker, VPN consent dialog, Settings), not app strings
     'Cancel', 'Confirm', 'More security & privacy', 'Connection request', 'Yêu cầu kết nối',
 }
+ABSENT_OK = {  # the probe counts these on the page and expects 0: injection.js inserts no notice in place of a hidden
+                # container ("Nothing is inserted in place of a hidden container - no notice"), so the text is not an app string
+    'Đã ẩn bởi bộ lọc YTFocus', 'Hidden by YTFocus filter', 'Kết quả đã bị ẩn', 'Results hidden',
+}
 SYSTEM_LOG_OK = {  # Android system log text, grepped from the whole logcat, never in app code
     'ForegroundServiceDidNotStart', 'ForegroundServiceDidNotStartInTime',
 }
@@ -164,11 +168,12 @@ def lint(root, probes, extra=None):
                     al = alts(m.group(1))
                     for a, anch in al:
                         if a in EXTERNAL_OK: continue
-                        for nm, vv in vi_named.items():
-                            if (vv == a if anch else a in vv) and nm in en_named and en_named[nm] != vv:
-                                ev = en_named[nm]
-                                if not any((x == ev if xa else (x in ev or ev in x)) for x, xa in al): twins.append(f'NOTE {os.path.basename(fp)}:{ln} no-en-twin {a!r} (EN: {ev!r}, string {nm})')
-                                break
+                        # every string whose VI value carries this text is a candidate owner: the same VI words can sit in
+                        # two strings (a skipped-page line and the no-pages warning), and an EN twin of either one is enough
+                        cands_ = [(nm, en_named[nm]) for nm, vv in vi_named.items()
+                                  if (vv == a if anch else a in vv) and nm in en_named and en_named[nm] != vv]
+                        if cands_ and not any(any((x == ev if xa else (x in ev or ev in x)) for x, xa in al) for _, ev in cands_):
+                            twins.append(f'NOTE {os.path.basename(fp)}:{ln} no-en-twin {a!r} (EN: {cands_[0][1]!r}, string {cands_[0][0]})')
                         if a in EXTERNAL_OK: continue
                         checked += 1; a = ALT_MAP.get(a, a); anch = anch and a not in ALT_MAP.values()
                         ok = any(v == a for v in allv) if anch else (any(a in v for v in allv) or a in js)
@@ -185,7 +190,7 @@ def lint(root, probes, extra=None):
                 if m:
                     for a, _ in alts(m.group(1)):
                         checked += 1
-                        if a not in js: bad(fp, ln, 'notice-text', a)
+                        if a not in ABSENT_OK and a not in js: bad(fp, ln, 'notice-text', a)
             if f.endswith('.sh'):
                 m = re.search(r"for k in ((?:'[^']*'\s*)+);", line)
                 if m:

@@ -6,13 +6,13 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
 
-/** Real /youtubei/v1/search (+continuations) in /data/ytfocus/real and browse (channel home, channel Videos tab, +continuations)
- *  in /data/ytfocus/real2. Skips when absent. Home/Subscriptions are not covered (anonymous gives no items). */
+/** Real /youtubei/v1/search (+continuations) in /work/ytf/real and browse (channel home, channel Videos tab, +continuations)
+ *  in /work/ytf/real2. Skips when absent. Home/Subscriptions are not covered (anonymous gives no items). */
 class SearchBrowseRealTest {
     @get:org.junit.Rule val isolatedFilterState = com.ytfocus.app.proxy.IsolatedFilterState()
     @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
-    private val d1 = File(System.getenv("YTF_REAL_DIR") ?: "/data/ytfocus/real")
-    private val d2 = File(System.getenv("YTF_REAL2_DIR") ?: "/data/ytfocus/real2")
+    private val d1 = File(System.getenv("YTF_REAL_DIR") ?: "/work/ytf/real")
+    private val d2 = File(System.getenv("YTF_REAL2_DIR") ?: "/work/ytf/real2")
     private fun search() = (d1.listFiles { f -> f.name.endsWith(".json") } ?: emptyArray()).sortedBy { it.name }
     private fun browse() = (d2.listFiles { f -> (f.name.startsWith("ch_") || f.name.startsWith("chv_")) && f.name.endsWith(".json") } ?: emptyArray()).sortedBy { it.name }
 
@@ -46,7 +46,11 @@ class SearchBrowseRealTest {
         for (f in files) {
             val txt = f.readText()
             val before = ArrayList<It>(); items(JSONObject(txt), before)
-            val word = before.firstNotNullOfOrNull { l -> norm(l.title).split(Regex("[^a-z]+")).firstOrNull { it.length >= 4 } } ?: continue
+            /* Skip a word that is a word of the page's own channel name: on a channel answer the page channel stands in for every card,
+               so a keyword matching it hides the whole page (documented rule, measured on ch_SonTungMTP: "=tung" removed all 47). */
+            val page = JsonFilter.channelPageName(JSONObject(txt))
+            val word = before.asSequence().mapNotNull { l -> norm(l.title).split(Regex("[^a-z]+")).firstOrNull { it.length >= 4 } }
+                .firstOrNull { w -> page.isEmpty() || !JsonFilter.wordHit(w, page) } ?: continue
             used++
             val hit = Regex("(?<![a-z])$word(?![a-z])")
             FilterConfig.update(Config(keywords = listOf("=$word"), hideShorts = false, hidePlaylist = false, hideMixes = false))

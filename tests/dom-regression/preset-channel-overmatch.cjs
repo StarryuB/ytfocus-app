@@ -1,4 +1,4 @@
-const fs=require('fs');const R='/data/ytfocus-build/wt-own/';const {build}=require(R+'tests/dom-regression/vi-keyword-model.cjs');
+const fs=require('fs');const R='/work/ytf-build/wt-own/';const {build}=require(R+'tests/dom-regression/vi-keyword-model.cjs');
 const D=R+'tests/dom-regression/corpus/';
 const rows=['vi','en'].flatMap(l=>fs.readFileSync(D+l+'-titles-20261207.tsv','utf8').split('\n').slice(1).filter(Boolean).map(x=>x.split('\t')));
 const L=JSON.parse(fs.readFileSync(R+'filters/filters.json','utf8'));

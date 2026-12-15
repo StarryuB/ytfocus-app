@@ -58,7 +58,7 @@ class NotifL10nTest {
         assertTrue(svc.contains("val lastError = MutableStateFlow<Int?>(null)"))
         assertTrue("no getString may feed lastError", !Regex("lastError\\.value\\s*=\\s*getString").containsMatchIn(svc))
         /* every assignment is an R.string id, except two null resets: one when a new attempt begins, one after a successful start (6 ids since the proxy-not-usable branch) */
-        val ids = Regex("lastError\\.value\\s*=\\s*(if \\(browserFound\\) )?R\\.string\\.").findAll(svc).count()
+        val ids = Regex("lastError\\.value\\s*=\\s*(if \\((?:[^()]|\\([^()]*\\))*\\) )?R\\.string\\.").findAll(svc).count()
         assertTrue("ids=$ids", ids >= 4)
         assertEquals("two null resets: before an attempt and after a successful start", 2, Regex("lastError\\.value\\s*=\\s*null").findAll(svc).count())
         assertEquals(Regex("lastError\\.value\\s*=").findAll(svc).count(), ids + 2)

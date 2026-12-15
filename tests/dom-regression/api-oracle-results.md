@@ -1,4 +1,4 @@
-# youtubei API responses vs the Kotlin filter (api-oracle.mjs, unauthenticated captures in /data/ytfocus/wire-captures/api-*.json, 2026-12-07)
+# youtubei API responses vs the Kotlin filter (api-oracle.mjs, unauthenticated captures in /work/ytf/wire-captures/api-*.json, 2026-12-07)
 
 Proxy path: Http1 wantsJson = JSON + FilterConfig.needsJsonFilter() + path contains /youtubei/; then if the body contains "Renderer": JsonFilter.processCounted (tree walk). Endpoint is not looked at, so next, browse, search, guide, get_watch, continuations all take the same walk.
 needsJsonFilter() = keywords, hideChannels, showKeywords, showChannels, hideShorts, hideMixes, hidePlaylist, hideInaptShelves. It does NOT include hideEndscreen / disableAutoplay.

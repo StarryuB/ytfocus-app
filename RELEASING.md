@@ -73,7 +73,7 @@ Tamper check: one added byte to `filters.json` makes `verify.sh` fail ("Verifica
 1. `sha256sum ytfocus-1.0.apk > ytfocus-1.0.apk.sha256`. Record the full hash [apk-sha256] in RELEASE_NOTES_1.0.md (build line), in STATUS.md, and in the release page.
 2. Create the GitHub release for tag `v1.0` with: the APK, the `.sha256` file, RELEASE_NOTES_1.0.md as the body. Keep the "Not verified on a real phone (A1 to A7)" section in the body.
 3. State in the release body: built and signed by [name of the person who built and signed it], date [date], rig result [48 h link or summary], and that it has not been checked on a physical phone.
-4. Do not attach the APK to any message to owner. Tell him the release exists and where; he decides when to install.
+4. Do not attach the APK to any message to the owner. Tell him the release exists and where; he decides when to install.
 
 ## 5. After publishing
 - [ ] Download the published APK from the release page and compare its sha256 with the recorded value.
@@ -91,7 +91,7 @@ Filter list: the app ignores a list that is not newer, so a rollback must be a N
 2. Phones that already hold the bad list pick up the new one at the first page load or VPN start after 24 h since their last check (a rejected download is retried after 1 h), or when the user opens the app (opening it forces a refresh with no hourly limit: MainActivity.onCreate calls `Filters.refresh(force = true)`, which skips the 24 h and the 1 h checks; only a refresh that is already running stops it), or when the user taps the filters row on Home after a failure. Phones that have not fetched it yet keep the last good list.
 3. A bad signature or a list that fails validation is rejected by the app; the last good list or the bundled one stays. If the signing key is lost or leaked: ship an APK with a new public key (`PUBLIC_KEY_B64`), a higher versionCode, and a new `pubkey.pem`; until installs update, lists signed with the new key are rejected on old installs.
 
-Certificate (device CA): there is no shared key; each phone makes its own. Nothing to roll back at release time. If an earlier build used a shared CA (the Nov 30 APK), the owner removes the old "YTFocus CA" from the phone; this is separate from [VER] and still waiting on owner's answer.
+Certificate (device CA): there is no shared key; each phone makes its own. Nothing to roll back at release time. If an earlier build used a shared CA (the Nov 30 APK), the owner removes the old "YTFocus CA" from the phone; this is separate from [VER] and still waiting on the owner's answer.
 
 ## 7. What not to do
 - Do not sign with a debug key, or with a key from a different keystore, even for a test copy that goes to a real phone.

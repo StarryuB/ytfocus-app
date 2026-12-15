@@ -40,3 +40,21 @@ These cannot be captured anonymously. Not done, needs an account:
 - redirectHomeToSubs, showOnChannels: behaviour toggles with no element to capture.
 
 For a signed-in capture use a test account and `tools/capture-signedin.mjs` (see `tools/capture-home.md`). Nobody's personal account is used.
+
+## Captured 2026-12-14 (cloud Chrome, signed out, US)
+
+Two captures that were listed as missing are now in `tests/dom-regression/fixtures/`, so their toggles no longer rest on guesses:
+
+- `search-ads-desktop.html.gz` (https://www.youtube.com/results?search_query=best+laptop+deals): real rendered ads, 5 `ytd-ad-slot-renderer`, 5 `ytd-in-feed-ad-layout-renderer`, 2 `ytd-search-pyv-renderer`, 5 "Sponsored" labels, 17 ad click links. Measured by `tools/inapt-sweep.js`.
+- `watch-mix-real-desktop.html.gz` (https://www.youtube.com/watch?v=jfKfPfyJRdk&list=RDjfKfPfyJRdk): a real Mix. It renders as ONE `ytd-playlist-panel-renderer` and has no `ytd-radio-renderer` / `ytd-compact-radio-renderer` at all, which is why hideMixes is now gated on the `list=RD` URL. Measured by `tools/playlistmerch-sweep.js`.
+
+Both are markup only: scripts, styles, iframes, `img src`, href query strings and the masthead account area were stripped, and the files hold no name, phone, email or avatar URL.
+
+## Not measurable without a signed-in session (2026-12-14)
+
+hideChat and hideNotifications were attempted on real pages in the cloud browser, signed out:
+
+- https://www.youtube.com/live/jfKfPfyJRdk and https://www.youtube.com/live/21X5lGlDOfg, both fully loaded: 0 elements matching `ytd-live-chat-frame`, `ytm-live-chat-renderer`, `#chat`, and no chat button in the page. The chat is not mounted for a signed-out desktop viewer.
+- The only "notification" element on those pages is `ytd-subscription-notification-toggle-button-renderer-next` (the bell next to Subscribe), not the topbar inbox the rule targets.
+
+So both toggles need a signed-in test account (never the owner's account) before a capture and a measurement exist.

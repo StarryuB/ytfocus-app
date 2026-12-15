@@ -1,3 +1,6 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="16dp" android:height="16dp" android:viewportWidth="16" android:viewportHeight="16">
-  <path android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3,8.5 L6.5,12 L13,4.5"/>
+<!-- Status check as Hex draws it (anomalyco/hex, MIT): 24 viewport, stroke 2, drawn at 16 dp.
+     The previous path was steeper and taller (11.0 x 9.9 dp of ink); Hex's is 10.3 x 7.6 dp,
+     measured on the Hex screenshot at 1080x1920/420dpi. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="16dp" android:height="16dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M4.5,12.5L9.5,17.5L19.5,7.5" android:strokeColor="#FF000000" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2" android:fillColor="@android:color/transparent"/>
 </vector>

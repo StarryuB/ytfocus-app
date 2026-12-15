@@ -13,7 +13,7 @@ for(const [v,e] of pairs){
   ok(v!==e,'VI equals EN: '+v);
   ok(v.trim()===v&&e.trim()===e,'stray whitespace: '+v);
 }
-const want=['Kết quả đã bị ẩn','Bị chặn bởi bộ lọc từ khóa YTFocus','Đã ẩn bởi bộ lọc YTFocus','Video không khả dụng','Video này không còn tồn tại nữa','Đang lọc…'];
+const want=['Video không khả dụng','Video này không còn tồn tại nữa'];
 for(const w of want)ok(pairs.some(p=>p[0]===w),'missing pair for '+w);
 ok(pairs.length>=want.length+0,'pair count '+pairs.length);
 console.log('pairs',pairs.length,'fail',fail);process.exit(fail?1:0);

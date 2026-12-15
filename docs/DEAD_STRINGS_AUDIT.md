@@ -4,7 +4,7 @@ Which string ids are unreferenced, single-language or duplicate-text. Nothing he
 deleted or merged: removing a string is the user’s decision. The check in
 tools/dead-strings-audit.js fails the moment any NEW id joins one of these sets.
 
-Counts: each language holds 196 strings and 9 plurals (205 entries), the
+Counts: each language holds 181 strings and 9 plurals (190 entries), the
 same ids on both sides. No dynamic string lookup exists in the app (no getIdentifier), so
 a grep over R.string/R.plurals, @string/ and quoted pins is the whole reference set.
 

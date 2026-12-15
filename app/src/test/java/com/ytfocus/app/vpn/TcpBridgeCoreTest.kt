@@ -294,7 +294,8 @@ class TcpBridgeCoreTest {
     }
 
     // ---------------------------------------------------------------- hardening
-    private fun pollUntil(ms: Long, f: () -> Boolean): Boolean { val e = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < e) { if (f()) return true; Thread.sleep(5) }; return f() }
+    /* every wall-clock bound in this file goes through Slow.ms: a loaded machine (YTF_SLOW_FACTOR) must not turn a bounded wait into a red test */
+    private fun pollUntil(ms: Long, f: () -> Boolean): Boolean { val e = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(ms); while (System.currentTimeMillis() < e) { if (f()) return true; Thread.sleep(5) }; return f() }
     private fun fds() = java.io.File("/proc/self/fd").list()?.size ?: -1
 
     @Test fun fastClientAgainstSlowOriginIsHeldBackByTheAdvertisedWindow() {
@@ -302,10 +303,11 @@ class TcpBridgeCoreTest {
         val srv = Srv { c, s -> val i = c.getInputStream(); val b = ByteArray(16384); while (true) { val r = i.read(b); if (r < 0) break; synchronized(s.got) { s.got.write(b, 0, r) }; Thread.sleep(5) }; s.eof.countDown() }
         val c = C(40010, srv.port); c.syn()!!; val rx = c.autoAck(); rx.lastAck = c.sndNxt
         val blk = pattern(1400, 4); var sent = 0; val t0 = System.nanoTime()
-        val sendDeadline = System.currentTimeMillis() + 120_000   /* a window that never reopens must fail this test, not hang the whole run */
+        /* half the rule deadline, both scaled by Slow: a window that never reopens fails here with its own message, not as a rule timeout */
+        val sendDeadline = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(60_000)
         while (sent < total && System.currentTimeMillis() < sendDeadline) {
-            /* ack and win must come from the same ACK packet: read as two volatiles they tear (a fresh ack with a stale-high win inflates room by what the bridge queued in between), the client then sends past the advertised window, the bridge drops the extra segments like any stack and this client never retransmits, so the flow freezes at a full window (measured: 65535 bytes past, bridge queued=0, advWindow=65535) */
-            val aw = rx.ackWin.get(); val room = (aw and 0xFFFF) - ((c.sndNxt - (aw shr 16)) and M)
+            val inflight = (c.sndNxt - rx.lastAck) and M
+            val room = rx.lastWin - inflight
             if (room >= 1) { val k = minOf(1400, total - sent, room.toInt()); c.data(blk.copyOf(k)); sent += k } else Thread.sleep(1)
         }
         val sendS = (System.nanoTime() - t0) / 1e9
@@ -361,16 +363,9 @@ class TcpBridgeCoreTest {
         Thread.sleep(com.ytfocus.app.Slow.ms(200)); val th0 = com.ytfocus.app.StableBaseline.threads(); val fd0 = fds()
         for (round in 1..10) {
             val cs = (0 until cap).map { C(30000 + it, srv.port) }
-            /* a SYN is refused with a RST while all MAX_FLOWS workers are still finishing the previous round (the RejectedExecutionException path in TcpBridge). A real stack retransmits its SYN, so keep retrying the flows whose handshake never completed instead of trusting one attempt */
-            val synOk = BooleanArray(cap)
-            cs.forEachIndexed { k, c -> synOk[k] = c.syn() != null }
+            cs.forEach { it.syn(); }
             cs.forEach { it.data("x".toByteArray()) }
-            val connDeadline = System.currentTimeMillis() + 15_000
-            while (srv.conns.get() < round * cap && System.currentTimeMillis() < connDeadline) {
-                cs.forEachIndexed { k, c -> if (!synOk[k] && c.syn() != null) { synOk[k] = true; c.data("x".toByteArray()) } }
-                Thread.sleep(100)
-            }
-            assertTrue("round $round: all $cap connected upstream (${srv.conns.get()})", srv.conns.get() >= round * cap)
+            assertTrue("round $round: all $cap connected upstream (${srv.conns.get()})", pollUntil(15_000) { srv.conns.get() >= round * cap })
             cs.forEach { it.send(it.pkt(0x04, it.sndNxt, 0)) }
             assertTrue("round $round: flows freed (${bridge.activeFlows})", pollUntil(10_000) { bridge.activeFlows == 0 })
             assertTrue("round $round: upstream sockets closed by the bridge (${closed.get()} of ${round * cap})", pollUntil(10_000) { closed.get() >= round * cap })

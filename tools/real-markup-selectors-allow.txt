@@ -1,0 +1,21 @@
+# Container selectors in filters.json that match none of the real captures in tools/fixtures.
+# Checked 2026-12-13 against 10 real pages through the app proxy (mobile + desktop: search results, search with a channel
+# card, search with a mix, search with a playlist, channel videos, watch + playlist panel, desktop results, desktop channel,
+# desktop playlist, desktop watch mix). 13 of 24 selectors are absent from all of them; the 11 that are present carry
+# 770 card elements, and tools/real-page-hide-test.js proves keyword hiding works on those real pages.
+# They stay because an older YouTube build or an older device can still serve the old markup, and a selector costs nothing
+# when it matches nothing. Delete a line the day a capture holds that element. Re-check this list by 2027-03-13.
+ytm-lockup-view-model               # mobile results now render ytm-video-with-context-renderer (149 cards in the captures)
+ytm-radio-renderer                  # mixes now render ytm-video-with-context-renderer; kept for the older mix markup
+ytm-channel-renderer                # search channel rows now use ytm-compact-channel-renderer (1 in the captures)
+ytm-universal-watch-card-renderer   # absent from every capture; kept for the older watch-card markup
+ytm-compact-playlist-renderer       # the playlist panel now renders ytm-playlist-panel-video-renderer (50 in the captures)
+ytd-grid-video-renderer             # desktop grids now render yt-lockup-view-model (195 in the captures)
+ytd-compact-video-renderer          # desktop rails now render yt-lockup-view-model
+ytd-playlist-video-renderer         # desktop playlist pages now render yt-lockup-view-model (53 in desktop-playlist)
+ytd-reel-item-renderer              # desktop shorts shelves now render ytm-shorts-lockup-view-model(-v2)
+ytd-radio-renderer                  # desktop mixes now render yt-lockup-view-model (21 in desktop-watch-mix)
+ytd-lockup-view-model               # desktop uses yt-lockup-view-model (no ytd- prefix) in every capture
+ytd-compact-playlist-renderer       # absent from every capture; kept for the older compact playlist markup
+yt-endscreen-video-renderer         # the endscreen renders only after playback ends; no capture can hold it
+

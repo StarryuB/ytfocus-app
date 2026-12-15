@@ -51,7 +51,7 @@ Base: 6fa85f7a (z20: 8ecffcd3) (contains z18 fefe9776). Nothing here was seen on
 ## 4. Differences found (ours vs the real label)
 
 D1. setup_b4 says "Unrestricted", but the button on that step (SetupScreen.kt:193, ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) opens the "Battery optimization" list, whose values are "Not optimized" / "Optimized" on every version. "Unrestricted" is on the App info battery page (Android 12 and later, and Samsung). The Home action for the same topic (HomeScreen.kt:569, ACTION_APPLICATION_DETAILS_SETTINGS) opens App info, so attn_battery and "Unrestricted" fit there. On Android 11 there is no "Unrestricted" at all. README step 4 and the release notes repeat "Unrestricted". This is the one that can send a user to a label that is not on the screen they land on.
-  Options for owner: (a) change the step 4 button to open App info like Home does (code change, then "Unrestricted" is right for 12 and later); (b) keep the button and change the text to the list label, EN "Set YTFocus to Not optimized so Android does not stop it." and VI "Đặt YTFocus là Không được tối ưu hóa để Android không tắt." (AOSP 11 to 15 wording; on Samsung that list is a different screen); (c) text names both: "Not optimized (or Unrestricted)". Option (a) is the most consistent with README; it is outside this job.
+  Options for the owner: (a) change the step 4 button to open App info like Home does (code change, then "Unrestricted" is right for 12 and later); (b) keep the button and change the text to the list label, EN "Set YTFocus to Not optimized so Android does not stop it." and VI "Đặt YTFocus là Không được tối ưu hóa để Android không tắt." (AOSP 11 to 15 wording; on Samsung that list is a different screen); (c) text names both: "Not optimized (or Unrestricted)". Option (a) is the most consistent with README; it is outside this job.
 
 D2. setup_cert_steps_14, README.md:25, TESTED-LOG:132: "Security & privacy > More security settings". On Pixel Android 14 and 15 the entry after Security & privacy is "More security & privacy" (AOSP string and the Pixel 6a report). "More security settings" is the Android 13 and Samsung label. An earlier change replaced "More security & privacy" with "More security settings" because it was unsourced; there is now a source for the first, and the old change is wrong for Pixel. CaPathsTest line 23 asserts the old label is absent, and CaInstallFlowModelTest:189 asserts "More security" is present (passes with either). Proposal: Pixel text "More security & privacy", and keep "More security settings" for Samsung. Needs a decision on how to fit both in one line (for example "More security & privacy (Samsung: More security settings)"). I did not check a Pixel on Android 15; AOSP 15 has the same two strings and both pages list Encryption & credentials.
 
@@ -59,13 +59,13 @@ D3. VI "Cài đặt bảo mật khác" vs AOSP "Chế độ cài đặt bảo m�
 
 D4. VI "Thông tin xác thực của người dùng" (cert_remove, README.vi.md) vs AOSP "Thông tin xác thực người dùng". One word ("của") differs.
 
-D5. VI "Chặn các đường kết nối không qua VPN" vs AOSP "Chặn các đường kết nối không qua VPN". This name is a recorded owner term (DocTermsTest, DocViStringsTest pin it), so a change needs his decision; the user searches for the system label in Android's VPN settings.
+D5. VI "Chặn các đường kết nối không qua VPN" vs AOSP "Chặn các đường kết nối không qua VPN". This name is a recorded the owner term (DocTermsTest, DocViStringsTest pin it), so a change needs his decision; the user searches for the system label in Android's VPN settings.
 
 D6. Samsung: our steps say "Install a certificate" (cert_admin_hint, cert_install_failed) and "Install anyway". Samsung shows "Install from device storage" under Credential storage. Honor text uses "Install from storage" (ca_steps_honor); the Honor label itself has no source here (README already says not tested). cert_install_failed tells the user to search Settings for "Install a certificate", which finds nothing on Samsung.
 
 D7. Data Saver action text (attn_data_saver note, README:111, release notes 42) says "allow unrestricted data". Real label on Pixel 14: "Unrestricted data usage"; on 15: "Unrestricted mobile data usage"; Samsung: "Allowed to use data while Data saver is on". We are close on Pixel and different on Samsung.
 
-D8. "Certificate authority" (setup_cert_steps, ca_steps_honor, README:29): there is no such label in AOSP Settings (the type is "CA certificate"); it is a fallback for vendor wording and has no source. Not found on a Samsung or Pixel page either. Leave it only if owner knows a device that uses it.
+D8. "Certificate authority" (setup_cert_steps, ca_steps_honor, README:29): there is no such label in AOSP Settings (the type is "CA certificate"); it is a fallback for vendor wording and has no source. Not found on a Samsung or Pixel page either. Leave it only if the owner knows a device that uses it.
 
 D9. Private DNS: our strings and README use "Private DNS"; Pixel and Samsung pages use it. The mode names ("Automatic", "Off") are not confirmed in the Settings source we fetched (the string is in another file). Unverified.
 
@@ -89,9 +89,9 @@ Nothing was read on a device. Not found: Honor/MagicOS source, Xiaomi, Oppo, Viv
 
 ## 7. Decision
 
-Pending owner. D1 and D2 are the two with a real effect; the rest are wording.
+Pending the owner. D1 and D2 are the two with a real effect; the rest are wording.
 
-## 8. Applied (decisions by owner via the coordinator)
+## 8. Applied (decisions by the owner via the coordinator)
 
 | Item | What changed | Pin (LabelApplyTest unless noted) |
 |---|---|---|

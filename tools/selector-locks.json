@@ -1,14 +1,57 @@
 {
  "captures": [
+  "chan-featured-asmr.html",
+  "chan-featured-french.html",
   "channel-shorts.html.gz",
+  "channel-videos-real.html.gz",
+  "channel-videos.html.gz",
   "channel.html.gz",
+  "dom-lockup-3b1b-playlists.html.gz",
+  "dom-lockup-search-playlist.html.gz",
+  "home-desktop.html.gz",
   "home.html.gz",
+  "kw6-ja-neko.html.gz",
+  "kw6-ja-pet.html.gz",
+  "kw6-ko-dongmul.html.gz",
+  "kw6-ko-goyangi.html.gz",
+  "kw6-vi-hoc.html.gz",
+  "kw6-vi-toan.html.gz",
+  "kw6-watch-vi-toan.html.gz",
+  "kw6-zh-gequ.html.gz",
+  "kw6-zh-yinyue.html.gz",
+  "m-search.html.gz",
+  "playlist-m-PLFgquLn.html.gz",
+  "playlist-m-cont-s0.html.gz",
+  "playlist-m-cont-s1.html.gz",
+  "playlist-m-cont-s2.html.gz",
+  "search-ad-slot.html",
+  "search-ads-desktop.html.gz",
+  "search-mixcards-desktop.html.gz",
+  "search-refinement-cards.html",
   "search.html.gz",
+  "shorts-vi-aria.html.gz",
   "shorts.html.gz",
   "subscriptions.html.gz",
+  "trending-desktop.html.gz",
+  "watch-comments-desktop.html.gz",
+  "watch-endscreen-desktop.html.gz",
+  "watch-fundraiser-desktop.html.gz",
   "watch-kotlin-live.html",
+  "watch-mix-real-desktop.html.gz",
+  "watch-mobile-comments.html.gz",
+  "watch-playlist-hydrated.html.gz",
+  "watch-tickets-desktop.html.gz",
   "watch.html.gz",
+  "channel-videos-mobile.html.gz",
+  "desktop-channel-videos.html.gz",
+  "desktop-playlist.html.gz",
+  "desktop-results.html.gz",
+  "desktop-watch-mix.html.gz",
   "rich-item-channel.html",
+  "search-results-channel-card-mobile.html.gz",
+  "search-results-mix-mobile.html.gz",
+  "search-results-mobile.html.gz",
+  "search-results-playlist-mobile.html.gz",
   "shorts-overlay.html",
   "watch-live-desktop.html.gz",
   "watch-live-mobile.html.gz",
@@ -16,6 +59,7 @@
   "watch-mix-dom.html",
   "watch-mix-mobile.html.gz",
   "watch-player-desktop.html.gz",
+  "watch-playlist-panel-mobile.html.gz",
   "watch-rel-dom.html"
  ],
  "locks": [
@@ -51,6 +95,11 @@
   },
   {
    "src": "selectors.containers",
+   "sel": "ytm-compact-radio-renderer",
+   "full": null
+  },
+  {
+   "src": "selectors.containers",
    "sel": "ytm-compact-channel-renderer",
    "full": null
   },
@@ -61,7 +110,22 @@
   },
   {
    "src": "selectors.containers",
+   "sel": "ytd-video-renderer",
+   "full": null
+  },
+  {
+   "src": "selectors.containers",
+   "sel": "ytd-rich-item-renderer",
+   "full": null
+  },
+  {
+   "src": "selectors.containers",
    "sel": "yt-lockup-view-model",
+   "full": null
+  },
+  {
+   "src": "selectors.containers",
+   "sel": "ytm-compact-playlist-renderer",
    "full": null
   },
   {
@@ -72,6 +136,11 @@
   {
    "src": "selectors.title",
    "sel": ".media-item-headline",
+   "full": null
+  },
+  {
+   "src": "selectors.title",
+   "sel": "#video-title",
    "full": null
   },
   {
@@ -110,8 +179,18 @@
    "full": null
   },
   {
+   "src": "selectors.channel",
+   "sel": "#byline",
+   "full": null
+  },
+  {
    "src": "selectors.shortsLink",
    "sel": "a[href^=\"/shorts/\"]",
+   "full": null
+  },
+  {
+   "src": "selectors.shortsLink",
+   "sel": "[data-style=\"SHORTS\"]",
    "full": null
   },
   {
@@ -141,12 +220,22 @@
   },
   {
    "src": "selectors.searchResults",
+   "sel": "ytd-search #contents",
+   "full": null
+  },
+  {
+   "src": "selectors.searchResults",
    "sel": "ytm-single-column-browse-results-renderer",
    "full": null
   },
   {
    "src": "selectors.searchCards",
    "sel": "ytm-video-with-context-renderer",
+   "full": null
+  },
+  {
+   "src": "selectors.searchCards",
+   "sel": "ytd-video-renderer",
    "full": null
   },
   {
@@ -190,6 +279,21 @@
    "full": null
   },
   {
+   "src": "selectors.commentText",
+   "sel": "#content-text",
+   "full": null
+  },
+  {
+   "src": "selectors.commentText",
+   "sel": ".YtmCommentRendererText",
+   "full": null
+  },
+  {
+   "src": "selectors.comments",
+   "sel": "ytm-comment-thread-renderer",
+   "full": null
+  },
+  {
    "src": "selectors.comments",
    "sel": "ytd-comment-thread-renderer",
    "full": null
@@ -205,6 +309,31 @@
    "full": null
   },
   {
+   "src": "selectors.guideTitle",
+   "sel": "#guide-section-title",
+   "full": null
+  },
+  {
+   "src": "selectors.guideSection",
+   "sel": "ytd-guide-section-renderer",
+   "full": null
+  },
+  {
+   "src": "css",
+   "sel": "ytd-browse[page-subtype=\"home\"] ytd-rich-grid-renderer",
+   "full": "html.ytf-hide-home ytd-browse[page-subtype=\"home\"] ytd-rich-grid-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-browse[page-subtype=\"home\"] #contents.ytd-rich-grid-renderer",
+   "full": "html.ytf-hide-home ytd-browse[page-subtype=\"home\"] #contents.ytd-rich-grid-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-browse[page-subtype=\"home\"] ytd-rich-section-renderer",
+   "full": "html.ytf-hide-home ytd-browse[page-subtype=\"home\"] ytd-rich-section-renderer"
+  },
+  {
    "src": "css",
    "sel": "#secondary",
    "full": "html.ytf-hide-sidebar #secondary"
@@ -218,6 +347,11 @@
    "src": "css",
    "sel": "ytd-watch-next-secondary-results-renderer",
    "full": "html.ytf-hide-sidebar ytd-watch-next-secondary-results-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-single-column-watch-next-results-renderer",
+   "full": "html.ytf-hide-sidebar ytm-single-column-watch-next-results-renderer"
   },
   {
    "src": "css",
@@ -246,8 +380,38 @@
   },
   {
    "src": "css",
+   "sel": "ytm-app panel-container",
+   "full": "html.ytf-hide-playlist ytm-app panel-container"
+  },
+  {
+   "src": "css",
    "sel": "#donation-shelf",
    "full": "html.ytf-hide-fundraiser #donation-shelf"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-autonav-endscreen-countdown-overlay",
+   "full": "html.ytf-hide-endscreen .ytp-autonav-endscreen-countdown-overlay"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-autonav-endscreen-countdown-container",
+   "full": "html.ytf-hide-endscreen .ytp-autonav-endscreen-countdown-container"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-autonav-endscreen-upnext-container",
+   "full": "html.ytf-hide-endscreen .ytp-autonav-endscreen-upnext-container"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-endscreen-content",
+   "full": "html.ytf-hide-endscreen .ytp-endscreen-content"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-videowall-still",
+   "full": "html.ytf-hide-endscreen .ytp-videowall-still"
   },
   {
    "src": "css",
@@ -256,8 +420,53 @@
   },
   {
    "src": "css",
+   "sel": ".videowall-endscreen",
+   "full": "html.ytf-hide-endscreen .videowall-endscreen"
+  },
+  {
+   "src": "css",
+   "sel": ".html5-endscreen",
+   "full": "html.ytf-hide-endscreen .html5-endscreen"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-autonav-endscreen-countdown-container",
+   "full": "html.ytf-hide-endscreen .ytp-autonav-endscreen-countdown-container"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-autonav-endscreen-upnext-container",
+   "full": "html.ytf-hide-endscreen .ytp-autonav-endscreen-upnext-container"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-autonav-endscreen-link-container",
+   "full": "html.ytf-hide-endscreen .ytp-autonav-endscreen-link-container"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-ce-element",
+   "full": "html.ytf-hide-endcards .ytp-ce-element"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-ce-covering-overlay",
+   "full": "html.ytf-hide-endcards .ytp-ce-covering-overlay"
+  },
+  {
+   "src": "css",
    "sel": ".ytp-cards-teaser",
    "full": "html.ytf-hide-endcards .ytp-cards-teaser"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-ce-bottom-left-quad",
+   "full": "html.ytf-hide-endcards .ytp-ce-bottom-left-quad"
+  },
+  {
+   "src": "css",
+   "sel": ".ytp-ce-bottom-right-quad",
+   "full": "html.ytf-hide-endcards .ytp-ce-bottom-right-quad"
   },
   {
    "src": "css",
@@ -291,6 +500,21 @@
   },
   {
    "src": "css",
+   "sel": "ytd-rich-shelf-renderer[is-shorts]",
+   "full": "html.ytf-hide-shorts ytd-rich-shelf-renderer[is-shorts]"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-guide-entry-renderer:has(a[title=\"Shorts\"])",
+   "full": "html.ytf-hide-shorts ytd-guide-entry-renderer:has(a[title=\"Shorts\"])"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-mini-guide-entry-renderer:has(a[title=\"Shorts\"])",
+   "full": "html.ytf-hide-shorts ytd-mini-guide-entry-renderer:has(a[title=\"Shorts\"])"
+  },
+  {
+   "src": "css",
    "sel": "yt-tab-shape[tab-title=\"Shorts\"]",
    "full": "html.ytf-hide-shorts yt-tab-shape[tab-title=\"Shorts\"]"
   },
@@ -316,6 +540,11 @@
   },
   {
    "src": "css",
+   "sel": "ytm-comment-thread-renderer",
+   "full": "html.ytf-hide-comments ytm-comment-thread-renderer"
+  },
+  {
+   "src": "css",
    "sel": "yt-video-metadata-carousel-view-model:has(comments-entry-point-teaser-view-model)",
    "full": "html.ytf-hide-comments yt-video-metadata-carousel-view-model:has(comments-entry-point-teaser-view-model)"
   },
@@ -331,8 +560,28 @@
   },
   {
    "src": "css",
+   "sel": "ytm-compact-radio-renderer",
+   "full": "html.ytf-hide-mixes ytm-compact-radio-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-playlist-panel-renderer",
+   "full": "html.ytf-hide-playlist ytd-playlist-panel-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-playlist-panel-renderer",
+   "full": "html.ytf-hide-playlist ytm-playlist-panel-renderer"
+  },
+  {
+   "src": "css",
    "sel": "ytd-merch-shelf-renderer",
    "full": "html.ytf-hide-merch ytd-merch-shelf-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-ticket-shelf-renderer",
+   "full": "html.ytf-hide-merch ytd-ticket-shelf-renderer"
   },
   {
    "src": "css",
@@ -376,8 +625,18 @@
   },
   {
    "src": "css",
-   "sel": "ytm-mobile-topbar-renderer",
-   "full": "html.ytf-hide-header ytm-mobile-topbar-renderer"
+   "sel": "ytm-mobile-topbar-renderer ytm-home-logo",
+   "full": "html.ytf-hide-header ytm-mobile-topbar-renderer ytm-home-logo"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-mobile-topbar-renderer .mobile-topbar-title",
+   "full": "html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-title"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button",
+   "full": "html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button"
   },
   {
    "src": "css",
@@ -386,26 +645,71 @@
   },
   {
    "src": "css",
+   "sel": "ytd-ad-slot-renderer",
+   "full": "html.ytf-hide-inapt ytd-ad-slot-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-in-feed-ad-layout-renderer",
+   "full": "html.ytf-hide-inapt ytd-in-feed-ad-layout-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ad-slot-renderer",
+   "full": "html.ytf-hide-inapt ad-slot-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-search-pyv-renderer",
+   "full": "html.ytf-hide-inapt ytd-search-pyv-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-companion-slot",
+   "full": "html.ytf-hide-inapt ytm-companion-slot"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-ads-engagement-panel-content-renderer",
+   "full": "html.ytf-hide-inapt ytd-ads-engagement-panel-content-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-ads\"]",
+   "full": "html.ytf-hide-inapt ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-ads\"]"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-browse[page-subtype=\"trending\"]",
+   "full": "html.ytf-hide-explore ytd-browse[page-subtype=\"trending\"]"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-guide-entry-renderer:has(a[title=\"Subscriptions\"])",
+   "full": "html.ytf-hide-subscriptions ytd-guide-entry-renderer:has(a[title=\"Subscriptions\"])"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-mini-guide-entry-renderer:has(a[title=\"Subscriptions\"])",
+   "full": "html.ytf-hide-subscriptions ytd-mini-guide-entry-renderer:has(a[title=\"Subscriptions\"])"
+  },
+  {
+   "src": "css",
+   "sel": ".annotation",
+   "full": "html.ytf-disable-annotations .annotation"
+  },
+  {
+   "src": "css",
+   "sel": ".iv-branding",
+   "full": "html.ytf-disable-annotations .iv-branding"
+  },
+  {
+   "src": "css",
    "sel": ".ytf-keyword-hidden",
    "full": ".ytf-keyword-hidden"
   },
   {
    "src": "css",
-   "sel": "[data-ytf-page=\"home\"] ytm-browse ytm-rich-grid-renderer",
-   "full": "html.ytf-hide-home[data-ytf-page=\"home\"] ytm-browse ytm-rich-grid-renderer"
-  },
-  {
-   "src": "css",
-   "sel": "[data-ytf-page=\"home\"] ytm-browse ytm-feed-nudge-renderer",
-   "full": "html.ytf-hide-home[data-ytf-page=\"home\"] ytm-browse ytm-feed-nudge-renderer"
-  },
-  {
-   "src": "css",
-   "sel": "[data-ytf-page=\"home\"] ytm-browse ytm-rich-section-renderer",
-   "full": "html.ytf-hide-home[data-ytf-page=\"home\"] ytm-browse ytm-rich-section-renderer"
-  },
-  {
-   "src": "css",
    "sel": "shorts-page",
    "full": "html.ytf-skipping shorts-page"
   },
@@ -423,6 +727,76 @@
    "src": "css",
    "sel": "#player-shorts-container",
    "full": "html.ytf-skipping #player-shorts-container"
+  },
+  {
+   "src": "css",
+   "sel": "yt-compactify-video-action-bar-view-model",
+   "full": "html.ytf-hide-actionbar yt-compactify-video-action-bar-view-model"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-watch ytm-slim-video-action-bar-renderer",
+   "full": "html.ytf-hide-actionbar ytm-watch ytm-slim-video-action-bar-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-slim-video-action-bar-renderer",
+   "full": "html.ytf-hide-actionbar ytm-slim-video-action-bar-renderer"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-watch-metadata #actions",
+   "full": "html.ytf-hide-actionbar ytd-watch-metadata #actions"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-watch yt-compact-channel-bar-view-model",
+   "full": "html.ytf-hide-channelbar ytm-watch yt-compact-channel-bar-view-model"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-watch yt-subscribe-button-view-model",
+   "full": "html.ytf-hide-channelbar ytm-watch yt-subscribe-button-view-model"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-watch-metadata #owner",
+   "full": "html.ytf-hide-channelbar ytd-watch-metadata #owner"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-watch-metadata #description",
+   "full": "html.ytf-hide-description ytd-watch-metadata #description"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-watch-metadata ytd-text-inline-expander",
+   "full": "html.ytf-hide-description ytd-watch-metadata ytd-text-inline-expander"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-watch ytm-crawler-description",
+   "full": "html.ytf-hide-description ytm-watch ytm-crawler-description"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-comment-view-model #author-thumbnail",
+   "full": "html.ytf-hide-comment-avatars ytd-comment-view-model #author-thumbnail"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-comment-thread-renderer #author-thumbnail",
+   "full": "html.ytf-hide-comment-avatars ytd-comment-thread-renderer #author-thumbnail"
+  },
+  {
+   "src": "css",
+   "sel": "comments-entry-point-teaser-view-model avatar-view-model",
+   "full": "html.ytf-hide-comment-avatars comments-entry-point-teaser-view-model avatar-view-model"
+  },
+  {
+   "src": "css",
+   "sel": "ytm-comment-thread-renderer ytm-profile-icon",
+   "full": "html.ytf-hide-comment-avatars ytm-comment-thread-renderer ytm-profile-icon"
   }
  ]
 }

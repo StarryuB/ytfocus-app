@@ -16,7 +16,7 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/a11y-measure.js` | a11y-real-measure: prints the real WCAG numbers read from res/values*/colors.xml and the sizes read from the Compose source. No device. Run: node tools/a11y-measure.js | node | no runner lists it |
 | `tools/ad-avatar-hydrated-test.js` | REAL hydrated watch DOM (rig 2026-12-07, signed out, player unavailable): tests/dom-regression/fixtures/watch-playlist-hydrated.html.gz. | node + jsdom | no runner lists it |
 | `tools/add-test-timeout.py` | adds the per-test deadline rule to every JVM test class that lacks it (--check changes nothing) | python3 | no runner lists it |
-| `tools/anyof-perf-test.js` | anyOf timing at 20 000 corpus-word keywords. Node (V8) on the dev box, NOT a phone. Budgets: dom-perf-test.js (500 cards x 20 000 keywords, first pass incl. index build < 60 ms) | node | no runner lists it |
+| `tools/anyof-perf-test.js` | anyOf timing at 20 000 corpus-word keywords. Node (V8) on the build box, NOT a phone. Budgets: dom-perf-test.js (500 cards x 20 000 keywords, first pass incl. index build < 60 ms) | node | no runner lists it |
 | `tools/aria-text-test.js` | jsdom: keyword matching must read the visible title text, not aria-label (real desktop aria = "<title> <duration>"). | node + jsdom | no runner lists it |
 | `tools/attn-live-key-test.js` | attn-live-key: each Attention row (Home card and Status page) is keyed by its Attn item, so when a row appears or goes away the rows that only shift position keep their identity and their polite live  | node, gradle | no runner lists it |
 | `tools/attr-observer-test.js` | Attribute observer (aria-label/title) on the page script. Real rig count (VPN agent, search "lofi"): 240 mutations, 151 attributes, only 1 of them aria-label/title. | node + jsdom | no runner lists it |
@@ -43,6 +43,8 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/skips-documented-test.py` | every skip site (Kotlin assume/Ignore, script SKIP / ENV-SKIP lines) is listed in docs/GATE-SKIPS.md with a class and a reason; a stale whitelist entry fails | python3 | listed in run-parity.sh |
 | `tools/chgrid-test.js` | Channel grid cards (ytm-rich-item-renderer) without h3/known title class: title comes from the video link. | node + jsdom | no runner lists it |
 | `tools/comments-panel-test.js` | Real mobile watch ytInitialData (tools/fixtures/watch-initialdata-renderers.json) carries the comments engagement panel | node + jsdom | no runner lists it |
+| `tools/comments-sweep-test.js` | comments-sweep: pins hideComments on the 12 committed watch captures (33 comment elements, all hidden, control shows them again). | node + jsdom | no runner lists it |
+| `tools/comments-sweep.js` | hideComments over the committed watch captures: independent detector counts the comment section per page, what the rules hide and what stays visible, plus the toggle-off control. | node + jsdom | no runner lists it |
 | `tools/config-roundtrip-test.js` | config-roundtrip: every Config toggle has ONE name along the whole path Config -> TOGGLE_FIELDS -> valueOf/with -> toJson -> injection.js CFG, and every toggle has a reader. | node | no runner lists it |
 | `tools/containers-sweep-test.js` | RED: every selector behind hideMixes/hidePlaylist/hideMerch must have its committed-fixture verdict in docs/SELECTOR-AUDIT.md. | node | no runner lists it |
 | `tools/containers-sweep.js` | Sweep of the CSS selectors behind hideMixes, hidePlaylist, hideMerch against COMMITTED fixtures only. | node + jsdom | no runner lists it |
@@ -69,10 +71,11 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/dom-perf-test.js` | Node timing test of injection.js keyword matching at 20 000 keywords (ratios, not phone numbers) | node | listed in run-parity.sh, run-rc.sh |
 | `tools/dry-run-release-test.js` | Offline check of tools/filters/dry-run-release.sh: bash -n always; the run itself when a ytfocus-filters clone is found (else SKIP, still exit 0). | node | listed in run-rc.sh |
 | `tools/endscreen-flags-test.js` | hideEndscreen/hideEndcards pref -> html class (injection.js) -> display:none (injection.css); defaults in FilterConfig.kt are true. Synthetic DOM, not live YouTube. | node + jsdom | no runner lists it |
+| `tools/endscreen-sweep-test.js` | endscreen-sweep: pins hideEndscreen/hideEndcards on every committed capture (82 + 14 elements, all matched and hidden, control sees them again). | node + jsdom | no runner lists it |
+| `tools/endscreen-sweep.js` | hideEndscreen and hideEndcards over the committed captures: independent detector for the real end-of-video elements, what the rule matches, what stays visible, plus the toggle-off control. | node + jsdom | no runner lists it |
 | `tools/eq-matrix-test.js` | "=" (word-boundary) operator matrix on the real injection.js matcher. Boundary = any char that is not a Unicode letter or digit, after norm (accents stripped, lowercase). | node | no runner lists it |
 | `tools/fi-injection-test.js` | Failure-injection for assets/injection.js under jsdom: hostile config, hostile selector lists, hostile DOM. | node + jsdom | no runner lists it |
 | `tools/fill-cap-test.js` | Fill budget: at most 20 synthetic scroll nudges (= continuation requests) per page while every continuation adds only hidden cards. | node + jsdom | no runner lists it |
-| `tools/fill-hint-test.js` | "Filtering..." hint: shown while the filter has hidden every card and more are being fetched; gone once a card is visible | node + jsdom | no runner lists it |
 | `tools/fill-latency-test.js` | Time to the first visible card for a hide-heavy feed. Model from the rig trace (ml4.log, 1.34, 20 programming/games queries): | node + jsdom | no runner lists it |
 | `tools/fill-refill-test.js` | Refill: after the 20-nudge budget is spent, a real user gesture (wheel/touch/key) refills it. | node + jsdom | no runner lists it |
 | `tools/fill-test.js` | Continuation starvation: after hiding cards the feed is too short, YouTube never loads more. | node + jsdom | no runner lists it |
@@ -83,6 +86,8 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/filters/precheck.py` | pre-sign check of filters.json that mirrors what FilterList.parse and FilterVerifier accept (stdlib only) | python3 | no runner lists it |
 | `tools/filters/precheck_test.py` | unittest for precheck.py (good and bad filter lists) | python3 | no runner lists it |
 | `tools/fixture-oracle-test.js` | jsdom test on real captured pages: a keyword filter hides exactly the cards whose normalized title or channel contains the word | node + jsdom | no runner lists it |
+| `tools/fundraiser-sweep-test.js` | fundraiser-sweep: pins hideFundraiser on every committed capture (7 shelves, all matched and hidden, control sees them again). | node + jsdom | no runner lists it |
+| `tools/fundraiser-sweep.js` | hideFundraiser over the committed captures: independent detector for the fundraiser shelf, what the rule matches, what stays visible, plus the toggle-off control. | node + jsdom | no runner lists it |
 | `tools/font-scale-measure.js` | font-scale-measure: reads the Compose source for text that can be cut or overlap when the system font is 1.3x / 1.5x / 2.0x or the display size is large. No device. Run: node tools/font-scale-measure. | node | no runner lists it |
 | `tools/fuzz/KeywordInputFuzz.java` | Seeded fuzz of KeywordText (replica, see notes) with noisy pastes. Replica of app/src/main/java/com/ytfocus/app/inject/KeywordText.kt: | JDK | no runner lists it |
 | `tools/fuzz/NormReplica.java` | Java replica of JsonFilter.norm on the JVM, for comparing with the JS norm | JDK | no runner lists it |
@@ -99,7 +104,7 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/fuzz/kw-input-stage2.js` | Stage 2: stored lines (from KeywordInputFuzz) -> injection.js parseKw/norm/kwMatches. Prints JSON {line, kw, selfMatch, nfdMatch, ms}. No oracle here; kw-input-stage2-cmp.py does. | node | no runner lists it |
 | `tools/fuzz/kwfuzz.js` | Fuzz of the injection.js keyword engine (norm / parseKw / kwMatches / wordRe) with hostile, huge and Unicode input. | node | no runner lists it |
 | `tools/fuzz/make-fixture.py` | usage: python3 gen.py 7 && python3 make-fixture.py  (writes kw-fuzz.tsv.gz; copy to app/src/test/resources/) | python3 | no runner lists it |
-| `tools/fuzz/mutants.sh` | mutation run on a copy of JsonFilter.kt in the fixed path /data/ytf-fuzz/repo; needs that checkout | bash | no runner lists it |
+| `tools/fuzz/mutants.sh` | mutation run on a copy of JsonFilter.kt in the fixed path /work/ytf-fuzz/repo; needs that checkout | bash | no runner lists it |
 | `tools/fuzz/norm-unicode-fuzz.js` | Seeded: injection.js norm() (JS, node/V8) vs NormReplica.java (Java replica of Kotlin JsonFilter.norm, JVM). Unicode specials: Kelvin, dotted I, sharp s, ligatures, combining, RTL, ZWJ, controls. | node | no runner lists it |
 | `tools/fuzz/propcompare.js` | Invariant 6: replay the corpus dumped by PropKwTest (app/build/prop-corpus.json) through injection.js; JVM and JS must agree. | node | no runner lists it |
 | `tools/fuzz/ref.py` | Independent reference, written from the written spec (not from matcher code). | python3 | no runner lists it |
@@ -129,11 +134,22 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/heap-sample.sh` | YTFocus heap sampler for the rig. WRITTEN, NOT RUN on any device. Needs: adb with ONE device, node on the host. | bash, Android rig (adb or CDP) | rig only, not run here |
 | `tools/hero-card-test.js` | The /results hero card (ytm-universal-watch-card-renderer: "Lo-Fi Beats", a YouTube Mix with its own title/channel) | node + jsdom | no runner lists it |
 | `tools/home-gate-test.js` | Live gate for the home CSS: injection.js (real, unmodified) on a home capture at path "/" must set data-ytf-page="home" on <html>, and the | node + jsdom | no runner lists it |
+| `tools/pagegate-sweep.js` | hideHome and hideSubscriptions, page by page: the app's real injection.js + filters.json CSS on the real captures (home, subscriptions), each with two controls (toggle off; the same markup at a path that is not that page). Exports run() for `pagegate-sweep-test.js`. | node + jsdom |
+| `tools/pagegate-sweep-test.js` | Pins the pagegate sweep: home capture 4 real elements 4/4 hidden, subscriptions capture 1/1, both controls clean. | node + jsdom |
+| `tools/header-sweep.js` | hideHeader over every committed capture through filters.json CSS: mobile logo / page title / Open App button hidden while the search input stays visible, desktop masthead hidden. Exports run(). | node + jsdom |
+| `tools/header-sweep-test.js` | Pins the header sweep: 19 pages, 26 pieces, 26/26 hidden, search visible on all 19, control clean on 15 pages. | node + jsdom |
+| `tools/explore-sweep.js` | hideExplore on the real Trending capture (trending-desktop.html.gz): the browse rule hides the page, and the guide rules are shown to have no entry to match signed out. Exports run(). | node + jsdom |
+| `tools/explore-sweep-test.js` | Pins the explore sweep: trending browse 1/1 hidden, control clean, no guide entry titled Explore or Trending, the Explore children present instead. | node + jsdom |
+| `tools/merch-sweep.js` | hideMerch on the real tickets-shelf capture (watch-tickets-desktop.html.gz): the filled ticket shelf is hidden, the player and metadata are not. Exports run(). | node + jsdom |
+| `tools/merch-sweep-test.js` | Pins the merch sweep: ticket shelf 1/1 hidden, player and metadata visible, control clean, and the capture has no merch shelf so nothing is claimed about it. | node + jsdom |
+
 | `tools/home-state-matrix-test.js` | home-state-matrix: one start-error line on Home and Status. Holes found by reading Home/Status on the state matrix (see Kotlin StateMatrixTest): | node, gradle | no runner lists it |
 | `tools/home-status-honest-test.js` | home-status-honest: while the filter runs and a Wi-Fi proxy was detected (YouTube not filtered), the status line is the existing "On, nothing filtered yet" (ON_IDLE), not "Filter is on". Source-text t | node, gradle | no runner lists it |
 | `tools/ime-vi-vectors-test.js` | JS side of tests/fixtures/ime-vi-vectors.json ("match" section). Kotlin: ImeViVectorsTest reads the same file. Run: node tools/ime-vi-vectors-test.js | node | no runner lists it |
 | `tools/inapt-header-test.js` | hideInaptShelves reads the shelf header only: a card of a renderer INAPT_ITEM does not list (yt-lockup-view-model, ytd-radio-renderer, | node + jsdom | no runner lists it |
 | `tools/inapt-shelves-real-test.js` | inapt-shelves-real: hideInaptShelves on the REAL mobile search captures, by running the shipped injection.js in jsdom (Kotlin not run). | node + jsdom | no runner lists it |
+| `tools/inapt-sweep-test.js` | inapt-sweep: pins the hideInapt numbers over the committed captures (37 pages, 15 elements in scope, 11 ad containers hidden, 4 feed nudges left on purpose, 0 collateral, 0 with the toggle off). | node + jsdom | no runner lists it |
+| `tools/inapt-sweep.js` | hideInapt scope over the committed captures: ad containers, Ad/Sponsored labels, ad click links, junk in feed and sidebar; per page what exists, what the shipped rules hide, what leaks, and whether anything outside the scope is matched. | node + jsdom | no runner lists it |
 | `tools/index-add.py` | lists files in tools/ that this README does not index yet and prints a suggested row for each (description from the first comment); changes nothing, exit 1 when something is missing | python3 | no runner lists it |
 | `tools/inject-perf-test.js` | Per-capture cost of the page script in jsdom (numbers rank and compare; Chrome is faster). For each capture in tests/dom-regression/fixtures, REPS fresh loads | node + jsdom | no runner lists it |
 | `tools/injection-i18n-test.js` | Every in-page user-visible string in injection.js is an EN/VI pair, and the pair table below is complete. | node | no runner lists it |
@@ -156,7 +172,6 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/mobile-evidence.js` | Per-toggle mobile evidence from COMMITTED fixtures only. mobile = fixture name without "desktop". | node + jsdom | no runner lists it |
 | `tools/norm-fold-test.js` | JS side of NormCaseFoldTest: injection.js norm folds sharp s -> "ss" and final sigma -> sigma. Run: node tools/norm-fold-test.js | node | no runner lists it |
 | `tools/norm-more-test.js` | JS side of NormMoreFoldTest (Kotlin norm == injection.js norm). Run: node tools/norm-more-test.js | node | no runner lists it |
-| `tools/notice-lang-test.js` | "Results hidden / Blocked by the YTFocus keyword filter" notice language. Decision: in-page text follows the YouTube page | node + jsdom | no runner lists it |
 | `tools/novpnui-test.js` | VPN started without MainActivity: selectors may be "{}" or have an empty group. injection.js must never die before the keyword scan. | node + jsdom | no runner lists it |
 | `tools/orientation-test.js` | a11y-orientation: landscape on a 320 dp-high screen. (1) no orientation lock and no configChanges (rotation recreates the activity, so user-visible state must survive it); (2) every page is one vertic | node | no runner lists it |
 | `tools/own-watch-related-test.js` | jsdom test: chanKw trims before stripping the leading = or ^, and related cards on a watch page of the own list are not hidden by Show-only | node + jsdom | no runner lists it |
@@ -166,6 +181,8 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/preset-combo-test.js` | test of preset combinations from filters/filters.json with injection.js matching | node | no runner lists it |
 | `tools/preset-excl-test.js` | Every "!" exclusion of the code/games/drama/study presets has a row: the keyword hits okTitle, and each excluded title (carrying one exclusion token) does NOT hit. | node | no runner lists it |
 | `tools/preset-fp-test.js` | Preset false positives (critic #26): real injection.js matcher on the keyword lists in Presets.kt. [preset, title, expectedHidden] | node | no runner lists it |
+| `tools/playlistmerch-sweep-test.js` | playlistmerch-sweep: pins hidePlaylist/hideMerch/hideMixes on the 12 committed watch captures (4 + 4 elements hidden, hideMixes still has none). | node + jsdom | no runner lists it |
+| `tools/playlistmerch-sweep.js` | hidePlaylist, hideMerch and hideMixes over the committed watch captures: independent detector per toggle, what stays visible, plus the toggle-off control. | node + jsdom | no runner lists it |
 | `tools/preset-matrix.js` | Preset false-positive matrix: every keyword of every preset (filters.json) against labeled corpus titles, | node | no runner lists it |
 | `tools/privacy-sweep-test.js` | privacy-sweep: what leaves the app or its private storage. Pins found by reading the source (no hole was found, so these pass at once). Source-text test (gradle paused). | node, gradle | no runner lists it |
 | `tools/process-death-state-test.js` | process-death-state: text typed on the Keywords page and the topic editor is also saved when the app stops (Home, recents swipe), not only on Back and after the 300 ms debounce: a word the IME still c | node, gradle | no runner lists it |
@@ -181,7 +198,7 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/rig-ca-flow-parse.py` | parses adb logcat of a debuggable build after the CA flow checklist into PASS, FAIL or N/V per check | python3, Android rig (adb or CDP) | rig only, not run here |
 | `tools/rig-ca-flow.sh` | Device checklist for the CA flow with a real Chrome. Needs adb, a USB-debugging device, and a DEBUGGABLE YTFocus build (release builds log no hosts: the parser then says N/V). | bash, Android rig (adb or CDP) | rig only, not run here |
 | `tools/rig-cdp.js` | usage: [CDP_PORT=9341] node rig-cdp.js explore q1 q2 ... | node, Android rig (adb or CDP) | rig only, not run here |
-| `tools/rig-dump3.py` | rig-dump3.py: same harness as /data/vpnres/hydr2.py (crit.begin/Tab/finish), signed out, m.youtube.com. | python3 | no runner lists it |
+| `tools/rig-dump3.py` | rig-dump3.py: same harness as /work/vpnres/hydr2.py (crit.begin/Tab/finish), signed out, m.youtube.com. | python3 | no runner lists it |
 | `tools/rig-exclusion.js` | rig script through rig-cdp.js (conn, nav, ev): exclusion check on a live page with injection.css and injection.js | node | no runner lists it |
 | `tools/rig-extra.sh` | YTFocus extra rig checks R1..R7 (docs/RIG_EXTRA_CHECKS.md). UNRUN: written without a device; every command is a first try. | bash, Android rig (adb or CDP) | rig only, not run here |
 | `tools/rig-forge-stats.sh` | Median and p95 of the leaf-forge time ("TTFB forge <host> <ms>ms") from a DEBUGGABLE build's logcat. | bash, Android rig (adb or CDP) | rig only, not run here |
@@ -191,7 +208,7 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/rig-qa/qa136.sh` | QA 1.36: E1,E2x5,N8,E3x3,E6. ~14 min. Output /tmp/fin/qa136.txt. flock inside; run with bash. Needs tun0. | bash, Android rig (adb or CDP) | rig only, not run here |
 | `tools/rig-qa/qa_lap9.sh` | QA lap 9 on APK z15 (vc49, 1.39). Order: version gate -> lap8.py (UI) -> qa136.py (pages, fd sampling) -> logcat counts -> state_check. | bash, Android rig (adb or CDP) | rig only, not run here |
 | `tools/rig-vpn-consent.sh` | Accept the VPN consent for YTFocus without a person. Usage: tools/rig-vpn-consent.sh [adb-serial] [mode]   mode: appops (default) or tap | bash, Android rig (adb or CDP) | rig only, not run here |
-| `tools/rig/cdp-common.sh` | Shared CDP helper. source it: . /data/tmp/cdp-common.sh | bash, Android rig (adb or CDP) | rig only, not run here |
+| `tools/rig/cdp-common.sh` | Shared CDP helper. source it: . /tmp/cdp-common.sh | bash, Android rig (adb or CDP) | rig only, not run here |
 | `tools/rig/cdphelper.py` | minimal websocket CDP client, function cdp(); port from CDP_PORT, default 9341 | python3, Android rig (adb or CDP) | rig only, not run here |
 | `tools/rig/test_youtube_hosts.py` | unittest for youtube-hosts.py | python3 | no runner lists it |
 | `tools/rig/youtube-hosts.py` | builds the host table of one rig scenario from debug logcat "tcp flow" lines (modes run and parse) | python3, Android rig (adb or CDP) | rig only, not run here |
@@ -222,6 +239,8 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/shorts-skip-test.js` | Blocked Short with a reel "next" button is skipped (button pressed, player hidden), not replaced by the unavailable page. | node + jsdom | no runner lists it |
 | `tools/shortsredir.js` | extracts the channel-shorts regexp from injection.js and checks it | node | no runner lists it |
 | `tools/show-channel-vectors-test.js` | JS side of tests/fixtures/show-channel-vectors.json (hideKeywords/hideChannels/showKeywords/showChannels). Kotlin: ShowChannelVectorsTest. Run: node tools/show-channel-vectors-test.js | node | no runner lists it |
+| `tools/shorts-sweep-test.js` | shorts-sweep: pins hideShorts on every committed capture (96 Shorts surfaces on 16 pages, all hidden, control restores them). | node + jsdom | no runner lists it |
+| `tools/shorts-sweep.js` | hideShorts over the committed captures: independent detector for the Shorts shelves, lockups, tab and pivot entry, what the rule hides, what stays visible, plus the toggle-off control. | node + jsdom | no runner lists it |
 | `tools/start-excl-matrix-test.js` | "^" (starts-with) and exclusion ("!word", "!=word") matrices on the real injection.js matcher. | node | no runner lists it |
 | `tools/static-kotlin-check-test.js` | Pins tools/static-kotlin-check.py (no gradle, no kotlinc). Source-text tool: heuristic, not a compiler. | node, gradle | no runner lists it |
 | `tools/static-kotlin-check.py` | heuristic Kotlin checker (scope tree over every .kt file), not a compiler; no gradle or kotlinc | python3, gradle | no runner lists it |
@@ -263,6 +282,8 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/watch-related-test.js` | watch with keyword blocking, indirect evidence: the 12 real related cards (videoWithContextRenderer titles/channels from | node + jsdom | no runner lists it |
 | `tools/watch-review-test.js` | Watch-page review tests (jsdom, real captured DOM). Run: NODE_PATH=tests/dom-regression/node_modules node tools/watch-review-test.js | node + jsdom | no runner lists it |
 | `tools/watch-selectors-test.js` | Watch page selector test: real captured watch DOM (mobile + desktop, live + mix, tools/fixtures/watch-*.html.gz). | node + jsdom | no runner lists it |
+| `tools/watchbar-sweep-test.js` | watchbar-sweep: pins hideActionBar/hideChannelBar on the 12 committed watch captures (10 + 9 elements, all hidden, control shows them again). | node + jsdom | no runner lists it |
+| `tools/watchbar-sweep.js` | hideActionBar and hideChannelBar over the committed watch captures: independent detector per toggle, what the rules hide, what stays visible, plus the toggle-off control. | node + jsdom | no runner lists it |
 | `tools/watchcap/cap.js` | node cap.js PORT URL OUT [UA] ; captures rendered DOM + selector counts. own tab only. | node | no runner lists it |
 | `tools/watchcap/lt.js` | node lt.js FIXTURE.html[.gz] CSSFILE [desktop/mobile]  (headless chromium CDP on 9555) | node | no runner lists it |
 | `tools/watchcap/strip.js` | strips script, style and link tags from an HTML file and gzips it (node strip.js in out) | node | no runner lists it |
@@ -286,6 +307,9 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/real-cards-known.json` | real-cards-test.js |
 | `tools/rig-qa/EXPECTATIONS.md` | no tool names it |
 | `tools/rig/sample-logcat.txt` | test_youtube_hosts.py |
+| `tools/selector-dead-verdicts.json` | Verdict for every DEAD selector in docs/SELECTOR-AUDIT.md: (a) removed by YouTube (deleted from filters.json), (b) signed-in only, (c) page or state not captured yet, each with the reason and the capture that would let us measure it again. Read by tools/selector-audit.js when it writes the audit. | data |
+| `tools/selector-dead-verdicts-test.js` | Guards the list: every DEAD selector has a verdict, every (a) selector is gone from filters.json, every kept verdict carries a reason. | node |
+| `tools/mixpage-test.js` | Guards hideMixes: injection.js must put ytf-mix-page on <html> for a list=RD URL (and not for a plain watch URL), and the CSS rule must still require both classes. Header records the real-page proof (panel flex -> none -> flex). | node + jsdom |
 | `tools/selector-locks.json` | home-gate-test.js, selector-audit.js, selector-live-test.js |
 | `tools/src-pins-allow.txt` | check-src-pins-test.py, check-src-pins.py |
 | `tools/static-kotlin-check.allow` | static-kotlin-check-test.js, static-kotlin-check.py |

@@ -1,7 +1,7 @@
-/* Time gate is paired in the same run: the first pass (index build included) is timed on a fresh instance and the plain loop is timed right after it on that same instance, 5 pairs, median of first/plain must stay at or under 0.45 (measured, normal runs: dev box 4 cores, 12 runs at load 0 to 8, ratio 0.13-0.34; rig-a, AMD EPYC 4 cores, node v22.23.3, 10 paired runs at load1 1.4-1.9 with 3 fuzz processes running, ratio 0.14-0.36; 0.45 is 1.25x over the worst of both, one limit for both machines, no per-machine profile; a build of the index that costs 3x or more is red, smaller constant-factor slowdowns are left to the work counters; the old absolute 100 ms clause is gone because it excused a slow first pass). A failing attempt is repeated (up to 3) only when it looks noisy: load1 above 2.8 or the ratios of the attempt spread by more than 1.5x. Test-only slowdown for proving the gate: YTF_PERF_MUTANT_BUILD2=1 makes the index build run twice.
+/* Time gate is paired in the same run: the first pass (index build included) is timed on a fresh instance and the plain loop is timed right after it on that same instance, 5 pairs, median of first/plain must stay at or under 0.45 (measured, normal runs: build box 4 cores, 12 runs at load 0 to 8, ratio 0.13-0.34; rig-a, AMD EPYC 4 cores, node v22.23.3, 10 paired runs at load1 1.4-1.9 with 3 fuzz processes running, ratio 0.14-0.36; 0.45 is 1.25x over the worst of both, one limit for both machines, no per-machine profile; a build of the index that costs 3x or more is red, smaller constant-factor slowdowns are left to the work counters; the old absolute 100 ms clause is gone because it excused a slow first pass). A failing attempt is repeated (up to 3) only when it looks noisy: load1 above 2.8 or the ratios of the attempt spread by more than 1.5x. Test-only slowdown for proving the gate: YTF_PERF_MUTANT_BUILD2=1 makes the index build run twice.
    lane dom-perf: injection.js keyword matching at 20 000 keywords.
    RED before the change: no ytfStats counters, anyOf = plain loop over every keyword (K x cards kwMatches calls).
-   Measured in Node (V8) on the dev box, NOT a phone: numbers show the ratio, a phone is several times slower. */
+   Measured in Node (V8) on the build box, NOT a phone: numbers show the ratio, a phone is several times slower. */
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');
@@ -46,7 +46,7 @@ check('500 non-matching cards: <= 2000 verifications',f.stats&&f.stats.verif<=20
 t0=process.hrtime.bigint();for(const c of cards)f.anyOf(big,c);
 const ms2=Number(process.hrtime.bigint()-t0)/1e6;
 console.log('  second pass (memo): '+ms2.toFixed(1)+' ms');
-/* gate: paired in the same run (see the header): first pass on a fresh instance, then the plain loop on it, 5 pairs, median of the ratio. dev box: first pass 33 ms, plain loop 187 ms at idle (0.17), 0.15-0.28 under load. The index build is a small part of the first pass, so this gate sees a first pass 2.5x slower, not +50%; the work counters are the guard for smaller changes */
+/* gate: paired in the same run (see the header): first pass on a fresh instance, then the plain loop on it, 5 pairs, median of the ratio. build box: first pass 33 ms, plain loop 187 ms at idle (0.17), 0.15-0.28 under load. The index build is a small part of the first pass, so this gate sees a first pass 2.5x slower, not +50%; the work counters are the guard for smaller changes */
 const medOf=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function pairRun(){
   const g=make(),bl=bigRaw.map(s=>g.parseKw(s)),cs=cardRaw.map(s=>g.norm(s));

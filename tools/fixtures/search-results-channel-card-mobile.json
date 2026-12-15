@@ -1,0 +1,52 @@
+{
+ "fixture": "search-results-channel-card-mobile.html.gz",
+ "uncompressed_bytes": 681546,
+ "gz_bytes": 150989,
+ "source": "real YouTube through the app proxy: HarnessCfgKt (harness-tip-8965 classes, wt-rc7b assets) on 127.0.0.1:8968 + relay2.py 8974 carrying the X-YTF-Auth token; app config {} so every filter toggle is off; no hosts-file override, so upstream is the real site; anonymous, no cookies or account",
+ "url": "https://m.youtube.com/results?search_query=NASA",
+ "final_url": "https://m.youtube.com/results?search_query=NASA",
+ "title": "NASA - YouTube",
+ "user_agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Mobile Safari/537.36",
+ "viewport": "412x915",
+ "captured_at_utc": "2026-12-13T05:03:34Z",
+ "captured_at_local": "2026-12-13T12:03:34+07:00",
+ "what_is_saved": "document.documentElement.outerHTML serialized from the live page after JS render: post-JS DOM and post-injection (carries the app <style id=\"ytf-css\"> and its ytf-* classes)",
+ "steps_before_capture": [
+  "scrolled 4 screens, back to top"
+ ],
+ "app_page_class": "other",
+ "app_css_injected": true,
+ "raw_html": "raw/search-results-channel-card-mobile.raw.html.gz",
+ "raw_html_note": "same URL fetched directly from YouTube with the same UA and no proxy: the server response before JS and before injection",
+ "raw_gz_bytes": 130405,
+ "container_matches": {
+  "ytm-video-with-context-renderer": 19,
+  "ytm-compact-video-renderer": 0,
+  "ytm-rich-item-renderer": 0,
+  "ytm-playlist-panel-video-renderer": 0,
+  "ytm-shorts-lockup-view-model": 0,
+  "ytm-shorts-lockup-view-model-v2": 0,
+  "ytm-lockup-view-model": 0,
+  "ytm-radio-renderer": 0,
+  "ytm-compact-radio-renderer": 0,
+  "ytm-channel-renderer": 0,
+  "ytm-compact-channel-renderer": 1,
+  "ytm-universal-watch-card-renderer": 0,
+  "ytd-video-renderer": 0,
+  "ytd-grid-video-renderer": 0,
+  "ytd-rich-item-renderer": 0,
+  "ytd-compact-video-renderer": 0,
+  "ytd-playlist-video-renderer": 0,
+  "ytd-reel-item-renderer": 0,
+  "ytd-radio-renderer": 0,
+  "ytd-lockup-view-model": 0,
+  "yt-lockup-view-model": 0,
+  "yt-endscreen-video-renderer": 0,
+  "ytd-compact-playlist-renderer": 0,
+  "ytm-compact-playlist-renderer": 0
+ },
+ "container_matches_total": 20,
+ "allowlist_entries_resolved": [
+  "ytm-compact-channel-renderer"
+ ]
+}

@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/* Item B (owner 2026-12-10): one card can be dropped by a hide keyword AND by falling outside the Show-only topic.
+/* Item B (the owner 2026-12-10): one card can be dropped by a hide keyword AND by falling outside the Show-only topic.
    The two checks used to short-circuit each other, so "both" was unreachable and the empty-state page always blamed
    the keyword filter. This test drives the real JsonFilter and reads the ytfRemovedCause it writes. */
 class RemovedCauseBothTest {

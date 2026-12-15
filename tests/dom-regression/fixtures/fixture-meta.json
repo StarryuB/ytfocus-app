@@ -28,5 +28,50 @@
  "subscriptions": {
   "url": "https://m.youtube.com/feed/subscriptions",
   "title": "YouTube"
+ },
+ "search-ads-desktop": {
+  "url": "https://www.youtube.com/results?search_query=best+laptop+deals",
+  "title": "best laptop deals - YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US), desktop layout; scripts, styles, iframes, img src, href query strings and the masthead account area removed, so the file holds markup only. Real rendered ads: 5 ytd-ad-slot-renderer, 5 ytd-in-feed-ad-layout-renderer, 2 ytd-search-pyv-renderer, 5 \"Sponsored\" labels."
+ },
+ "watch-mix-real-desktop": {
+  "url": "https://www.youtube.com/watch?v=jfKfPfyJRdk&list=RDjfKfPfyJRdk",
+  "title": "lofi hip hop radio 📚 beats to relax/study to - YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US), desktop watch page of a real Mix (list=RD...); scripts, styles, iframes, img src, href query strings and the masthead account area removed, so the file holds markup only. The Mix itself renders as ONE ytd-playlist-panel-renderer: no ytd-radio-renderer or ytd-compact-radio-renderer exists in the DOM."
+ },
+ "watch-endscreen-desktop": {
+  "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  "title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film - YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US) with the player at the end of the video (currentTime = duration - 6, video ended): the real endscreen is on screen, 1 .html5-endscreen, 1 .ytp-endscreen-content, 12 .ytp-videowall-still, 1 .ytp-autonav-endscreen-countdown-container, 1 .ytp-autonav-endscreen-upnext-container, 0 .ytp-ce-element. Scripts, styles, iframes, img src, href query strings and the masthead account area removed."
+ },
+ "watch-fundraiser-desktop": {
+  "url": "https://www.youtube.com/watch?v=yzls1ntNrR4",
+  "title": "Beast Philanthropy video with a fundraiser - YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US): the real watch page carries #donation-shelf (div.style-scope.ytd-watch-flexy) for the video fundraiser, and no ytd-fundraiser-renderer. The shelf is the container YouTube fills; in the signed-out capture it holds no children yet. Scripts, styles, iframes, img src, href query strings and the masthead account area removed."
+ },
+ "trending-desktop": {
+  "url": "https://www.youtube.com/feed/trending",
+  "title": "Trending - YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US), desktop layout, expanded guide. /feed/trending lands on \"/\" but serves the Trending page: 1 ytd-browse[page-subtype=\"trending\"], 1 ytd-rich-grid-renderer inside it, 16 ytd-guide-entry-renderer (Home, Shorts, Subscriptions, You, History, Music, Movies & TV, Live, Show more/less, premium/YT-TV/YT-Music/YT-Kids/Labs, Report history - no entry titled Explore or Trending). scripts, styles, link, iframes, img/video/source src, href query strings removed; 0 hits for email addresses, cookies or auth tokens."
+ },
+ "watch-tickets-desktop": {
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "title": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster) - YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US), desktop watch page: 1 filled ytd-ticket-shelf-renderer (\"Rick Astley - Event Tickets\", nearest event Warrington), 0 ytd-merch-shelf-renderer, 1 empty #offer-module. scripts, styles, link, iframes, img/video/source src, href query strings removed; 0 hits for cookies, auth tokens or email addresses."
+ },
+ "watch-comments-desktop": {
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "title": "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster) - YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US), desktop watch page after scrolling to the comments section: 20 real ytd-comment-thread-renderer with #content-text. scripts, styles, link, iframes, img/video/source src, href query strings removed, which also removes the player response, so the app's own \"video unavailable\" overlay appears in jsdom (fixture artifact, not a product finding). 0 hits for cookies, auth tokens or email addresses."
+ },
+ "home-desktop": {
+  "url": "https://www.youtube.com/",
+  "title": "YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US), desktop home feed: 1 ytd-browse[page-subtype=\"home\"], 1 ytd-rich-grid-renderer, 34 ytd-rich-item-renderer, 2 ytd-rich-section-renderer (both Shorts shelves). scripts, styles, link, iframes, img/video/source src, href query strings removed; 0 hits for cookies, auth tokens or email addresses."
+ },
+ "search-mixcards-desktop": {
+  "url": "https://www.youtube.com/results?search_query=lofi+hip+hop+radio",
+  "title": "lofi hip hop radio - YouTube",
+  "trim": "captured 2026-12-14 in a signed-out cloud Chrome (US), desktop search results for a query that used to return Mix cards: 0 ytd-radio-renderer, 0 ytd-compact-radio-renderer, 0 ytm-radio-renderer, 7 yt-lockup-view-model cards. scripts, styles, link, iframes, img/video/source src, href query strings removed; 0 hits for cookies, auth tokens or email addresses."
  }
 }

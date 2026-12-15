@@ -4,7 +4,7 @@ import os, re, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'src', 'test')
 # file name -> max number of skip calls allowed (intentional gates: bench, root/permission checks, RealData itself)
 # DestGateRedTest x4: @Ignore("RED until r51c ...") - lane r51c does not exist on the remote yet (checked ls-remote 2026-12-08); the DEST_GATE decision waits on the rig Sec-Fetch-Dest measurement. Remove the @Ignore in lane r51c when it lands.
-WHITELIST = {'ContinuationReplayTest.kt': 2, 'ContinuationAuditTest.kt': 1, 'ProxyRelayBenchTest.kt': 1, 'FileWritersHostileTest.kt': 2, 'SettingsStoreHostileTest.kt': 3, 'RealData.kt': 1, 'TlsEdgeOracleTest.kt': 2, 'DestGateRedTest.kt': 4, 'SilentCasesProposalRedTest.kt': 3, 'HomeKeywordsSaveFailureRedTest.kt': 1, 'FilterResetFailureTest.kt': 2}  # SilentCases/HomeKeywordsSaveFailure: proposal @Ignore pins waiting on owner's decision (see docs/GATE-SKIPS.md)  # TlsEdgeOracle: Assume on JVM SSL protocol support, inline reason, not silent
+WHITELIST = {'ContinuationReplayTest.kt': 2, 'ContinuationAuditTest.kt': 1, 'ProxyRelayBenchTest.kt': 1, 'FileWritersHostileTest.kt': 2, 'SettingsStoreHostileTest.kt': 3, 'RealData.kt': 1, 'TlsEdgeOracleTest.kt': 2, 'DestGateRedTest.kt': 4, 'SilentCasesProposalRedTest.kt': 3, 'HomeKeywordsSaveFailureRedTest.kt': 1, 'FilterResetFailureTest.kt': 2}  # SilentCases/HomeKeywordsSaveFailure: proposal @Ignore pins waiting on the owner's decision (see docs/GATE-SKIPS.md)  # TlsEdgeOracle: Assume on JVM SSL protocol support, inline reason, not silent
 SKIP = re.compile(r'@Ignore\b|@Disabled\b|\bassume(?:True|False|NotNull|That|NoException)\s*\(')
 BOUNDS = [re.compile(p) for p in (
     r'\b(?:\w+\.)?ms\s*<=?\s*\d[\d_]*(?![\d_.])',

@@ -36,7 +36,7 @@ class ViSetupFlowDocTest {
     }
 
     @Test fun buttonLabelsAreTheOnesTheWizardUses() {
-        assertEquals(listOf("Cho phép", "Mở cài đặt", "Bật", "Mở cài đặt pin", "Xong", "Để sau"),
-            listOf("setup_allow", "setup_open_settings", "setup_start", "setup_allow_unrestricted", "setup_finish", "setup_skip").map { s(it) })
+        assertEquals(listOf("Cho phép", "Mở cài đặt", "Bật", "Mở cài đặt pin", "Xong", "Để sau", "Bỏ qua (YouTube sẽ không được lọc)"),
+            listOf("setup_allow", "setup_open_settings", "setup_start", "setup_allow_unrestricted", "setup_finish", "setup_skip", "setup_skip_cert").map { s(it) })
     }
 }

@@ -4,7 +4,7 @@ import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** owner's wording decisions: "chạm" for taps on the screen (system keys keep "bấm"), and one sentence made easier to read. */
+/** the owner's wording decisions: "chạm" for taps on the screen (system keys keep "bấm"), and one sentence made easier to read. */
 class DocViApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()

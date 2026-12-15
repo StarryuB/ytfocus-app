@@ -101,3 +101,5 @@ ResetUndoRotationTest.kt	undo(Until|Deadline|End)\w*byrememberSaveable
 SilentCasesProposalRedTest.kt	if(i>=0)open(i)else
 HomeKeywordsSaveFailureRedTest.kt	=Settings.setKeywords
 HomeKeywordsSaveFailureRedTest.kt	if(!Settings.setKeywords
+StartupMainThreadPinTest.kt	openFileInput(
+StartupMainThreadPinTest.kt	openFileOutput(

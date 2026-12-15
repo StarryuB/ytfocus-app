@@ -62,10 +62,10 @@ class ShortsSyntheticTest {
         assertTrue(out.contains("TOK"))
     }
 
-    @Test fun continuationHideShortsRemovesAllAndStreakStillCountsShorts() {
+        @Test fun continuationHideShortsKeepsTheToken() {
         val cfg = Config(hideShorts = true)
         FilterConfig.update(cfg)
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { assertTrue(JsonFilter.process(contResp(rich(lockup("a")), rich(reel("b")))).contains("TOK")) }
-        assertFalse("6th fully emptied page loses its token", JsonFilter.process(contResp(rich(lockup("a")))).contains("TOK"))
+        repeat(JsonFilter.EMPTY_STREAK_MAX + 20) { assertTrue(JsonFilter.process(contResp(rich(lockup("a")), rich(reel("b")))).contains("TOK")) }
+        assertTrue("a fully emptied page keeps its token (the owner 2026-12-12)", JsonFilter.process(contResp(rich(lockup("a")))).contains("TOK"))
     }
 }

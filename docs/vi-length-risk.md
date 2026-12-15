@@ -53,5 +53,5 @@ Các chuỗi dài nhất theo tỉ lệ (attn_data_saver 1.28, t_hideInapt 1.18,
 ## Kết luận
 
 - Mô hình: 0 chuỗi VI vượt trần ở 2.0 (360dp và 320dp). Gần biên nhất: home_private_dns_strict (margin 9%), t_ignored_reason ở 320dp (11%, trước r25 là 1%), home_no_pages_warn (12%).
-- r25/r26 đã rút các chuỗi sát biên (t_ignored_reason, home_canary EN, home_cert_paused EN, home_no_pages_warn EN). Gần biên nhất còn lại là các ghi chú Home; quyết định về chữ tiếp theo là của owner.
+- r25/r26 đã rút các chuỗi sát biên (t_ignored_reason, home_canary EN, home_cert_paused EN, home_no_pages_warn EN). Gần biên nhất còn lại là các ghi chú Home; quyết định về chữ tiếp theo là của the owner.
 - Xác nhận chắc chắn chỉ có từ gradle test:LinesAtLargeFontTest.

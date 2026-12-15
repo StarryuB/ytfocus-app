@@ -1,9 +1,9 @@
-# rig-dump3.py: same harness as /data/vpnres/hydr2.py (crit.begin/Tab/finish), signed out, m.youtube.com.
+# rig-dump3.py: same harness as /work/vpnres/hydr2.py (crit.begin/Tab/finish), signed out, m.youtube.com.
 # Dumps hydrated DOM (gz), a tag/renderer census (json) and a screenshot for each URL, to measure the toggles still marked "chưa đo".
-# Run via the VPN agent like hydr2job.sh (timeout 560). Output dir /data/ytfocus/real6. Nothing here is a verified selector: leads only.
-import sys,gzip,json,time,os,base64,re; sys.path.insert(0,'/data/vpnres')
+# Run via the VPN agent like hydr2job.sh (timeout 560). Output dir /work/ytf/real6. Nothing here is a verified selector: leads only.
+import sys,gzip,json,time,os,base64,re; sys.path.insert(0,'/work/vpnres')
 from crit import *
-OUTD='/data/ytfocus/real6'; os.makedirs(OUTD,exist_ok=True)
+OUTD='/work/ytf/real6'; os.makedirs(OUTD,exist_ok=True)
 # (name, url, toggles it can measure, what to click/scroll)
 CASES=[
  ('channel-mkbhd','https://m.youtube.com/@MKBHD','hideMerch (merch/product shelf, HYPOTHESIS: the channel may have one)',None),

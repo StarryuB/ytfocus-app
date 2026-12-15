@@ -13,8 +13,14 @@ internal object StartGate {
     fun disarmsOnMissingBrowser(fromWatchdog: Boolean, missingInARow: Int, fromBoot: Boolean = false, systemStart: Boolean = false): Boolean = !(fromWatchdog || fromBoot || systemStart) || missingInARow >= BROWSER_MISSING_MAX
     /** Loading the CA can fail (unreadable key file). That must end in a clear error on Home, not a crash of the service. */
     fun caUsable(load: () -> Unit): Boolean = try { load(); true } catch (e: Exception) { false }
-    /** Without VPN consent only the user can fix it (open the app): retrying every minute helps nobody. */
-    fun disarmsWatchdogForConsent(consentMissing: Boolean): Boolean = consentMissing
+    /** A prepare() that returns an Intent is transient when the ACTIVATE_VPN appop is still granted: the consent is there,
+     *  the call just did not bind it yet (a start while the device is still locked, an OEM that answers late). Then the
+     *  watchdog keeps retrying, and the user is not told the permission was denied.
+     *  [appOpAllowed] false means the user really has not allowed the VPN: only a tap in the app fixes that, so give up. */
+    fun consentIsTransient(appOpAllowed: Boolean): Boolean = appOpAllowed
+    /** Without VPN consent only the user can fix it (open the app): retrying every minute helps nobody. With the appop still
+     *  granted it is not the user's consent that is missing, so the watchdog stays armed and the retry continues. */
+    fun disarmsWatchdogForConsent(consentMissing: Boolean, appOpAllowed: Boolean = false): Boolean = consentMissing && !appOpAllowed
     /** A proxy thread that is still alive after tearDown belongs to a stopped proxy: a fast Stop then Start must build a new one. */
     fun proxyReusable(threadAlive: Boolean, stopped: Boolean): Boolean = threadAlive && !stopped
     /** tearDown's once-per-run gate opens only for a real start. A second start intent while the tunnel is up must not open it (two teardowns in one run). */

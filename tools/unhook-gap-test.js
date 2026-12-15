@@ -81,7 +81,11 @@ function shelves(on){
   {const mk=(cls,inner)=>new JSDOM('<html class="'+cls+'"><head><style>'+css+'</style></head><body><ytm-watch>'+inner+'</ytm-watch><ytm-browse>'+inner.replace(/id="/g,'id="o')+'</ytm-browse></body></html>');
    const vis=(d,id)=>d.window.getComputedStyle(d.window.document.getElementById(id)).display!=='none';
    let d=mk('ytf-hide-actionbar','<ytm-slim-video-action-bar-renderer id="a">a</ytm-slim-video-action-bar-renderer>');
-   t('SYNTH actionbar rule hides inside ytm-watch',!vis(d,'a'));t('SYNTH actionbar rule leaves the same tag outside ytm-watch',vis(d,'oa'));
+   t('SYNTH actionbar rule hides inside ytm-watch',!vis(d,'a'));
+   /* Deliberate exception, measured on the real capture watch-kotlin-live.html: the slim action bar there sits under
+      ytm-slim-video-metadata-section-renderer with NO ytm-watch above it, so the rule for that tag is not scoped to
+      ytm-watch (injection.css line 193). The other action-bar tags stay scoped. */
+   t('SYNTH actionbar rule hides ytm-slim-video-action-bar-renderer outside ytm-watch too (real capture watch-kotlin-live has no ytm-watch above it)',!vis(d,'oa'));
    d=mk('ytf-hide-channelbar','<ytm-slim-owner-renderer id="a">a</ytm-slim-owner-renderer>');
    t('SYNTH channelbar rule hides inside ytm-watch',!vis(d,'a'));t('SYNTH channelbar rule leaves the same tag outside ytm-watch',vis(d,'oa'));
    d=mk('ytf-hide-description','<ytm-expandable-video-description-body-renderer id="a">a</ytm-expandable-video-description-body-renderer>');

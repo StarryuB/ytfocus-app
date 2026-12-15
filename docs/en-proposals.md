@@ -40,9 +40,9 @@ Scope: every string and plural in values/strings.xml, read for spelling, grammar
 | capitals | Hide Shorts, Mixes, Explore and Trending, More from YouTube, Subscriptions page, Wi-Fi, Data Saver, Always-on VPN. | All are product or Android names. a11y_expanded and a11y_collapsed are lower case on purpose (state words). |
 | "you" | Used in home_notifications_off, setup_b1 and home_cert_expiring ("you need to install it again"). The rest are imperatives or have no subject. | No mixed person (never "the user", never "we"). |
 | steps with commas | setup_cert_steps and ca_steps_honor join menu names with commas and "then", while README uses ">". | The reason is not recorded; a guess is that TalkBack would read ">" aloud. CaStepsResTest and CaInstallFlowModelTest read these strings. |
-| long lines | topic_syntax_hint (383 characters incl. escapes), alert_noalarm_text, cert_cromite_hint, cert_install_failed. | Splitting needs a UI change, not a wording change. topic_syntax_hint is pinned by TopicSyntaxFoldTest and StringsQuotesTest, and owner already kept it (docs/en-strings-audit.md, "Kept as they are"). |
+| long lines | topic_syntax_hint (383 characters incl. escapes), alert_noalarm_text, cert_cromite_hint, cert_install_failed. | Splitting needs a UI change, not a wording change. topic_syntax_hint is pinned by TopicSyntaxFoldTest and StringsQuotesTest, and the owner already kept it (docs/en-strings-audit.md, "Kept as they are"). |
 | kw_truncated | "Only the first %1$d lines are kept, %2$d characters each." | DocEnUiQuotesTest.deleteAndKeywordNotesAreAsTheAppSaysThem requires docs/device-checks.md and docs/RC_CHECKLIST.md to contain it exactly. |
-| t_showOnChannels, topics_only | "Show-only", "Only: %1$d". | Decided by owner (docs/en-strings-audit.md). topics_only is pinned by LinesAtLargeFontTest.topicsRowValueLeavesRoomForTheTitle. |
+| t_showOnChannels, topics_only | "Show-only", "Only: %1$d". | Decided by the owner (docs/en-strings-audit.md). topics_only is pinned by LinesAtLargeFontTest.topicsRowValueLeavesRoomForTheTitle. |
 | spelling | US spelling throughout. | DocEnSpellingTest pins it. |
 
 ### How a change would go

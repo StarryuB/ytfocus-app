@@ -1,6 +1,6 @@
 import socket; socket.setdefaulttimeout(30)
 import sys,json,time,urllib.request
-sys.path.insert(0,'/data/bn')
+sys.path.insert(0,'/work/bn')
 from cdphelper import cdp
 P=9341
 import cdphelper
@@ -20,7 +20,7 @@ const vis=[...document.querySelectorAll(sel)].filter(e=>getComputedStyle(e).disp
 const rx=/Đã ẩn bởi bộ lọc YTFocus|Hidden by YTFocus filter|Kết quả đã bị ẩn|Results hidden/;
 const nt=[...document.querySelectorAll('*')].filter(e=>e.children.length===0&&rx.test(e.textContent)&&e.offsetHeight>0).length;
 const v=document.querySelector('video');
-return {t:Math.round(performance.now()/1000),cards:vis,hidden:document.querySelectorAll('.ytf-keyword-hidden').length,msg:document.querySelectorAll('ytm-message-renderer').length,blocked:!!document.getElementById('ytf-blocked-notice'),empty:!!document.getElementById('ytf-empty-notice'),emptyH:(document.getElementById('ytf-empty-notice')||{}).offsetHeight||0,notices:nt,filtering:!!document.getElementById('ytf-filtering'),ytfJs:!!document.getElementById('ytf-css'),vid:v?v.readyState:-1,body:document.body.innerText.replace(/\\s+/g,' ').slice(0,90),err:0}})())"""
+return {t:Math.round(performance.now()/1000),cards:vis,hidden:document.querySelectorAll('.ytf-keyword-hidden').length,msg:document.querySelectorAll('ytm-message-renderer').length,blocked:document.documentElement.classList.contains('ytf-blocked'),empty:document.querySelectorAll('ytm-message-renderer').length>0,emptyH:(document.querySelector('ytm-message-renderer')||{}).offsetHeight||0,notices:nt,filtering:!!document.getElementById('ytf-css'),ytfJs:!!document.getElementById('ytf-css'),vid:v?v.readyState:-1,body:document.body.innerText.replace(/\\s+/g,' ').slice(0,90),err:0}})())"""
 def run(name,url,secs=60,step=5):
     pid=page(); cdp(pid,"Page.navigate",{"url":url},mid=1,port=P)
     first=None; last=None

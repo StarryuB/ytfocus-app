@@ -16,7 +16,7 @@ Source (MIT): github.com/anomalyco/hex, android/app/src/main/java/ly/anoma/hex/H
 - Home is short: name, one status line (14 sp, check icon when ready), one primary button, then 2 to 4 entries. Detail lives one level down (sub-pages), not on Home. [inferred from Page enum in HexSettings.kt: Home, Labs, Keyboard, Feedback, Licences ...]
 - Each page has one job. A list longer than a screen is a sub-page, not Home.
 - Status is a short fact ("Ready"), not an instruction paragraph.
-- Words: short, plain, action first. No tagline or helper text where the layout can carry the meaning (also owner's ui-design preference, 18/11).
+- Words: short, plain, action first. No tagline or helper text where the layout can carry the meaning (also the owner's ui-design preference, 18/11).
 - Setup: one step per screen, one action. [inferred; Hex README: "Get started", fixed progress, Retry on failure]
 
 ## Applied to YTFocus
@@ -46,7 +46,7 @@ Checked statically against Hex dev (HexSettings.kt, WordsSettings.kt, WordsSheet
 ### Different on purpose
 | Item | Hex | YTFocus | Where | Why |
 |---|---|---|---|---|
-| Side margin | 20 dp | 16 dp | Page.kt | owner asked for compact (Dec 4, "bu qua" at 8:06 PM). Group B kept compact. |
+| Side margin | 20 dp | 16 dp | Page.kt | the owner asked for compact (Dec 4, "bu qua" at 8:06 PM). Group B kept compact. |
 | Top / bottom margin | 12 / 24 dp | 8 / 16 dp | Page.kt | Same. |
 | Gap between blocks | 16 dp | 12 dp | Page.kt | Same. |
 | Header row | min 52 dp | min 48 dp | Page.kt | Same. |
@@ -61,7 +61,7 @@ Checked statically against Hex dev (HexSettings.kt, WordsSettings.kt, WordsSheet
 | Title and entry lines | 1 to 2 lines | title up to 2 to 4 lines | HexAtoms.kt RowTitle (no line cap) | Large system fonts wrap instead of truncating. |
 | Home | logo and status row | no logo | HomeScreen.kt | Compact. |
 | Status row (Home) | no equivalent | a normal Entry (48 dp min, 16 dp side, chevron) with "N more", last row of the Attention card, shown only when more than 2 notes are active | HomeScreen.kt Attention card (`pick.more`) | Same row atom as every other entry. The Status page itself opens from it; it lists every note. |
-| Home notes (Attention card) | quiet 13 sp lines, no action | one card under the button, at most 2 rows, tier 1 (stops the filter) before tier 2 (may degrade it); the card is not composed when empty. Cert, Always-on and system limits are tappable rows; evidence notes (NO_PAGES, CANARY, PRIVATE_DNS, NOTIF_OFF) keep 13 sp quiet text, 8 dp vertical padding | HomeAttention.kt, HomeScreen.kt AttentionRow | Home keeps only what needs attention (owner dislikes helper text). Plain facts (tier 3) live on Status. |
+| Home notes (Attention card) | quiet 13 sp lines, no action | one card under the button, at most 2 rows, tier 1 (stops the filter) before tier 2 (may degrade it); the card is not composed when empty. Cert, Always-on and system limits are tappable rows; evidence notes (NO_PAGES, CANARY, PRIVATE_DNS, NOTIF_OFF) keep 13 sp quiet text, 8 dp vertical padding | HomeAttention.kt, HomeScreen.kt AttentionRow | Home keeps only what needs attention (the owner dislikes helper text). Plain facts (tier 3) live on Status. |
 | Certificate page expiry line | no equivalent | "Expires {date}" or "Expiry unknown", 13 sp quiet, one block in the 12 dp page rhythm | CertScreen.kt | Shows the date instead of a day count. No extra spacing. |
 | Blocks page redirect note | no equivalent | one 13 sp note on the "Open Subscriptions as Home" row (4 lines max); the ignored row is only dimmed | HomeScreen.kt BlocksPage | One note instead of one per ignored row. |
 

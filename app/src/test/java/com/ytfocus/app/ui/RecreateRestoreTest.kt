@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.ytfocus.app.R
@@ -51,7 +50,7 @@ class RecreateRestoreTest {
         /* the first frame waits for the IO read of the system state; Compose idling does not track Dispatchers.IO */
         rule.waitUntil(5_000) { rule.onAllNodesWithTextCount(app.getString(R.string.setup_t1)) > 0 }
         rule.onNodeWithText(app.getString(R.string.setup_t1)).assertExists()
-        rule.onNodeWithText(app.getString(R.string.setup_skip)).performScrollTo().performClick()
+        rule.onNodeWithText(app.getString(R.string.setup_skip)).performClick()
         rule.waitForIdle()
         /* screen 1 holds both permissions: on a device whose battery is still optimised, skipping notifications asks for the
            exemption on the same step; where it is already unrestricted the wizard goes straight on to the certificate */
@@ -60,7 +59,7 @@ class RecreateRestoreTest {
                 rule.onAllNodesWithTextCount(app.getString(R.string.setup_t2)) > 0
         }
         if (rule.onAllNodesWithTextCount(app.getString(R.string.setup_t4)) > 0) {
-            rule.onNodeWithText(app.getString(R.string.setup_skip)).performScrollTo().performClick()
+            rule.onNodeWithText(app.getString(R.string.setup_skip)).performClick()
             rule.waitForIdle()
         }
         rule.onNodeWithText(app.getString(R.string.setup_t2)).assertExists()

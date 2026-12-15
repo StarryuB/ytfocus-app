@@ -26,8 +26,9 @@ What YTFocus does not cover, in short. Each line was read from the code; none wa
 - **Compiled keyword lists are cut silently.** The keyword box warns when you save text over its 256 KiB budget. The lists the filter builds from all topics and keywords are capped again when they are put into each page (20,000 lines, 256 KiB of characters per list, and at most 100 topics). What is over the cap is dropped without a message, so a rule far down a very large list may never apply.
 - **A keyword box has two caps and the smaller result wins.** One box keeps at most 2000 lines (KeywordText.MAX_LINES) and at most 262144 characters in total (MAX_BOX_CHARS, each line counted as its length plus 3). Lines of 200 characters cost 203 each, so the size cap applies first: 1291 lines, not 2000. Short lines reach the 2000-line cap first. The warning under the box appears when either cap cuts something.
 - **Work profile and other users.** The filter covers only the Android profile or user YTFocus is installed in (Android runs one VPN per profile). Chrome in a work profile, or in another user account, is not filtered by an install somewhere else. YTFocus does not look for a browser outside its own profile.
+**No notice when the filter hides something.** A filtered list is hidden with CSS alone, and the "Results hidden" notice of older builds is gone: a search whose results are all blocked leaves the area empty with no message. A blocked Short is skipped without any indicator; the page only shows the next Short. The one page where the app writes text of its own is a blocked video, which shows "Video unavailable".
 - **Another VPN app.** Android runs one VPN at a time per profile. When another VPN app starts, or the user makes another app Always-on, YTFocus is switched off, shows the "YTFocus filter stopped" alert and does not start again by itself. Open the app and tap "Turn filter on": Android asks for consent again and takes the VPN back from the other app.
-- **Real phone.** Not run on a physical phone. TBD for the release candidate: results of the device checks. The newest run on a device-like system is not a phone: APK z15 (1.39, versionCode 49, sha256 cf4bc312...2ce000c as relayed, abbreviated; signed with the YTFocus key, debuggable) on an Android 14 container (redroid14_x86_64, SDK 34, Docker on the rig host machine) with Cromite 153.0.8010.37, 2026-12-07 to 2026-12-08. Results: T12c with ON, P=45, 40 MB: PASS (version 1.38 on the same scenario: FAIL at about 6.3 to 6.8 MB). ON matrix 5/7 MiB at P=45, and 40 MB at P=0, 10, 30, 35 (twice), 45 (twice) and 120: PASS, no kill. The filter worked: the HTML of m.youtube.com/results contained ytf-css, and the notices were in Vietnamese. Still open: a white Cromite page at 15 s, Show-only Topics (suspected), P=60 and P=290. Source: reports of the test agent; the logs (T12c_z15.txt, T12e_z15.txt, T12e_z15_P35-120.txt) are on the test machine, not in this repository. Not run on a physical phone, not on stock Chrome, not on a Samsung or other maker phone.
+- **Real phone.** Not run on a physical phone. The 1.0 release notes list each item that is still unverified on a device (certificate install through Settings, stock Chrome, Android 15 and newer, battery and Doze, the signed-in home feed, Always-on VPN restarting the filter, updating over an older build) in their table A1 to A9. The newest run on a device-like system is not a phone: APK z15 (1.39, versionCode 49, sha256 cf4bc312...2ce000c as relayed, abbreviated; signed with the YTFocus key, debuggable) on an Android 14 container (redroid14_x86_64, SDK 34, Docker on the the build machine machine) with Cromite 153.0.8010.37, 2026-12-07 to 2026-12-08. Results: T12c with ON, P=45, 40 MB: PASS (version 1.38 on the same scenario: FAIL at about 6.3 to 6.8 MB). ON matrix 5/7 MiB at P=45, and 40 MB at P=0, 10, 30, 35 (twice), 45 (twice) and 120: PASS, no kill. The filter worked: the HTML of m.youtube.com/results contained ytf-css, and the notices were in Vietnamese. Still open: a white Cromite page at 15 s, Show-only Topics (suspected), P=60 and P=290. Source: reports of the test agent; the logs (T12c_z15.txt, T12e_z15.txt, T12e_z15_P35-120.txt) are on the test machine, not in this repository. Not run on a physical phone, not on stock Chrome, not on a Samsung or other maker phone.
 
 ## Measured on real captures (player endpoint, 2026-12-08)
 
@@ -91,3 +92,74 @@ All 68 real continuation batches (watch-related 39, playlist-mobile 6, search-mo
 
 ## Search continuation: verified on the real capture (JVM-run 2026-12-08)
 The search-mobile capture (23 /youtubei/v1/search continuation batches, anonymous CDP, query "relaxing piano music") is part of the audit above: every drop inside its itemSectionRenderer containers maps to hideShorts or hidePlaylist, and no continuation token is lost. Capture plan and test-machine script: docs/SEARCH_CONTINUATION_CAPTURE_PLAN.md, tools/capture-search-continuation.mjs.
+
+## Two deliberate exceptions to "a hidden thing must not hold space" (2026-12-12)
+
+Everything else the filter hides is `display: none`, so the cards below move up and no gap is left. These two are on
+purpose and must not be "fixed" into `display: none`:
+
+1. **`#ytf-fill`** (`injection.js`, the spacer). A transparent `div` with `pointer-events: none` appended to the end of
+   `<body>`, only on a feed page, only while the filter itself has hidden something, and only while the document is shorter
+   than 1.5 screens. Its job: a page that our own hiding made short stops feeding YouTube's continuation, and the user would
+   sit in front of a still, empty page. Its height is `min(need - h, need)` with `need = ceil(1.5 * innerHeight)`, so it tops
+   the page up to 1.5 screens and never adds 1.5 screens; a document whose `scrollHeight` reads 0 (layout not ready) used to
+   make the height grow by another 1.5 screens on every pass, and that is clamped now. It is removed as soon as nothing is
+   hidden any more, and it is never duplicated: one element with that id. The nudges it sends are bounded to 6 per round and
+   20 per page, refilled by a real user scroll. Pinned by `tools/fill-budget-test.js`.
+2. **The Shorts visibility rule** (`injection.css`: `html.ytf-skipping shorts-page, html.ytf-skipping ytm-shorts-player,
+   html.ytf-skipping #player-shorts-container` and the same three under `html.ytf-shorts-check`, all `visibility: hidden`).
+   This is the transient state while a blocked Short is being skipped, on a full-screen player, not a row in a list: there is
+   no flow for it to hold space in. It stays `visibility: hidden` because the skip logic waits on the player being laid out;
+   `display: none` would break that wait and bring back the flash the rule exists to prevent. Pinned by
+   `tools/shorts-skip-test.js` and `tools/shorts-flash-test.js`.
+- **Frame drops on the rig.** The emulator's WebView surface is not tracked by `dumpsys gfxinfo`: it reports `Total frames rendered: 0` with software rendering, on the page with the filter on and with it off, so dropped frames cannot be measured there. Scroll cost is measured as CPU instead (2026-12-12, RC31: the VPN process used 0.18 % while the page sat still and 0.33 % during 10 s of scrolling).
+
+## Blocked cards never reach the DOM (measured 2026-12-12, RC35)
+
+On m.youtube.com the JSON layer removes a blocked item before the page renders it, so a filtered results page
+contains no `.ytf-keyword-hidden` node at all. Measured on the rig with RC35 and the config
+french/asmr/prankg/python/cooking: query `neovim setup` 9-10 cards, 0 hidden; `programming` 25 cards, 0 hidden;
+queries whose results are all blocked (`cooking`, `study`, `tutorial`) 0 cards, 0 hidden.
+
+The reflow a user sees is therefore a data-layer property: YouTube lays out the list it received, without the
+removed items, so there are no holes to fill. The `display:none` path runs only for a card that enters the DOM
+after the response (an SPA mutation); it is pinned by `tools/kw-hide-before-paint-test.js` and the `fill-*` tests
+and cannot be observed on the rig. Do not re-measure this on the rig expecting hidden nodes.
+
+A query whose results are 100% blocked ends with an empty results area. This paragraph used to say the filter cut the
+continuation after the last consecutive empty batch (3 hide-only, 20 Show-only); 1.65 removed that cut, so nothing the
+app does ends a page it filtered any more and the pull runs to the 60 s safety stop instead (measured 2026-12-12 on
+RC35, when the cut was still there; the removal is the 1.65 entry in CHANGELOG.md and the section below). YouTube does
+not draw a "No results" message for a list it had already rendered, so what stays is the YouTube chrome and an empty area.
+
+## Running the node checks on rig-a (2026-12-13)
+
+- `export JSDOM_PATH=/work/ytf/node_modules/jsdom NODE_PATH=/work/ytf/node_modules` before `sh tools/run-node-checks.sh`. `JSDOM_PATH` is the jsdom package itself: pointing it at `node_modules` makes every jsdom test die with MODULE_NOT_FOUND.
+- A test DOM that models a feed needs the continuation sentinel (`ytm-continuation-item-renderer`). Since 1.65 the fill loop stops on purpose when there is no continuation left, so a fixture without the sentinel reports "no spacer" or "first visible card at null ms" instead of a real failure. e93c2650 added the sentinel to `tools/fill-after-blocked-test.js` and `tools/fill-latency-test.js`; both pass on this tree.
+- `tools/NODE_CHECKS_MIN.pin` is the floor for the node checks: read it from the file and do not copy the number into the docs, because it changes every time a test file is added. The count is `tools/*-test.js` + `tools/oracle-probe-model.js` + `app/src/test/*-test.js` + `tools/doc-sim.py`. A pin above the real count turns a green run into `only N checks ran, expected at least M`.
+- After merging lane branches onto lane/rc19, run `sh tools/postmerge-check.sh` from the repo root: the node suite with the floor read from `tools/NODE_CHECKS_MIN.pin`, the doc gates, the fill/no-cut tests, the JVM classes the lanes add, and dom-fuzz three times (2 of 3 counts as a pass). It stops at the first red step, prints a summary with the step count, the red step and the elapsed time, and leaves each step's log in /work/ytf/tmp-build/postmerge-logs (override with YTF_PM_LOG_DIR) so a red step keeps its evidence.
+- `tools/dom-fuzz-test.js` is a timing fuzz. It passed 5 of 5 runs on this tree on 2026-12-13 at a load average around 7, and went red once while two full suites ran at the same time; re-run it before reading a red as a regression.
+
+## A fully blocked search never paginates (measured 2026-12-13, RC37 and an experiment build)
+
+Rig online first (example.com 200 in 0.03 s, m.youtube.com 302 in 0.03 s, ping 8.8.8.8 0% loss).
+
+With the current data-layer filter (RC37), query "cooking" whose results are 100% blocked:
+21-22 resources on the page, `/youtubei/` 3, of which `/search` 1, at t=12 s, 32 s and 62 s alike; no
+continuation request at all in 60 s while the filler kept nudging; 0 cards in the DOM, the spacer #ytf-fill
+on, then the 60 s safety stop removes it and the results area stays empty.
+
+Experiment B (a throwaway build: every `/youtubei/v1/search` response passed through untouched so YouTube keeps
+its items, the DOM hides them as usual): the DOM got YouTube's own cards (6 cards, 17 hidden nodes, 0 visible,
+so no blocked video leaked), and `/youtubei/` was still 3 with `/search` 1 at t=10, 25, 50 and 70 s. No
+continuation request, no message renderer, no "No results"; after the 60 s stop the body was 104 px tall and
+four real swipes left scrollY at 0.
+
+Conclusion: YouTube does not paginate while nothing is visible on the page, so neither removing the items in the
+data layer (A) nor keeping them and hiding them in the DOM (B) makes it ask for more. For a query whose results
+are 100% blocked the results area stays empty and the 60 s safety stop is the only thing that ends the pull.
+Do not try B again as a way to get pagination.
+
+On a query with cards ("neovim setup", 11 cards, 11 visible) scrollY stayed 0 and the first card's top stayed at
+94 px across 8 s: the search header does not drift and the grid does not jump.
+

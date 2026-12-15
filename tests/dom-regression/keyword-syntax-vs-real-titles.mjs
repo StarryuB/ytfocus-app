@@ -32,7 +32,7 @@ const T = [
  ['=ai', 'AI-generated music', 1, 'OK', 'hyphen is a separator'],
  ['=dr', 'Dr. Dre interview', 1, 'OK', 'period is a separator'],
  ['=don', "Don't stop", 0, 'TRAP', 'apostrophe splits the word'],
- ['=s', "owner's channel", 0, 'TRAP', 'possessive s'],
+ ['=s', "the owner's channel", 0, 'TRAP', 'possessive s'],
  ["don't", 'Don’t stop', 1, 'OK', 'curly apostrophe folded'],
  ["don’t", "Don't stop", 1, 'OK', 'same, keyword curly'],
  ['=self', 'Self-driving cars', 1, 'OK', 'hyphen'],

@@ -28,6 +28,13 @@ class WordHitTest {
         assertTrue(JsonFilter.wordHit("nhac", "nhac-remix"))
         assertTrue(JsonFilter.wordHit("do", "do choi"))
         assertTrue(!JsonFilter.wordHit("do", "dong ho"))
+        /* a run of Han/kana is one word: the operator matches it only when the run ends there (channel vectors:
+           hideChannels ["東京"] keeps "東京都"), and Korean keeps its space boundaries */
+        assertTrue(!JsonFilter.wordHit("音乐", "音乐盒"))
+        assertTrue(!JsonFilter.wordHit("猫", "犬と猫の親バカ日記"))
+        assertTrue(JsonFilter.wordHit("音乐", "音乐 盒"))
+        assertTrue(!JsonFilter.wordHit("고양이", "고양이들"))
+        assertTrue(JsonFilter.wordHit("고양이", "고양이 영상"))
     }
 
     @Test fun twoThousandExactKeywordsOnFiveHundredTitlesIsFast() {

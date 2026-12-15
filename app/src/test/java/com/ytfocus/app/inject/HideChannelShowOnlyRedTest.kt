@@ -10,7 +10,7 @@ import com.ytfocus.app.proxy.IsolatedFilterState
 /**
  * (4) lane/red-5, base a042f15. Property: hideChannels and Show-only (showKeywords / showChannels) together. Rule read in Blocker.blocks: a hide
  * keyword or hide channel blocks first, and Show-only then keeps only matches. So "hide wins" when a card matches both. Prediction: PASS on all
- * (guards for a rule the code has but no test pins). The two tests marked [DECISION] pin MY reading of the rule; if owner wants "show wins", they are the ones to flip.
+ * (guards for a rule the code has but no test pins). The two tests marked [DECISION] pin MY reading of the rule; if the owner wants "show wins", they are the ones to flip.
  * SYNTHETIC cards. Not compiled or run by the author.
  */
 class HideChannelShowOnlyRedTest {

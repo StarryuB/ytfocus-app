@@ -22,8 +22,13 @@ function scan(m){const v=[];const su=m.su;
   for(const n of [2,3]) if(firstBig(s[n])<0||(s[n].match(/BigButton\(/g)||[]).length!==1) v.push('step '+n+': not exactly one BigButton');
   /* screen 1 asks for whichever permission is still missing: one if/else, so one button is drawn */
   if((s[1].match(/BigButton\(/g)||[]).length!==2||!/if \(needNotif\) BigButton\(stringResource\(R\.string\.setup_allow\)\) \{ onAllow\(\) \}/.test(s[1])) v.push('screen 1: the single button must ask for the missing permission (notifications, else the battery exemption)');
-  for(const n of [1,2]) if(!/Action\(stringResource\(R\.string\.setup_skip\)\) \{ onSkip\(\) \}/.test(s[n])||s[n].indexOf('setup_skip')<firstBig(s[n])) v.push('step '+n+': Not now missing or before the main button');
-  if(/setup_skip/.test(s[3])) v.push('the VPN step can be skipped');
+  /* every screen keeps its way out; screen 2's label says what skipping costs, so it is a different key */
+  const skipKey={1:'setup_skip',2:'setup_skip_cert'};
+  for(const n of [1,2]) if(!new RegExp('Action\\(stringResource\\(R\\.string\\.'+skipKey[n]+'\\)\\) \\{ onSkip\\(\\) \\}').test(s[n])||s[n].indexOf(skipKey[n])<firstBig(s[n])) v.push('step '+n+': the skip action is missing or before the main button');
+  /* 1.68: the VPN step has no plain Skip (the app is the filter) but it must not trap a device where the tunnel cannot come up:
+     Not now appears after a refusal or a failed start and finishes the setup, Home then keeps the Turn on button and the error line. */
+  const vpnEscape=/if \(vpnDenied \|\| vpnFailed \|\| serviceError != null\) Row\(Modifier\.fillMaxWidth\(\), horizontalArrangement = Arrangement\.Center\) \{\s*Action\(stringResource\(R\.string\.setup_skip\)\) \{ onFinish\(\) \}/.test(s[3]);
+  if(/setup_skip/.test(s[3]) && !vpnEscape) v.push('the VPN step can be skipped without a refusal or a failed start');
   if(!/else -> BigButton\(stringResource\(R\.string\.setup_finish\)\) \{ onFinish\(\) \}/.test(body)) v.push('done step lost its button');
   const order3=['BigButton(','vpnDenied) {','R.string.vpn_try_again','vpnDeniedCount >= 2','R.string.setup_vpn_settings','serviceError != null','browserMissingAction(serviceError)','R.string.browser_get','if (vpnFailed)'];
   let from=0;const p3=order3.map(k=>{const i=s[3].indexOf(k,from);if(i>=0)from=i;return i;});

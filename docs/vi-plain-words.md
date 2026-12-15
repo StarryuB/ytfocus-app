@@ -23,7 +23,7 @@ Within the test cap (3). Note for the coordinator: the test measures at 13sp but
 ## Proposals not applied (not sure, or do not fit)
 | key | now | proposal | why not applied |
 |---|---|---|---|
-| setup_b2 | Để YTFocus chỉ lọc youtube.com. | Chứng chỉ giúp trình duyệt tin YTFocus để lọc youtube.com. Chỉ lưu trên máy bạn. | 5 lines at 2.0 (over the cap 3 at 13sp: 4); the shorter form drops the meaning "only youtube.com" that EN keeps. Wording is owner's. |
+| setup_b2 | Để YTFocus chỉ lọc youtube.com. | Chứng chỉ giúp trình duyệt tin YTFocus để lọc youtube.com. Chỉ lưu trên máy bạn. | 5 lines at 2.0 (over the cap 3 at 13sp: 4); the shorter form drops the meaning "only youtube.com" that EN keeps. Wording is the owner's. |
 | setup_b4 | Đặt YTFocus là Không hạn chế để Android không tắt. | Đặt YTFocus là Không hạn chế để Android không tắt ứng dụng này khi chạy nền. | 4 lines at 2.0 at 13sp, over the cap 3. Already has no jargon. |
 | cert steps | "Chứng chỉ CA" | add a gloss for CA | longer note; the label is what the user must match |
 

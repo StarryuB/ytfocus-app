@@ -180,58 +180,50 @@ class JsonFilterFunctionsTest {
     private fun cut(c: Config, json: String): Boolean = !run(c, json).contains("continuationItemRenderer")
     private val dead = video("badword")
 
-    @Test fun emptyStreakStep_cutsTheContinuationAfterFiveEmptiedPagesAndKeepsCuttingAfter() {
+        @Test fun anEmptiedSearchKeepsItsContinuationForever() {
         FilterConfig.update(kw); JsonFilter.resetEmptyStreak()
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { assertFalse("page ${it + 1} keeps its token", cut(kw, page(dead, cont))) }
-        assertTrue("page 6 loses it", cut(kw, page(dead, cont)))
-        assertTrue("and the ones after", cut(kw, page(dead, cont)))
+        repeat(60) { assertFalse("page ${it + 1} keeps its token (the owner 2026-12-12)", cut(kw, page(dead, cont))) }
     }
 
-    @Test fun emptyStreakStep_aShowOnlyFeedGetsTheLongerLimit() {
+        @Test fun aShowOnlyFeedAlsoKeepsItsContinuationForever() {
         val show = Config(showKeywords = listOf("zzz"), hideShorts = false, hideMixes = false, hidePlaylist = false)
         JsonFilter.resetEmptyStreak()
-        repeat(JsonFilter.SHOW_EMPTY_STREAK_MAX) { assertFalse("page ${it + 1}", cut(show, page(video("other"), cont))) }
-        assertTrue(cut(show, page(video("other"), cont)))
+        repeat(60) { assertFalse("page ${it + 1}", cut(show, page(video("other"), cont))) }
     }
 
-    @Test fun emptyStreakStep_aSurvivingCardAFirstPageOrAnUntouchedPageStartsOrHoldsTheCount() {
+        @Test fun aSurvivingCardAnUntouchedPageAndAnEmptyPageAllKeepTheToken() {
         JsonFilter.resetEmptyStreak()
         repeat(4) { cut(kw, page(dead, cont)) }
-        assertFalse(cut(kw, page(dead, video("fine"), cont)))      /* a card survived: back to 0 */
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { assertFalse(cut(kw, page(dead, cont))) }
-        assertTrue(cut(kw, page(dead, cont)))
+        assertFalse("a surviving card keeps the token", cut(kw, page(dead, video("fine"), cont)))
+        repeat(30) { assertFalse(cut(kw, page(dead, cont))) }
 
         JsonFilter.resetEmptyStreak()
-        repeat(4) { cut(kw, page(dead, cont)) }
-        run(kw, """{"contents":[$dead]}""")                         /* no continuationItems in the text: starts over */
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { assertFalse(cut(kw, page(dead, cont))) }
-        assertTrue(cut(kw, page(dead, cont)))
+        run(kw, """{"contents":[$dead]}""")
+        repeat(30) { assertFalse("no continuationItems in the text keeps the token", cut(kw, page(dead, cont))) }
 
         JsonFilter.resetEmptyStreak()
-        repeat(12) { assertFalse("nothing to filter is not a filtered-out page", cut(kw, page(cont))) }
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { assertFalse(cut(kw, page(dead, cont))) }
-        assertTrue(cut(kw, page(dead, cont)))
+        repeat(12) { assertFalse("nothing to filter keeps the token", cut(kw, page(cont))) }
+        repeat(30) { assertFalse(cut(kw, page(dead, cont))) }
     }
 
-    @Test fun hasItemLeaf_anyItemKindDeepInsideASurvivorCountsAsASurvivor() {
+        @Test fun hasItemLeaf_anyItemKindDeepInsideASurvivorCountsAsASurvivor() {
         val nested = """{"richItemRenderer":{"content":{"videoRenderer":{"title":{"simpleText":"fine"}}}}}"""
         for (leaf in listOf(nested, """{"reelItemRenderer":{"headline":{"simpleText":"fine"}}}""", """{"channelRenderer":{"title":{"simpleText":"fine"}}}""", """{"compactRadioRenderer":{"title":{"simpleText":"fine"}}}""")) {
             JsonFilter.resetEmptyStreak()
-            repeat(JsonFilter.EMPTY_STREAK_MAX + 2) { assertFalse(leaf, cut(kw, page(dead, leaf, cont))) }
+            repeat(30) { assertFalse(leaf, cut(kw, page(dead, leaf, cont))) }
         }
         JsonFilter.resetEmptyStreak()
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { assertFalse(cut(kw, page(dead, """{"messageRenderer":{"text":"no items"}}""", cont))) }
-        assertTrue("a non-card element is not a survivor", cut(kw, page(dead, """{"messageRenderer":{"text":"no items"}}""", cont)))
+        repeat(30) { assertFalse(cut(kw, page(dead, """{"messageRenderer":{"text":"no items"}}""", cont))) }
     }
 
-    @Test fun collectContinuationArrays_cutsEveryContinuationItemsArrayOfTheAnswerAndOneSurvivorSavesAll() {
+        @Test fun everyContinuationItemsArrayKeepsItsToken() {
         fun two(a: String, b: String) = """{"onResponseReceivedCommands":[{"appendContinuationItemsAction":{"continuationItems":[$a]}},{"reloadContinuationItemsCommand":{"continuationItems":[$b]}}]}"""
         JsonFilter.resetEmptyStreak()
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { run(kw, two("$dead,$cont", "$dead,$cont")) }
+        repeat(40) { run(kw, two("$dead,$cont", "$dead,$cont")) }
         val out = run(kw, two("$dead,$cont", "$dead,$cont"))
-        assertFalse("both arrays lose the token", out.contains("continuationItemRenderer"))
+        assertTrue("both arrays keep their token (the owner 2026-12-12)", out.contains("continuationItemRenderer"))
         JsonFilter.resetEmptyStreak()
-        repeat(JsonFilter.EMPTY_STREAK_MAX + 2) {
+        repeat(40) {
             assertTrue("a card in the other array keeps the tokens", run(kw, two("$dead,$cont", "${video("fine")},$cont")).contains("continuationItemRenderer"))
         }
     }

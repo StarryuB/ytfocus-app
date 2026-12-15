@@ -18,9 +18,6 @@ const tf=K.match(/val TOGGLE_FIELDS = listOf\(([\s\S]*?)\n        \)/);ck('scan:
 const TF=[...(tf?tf[1]:'').matchAll(/"(\w+)"/g)].map(m=>m[1]);
 const tj=K.match(/fun toJson\(\): String \{([\s\S]*?)return o\.toString/);ck('scan: toJson found',!!tj);
 const puts=[...(tj?tj[1]:'').matchAll(/o\.put\("(\w+)", (?:JSONArray\()?(\w+)(\)|;)/g)].map(m=>[m[1],m[2]]);
-/* Config.kw is the keyword box's options: one nested object, not a hide toggle (no TOGGLE_FIELDS entry, no valueOf/with branch) */
-const kwNested=/o\.put\("kw", JSONObject\(\)/.test(tj?tj[1]:'');
-if (kwNested) puts.push(['kw','kw']);
 const vo=K.match(/fun valueOf\(c: Config, field: String\): Boolean = when \(field\) \{([\s\S]*?)else -> false/);ck('scan: valueOf found',!!vo);
 const VO=[...(vo?vo[1]:'').matchAll(/"(\w+)" -> c\.(\w+)/g)];
 const wi=K.match(/fun with\(c: Config, field: String, v: Boolean\): Config = when \(field\) \{([\s\S]*?)else -> c/);ck('scan: with found',!!wi);
@@ -29,10 +26,10 @@ const S=a=>[...new Set(a)].sort().join(',');
 const diff=(a,b)=>{const A=new Set(a),B=new Set(b);return [...A].filter(x=>!B.has(x)).concat([...B].filter(x=>!A.has(x)).map(x=>'+'+x)).join(' ')};
 ck('scan: 29 Boolean fields, no duplicates in TOGGLE_FIELDS ('+bools.length+')',bools.length===29&&new Set(TF).size===TF.length);
 ck('Config Boolean fields == TOGGLE_FIELDS: '+diff(bools,TF),S(bools)===S(TF));
-ck('toJson writes every toggle: '+diff(puts.map(p=>p[0]).filter(n=>!lists.includes(n)&&n!=='kw'),TF),S(puts.map(p=>p[0]).filter(n=>!lists.includes(n)&&n!=='kw'))===S(TF));
+ck('toJson writes every toggle: '+diff(puts.map(p=>p[0]).filter(n=>!lists.includes(n)),TF),S(puts.map(p=>p[0]).filter(n=>!lists.includes(n)))===S(TF));
 ck('toJson: each key is written from the field of the same name: '+puts.filter(p=>p[0]!==p[1]).map(p=>p.join('<-')).join(' '),puts.every(p=>p[0]===p[1]));
 ck('toJson writes the 4 lists: '+lists.join(','),lists.length===4&&lists.every(l=>puts.some(p=>p[0]===l)));
-ck('toJson writes nothing else ('+puts.length+' keys)',puts.length===TF.length+lists.length+(kwNested?1:0)&&new Set(puts.map(p=>p[0])).size===puts.length);
+ck('toJson writes nothing else ('+puts.length+' keys)',puts.length===TF.length+lists.length&&new Set(puts.map(p=>p[0])).size===puts.length);
 ck('valueOf: every branch reads the field of the same name and covers every toggle: '+diff(VO.map(m=>m[1]),TF),VO.every(m=>m[1]===m[2])&&S(VO.map(m=>m[1]))===S(TF));
 ck('with: every branch sets the field of the same name and covers every toggle: '+diff(WI.map(m=>m[1]),TF),WI.every(m=>m[1]===m[2])&&S(WI.map(m=>m[1]))===S(TF));
 const J=rd('app/src/main/assets/injection.js'),CSS=rd('app/src/main/assets/injection.css');
@@ -52,7 +49,7 @@ const kt=walk('app/src/main').filter(f=>f.endsWith('.kt')&&!/inject\/FilterConfi
 const ktReads=new Set();const rt=['inject/JsonFilter.kt','proxy/Http1.kt','inject/PageInjector.kt'];
 for(const f of kt){const s=rd(f);for(const n of TF)if(new RegExp('\\b(cfg|current|config|c|FilterConfig\\.current)\\.'+n+'\\b').test(s))ktReads.add(n);}
 const rtRead=new Set();for(const f of rt){const s=rd('app/src/main/java/com/ytfocus/app/'+f);for(const m of s.matchAll(/\b(?:cfg|FilterConfig\.current)\.(\w+)/g))rtRead.add(m[1]);}
-const fieldsAll=new Set(bools.concat(lists).concat(['needsJsonFilter','toJson','kw']));
+const fieldsAll=new Set(bools.concat(lists).concat(['needsJsonFilter','toJson']));
 ck('Kotlin runtime reads only Config members: '+[...rtRead].filter(n=>!fieldsAll.has(n)).join(','),[...rtRead].every(n=>fieldsAll.has(n)));
 const dead=TF.filter(n=>!FL.some(f=>f[0]===n)&&!jsReads.includes(n)&&!ktReads.has(n));
 ck('every toggle has a reader (FLAGS class, CFG read in JS, or Kotlin): dead = '+dead.join(','),dead.length===0);

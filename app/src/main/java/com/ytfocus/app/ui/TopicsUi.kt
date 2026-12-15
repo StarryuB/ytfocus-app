@@ -351,6 +351,10 @@ private fun Field(label: String, value: String, minLines: Int, singleLine: Boole
 internal fun KeywordWarnings(text: String, max: Int = 3, includeOver: Boolean = true) {
     val issues = remember(text) { KeywordLint.lintText(text).take(max) }
     val over = remember(text) { com.ytfocus.app.inject.KeywordText.overLimit(text) }
+    /* Nothing to say = draw nothing. An empty Column is still a child, so the parent's spacedBy adds a gap for it:
+       the Keywords page showed 24 dp between the field card and the syntax card instead of 12 (measured on the rig,
+       1080x1920 @420dpi, 14/12/2026). */
+    if (!(includeOver && over) && issues.isEmpty()) return
     /* one polite live region: a warning that appears or changes while typing is read; an unchanged one is not read again */
     Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
         if (includeOver && over)
@@ -361,8 +365,6 @@ internal fun KeywordWarnings(text: String, max: Int = 3, includeOver: Boolean = 
                 KeywordLint.Issue.GLUED_BANG -> R.string.kw_warn_glued_bang
                 KeywordLint.Issue.EXCLUSION_ONLY -> R.string.kw_warn_exclusion_only
                 KeywordLint.Issue.DOUBLE_MARKER -> R.string.kw_warn_double_marker
-                KeywordLint.Issue.REGEX_INVALID -> R.string.kw_warn_regex_invalid
-                KeywordLint.Issue.REGEX_UNSAFE -> R.string.kw_warn_regex_unsafe
             }
             BasicText(stringResource(res, line), Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 style = TextStyle(fontFamily = inter, fontSize = HexTokens.NoteSp.sp, lineHeight = (HexTokens.NoteSp + HexTokens.LineExtraSp).sp, color = colorResource(R.color.warn)))

@@ -9,7 +9,7 @@ function strip(src){let o='',i=0;const n=src.length;while(i<n){const c=src[i];
   else{o+=c;i++}}return o}
 const flat=s=>strip(s).replace(/\s+/g,'');
 const kt=R('app/src/test/java/com/ytfocus/app/ui/TopicsTailTest.kt');
-const src={ui:flat(R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt')),store:flat(R('app/src/main/java/com/ytfocus/app/data/Settings.kt'))};
+const src={ui:flat(R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt')),store:flat(R('app/src/main/java/com/ytfocus/app/work/Settings.kt'))};
 let bad=0,n=0;
 for(const m of kt.matchAll(/(ui|store)\.contains\("((?:[^"\\]|\\.)*)"\)/g)){const needle=m[2].replace(/\\"/g,'"').replace(/\\\\/g,'\\');n++;if(!src[m[1]].includes(needle)){bad++;console.log('FAIL',m[1],'needle not in source:',needle.slice(0,110))}}
 console.log(bad?'FAILED '+bad+' of '+n:'PASS '+n+' needles');process.exit(bad?1:0);

@@ -1,0 +1,672 @@
+{
+ "ytm-lockup-view-model": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a mobile page that still uses the older lockup view model"
+ },
+ "ytm-radio-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "0 matches on the two real pages that would carry it: the Mix watch page (watch-mix-real-desktop.html.gz, panel open, 25 items) and a desktop search results page for a query that used to return Mix cards (search-mixcards-desktop.html.gz, 0 radio renderers, 7 yt-lockup-view-model cards - the card format that replaced it). Measured 2026-12-14. Not deleted: unlike the 6 removed selectors there is no confirmed replacement rule, only the absence of the element on the pages captured so far.",
+  "remeasure": "a capture of a page that still renders a radio card: a search results page whose Mix card is not a yt-lockup-view-model, or a watch page after Start radio if the queue shows a radio renderer",
+  "sources": [
+   "css",
+   "selectors.containers"
+  ]
+ },
+ "ytm-channel-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytd-grid-video-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytd-compact-video-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytd-playlist-video-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytd-reel-item-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the Shorts player overlay needs a Shorts page whose player is open (shorts.html.gz is the Shorts page, and the overlay link there is reel-player-overlay-renderer, LIVE)",
+  "sources": [
+   "selectors.containers",
+   "css"
+  ],
+  "remeasure": "a capture of a Shorts page with the player open"
+ },
+ "ytd-radio-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "0 matches on the two real pages that would carry it: the Mix watch page (watch-mix-real-desktop.html.gz, panel open, 25 items) and a desktop search results page for a query that used to return Mix cards (search-mixcards-desktop.html.gz, 0 radio renderers, 7 yt-lockup-view-model cards - the card format that replaced it). Measured 2026-12-14. Not deleted: unlike the 6 removed selectors there is no confirmed replacement rule, only the absence of the element on the pages captured so far.",
+  "remeasure": "a capture of a page that still renders a radio card: a search results page whose Mix card is not a yt-lockup-view-model, or a watch page after Start radio if the queue shows a radio renderer",
+  "sources": [
+   "css",
+   "selectors.containers"
+  ]
+ },
+ "ytd-lockup-view-model": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a mobile page that still uses the older lockup view model"
+ },
+ "yt-endscreen-video-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytd-compact-playlist-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytm-compact-playlist-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.containers"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ ".yt-lockup-metadata-view-model-wiz__title": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.title"
+  ],
+  "remeasure": "a capture of a mobile page that still uses the older lockup view model"
+ },
+ ".yt-lockup-metadata-view-model__title": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.title"
+  ],
+  "remeasure": "a capture of a mobile page that still uses the older lockup view model"
+ },
+ ".shortsLockupViewModelHostTitle": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the Shorts player overlay needs a Shorts page whose player is open (shorts.html.gz is the Shorts page, and the overlay link there is reel-player-overlay-renderer, LIVE)",
+  "sources": [
+   "selectors.title"
+  ],
+  "remeasure": "a capture of a Shorts page with the player open"
+ },
+ ".media-item-byline": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the byline node exists in the captures under a different class string; the byline selectors that are LIVE (ytm-badge-and-byline-renderer, .ytmBadgeAndBylineRendererItemByline) are what the code reads today",
+  "sources": [
+   "selectors.channel"
+  ],
+  "remeasure": "a capture of a page that still uses the older byline classes"
+ },
+ ".byline": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the byline node exists in the captures under a different class string; the byline selectors that are LIVE (ytm-badge-and-byline-renderer, .ytmBadgeAndBylineRendererItemByline) are what the code reads today",
+  "sources": [
+   "selectors.channel"
+  ],
+  "remeasure": "a capture of a page that still uses the older byline classes"
+ },
+ ".compact-media-item-byline": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the byline node exists in the captures under a different class string; the byline selectors that are LIVE (ytm-badge-and-byline-renderer, .ytmBadgeAndBylineRendererItemByline) are what the code reads today",
+  "sources": [
+   "selectors.channel"
+  ],
+  "remeasure": "a capture of a page that still uses the older byline classes"
+ },
+ ".yt-lockup-metadata-view-model-wiz__metadata": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.channel"
+  ],
+  "remeasure": "a capture of a mobile page that still uses the older lockup view model"
+ },
+ "#byline": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the byline node exists in the captures under a different class string; the byline selectors that are LIVE (ytm-badge-and-byline-renderer, .ytmBadgeAndBylineRendererItemByline) are what the code reads today",
+  "sources": [
+   "selectors.channel"
+  ],
+  "remeasure": "a capture of a page that still uses the older byline classes"
+ },
+ "[data-style=\"SHORTS\"]": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.shortsLink"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "YTD-REEL-ITEM-RENDERER": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the Shorts player overlay needs a Shorts page whose player is open (shorts.html.gz is the Shorts page, and the overlay link there is reel-player-overlay-renderer, LIVE)",
+  "sources": [
+   "selectors.shortsTags"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ ".slim-owner-browse": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.watchChannel"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ ".slim-video-metadata-owner": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "selectors.watchChannel"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ ".reel-player-overlay-renderer a[href^=\"/@\"]": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the Shorts player overlay needs a Shorts page whose player is open (shorts.html.gz is the Shorts page, and the overlay link there is reel-player-overlay-renderer, LIVE)",
+  "sources": [
+   "selectors.shortsChannel"
+  ],
+  "remeasure": "a capture of a Shorts page with the player open"
+ },
+ "ytm-reel-player-renderer a[href^=\"/channel/\"]": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the Shorts player overlay needs a Shorts page whose player is open (shorts.html.gz is the Shorts page, and the overlay link there is reel-player-overlay-renderer, LIVE)",
+  "sources": [
+   "selectors.shortsChannel"
+  ],
+  "remeasure": "a capture of a Shorts page with the player open"
+ },
+ "ytm-comment-thread-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile comments need a mobile capture scrolled to the comments section (the desktop equivalent is watch-comments-desktop.html.gz with 20 real threads)",
+  "sources": [
+   "selectors.comments",
+   "css"
+  ],
+  "remeasure": "a mobile capture scrolled to the comments section"
+ },
+ ".ytm-autonav-toggle-button[aria-checked=\"true\"]": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the selector needs the autoplay toggle in the checked state; the captures hold the toggle unchecked, so [aria-checked=\"true\"] cannot match. Re-measure with a capture taken while autoplay is on",
+  "sources": [
+   "selectors.autonav"
+  ],
+  "remeasure": "a capture taken while autoplay is on, so the toggle is checked"
+ },
+ ".autonav-toggle[aria-checked=\"true\"]": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the selector needs the autoplay toggle in the checked state; the captures hold the toggle unchecked, so [aria-checked=\"true\"] cannot match. Re-measure with a capture taken while autoplay is on",
+  "sources": [
+   "selectors.autonav"
+  ],
+  "remeasure": "a capture taken while autoplay is on, so the toggle is checked"
+ },
+ "ytd-live-chat-frame": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in/live only: live chat exists only on a live page whose chat panel is open, and the signed-out captures have no chat frame at all (watch-live-mobile.html.gz, live pages: 0 chat elements). Re-measure: a signed-in live capture with the chat open",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in capture of a live page with the chat panel open"
+ },
+ "#chat": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in/live only: live chat exists only on a live page whose chat panel is open, and the signed-out captures have no chat frame at all (watch-live-mobile.html.gz, live pages: 0 chat elements). Re-measure: a signed-in live capture with the chat open",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in capture of a live page with the chat panel open"
+ },
+ "ytm-live-chat-renderer": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in/live only: live chat exists only on a live page whose chat panel is open, and the signed-out captures have no chat frame at all (watch-live-mobile.html.gz, live pages: 0 chat elements). Re-measure: a signed-in live capture with the chat open",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in capture of a live page with the chat panel open"
+ },
+ "ytm-engagement-panel-section-list-renderer[target-identifier=\"live-chat\"]": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in/live only: live chat exists only on a live page whose chat panel is open, and the signed-out captures have no chat frame at all (watch-live-mobile.html.gz, live pages: 0 chat elements). Re-measure: a signed-in live capture with the chat open",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in capture of a live page with the chat panel open"
+ },
+ "ytd-engagement-panel-section-list-renderer[target-identifier=\"live-chat\"]": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in/live only: live chat exists only on a live page whose chat panel is open, and the signed-out captures have no chat frame at all (watch-live-mobile.html.gz, live pages: 0 chat elements). Re-measure: a signed-in live capture with the chat open",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in capture of a live page with the chat panel open"
+ },
+ "ytd-fundraiser-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the fundraiser card needs a live fundraiser on the watch page; the committed capture watch-fundraiser-desktop.html.gz carries #donation-shelf (LIVE row) but not the renderer",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a watch page with a live fundraiser card"
+ },
+ "ytm-fundraiser-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the fundraiser card needs a live fundraiser on the watch page; the committed capture watch-fundraiser-desktop.html.gz carries #donation-shelf (LIVE row) but not the renderer",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a watch page with a live fundraiser card"
+ },
+ ".endscreen-container": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ ".ytp-pause-overlay": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "grid-ytd-shorts": {
+  "verdict": "(a) DELETE",
+  "reason": "obsolete element name; the real Shorts shelf renders as grid-shelf-view-model / ytd-rich-shelf-renderer[is-shorts], both LIVE in the committed captures",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "nothing: the selector is deleted"
+ },
+ "ytd-shorts": {
+  "verdict": "(a) DELETE",
+  "reason": "obsolete element name; no capture has ever carried a <ytd-shorts>, and the Shorts surfaces it was meant for are covered by the live selectors above",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "nothing: the selector is deleted"
+ },
+ "ytm-reel-item-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the Shorts player overlay needs a Shorts page whose player is open (shorts.html.gz is the Shorts page, and the overlay link there is reel-player-overlay-renderer, LIVE)",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a Shorts page with the player open"
+ },
+ "yt-lockup-view-model:has(a[href^=\"/shorts/\"])": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the signed-in guide carries the Explore / Trending / Subscriptions entries; the signed-out expanded guide (trending-desktop.html.gz) has 16 entries and none of them is titled Explore or Trending. Also a :has() rule, which jsdom cannot evaluate, so the audit reports DEAD whatever the page holds",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a Chrome/Playwright run instead of jsdom: jsdom cannot evaluate :has()"
+ },
+ "ytm-comment-section-header-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile comments need a mobile capture scrolled to the comments section (the desktop equivalent is watch-comments-desktop.html.gz with 20 real threads)",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture scrolled to the comments section"
+ },
+ "ytm-comments-entry-point-header-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile comments need a mobile capture scrolled to the comments section (the desktop equivalent is watch-comments-desktop.html.gz with 20 real threads)",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture scrolled to the comments section"
+ },
+ "ytm-engagement-panel-section-list-renderer[target-id=\"engagement-panel-comments-section\"]": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile comments need a mobile capture scrolled to the comments section (the desktop equivalent is watch-comments-desktop.html.gz with 20 real threads)",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture scrolled to the comments section"
+ },
+ "ytm-engagement-panel-section-list-renderer[target-identifier=\"engagement-panel-comments-section\"]": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile comments need a mobile capture scrolled to the comments section (the desktop equivalent is watch-comments-desktop.html.gz with 20 real threads)",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture scrolled to the comments section"
+ },
+ "ytd-compact-radio-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "0 matches on the two real pages that would carry it: the Mix watch page (watch-mix-real-desktop.html.gz, panel open, 25 items) and a desktop search results page for a query that used to return Mix cards (search-mixcards-desktop.html.gz, 0 radio renderers, 7 yt-lockup-view-model cards - the card format that replaced it). Measured 2026-12-14. Not deleted: unlike the 6 removed selectors there is no confirmed replacement rule, only the absence of the element on the pages captured so far.",
+  "remeasure": "a capture of a page that still renders a radio card: a search results page whose Mix card is not a yt-lockup-view-model, or a watch page after Start radio if the queue shows a radio renderer",
+  "sources": [
+   "css",
+   "selectors.containers"
+  ]
+ },
+ "ytd-ticket-event-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytd-offer-module-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytm-merch-shelf-renderer": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: mobile merch shelves are not served to a signed-out viewer (0 ytd-/ytm-merch-shelf-renderer in 40 captures)",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in capture of a video whose channel sells merch"
+ },
+ "ytd-notification-topbar-button-renderer": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the topbar inbox exists only for a signed-in viewer; the only \"notification\" node in the signed-out captures is the Subscribe bell (ytd-subscription-notification-toggle-button-renderer-next), which this rule must not hide",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in capture of any page (the topbar inbox)"
+ },
+ "ytm-notification-topbar-button-renderer": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the topbar inbox exists only for a signed-in viewer; the only \"notification\" node in the signed-out captures is the Subscribe bell (ytd-subscription-notification-toggle-button-renderer-next), which this rule must not hide",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in capture of any page (the topbar inbox)"
+ },
+ "ytd-promoted-sparkles-web-renderer": {
+  "verdict": "(a) DELETE",
+  "reason": "legacy search-ad renderer, 0 in 40 committed captures; the real search ad card in search-ads-desktop.html.gz is ytd-search-pyv-renderer (2 cards)",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "nothing: the selector is deleted"
+ },
+ "ytd-display-ad-renderer": {
+  "verdict": "(a) DELETE",
+  "reason": "legacy ad renderer, 0 in 40 committed captures; same reason as ytd-brand-video-singleton-renderer",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "nothing: the selector is deleted"
+ },
+ "ytd-brand-video-singleton-renderer": {
+  "verdict": "(a) DELETE",
+  "reason": "legacy ad renderer, 0 in 40 committed captures; the ad formats the captures do carry are ytd-ad-slot-renderer, ytd-in-feed-ad-layout-renderer and ytd-search-pyv-renderer",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "nothing: the selector is deleted"
+ },
+ "ytm-ad-slot-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile ads are not served to the signed-out captures (m-search.html.gz has no ad card); the desktop ad formats are LIVE",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture that shows an ad (signed-out mobile has none)"
+ },
+ "ytm-in-feed-ad-layout-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile ads are not served to the signed-out captures (m-search.html.gz has no ad card); the desktop ad formats are LIVE",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture that shows an ad (signed-out mobile has none)"
+ },
+ "ytm-promoted-sparkles-web-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile ads are not served to the signed-out captures (m-search.html.gz has no ad card); the desktop ad formats are LIVE",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture that shows an ad (signed-out mobile has none)"
+ },
+ "ytm-search-pyv-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile ads are not served to the signed-out captures (m-search.html.gz has no ad card); the desktop ad formats are LIVE",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture that shows an ad (signed-out mobile has none)"
+ },
+ "ytd-guide-entry-renderer:has(a[title=\"Explore\"])": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the signed-in guide carries the Explore / Trending / Subscriptions entries; the signed-out expanded guide (trending-desktop.html.gz) has 16 entries and none of them is titled Explore or Trending. Also a :has() rule, which jsdom cannot evaluate, so the audit reports DEAD whatever the page holds",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a Chrome/Playwright run instead of jsdom: jsdom cannot evaluate :has()"
+ },
+ "ytd-guide-entry-renderer:has(a[title=\"Trending\"])": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the signed-in guide carries the Explore / Trending / Subscriptions entries; the signed-out expanded guide (trending-desktop.html.gz) has 16 entries and none of them is titled Explore or Trending. Also a :has() rule, which jsdom cannot evaluate, so the audit reports DEAD whatever the page holds",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a Chrome/Playwright run instead of jsdom: jsdom cannot evaluate :has()"
+ },
+ "ytd-mini-guide-entry-renderer:has(a[title=\"Explore\"])": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the signed-in guide carries the Explore / Trending / Subscriptions entries; the signed-out expanded guide (trending-desktop.html.gz) has 16 entries and none of them is titled Explore or Trending. Also a :has() rule, which jsdom cannot evaluate, so the audit reports DEAD whatever the page holds",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a Chrome/Playwright run instead of jsdom: jsdom cannot evaluate :has()"
+ },
+ "ytm-pivot-bar-item-renderer:has(.pivot-subscriptions)": {
+  "verdict": "(b)/(c) KEEP",
+  "reason": "page state not captured: the mobile pivot bar is in 12 captures but the Subscriptions tab carries a different class string there; needs a mobile capture whose pivot bar shows Subscriptions",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a Chrome/Playwright run instead of jsdom: jsdom cannot evaluate :has()"
+ },
+ "ytm-pivot-bar-item-renderer:has([class*=\"pivot-sub\"])": {
+  "verdict": "(b)/(c) KEEP",
+  "reason": "page state not captured: the mobile pivot bar is in 12 captures but the Subscriptions tab carries a different class string there; needs a mobile capture whose pivot bar shows Subscriptions",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a Chrome/Playwright run instead of jsdom: jsdom cannot evaluate :has()"
+ },
+ "yt-annotation": {
+  "verdict": "(a) DELETE",
+  "reason": "YouTube removed annotations in 2019; the only legacy annotation node in the captures is div.annotation.annotation-type-custom.iv-branding, already covered by the .annotation and .iv-branding rules",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "nothing: the selector is deleted"
+ },
+ "[data-ytf-page=\"home\"] ytm-browse ytm-feed-filter-chip-bar-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytm-shorts-player": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the Shorts player overlay needs a Shorts page whose player is open (shorts.html.gz is the Shorts page, and the overlay link there is reel-player-overlay-renderer, LIVE)",
+  "sources": [
+   "css",
+   "css"
+  ],
+  "remeasure": "a capture of a Shorts page with the player open"
+ },
+ "ytm-watch ytm-slim-owner-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytm-watch ytm-expandable-video-description-body-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ "ytm-comment-thread-renderer ytm-profile-icon": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: mobile comments need a mobile capture scrolled to the comments section (the desktop equivalent is watch-comments-desktop.html.gz with 20 real threads)",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a mobile capture scrolled to the comments section"
+ },
+ ".ytf-inapt-hidden": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: this renderer is not in the 40 committed captures; the app-side data evidence says the anonymous ytInitialData carries none of it. Kept as a fallback for older clients and for a page type not captured yet",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a capture of a page type not yet collected"
+ },
+ ".comment-text": {
+  "verdict": "(c) KEEP",
+  "reason": "legacy comment-text class: the modern comment body is #content-text, which the committed comment capture carries 20 times (watch-comments-desktop.html.gz). Kept as the fallback filterComments already reads in JS, for an older client build.",
+  "remeasure": "a capture of a client build that still renders .comment-text (older mobile web)",
+  "sources": [
+   "css"
+  ]
+ },
+ "#guide-section-title": {
+  "verdict": "(c) KEEP",
+  "reason": "matches in the real desktop guide: 4 nodes in trending-desktop.html.gz (Explore, More from YouTube). DEAD only where the capture set has no expanded desktop guide.",
+  "remeasure": "a capture of a desktop page with the guide expanded",
+  "sources": [
+   "css"
+  ]
+ },
+ "ytd-guide-section-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "matches in the real desktop guide: 4 nodes in trending-desktop.html.gz. This is the element hideMoreFromYouTube sets display:none on, so deleting it would break a measured toggle.",
+  "remeasure": "a capture of a desktop page with the guide expanded",
+  "sources": [
+   "css"
+  ]
+ },
+ ".ytp-autonav-endscreen": {
+  "verdict": "(c) KEEP",
+  "reason": "player class on the autoplay endscreen: the committed endscreen capture carries the three .ytp-autonav-endscreen-countdown-container / -upnext-container / -link-container nodes that hang off it, but not the bare wrapper. Kept for the variant where the wrapper itself is the clickable surface.",
+  "remeasure": "a capture taken at the very end of a video with the countdown panel showing its wrapper class",
+  "sources": [
+   "css"
+  ]
+ },
+ ".ytp-ce-element": {
+  "verdict": "(c) KEEP",
+  "reason": "real end cards: 4 nodes in watch-comments-desktop.html.gz, 4 in watch-tickets-desktop.html.gz, 1 in watch-fundraiser-desktop.html.gz.",
+  "remeasure": "nothing: it matches real captures",
+  "sources": [
+   "css"
+  ]
+ },
+ ".ytp-ce-covering-overlay": {
+  "verdict": "(c) KEEP",
+  "reason": "real end cards: 3 nodes in watch-comments-desktop.html.gz, 3 in watch-tickets-desktop.html.gz, 1 in watch-fundraiser-desktop.html.gz.",
+  "remeasure": "nothing: it matches real captures",
+  "sources": [
+   "css"
+  ]
+ },
+ ".ytp-ce-bottom-left-quad": {
+  "verdict": "(c) KEEP",
+  "reason": "real end-card quad: 1 node each in watch-comments-desktop.html.gz and watch-tickets-desktop.html.gz.",
+  "remeasure": "nothing: it matches real captures",
+  "sources": [
+   "css"
+  ]
+ },
+ ".ytp-ce-bottom-right-quad": {
+  "verdict": "(c) KEEP",
+  "reason": "real end-card quad: 1 node each in watch-comments-desktop.html.gz and watch-tickets-desktop.html.gz.",
+  "remeasure": "nothing: it matches real captures",
+  "sources": [
+   "css"
+  ]
+ },
+ "ytd-rich-shelf-renderer[is-shorts]": {
+  "verdict": "(c) KEEP",
+  "reason": "DO NOT DELETE: this is the desktop Shorts shelf and it matches real captures (2 nodes in home-desktop.html.gz, 2 in trending-desktop.html.gz). It is one of the selectors that actually hides the two Shorts sections hideHome used to leak.",
+  "remeasure": "nothing: it matches real captures",
+  "sources": [
+   "css"
+  ]
+ },
+ "ytd-guide-entry-renderer:has(a[title=\"Shorts\"])": {
+  "verdict": "(c) KEEP",
+  "reason": "DO NOT DELETE: the node exists in the real signed-out guide (trending-desktop.html.gz, 1 entry titled Shorts); the row is DEAD only because jsdom cannot evaluate :has(), so the audit reports no match whatever the page holds.",
+  "remeasure": "a Playwright/Chrome run, which evaluates :has()",
+  "sources": [
+   "css"
+  ]
+ },
+ "ytd-ticket-shelf-renderer": {
+  "verdict": "(c) KEEP",
+  "reason": "real tickets shelf: 1 node in watch-tickets-desktop.html.gz (the capture hideMerch is measured on) and 1 in watch-comments-desktop.html.gz.",
+  "remeasure": "nothing: it matches real captures",
+  "sources": [
+   "css"
+  ]
+ },
+ "ytd-guide-entry-renderer:has(a[title=\"Subscriptions\"])": {
+  "verdict": "(c) KEEP",
+  "reason": "DO NOT DELETE: the node exists in the real signed-out guide (trending-desktop.html.gz, 1 entry titled Subscriptions); DEAD only because jsdom cannot evaluate :has().",
+  "remeasure": "a Playwright/Chrome run, which evaluates :has()",
+  "sources": [
+   "css"
+  ]
+ }
+}

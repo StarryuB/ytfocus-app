@@ -1,6 +1,6 @@
 # Checklist chạy trên điện thoại thật
 
-Một trang cho owner. Tất cả các mục dưới đây chưa được kiểm chứng trên máy thật (chỉ đọc code, JVM test, emulator hoặc redroid). Ghi lại cho mỗi mục: ngày, máy, bản Android, bản ứng dụng, pass hoặc fail, và tên ảnh chụp hoặc log. Gói ứng dụng: `com.ytfocus.app`. Lệnh dùng `adb` (thêm `-s SERIAL` nếu có nhiều máy). Chi tiết từng mục nằm ở file nguồn ghi cuối dòng.
+Một trang cho the owner. Tất cả các mục dưới đây chưa được kiểm chứng trên máy thật (chỉ đọc code, JVM test, emulator hoặc redroid). Ghi lại cho mỗi mục: ngày, máy, bản Android, bản ứng dụng, pass hoặc fail, và tên ảnh chụp hoặc log. Gói ứng dụng: `com.ytfocus.app`. Lệnh dùng `adb` (thêm `-s SERIAL` nếu có nhiều máy). Chi tiết từng mục nằm ở file nguồn ghi cuối dòng.
 
 Thứ tự: mục 1 đến 6 là bộ lọc có chặn được hay bị lọt (quan trọng nhất), 7 đến 13 là bộ lọc tắt hoặc không tự bật lại, 14 đến 22 là pin, Doze, mạng, 23 đến 25 là phụ.
 

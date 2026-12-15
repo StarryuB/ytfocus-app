@@ -9,9 +9,9 @@ Nền: 99113ed1 (z20: 642691a6) (z18 + label-apply). Duyệt toàn bộ values-v
 | A1 | README.vi.md mục 5 và đoạn "DNS ... trong trình duyệt" | "DNS an toàn", "Tắt Secure DNS", "Sử dụng DNS an toàn", "nhà cung cấp DNS an toàn riêng" | "DNS bảo mật", "Tắt DNS bảo mật", "Sử dụng DNS bảo mật", "nhà cung cấp DNS bảo mật riêng" | Ứng dụng nói "DNS bảo mật bị chặn" (StringsNamingTest pin). Menu Chrome tiếng Việt là "Sử dụng DNS bảo mật" (Chrome Help, support.google.com/chrome/answer/10468685?hl=vi). README gọi bằng ba tên khác nhau. |
 | A2 | KNOWN_LIMITS.vi.md dòng 12 | "Chặn kết nối khi không có VPN" | "Chặn các đường kết nối không qua VPN" | Thuật ngữ đã chốt (README.vi, RC_CHECKLIST.vi, DocTermsTest). |
 
-Không sửa strings.xml trong cây vá này (chữ trong ứng dụng là quyết định của owner).
+Không sửa strings.xml trong cây vá này (chữ trong ứng dụng là quyết định của the owner).
 
-## B. Đề xuất chữ trong ứng dụng (owner quyết, chưa áp dụng)
+## B. Đề xuất chữ trong ứng dụng (the owner quyết, chưa áp dụng)
 
 Theo thứ tự màn hình.
 
@@ -81,7 +81,7 @@ Chuỗi VI dài hơn 2 dòng ở cỡ chữ 1.0 (mô hình). Các chuỗi có gi
 
 Chưa xem màn hình thật; chưa nghe TalkBack; chưa kiểm nhãn YouTube tiếng Việt cho "Mix" và "live chat"; chưa kiểm nhãn Chrome tiếng Việt cho chế độ "Tự động".
 
-## F. Đã áp dụng (quyết định của owner qua coordinator)
+## F. Đã áp dụng (quyết định của the owner qua coordinator)
 
 | Mục | Thay đổi | Pin |
 |---|---|---|

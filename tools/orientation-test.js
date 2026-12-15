@@ -9,7 +9,7 @@ ck('no configChanges on the activity (rotation recreates it; state must be savea
 const pg=rd('Page.kt');const sc=pg.slice(pg.indexOf('fun PageScaffold('));
 ck('PageScaffold: safeDrawingPadding around the page',/safeDrawingPadding\(\)/.test(sc));
 ck('PageScaffold: the content column scrolls vertically (saveable)',/\.verticalScroll\(androidx\.compose\.runtime\.saveable\.rememberSaveable\(saver = androidx\.compose\.foundation\.ScrollState\.Saver\) \{ androidx\.compose\.foundation\.ScrollState\(0\) \}\)/.test(sc));
-ck('PageScaffold: bottom padding after the last item (the last button is not under the edge)',/padding\(top = (?:8|HexTokens\.PageTopDp)\.dp, bottom = (?:16|HexTokens\.PageBottomDp)\.dp\)/.test(sc));
+ck('PageScaffold: bottom padding after the last item (the last button is not under the edge)',/padding\(top = 8\.dp, bottom = 16\.dp\)/.test(sc));
 const files=fs.readdirSync(ui).filter(f=>f.endsWith('.kt'));
 for(const f of files){const t=rd(f);
   if(/\bBigButton\(/.test(t)&&f!=='HexAtoms.kt')ck(f+': BigButton only inside PageScaffold',/PageScaffold\(/.test(t));
@@ -19,7 +19,7 @@ for(const f of files){const t=rd(f);
 const st=rd('SettingsScreen.kt');
 ck('Settings Undo window survives rotation (rememberSaveable)',/var undoOpen by rememberSaveable \{ mutableStateOf\(false\) \}/.test(st));
 // numbers: landscape phone, 320 dp high
-const H=320,bars=24,top=12,bottom=24,header=52,btn=52,gap=16;
+const H=320,bars=24,top=8,bottom=16,header=48,btn=52,gap=12;
 const room=H-bars-top-bottom;
 console.log('model: '+room+' dp of scroll viewport below the status bar; header '+header+' dp + one button '+btn+' dp + gap '+gap+' = '+(header+btn+gap)+' dp fits without scrolling: '+((header+btn+gap)<=room));
 ck('model: header and one main button fit in the viewport',header+btn+gap<=room);

@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Wording choices owner's list settled (docs/vi-wording-applied.md): one term per thing, "chạm" for the screen. */
+/** Wording choices the owner's list settled (docs/vi-wording-applied.md): one term per thing, "chạm" for the screen. */
 class DocViWordingTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()

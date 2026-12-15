@@ -22,7 +22,7 @@ Chỉ đổi từ thay thế, không đổi nghĩa, không thêm hay sửa chu�
 | #15 | docs/RC_CHECKLIST.vi.md | Cài chứng chỉ qua Settings, | Cài chứng chỉ qua Cài đặt, | 1 |
 | #15 | docs/RC_CHECKLIST.vi.md | A5 Home feed đã đăng nhập, trình phát Shorts, trang watch bị chặn | A5 Trang chủ khi đã đăng nhập, trình phát Shorts, trang xem video bị chặn | 1 |
 
-## Cố ý chưa đổi (đổi cấu trúc câu, không phải thay từ: để owner quyết)
+## Cố ý chưa đổi (đổi cấu trúc câu, không phải thay từ: để the owner quyết)
 
 - A1 RELEASE_NOTES_1.0.vi.md exact alarm (tách hai ý), A2 bỏ câu lặp dòng 15, B6 README.vi.md tách câu biến thể Unicode, B8 tách câu 200 ký tự.
 

@@ -23,13 +23,13 @@ Read on fefe9776: app/src/main/res/values/strings.xml (EN, with values-vi side b
 | 3 | strings.xml setup_b4 | "So Android does not stop the filter." | add what to choose, as VI does: "Choose Unrestricted so Android does not stop the filter." | VI says "Chọn Không hạn chế để Android giữ ứng dụng" and EN gives no instruction. The button right below is setup_allow_unrestricted, so EN works, but the two differ in meaning |
 | 4 | strings.xml attn_data_saver | EN "Data Saver may block YTFocus." | VI "Trình tiết kiệm dữ liệu có thể chặn." has no YTFocus | VI is shorter than EN; README.vi calls it "Tiết kiệm dữ liệu" while the string says "Trình tiết kiệm dữ liệu": one name in both |
 | 5 | strings.xml topic_syntax_hint | "Prefix = for a whole word, ^ for starts with." | "Prefix = for a whole word, ^ for a title that starts with it." | "for starts with" is not a phrase |
-| 6 | strings.xml t_showOnChannels | "Show-only on channel pages" | needs owner: the hyphen reads as a noun. VI "Chỉ hiện trên trang kênh" | meaning depends on what the toggle does (README.md:59) |
+| 6 | strings.xml t_showOnChannels | "Show-only on channel pages" | needs the owner: the hyphen reads as a noun. VI "Chỉ hiện trên trang kênh" | meaning depends on what the toggle does (README.md:59) |
 | 7 | README.md, RELEASE_NOTES | "toggles" (README, 2) and "switches" (README 4, notes 2) for the same 29 controls | pick one | Same thing under two names. DocTogglesTest and DocClaimsTest may pin one of them: check before changing |
 | 8 | RELEASE_NOTES lines 15 and 49 | "After 3 failed secure connections in 5 minutes" | "After 3 failed TLS handshakes in 5 minutes" | The VI notes already say "bắt tay TLS"; "secure connections" is vague |
 | 9 | Terms | "Always-on VPN" (title) and "Block connections without VPN" (Android's name) | keep both | They are two different Android settings; README and notes use each name for the right one. Consistent |
 | 10 | Terms | "CA certificate" (Android's menu label), "certificate" (everywhere else), "YTFocus CA" (the name shown in the user credentials list) | keep | Each is used for a different thing. Consistent |
 
-## Applied (owner decided)
+## Applied (the owner decided)
 
 | # | Change | Pin |
 |---|---|---|
@@ -39,12 +39,12 @@ Read on fefe9776: app/src/main/res/values/strings.xml (EN, with values-vi side b
 | 7 | "toggles" for the 29 controls in README.md and RELEASE_NOTES_1.0.md. "button or switch" (README:45) stays, it is Android's switch widget | DocEnApplyTest.togglesNotSwitches |
 | 8 | RELEASE_NOTES lines 15 and 49: "failed TLS handshakes" | DocEnApplyTest.tlsHandshakes |
 
-Kept as they are (owner): 5 (topic_syntax_hint), 6 (t_showOnChannels).
+Kept as they are (the owner): 5 (topic_syntax_hint), 6 (t_showOnChannels).
 
 ## Not applied: 2 (topics_only EN "Only show: %1$d")
 
-LinesAtLargeFontTest.topicsRowValueLeavesRoomForTheTitle needs value + 10 dp gap + longest title word <= 256 dp on a 320 dp screen at 2.0. By the Pillow model: "Only: 99  ›" 242 dp (passes), "Only show: 99  ›" 326 dp (fails by about 70 dp, and 215 dp at 1.3 passes). The VI "Chỉ hiện: 99  ›" is 263 dp in the same model and the test passes today, so the model reads about 3% high; the 70 dp gap is far beyond that. The value is also capped at 140 dp and 2 lines in Entry, so in the app it would wrap to two lines instead of cutting, but that is not what the test checks. Left as "Only: %1$d" until owner picks: a shorter wording, or relax the test to the wrapped layout.
+LinesAtLargeFontTest.topicsRowValueLeavesRoomForTheTitle needs value + 10 dp gap + longest title word <= 256 dp on a 320 dp screen at 2.0. By the Pillow model: "Only: 99  ›" 242 dp (passes), "Only show: 99  ›" 326 dp (fails by about 70 dp, and 215 dp at 1.3 passes). The VI "Chỉ hiện: 99  ›" is 263 dp in the same model and the test passes today, so the model reads about 3% high; the 70 dp gap is far beyond that. The value is also capped at 140 dp and 2 lines in Entry, so in the app it would wrap to two lines instead of cutting, but that is not what the test checks. Left as "Only: %1$d" until the owner picks: a shorter wording, or relax the test to the wrapped layout.
 
 ## Decision on topics_only (2)
 
-Decided by owner via the coordinator: keep "Only: %1$d". The test LinesAtLargeFontTest.topicsRowValueLeavesRoomForTheTitle protects a real limit, so the longer "Only show: %1$d" is not used.
+Decided by the owner via the coordinator: keep "Only: %1$d". The test LinesAtLargeFontTest.topicsRowValueLeavesRoomForTheTitle protects a real limit, so the longer "Only show: %1$d" is not used.

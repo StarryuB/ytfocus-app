@@ -13,7 +13,7 @@ Docs that match: README "Presets:" line (names and modes), README games exclusio
 
 Outdated, not fixed (an image): docs/screenshots/dark-topics-en.jpg shows preset rows as "Programming / Show only"; the app now writes "Only show: Programming" (string preset_only_show, a5805fb). Retake on a rig.
 
-## Too-broad plain keywords (proposals only, changing a preset is owner's decision)
+## Too-broad plain keywords (proposals only, changing a preset is the owner's decision)
 
 Measured with the engine (vi-keyword-model.cjs, titles invented to show the mechanism; the corpus numbers for `on thi` are in docs/vi-proposals.md G):
 - study `on thi` (substring): "Con thien nga" (c-on thi-en), "Don thieu nhi", "Ton thi nhan" all HIT. Proposal `=on thi` (already in G).

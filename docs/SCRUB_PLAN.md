@@ -1,6 +1,6 @@
 # Scrub plan: real captures that hold session identifiers
 
-Status: applied in this public import. In the 12 files below, every identifier value is replaced by `X` repeated to the same length before this tree was committed, so the public tree holds no real visitorData, rolloutToken, deviceExperimentId or DATASYNC_ID value; the fixtures that were already scrubbed keep their `SCRUBBED` placeholder untouched, because the tests pin it. The table keeps the original byte sizes and value lengths because they are what the measurement produced. Plan and measurement first written on z17 (3289ac0c100346d26631392c0b6c3ea329da6d30), 2026-12-08.
+Status: plan and measurement only. No original file was changed on this tree, so the 12 files below are still real captures here and in git history. A trial scrub exists on the branch scrub-apply (5f2ab25f); it is not merged and not checked here. Until it is merged, nothing in this plan is done. Measured on z17 (3289ac0c100346d26631392c0b6c3ea329da6d30), 2026-12-08.
 
 ## 1. The 12 files
 

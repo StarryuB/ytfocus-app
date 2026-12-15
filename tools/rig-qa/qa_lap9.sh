@@ -1,7 +1,7 @@
 # QA lap 9 on APK z15 (vc49, 1.39). Order: version gate -> lap8.py (UI) -> qa136.py (pages, fd sampling) -> logcat counts -> state_check.
 # ~22 min. Log /tmp/fin/lap9.txt (DONE last). flock inside: run `bash /tmp/fin/qa_lap9.sh`. No pref changes, no force-stop, no pm clear.
 exec 9>/tmp/rig.lock; flock 9
-O=/tmp/fin/lap9.txt; : > $O; A='adb -s 127.0.0.1:5555'; D='docker exec rig-b-android'
+O=/tmp/fin/lap9.txt; : > $O; A='adb -s 127.0.0.1:5555'; D='docker exec the build machine-android'
 bash /tmp/rig_vpn_ensure.sh >> $O 2>&1 || { echo NO-TUN0 >> $O; echo DONE >> $O; exit 1; }
 VC=$($A shell dumpsys package com.ytfocus.app | grep -m1 -o 'versionCode=[0-9]*' | cut -d= -f2)
 VN=$($A shell dumpsys package com.ytfocus.app | grep -m1 -o 'versionName=[^ ]*' | cut -d= -f2)

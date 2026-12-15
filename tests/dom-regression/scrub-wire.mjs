@@ -1,8 +1,8 @@
-// Scrub a raw wire capture (needs the capture in /data/ytfocus/wire-captures, not committed) into tests/dom-regression/fixtures/wire/<name>.html.gz.
+// Scrub a raw wire capture (needs the capture in /work/ytf/wire-captures, not committed) into tests/dom-regression/fixtures/wire/<name>.html.gz.
 // Removes: the visitorData token (every occurrence, raw and %-encoded), DATASYNC_ID, deviceExperimentId, rolloutToken, remoteHost and the capture machine's public IP.
 // Structure is kept (every key and array stays). Run: node scrub-wire.mjs desk-search desk-watch
 import { readFileSync, writeFileSync } from 'node:fs'; import zlib from 'node:zlib';
-const R = new URL('../../', import.meta.url).pathname; const SRC = '/data/ytfocus/wire-captures/';
+const R = new URL('../../', import.meta.url).pathname; const SRC = '/work/ytf/wire-captures/';
 for (const name of process.argv.slice(2)) {
   let h = readFileSync(`${SRC}${name}.html`, 'utf8'); const toks = new Set([...h.matchAll(/"(?:visitorData|VISITOR_DATA)":"([^"]+)"/g)].map(m => m[1])); const ips = new Set([...(h.match(/"remoteHost":"([0-9.]+)"/g) || [])].map(s => s.match(/[0-9.]+/)[0]));
   for (const t of toks) { h = h.split(t).join('SCRUBBED'); h = h.split(encodeURIComponent(t)).join('SCRUBBED'); }

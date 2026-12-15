@@ -17,9 +17,11 @@ class ConsentAlertTest {
         listOf("src/main/res/$p", "app/src/main/res/$p").map(::File).first { it.exists() }.readText()
 
     @Test fun consentMissingBranchNotifies() {
-        val i = svc.indexOf("vpn consent missing"); assertTrue(i > 0)
-        val branch = svc.substring(i, svc.indexOf("}", i))
+        /* the whole branch, not up to the first brace: the appop line inside it has a ${...} of its own */
+        val i = svc.indexOf("if (VpnService.prepare(this) != null) {"); assertTrue(i > 0)
+        val branch = svc.substring(i, svc.indexOf("return START_NOT_STICKY", i))
         assertTrue("consent-missing branch must notify, not only log", branch.contains("notifyConsentMissing()"))
+        assertTrue("and it must say which case it was", branch.contains("appop ACTIVATE_VPN allowed="))
     }
 
     @Test fun consentNotificationOpensAppOnInfoChannel() {

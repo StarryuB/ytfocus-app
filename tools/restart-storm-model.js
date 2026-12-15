@@ -3,7 +3,7 @@
    Constants copied from RebuildGate.kt, Watchdog.kt, WatchdogRestart.kt. Exit 1 when a scenario has no ceiling. */
 const C = { DEBOUNCE: 5000, MIN_GAP: 60000, RESTART: 3000, INTERVAL: 60000, MAXB: 600000 };
 const backoff = (down, lock) => lock ? C.INTERVAL : Math.min(C.INTERVAL * 2 ** Math.max(0, down - 1), C.MAXB);
-const waitMs = (last, now) => last == null ? C.DEBOUNCE : Math.max(C.DEBOUNCE, last + C.MIN_GAP - now);
+const waitMs = (last, now) => last == null ? C.DEBOUNCE : Math.min(C.MIN_GAP, Math.max(C.DEBOUNCE, last + C.MIN_GAP - now));   /* the clamp is in RebuildGate.waitMs too */
 const W = 60000;
 const out = [];
 function rep(name, est, notif, bound, note) { out.push({ name, est, notif, bound, note }); }

@@ -44,7 +44,7 @@ class EmptyShelfTest {
         assertSame(j, run(cfg, j))
     }
     @Test fun realChannelHome() {
-        val f = File(System.getenv("YTF_REAL2_DIR") ?: "/data/ytfocus/real2", "ch_SonTungMTP.json"); com.ytfocus.app.RealData.require(f.isFile)
+        val f = File(System.getenv("YTF_REAL2_DIR") ?: "/work/ytf/real2", "ch_SonTungMTP.json"); com.ytfocus.app.RealData.require(f.isFile)
         val txt = f.readText()
         val before = emptyShelves(JSONObject(txt))
         // hide a word that every shelf's videos contain in the real data: the artist name

@@ -81,7 +81,7 @@ class ContinuationAuditTest {
     }
 
     @Test fun everyRemovalAcrossTheRealCaptureIsExplainedAndNoTokenIsLost() {
-        val root = File(System.getProperty("ytf.continuation.capture") ?: "/data/shared/ytf-critic/fixtures/continuation-capture")
+        val root = File(System.getProperty("ytf.continuation.capture") ?: "/work/shared/ytf-critic/fixtures/continuation-capture")
         org.junit.Assume.assumeTrue("continuation capture missing under $root (rig-only fixture; override -Dytf.continuation.capture=PATH): skipped", root.isDirectory)
         val sb = StringBuilder()
         var unexplained = 0; var totalRemoved = 0; var tokensLost = 0

@@ -20,7 +20,7 @@ Chỉ thêm tài liệu và một test ghim. Không đổi chữ nào. Cây: a11
 
 ## Chuỗi đổi chữ người dùng thấy: chỉ liệt kê, chưa sửa
 
-TalkBack đọc: dự đoán, chưa nghe. Quyết định chữ là của owner.
+TalkBack đọc: dự đoán, chưa nghe. Quyết định chữ là của the owner.
 
 | Chuỗi | TalkBack đọc (dự đoán) | Đề xuất |
 |---|---|---|

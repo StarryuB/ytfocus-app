@@ -19,8 +19,8 @@ Every Label is lines = Int.MAX_VALUE. The only Labels with a real cap are the En
 | Text | Lang | Lines / cap | Action |
 |---|---|---|---|
 | setup_b3 | VI | 4 / 3 on 320 dp (with my wording of ca0c4194 (z20: 1db13da7), 59 characters) | FIXED: "Android hỏi một lần về VPN trên máy. Chạm OK." (3 / 3). Pinned in ViPlainWordsTest. |
-| setup_b4 | EN | 4 / 3 on 320 and 360 dp | NOT changed: DocEnApplyTest pins the text owner chose; listed in knownOver. Proposal: "Set YTFocus to Unrestricted. Android will not stop it." (the owner decides) |
-| home_canary | EN (320, 360), VI (320) | 6 / 5 | NOT changed: wording is owner's; knownOver |
+| setup_b4 | EN | 4 / 3 on 320 and 360 dp | NOT changed: DocEnApplyTest pins the text the owner chose; listed in knownOver. Proposal: "Set YTFocus to Unrestricted. Android will not stop it." (the owner decides) |
+| home_canary | EN (320, 360), VI (320) | 6 / 5 | NOT changed: wording is the owner's; knownOver |
 | home_no_pages_warn | EN, VI | 7 / 5 on 320 dp, 6 / 5 on 360 dp (EN) | NOT changed; knownOver |
 | home_private_dns_strict | EN (320), VI (320, 360) | 6 / 5 | NOT changed; knownOver |
 These are all uncapped in the code, so the effect is a taller page, not a cut. The old test did not see them because it used a wider column (328 dp).

@@ -4,12 +4,12 @@ Generated from the Compose source by `node tools/focus-order-table.js --write do
 
 | screen | Tab order (back box first where the page has one) |
 |---|---|
-| Setup step 1 | 1. BigButton setup_allow [ring]<br>2. Action setup_open_settings [ring]<br>3. Action setup_skip [ring] |
-| Setup step 2 | 1. BigButton setup_open_settings [ring]<br>2. Action setup_skip [ring] |
+| Setup step 1 | 1. BigButton setup_allow [ring]<br>2. BigButton setup_allow_unrestricted [ring]<br>3. Action setup_open_settings [ring]<br>4. Action setup_skip [ring] |
+| Setup step 2 | 1. BigButton setup_open_settings [ring]<br>2. Action setup_skip_cert [ring] |
 | Setup step 3 | 1. BigButton setup_start [ring]<br>2. Action vpn_try_again [ring]<br>3. Action setup_vpn_settings [ring]<br>4. Action browser_get [ring] |
-| Setup step 4 | 1. BigButton setup_allow_unrestricted [ring]<br>2. Action setup_skip [ring] |
+| Setup step 4 |  |
 | Setup step 5 | 1. BigButton setup_finish [ring] |
-| Language page (Settings) | 1. Entry filters_reset_done [ring]<br>2. Entry language_en [ring]<br>3. Entry language_vi [ring]<br>4. Entry reset_filters [ring] |
+| Language page (Settings) | 1. Entry filters_reset_done [ring]<br>2. Entry topics_title [ring]<br>3. Entry language_en [ring]<br>4. Entry language_vi [ring]<br>5. Entry reset_filters [ring] |
 | Keywords page | 1. text box [caret only, no ring]<br>2. Entry topic_syntax_title [ring] |
 | Topic editor | 1. text box topic_name [caret only, no ring]<br>2. Entry topic_mode_show [ring]<br>3. Entry topic_mode_hide [ring]<br>4. Toggle topic_on (focusable only when t.enabled or t.keywords.isNotEmpty() or t.channels.isNotEmpty()) [ring]<br>5. Entry topic_delete [ring]<br>6. text box topic_keywords [caret only, no ring]<br>7. text box topic_channels [caret only, no ring]<br>8. Entry topic_syntax_title [ring] |
 | Home | 1. BigButton start_filter / stop_filter / stop_in_vpn_settings [ring]<br>2. Action retry_action (focusable only when the start error is vpn_denied or vpn_failed) [ring]<br>3. Action cert_reinstall (focusable only when the start error is ca_failed) [ring]<br>4. Action always_on_title (focusable only when the start error is browser_missing and lockdownOff is true) [ring]<br>5. Action browser_get (focusable only when the start error is browser_missing and lockdownOff is false) [ring]<br>6. Entry attention_row_1_and_2 (focusable only when one of the first 2 active items is a tappable kind (see Status page row list)) [ring]<br>7. Entry status_title (focusable only when more than 2 items are active (pick.more > 0)) [ring]<br>8. Entry section_blocks [ring]<br>9. Entry keywords_title [ring]<br>10. Entry topics_title [ring]<br>11. Entry setup_cert [ring]<br>12. Entry always_on_title [ring]<br>13. Entry language [ring] |

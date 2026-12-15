@@ -22,7 +22,7 @@ At 100 the Add row has no action and shows the value "100" instead of "+", with 
 
 ## Recommended
 
-Option 1. It changes the fewest states, and it is the only one that works for presets too without a state string. Option 2 is better only if owner wants the row to stay visible.
+Option 1. It changes the fewest states, and it is the only one that works for presets too without a state string. Option 2 is better only if the owner wants the row to stay visible.
 
 ## Strings that would make it clear (not applied; listed in the proposal files)
 

@@ -5,7 +5,7 @@
 // (4) overlap with the global box: compile puts both in kws; dedupeSeq keeps the first spelling (global box first), the preset line counts once. Hide preset: same effect as the global line. Show-only preset line also in the global box: Hide wins (cardBlocked).
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const R=p=>fs.readFileSync(path.join(root,p),'utf8');
-const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),st=R('app/src/main/java/com/ytfocus/app/data/Settings.kt'),ps=R('app/src/main/java/com/ytfocus/app/inject/Presets.kt'),inj=R('app/src/main/assets/injection.js');
+const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),st=R('app/src/main/java/com/ytfocus/app/work/Settings.kt'),ps=R('app/src/main/java/com/ytfocus/app/inject/Presets.kt'),inj=R('app/src/main/assets/injection.js');
 let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 const ap=tp.slice(tp.indexOf('fun addPreset'),tp.indexOf('fun addPreset')+700);
 chk(/data class Preset\(val id: String, val show: Boolean, val keywords: List<String>\)/.test(ps),'a Preset is one topic: id, mode, keywords');
@@ -19,5 +19,5 @@ chk(/val full = Topics\.atCap\(topics\.size\)/.test(ui)&&/if \(!full\)/.test(ui)
 chk(/val have = topics\.any \{ it\.preset == p\.id \}/.test(ui)&&/action = if \(have\) null/.test(ui),'a preset already present shows the tick and its row does nothing');
 chk(/KeywordText\.dedupeSeq\(src\)/.test(tp)&&/base\.keywords\.asSequence\(\) \+ hide\.asSequence/.test(tp),'compile: global box lines first, then Hide topics; repeats count once');
 const cb=inj.slice(inj.indexOf('function cardBlocked'),inj.indexOf('function cardBlocked')+500);
-chk(cb.indexOf('kwHits(')>0&&cb.indexOf('kwHits(')<cb.indexOf('anyOf(showKw'),'a hide keyword (global or Hide topic) is judged before Show-only');
+chk(cb.indexOf('anyOf(kws')>0&&cb.indexOf('anyOf(kws')<cb.indexOf('anyOf(showKw'),'a hide keyword (global or Hide topic) is judged before Show-only');
 console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);

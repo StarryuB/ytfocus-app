@@ -1,5 +1,9 @@
-// overlap-UX: when every search result is hidden, the "Results hidden" notice shows - the "Filtering..." hint must not
-// stay visible together with it (measured ~6 s overlap on the z22 rig, Cromite, both themes). RED-first for lane/overlap-ux.
+// overlap-UX, now pinning the current design: a fully filtered page carries no text from the app at all, so there is
+// nothing left to overlap. the owner decided on 2026-12-13 that a fully blocked page stays blank ("chặn hết thì để trắng,
+// không chèn chữ nào do app tạo"); injection.js inserts no notice and no "Filtering..." hint. This file used to demand
+// the "Results hidden" notice and the hint and then their non-overlap; it now demands neither exists, on Search and on
+// the Home feed, early and after the old 3 s / 8 s marks, while the cards stay hidden. The virtual clock is the same
+// pattern as tools/fill-hint-test.js, so the timing points are unchanged.
 // Run: node search-notice-hint-overlap-test.mjs
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
@@ -21,15 +25,16 @@ w.clearTimeout = id => { const i = q.findIndex(x => x.id === id); if (i >= 0) q.
 Object.defineProperty(w, 'innerHeight', { value: 500 });
 w.eval(js.replace('__YTF_SELECTORS__', SELJ).replace('__YTF_CONFIG__', JSON.stringify({ keywords: ['zzqx'], hideChannels: [], showKeywords: [], showChannels: [] })));
 const flush = async ms => { const end = now + ms; for (;;) { q.sort((a, b) => a.t - b.t); const n = q[0]; if (!n || n.t > end) break; now = n.t; q.shift(); try { n.f(); } catch (e) { /* ignore */ } await new Promise(r => setImmediate(r)); } now = end; await new Promise(r => setTimeout(r, 5)); };
-const hint = () => d.getElementById('ytf-filtering');
-const notice = () => d.getElementById('ytf-blocked-notice');
+/* Text the app would have inserted: the old notice and hint ids, or one of the texts they carried. */
+const appText = doc => !!doc.querySelector('#ytf-blocked-notice, #ytf-empty-notice, #ytf-filtering, [id^="ytf-"][id$="notice"]')
+  || /Results hidden|Kết quả đã bị ẩn|Hidden by YTFocus filter|Đã ẩn bởi bộ lọc YTFocus|Filtering\.\.\./.test(doc.body.textContent);
 await flush(1000);
 check('setup: every card hidden', [...d.querySelectorAll('ytm-video-with-context-renderer')].every(e => e.classList.contains('ytf-keyword-hidden')));
-check('setup: the Results-hidden notice is shown', !!notice());
-check('notice visible => Filtering hint not visible', !hint());
+check('search: no app text (no notice, no hint) while everything is hidden', !appText(d), d.body.textContent.slice(0, 80));
 await flush(8000);
-check('later: notice stays, hint never comes back while the notice is up', !!notice() && !hint());
-/* ---- one-line empty-state notice (home feed emptied by the filter): same suppression (real time; the notice needs >= 3 s of real emptiness) ---- */
+check('search: still no app text after 8 s', !appText(d), d.body.textContent.slice(0, 80));
+check('search: YouTube\'s own list container is left in place', !!d.querySelector('ytm-section-list-renderer'));
+/* ---- Home feed emptied by the filter: same rule, real time (the old notice waited >= 3 s of emptiness) ---- */
 const home = new JSDOM('<!doctype html><html lang="en"><head></head><body><ytm-app><ytm-browse><ytm-rich-grid-renderer>'
   + '<ytm-rich-item-renderer><ytm-media-item><a href="/watch?v=a"><h3 class="media-item-headline">zzqx one</h3></a></ytm-media-item></ytm-rich-item-renderer>'
   + '<ytm-rich-item-renderer><ytm-media-item><a href="/watch?v=b"><h3 class="media-item-headline">zzqx two</h3></a></ytm-media-item></ytm-rich-item-renderer>'
@@ -38,14 +43,13 @@ const w2 = home.window, d2 = w2.document;
 w2.eval(js.replace('__YTF_SELECTORS__', SELJ).replace('__YTF_CONFIG__', JSON.stringify({ keywords: ['zzqx'], hideChannels: [], showKeywords: [], showChannels: [] })));
 const rsleep = ms => new Promise(r => setTimeout(r, ms));
 await rsleep(1000);
-check('home setup: Filtering hint shown while every card is hidden', !!d2.getElementById('ytf-filtering'));
+check('home: no app text early, every card hidden', !appText(d2) && [...d2.querySelectorAll('ytm-rich-item-renderer')].every(e => e.classList.contains('ytf-keyword-hidden')), d2.body.textContent.slice(0, 80));
 await rsleep(2800);
-const en = () => d2.getElementById('ytf-empty-notice');
-check('home setup: one-line empty notice shown after >=3 s of emptiness', !!en());
-/* a late continuation (one more hidden card) restarts the fill budget (fillTries resets when the card count changes), so the hint cycle runs again while the notice is up */
+check('home: still no app text after the old 3 s mark', !appText(d2), d2.body.textContent.slice(0, 80));
+/* a late continuation (one more hidden card) must not bring any app text either */
 d2.querySelector('ytm-rich-grid-renderer').insertAdjacentHTML('beforeend', '<ytm-rich-item-renderer><ytm-media-item><a href="/watch?v=c"><h3 class="media-item-headline">zzqx three</h3></a></ytm-media-item></ytm-rich-item-renderer>');
 await rsleep(700);
-check('empty notice visible => Filtering hint not visible', !d2.getElementById('ytf-filtering'));
+check('home: a late hidden card adds no app text', !appText(d2), d2.body.textContent.slice(0, 80));
 await rsleep(2500);
-check('later: empty notice stays, hint never comes back while it is up', !!en() && !d2.getElementById('ytf-filtering'));
+check('home: still no app text 3 s after the late card', !appText(d2), d2.body.textContent.slice(0, 80));
 console.log(`ran ${pass + fail} checks: ${pass} pass, ${fail} fail`); process.exit(fail ? 1 : 0);

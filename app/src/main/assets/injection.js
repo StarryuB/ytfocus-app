@@ -18,7 +18,6 @@
       return n > 0 ? +n : 0;
     } catch (e) { return 0; }
   }
-  var rmSince = 0, rmTimer = 0;
   /* DOM selectors come from the filter list (filters.json), substituted here by the proxy. */
   var SEL = __YTF_SELECTORS__;
   /* A selector list can come from a remote update: one invalid entry must not make every querySelector of its group
@@ -74,6 +73,14 @@
     if (CFG[k]) root.classList.add(FLAGS[k]);
   }
 
+  /* ---------- Mix page on <html>: a Mix is the ordinary playlist panel with list=RD (real 2026-12-14 capture: one
+     ytd-playlist-panel-renderer, no radio renderer at all), so hideMixes can only key on the URL. ---------- */
+  function markMixPage() {
+    var mix = /[?&]list=RD/.test(location.search || '');
+    if (mix) root.classList.add('ytf-mix-page'); else root.classList.remove('ytf-mix-page');
+  }
+  markMixPage();
+
   /* ---------- page type on <html>, so CSS does not depend on YouTube's page-subtype ---------- */
   function ytfPageType(path) {
     if (path === '/' || path === '') return 'home';
@@ -83,6 +90,11 @@
   }
   /* title captured when the path changes: until YouTube updates it, document.title still belongs to the previous page */
   var navTitle = null, lastPath = location.pathname;
+  /* the title the page we are leaving had settled on, and the title seen at the last sweep: curTitle() blanks a title only
+     while it is still the PREVIOUS page's. Comparing with navTitle blanked the new title too whenever YouTube updated
+     document.title before the path-change hook ran (opening /shorts/ 2026-12-14: the first Short then never had a title,
+     so a blocked one was never skipped). */
+  var prevPathTitle = '', lastSettledTitle = '';
   /* the user's own content: Library, History, playlists. A /watch opened from there (or with list=PL/LL/WL) is not blocked by Show-only topics,
      same as the JSON side; Hide keywords and Hide channels still block it. The context sticks across watch -> watch (autoplay, next in playlist)
      and ends at the first page that is neither a watch page nor Library. */
@@ -93,13 +105,20 @@
   function noteNav() {
     if (location.pathname !== lastPath) {
       var old = lastPath;
-      lastPath = location.pathname; navTitle = document.title; clearBlocked();
+      prevPathTitle = lastSettledTitle;
+      lastPath = location.pathname; navTitle = document.title; clearBlocked(); resetSkipState();   /* a path change ends the Shorts visit */
       if (LIB_RE.test(old)) ownCtx = WATCH_RE.test(lastPath);
       else if (!WATCH_RE.test(lastPath)) ownCtx = false;
     }
   }
   function ownWatch() { return WATCH_RE.test(location.pathname) && (ownCtx || /[?&]list=(PL|LL|WL)/.test(location.search)); }
-  function curTitle() { return (navTitle !== null && document.title === navTitle) ? '' : norm(document.title || ''); }
+  function normTitle(t) { return norm(String(t || '').replace(/\s*-\s*YouTube$/, '')); }
+  function curTitle() {
+    var t = normTitle(document.title);
+    if (!t || t === 'youtube' || t === 'm.youtube.com') return '';   /* YouTube's placeholder is not a title */
+    if (prevPathTitle && t === prevPathTitle) return '';             /* the page we just left still owns document.title */
+    return t;
+  }
   /* keyword-blocked Short must never flash: with keywords set, every /shorts/ page starts hidden (same CSS as ytf-skipping)
      and is revealed once the overlay title is known and allowed; 2.5 s safety so a page without a title never stays hidden */
   var preHideT = 0;
@@ -158,79 +177,30 @@
 
   /* ---------- keyword parsing: line syntax ----------
    *   word / multi word phrase   -> contains (default)
-   *   ~word                      -> contains, even when the box matches whole words by default
    *   =word                      -> exact word (word boundaries)
    *   ^start                     -> title/channel starts with
-   *   re:pattern                 -> regular expression, run on the normalised text
-   *   #@Channel                  -> the lines after it are limited to that channel ("#@" alone: every channel)
-   * Mirror of KeywordRule.kt and JsonFilter.Kw.
    */
-  var KWO = CFG.kw || {};
-  var KW_OPTS = { word: !!KWO.word, regex: KWO.regex !== false, viIy: !!KWO.viIy };
-  var MAX_RE_TEXT = 400, MAX_RE_RULES = 50, MAX_RE_PATTERN = 120, MAX_SCOPED = 200;
-  /* a group that already quantifies, quantified again: exponential backtracking on a near miss (KeywordRule.isUnsafe) */
-  var NESTED_Q = /\([^()]*[*+][^()]*\)\s*[*+]/;
-  var BACKREF = /\\[1-9]/;
-  function reOk(p) {
-    if (!p || p.length > MAX_RE_PATTERN || NESTED_Q.test(p) || BACKREF.test(p)) return false;
-    try { new RegExp(p, 'u'); return true; } catch (e) { return false; }
-  }
-  /* i/y folding: "kỹ" and "kĩ" are the same word. Applied to the keyword and to the text, never to a pattern. */
-  function foldIy(s) { return KW_OPTS.viIy ? s.replace(/y/g, 'i') : s; }
-  function parseKw(line, scope) {
+  function parseKw(line) {
     /* NFKC so full-width "！" counts as the exclusion marker; split on "!" at line start or after whitespace */
     var parts = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } /* bound mark runs: NFKC reordering is quadratic */).replace(/[\u2120\u2122]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(/(?:^|\s)!/);
     var excl = parts.slice(1).map(function (x) {
       x = jtrim(x); var w = x.charAt(0) === '='; if (w) x = x.slice(1);
-      var t = foldIy(norm(x)); return t ? { text: t, word: w } : null;
+      var t = norm(x); return t ? { text: t, word: w } : null;
     }).filter(Boolean);
     var raw = jtrim(parts[0]);
     if (!raw) return null;
-    var mode = KW_OPTS.word ? 'word' : 'contains';
-    if (raw.indexOf('re:') === 0) {
-      var pat = jtrim(raw.slice(3));
-      if (!KW_OPTS.regex || !reOk(pat)) return null;
-      return { mode: 're', text: pat, re: new RegExp(pat, 'u'), excl: excl, scope: scope || '' };
-    }
+    var mode = 'contains';
     if (raw.charAt(0) === '=') { mode = 'word'; raw = raw.slice(1); }
     else if (raw.charAt(0) === '^') { mode = 'starts'; raw = raw.slice(1); }
-    else if (raw.charAt(0) === '~') { mode = 'contains'; raw = raw.slice(1); }
-    var text = foldIy(norm(raw).trim());
+    var text = norm(raw).trim();
     if (!text) return null;
-    return { mode: mode, text: text, excl: excl, scope: scope || '' };
+    return { mode: mode, text: text, excl: excl };
   }
-  /* The whole box: "#@Channel" sets the scope of the lines under it. Splits into what the automaton can hold (literal, every channel),
-     the scoped literal rules and the regex rules, because the automaton only matches plain substrings. */
-  function parseList(lines) {
-    var out = { lit: [], scoped: [], re: [], reScoped: [] }, scope = '', reN = 0, scopedN = 0;
-    var arr0 = arr(lines);
-    for (var i = 0; i < arr0.length; i++) {
-      var line = String(arr0[i] || '');
-      if (jtrim(line).indexOf('#@') === 0) { scope = foldIy(norm(jtrim(line).slice(2).trim())); continue; }
-      var k = parseKw(line, scope);
-      if (!k) continue;
-      if (k.mode === 're') {
-        if (reN >= MAX_RE_RULES) continue;
-        reN++;
-        (k.scope ? out.reScoped : out.re).push(k);
-      } else if (k.scope) {
-        if (scopedN >= MAX_SCOPED) continue;
-        scopedN++;
-        out.scoped.push(k);
-      } else out.lit.push(k);
-    }
-    return out;
-  }
-  var kwAll = parseList(CFG.keywords);
-  var kws = kwAll.lit, kwsScoped = kwAll.scoped, kwRe = kwAll.re, kwReScoped = kwAll.reScoped;
-  function chanKw(l) { return arr(l).map(function (x) { return parseKw('=' + jtrim(String(x)).replace(/^[=^]+/, ''), ''); }).filter(Boolean); }
-  var hideCh = chanKw(CFG.hideChannels), showAll = parseList(CFG.showKeywords), showKw = showAll.lit, showKwScoped = showAll.scoped,
-    showRe = showAll.re.concat(showAll.reScoped), showCh = chanKw(CFG.showChannels);
-  var kwCount = kws.length + kwsScoped.length + kwRe.length + kwReScoped.length;
-  var topicActive = kwCount > 0 || hideCh.length > 0 || showKw.length > 0 || showKwScoped.length > 0 || showRe.length > 0 || showCh.length > 0;
+  var kws = arr(CFG.keywords).map(parseKw).filter(Boolean);
+  function chanKw(l) { return arr(l).map(function (x) { return parseKw('=' + jtrim(String(x)).replace(/^[=^]+/, '')); }).filter(Boolean); }
+  var hideCh = chanKw(CFG.hideChannels), showKw = arr(CFG.showKeywords).map(parseKw).filter(Boolean), showCh = chanKw(CFG.showChannels);
+  var topicActive = kws.length > 0 || hideCh.length > 0 || showKw.length > 0 || showCh.length > 0;
 
-  /* a scoped rule only judges a card from its channel (whole word, normalised) */
-  function inScope(k, channelNorm) { return !k.scope || (!!channelNorm && wordHit(k.scope, channelNorm)); }
   function kwMatches(kw, hayNorm) {
     if (!kwBase(kw, hayNorm)) return false;
     for (var xi = 0; xi < kw.excl.length; xi++) {
@@ -241,22 +211,11 @@
   }
   function kwBase(kw, hayNorm) {
     if (!hayNorm) return false;
-    if (kw.mode === 're') return hayNorm.length <= MAX_RE_TEXT && kw.re.test(hayNorm);
     if (kw.mode === 'contains') return hayNorm.indexOf(kw.text) !== -1;
     if (kw.mode === 'starts') return hayNorm.startsWith(kw.text); /* indexOf(...) === 0 scanned the whole title on a miss */
-    /* exact word: boundaries on non-letter/digit */
+    /* exact word: boundaries on non-letter/digit. A script without spaces is a plain text match, decided once at parse time
+       (no regex per card: 20 000 keywords x 500 cards must stay linear) */
     return wordHit(kw.text, hayNorm);
-  }
-  /* the scoped rules and the regex rules: linear over a bounded list, the automaton cannot hold them */
-  function listHit(list, hay, channelNorm) {
-    if (!hay || !list.length) return false;
-    hay = foldIy(hay); channelNorm = foldIy(channelNorm || '');
-    for (var i = 0; i < list.length; i++) { var k = list[i]; if (inScope(k, channelNorm) && kwMatches(k, hay)) return true; }
-    return false;
-  }
-  function kwHits(title, channel) {
-    return (title && (anyOf(kws, title) || listHit(kwsScoped, title, channel) || listHit(kwRe, title, channel) || listHit(kwReScoped, title, channel))) ||
-      (channel && (anyOf(kws, channel) || listHit(kwsScoped, channel, channel) || listHit(kwRe, channel, channel) || listHit(kwReScoped, channel, channel))) || false;
   }
   /* exact word without RegExp: a RegExp built from a long keyword throws "too large" and every distinct keyword costs a compile.
      Same rule as (^|[^\p{L}\p{N}\p{M}])text([^\p{L}\p{N}\p{M}]|$): the code point before and after the hit must not be a letter, digit or mark. */
@@ -330,7 +289,6 @@
   }
   function anyOf(list, hayNorm) {
     if (!hayNorm || !list.length) return false;
-    if (KW_OPTS.viIy) hayNorm = foldIy(hayNorm);   /* the keywords were folded at parse time; the text is folded here, once */
     var ix = list._ytfIx;
     if (!ix || ix.n !== list.length) { ix = buildIdx(list); list._ytfIx = ix; }
     var hit = ix.memo.get(hayNorm);
@@ -369,26 +327,15 @@
   /* feed card: hide keywords/channels, then Show-only topics (mirror of JsonFilter.Blocker) */
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
-    if (kwHits(title, channel) || (channel && anyOf(hideCh, channel))) return true;
-    if ((showKw.length || showKwScoped.length || showRe.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
-      if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel)) ||
-        listHit(showKwScoped, title, channel) || listHit(showKwScoped, channel, channel) || listHit(showRe, title, channel) || listHit(showRe, channel, channel)) return false;
+    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
+    if ((showKw.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
+      if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
       return true;
     }
     return false;
   }
-  /* regex rules with no channel in hand (see anyKw) */
-  function reAny(list, hayNorm) {
-    if (!hayNorm || !list.length) return false;
-    hayNorm = foldIy(hayNorm);
-    if (hayNorm.length > MAX_RE_TEXT) return false;
-    for (var i = 0; i < list.length; i++) if (kwMatches(list[i], hayNorm)) return true;
-    return false;
-  }
-  /* no channel in hand (a search query, a comment, a Shorts overlay title): only the rules that apply to every channel */
   function anyKw(hayNorm) {
     if (anyOf(kws, hayNorm)) return true;
-    if (reAny(kwRe, hayNorm)) return true;
     return false;
   }
 
@@ -398,11 +345,14 @@
      channel home featured video <ytm-channel-featured-video-renderer> (title h3.YtmChannelFeaturedVideoRendererTitle, real capture 2026-12-07) and the search
      album/playlist card <ytm-search-refinement-card-renderer> (title h4.simple-card-title). Their title selectors are added below, because a list without
      the generic h3/h4 entries would otherwise leave these containers with no title to match. */
-  var EXTRA_CONT = ['ytm-channel-featured-video-renderer', 'ytm-search-refinement-card-renderer',
+  var EXTRA_CONT = ['ytd-ad-slot-renderer', 'ytm-ad-slot-renderer',   /* in-feed search ad (real search capture 2026-12-14, query "vay tien nhanh": title "Upgrade on your terms"): a card with a title, so keywords judge it like any other card. hideInapt already hides the slot; this covers hideInapt off */
+    'ytm-channel-featured-video-renderer', 'ytm-search-refinement-card-renderer',
     /* defensive, NOT seen in any real capture: ytm-<name> tags of renderers JsonFilter already treats as videos (reelItemRenderer, videoCardRenderer, movieRenderer, gridVideoRenderer) + watch autoplay card */
-    'ytm-reel-item-renderer', 'ytm-video-card-renderer', 'ytm-compact-movie-renderer', 'ytm-grid-video-renderer', 'ytm-compact-autoplay-renderer'];
+    'ytm-reel-item-renderer', 'ytm-video-card-renderer', 'ytm-compact-movie-renderer', 'ytm-grid-video-renderer', 'ytm-compact-autoplay-renderer',
+    /* desktop up-next autoplay card: filters.json never named it and only the ytm tag was added above (2026-12-14) */
+    'ytd-compact-autoplay-renderer'];
   for (var xc = 0; xc < EXTRA_CONT.length; xc++) if (CONTAINERS.indexOf(EXTRA_CONT[xc]) < 0) CONTAINERS = CONTAINERS.concat([EXTRA_CONT[xc]]);
-  var EXTRA_TITLE = ['h3.YtmChannelFeaturedVideoRendererTitle', 'h4.simple-card-title'];
+  var EXTRA_TITLE = ['h3.YtmChannelFeaturedVideoRendererTitle', 'h4.simple-card-title', '.ytwFeedAdMetadataViewModelHostTextsStyleCompactHeadline'];
   if (SEL && typeof SEL === 'object') { if (!Array.isArray(SEL.title)) SEL.title = []; for (var xt = 0; xt < EXTRA_TITLE.length; xt++) if (SEL.title.indexOf(EXTRA_TITLE[xt]) < 0) SEL.title.push(EXTRA_TITLE[xt]); }
   /* mobile yt-lockup-view-model (real playlist capture 2026-12-08, 20 of 20): the channel name is the first metadata row's first text, in
      .ytLockupMetadataViewModelMetadata (the list's channel selectors only name the older wiz__metadata / byline classes). Not in filters.json (signed). */
@@ -410,6 +360,49 @@
   if (SEL && typeof SEL === 'object') { if (!Array.isArray(SEL.channel)) SEL.channel = []; for (var xh = 0; xh < EXTRA_CHANNEL.length; xh++) if (SEL.channel.indexOf(EXTRA_CHANNEL[xh]) < 0) SEL.channel.push(EXTRA_CHANNEL[xh]); }
   var TITLE_SEL = selJoin('title');
   var CHANNEL_SEL = selJoin('channel');
+
+  /* Channel page (real channel-videos capture 2026-12-14): a channel's own videos carry no byline at all (the subhead is views + age only),
+     so a channel keyword never matched them: with keyword "blender", 23 of 30 videos stayed visible on @BlenderOfficial/videos.
+     Two fallbacks, cheapest and most precise first: the card's own aria-label names the channel ("<title> by <channel> <views> ..."),
+     and on a channel page the page header names the channel every listed video belongs to. */
+  var ARIA_CHAN = /\s(?:by|via|c\u1ee7a)\s+([\s\S]+?)\s+[\d.,]+\s*[KMB]?\s*(?:views?|l\u01b0\u1ee3t xem)\b/i;
+  /* A stats row read as a channel ("2,7 Tr lượt xem", "13 giờ trước"): a channel page puts its views/age where a playlist keeps the channel, so a
+     keyword like "tr" hid every card there while a channel keyword matched none. Text is already norm()ed (no diacritics, lower case). */
+  var STATS_CH = /^(?:[\d.,]+\s*(?:[kmb]|tr|nghin|trieu)?\s*)?(?:luot xem|views?)\b|^\d+\s*(?:giay|phut|gio|ngay|tuan|thang|nam|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s*(?:truoc|ago)\b|^\d+\s*(?:videos?|bai hat|tap|shorts?)\b|^(?:playlist|mix|album|podcast|course|view full playlist|xem toan bo danh sach phat|danh sach phat)$|^\d+(?:[.,]\d+)?\s*[kmb]?(?:\s*(?:watching|viewers?|nguoi xem))?$/i;   /* "10 videos" / "Playlist": a count or a type badge, not a channel (real /@BlenderOfficial/playlists: 6 cards read the badge "Playlist" as their channel) */
+  function ariaChannel(el) {
+    try {
+      var t = el.querySelector(TITLE_SEL);
+      if (!t) return '';
+      var a = t.getAttribute('aria-label');
+      if (!a && t.querySelector) { var ch = t.querySelector('[aria-label]'); a = ch ? ch.getAttribute('aria-label') : ''; }
+      var m = a ? ARIA_CHAN.exec(a) : null;
+      return m ? norm(m[1]) : '';
+    } catch (e) { return ''; }
+  }
+  var pageChanName = '', pageChanAt = null, pageChanTry = 0;
+  function pageChannel() {
+    if (pageChanAt === location.pathname && pageChanName) return pageChanName;
+    pageChanAt = location.pathname; pageChanName = '';
+    if (!onChannelPage()) return '';
+    try {
+      var h = document.querySelector('ytm-channel-header-renderer h1, [class*="PageHeaderViewModel"] h1, yt-page-header-view-model h1, ytm-channel-name a, #channel-name a');
+      pageChanName = norm(h ? h.textContent : '');
+      if (!pageChanName) { var m = document.querySelector('meta[property="og:title"]'); pageChanName = norm(m ? m.getAttribute('content') : ''); }
+      if (!pageChanName) {
+        /* the raw page title is "YouTube" before the page names itself: never take that as a channel */
+        var t = norm(String(document.title || '').replace(/\s*-\s*YouTube\s*$/, ''));
+        if (t && t !== 'youtube') pageChanName = t;
+      }
+    } catch (e) { pageChanName = ''; }
+    /* The header/meta arrives after the first cards are judged (real /@BlenderOfficial/playlists 2026-12-14: 6 of 30 playlist cards kept an
+       empty page channel and stayed visible with the channel keyword). Sweep again while it is missing: at most 3 sweeps per 5 s, channel pages
+       only, so a broken channel page cannot loop. */
+    if (!pageChanName && pageChanTry < 6) {
+      pageChanTry++;   /* 6 attempts, 800 ms apart (~5 s): the grid and its header are in place well before that, and a broken channel page stops */
+      setTimeout(function () { try { swEp++; scanNode(document); } catch (e) {} }, 800);
+    }
+    return pageChanName;
+  }
 
   function textOf(el, sel, useAria) {
     var t = el.querySelector ? el.querySelector(sel) : null;
@@ -463,7 +456,7 @@
     for (var i = 0; i < secs.length; i++) {
       var s = secs[i], mine = s.getAttribute('data-ytf-secs') === '1';
       if (s.classList.contains('ytf-keyword-hidden') && !mine) continue;   /* hidden by something else: leave it */
-      if (s.querySelector(selJoin('shortsLink')) && !s.querySelector('a[href*="/watch?v="]')) { s.classList.add('ytf-keyword-hidden'); s.setAttribute('data-ytf-secs', '1'); }
+      if (s.querySelector(selJoin('shortsLink')) && !s.querySelector('a[href*="/watch?v="]') && !holdsSentinel(s)) { s.classList.add('ytf-keyword-hidden'); s.setAttribute('data-ytf-secs', '1'); }
       else if (mine) { s.classList.remove('ytf-keyword-hidden'); s.removeAttribute('data-ytf-secs'); }   /* a video arrived in the Shorts-only section: show it again */
     }
   }
@@ -530,7 +523,19 @@
     for (var a = t.closest(CONT_ALL); a; a = a.parentElement ? a.parentElement.closest(CONT_ALL) : null) a._ytfEp = 0;
   }
   /* every judgement stamps the card with the current epoch; voidMarks (observer) clears the stamp on any mutation inside it, so a stamp that is still current means: judged, untouched since */
-  function scanCard(el) { scanCard0(el); el._ytfEp = swEp; }
+  function scanCard(el) { scanCard0(el); el._ytfEp = el.getAttribute('data-ytf-nochan') === '1' ? 0 : swEp; }
+  /* Judge the card that contains a mutated node NOW, inside the MutationObserver callback: the callback runs before the next
+     paint, so a title that arrives in a later mutation than the card itself hides the card before it can be painted once.
+     Measured 2026-12-12: routing this through the rAF batch (markDirty) left a 1-frame gap on every such card. */
+  function syncCard(t) {
+    if (!t || !CONT_ALL || !t.closest) return;
+    var c = t.closest(CONT_ALL);
+    if (!c) return;
+    try { scanCard(c); } catch (e) { /* one broken card must not stop the batch */ }
+    /* the card was judged before this paint; a section it just emptied has to go with it in the same callback, or its header
+       stands alone until the next sweep */
+    try { if (EMPTIABLE && c.classList && c.classList.contains('ytf-keyword-hidden')) { var sec = c.closest(EMPTIABLE); if (sec) queueEmptied(sec); } } catch (e) {}
+  }
   function scanCard0(el) {
     var kwHid = el.getAttribute('data-ytf-kw') === '1';
     /* hidden by something else (shorts, mixes, search notice): leave it. Hidden by a keyword: re-judge, YT recycles cards. */
@@ -542,28 +547,54 @@
       /* a card that only CONTAINS a /shorts/ link (a multi-item watch card) stays: hide when the card is a Shorts tag or its first
          video link, in document order, is the Shorts one (the main item) */
       var sl = SHORTS_TAGS.indexOf(el.tagName) !== -1 ? el : firstItemIsShort(el);
-      if (sl) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); return; }
+      if (sl) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; return; }
     }
     /* hidePlaylist: playlist cards in a feed, as the JSON layer removes compactPlaylistRenderer. Library (own playlists) and a watch opened from it stay, same exemption. */
     if (CFG.hidePlaylist || CFG.hideMixes) {
       var lk = listKind(el) || firstItemKind(el) || (isListLockup(el) ? 'playlist' : '');
-      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); return; }
+      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
     var title = textOf(el, TITLE_SEL, true);
     if (!title) title = linkTitle(el);
+    /* No title yet: not judged. The card is judged the moment its title arrives, synchronously inside the observer callback
+       (syncCard), so the verdict still lands before the next paint. Measured 2026-12-12 on m-search: with this, every hidden
+       card was hidden in the frame it entered the DOM (0 of them one frame later); before it, 100% were one frame late. */
+    if (!title) return;
     var channel = textOf(el, CHANNEL_SEL, false);
+    if (!channel && onChannelPage()) channel = ariaChannel(el);   /* channel pages only: elsewhere a byline-less card keeps its old judgement (watch Show-only regression, tools/watch-rel-real-test.js) */
+    if (channel && STATS_CH.test(channel)) channel = '';
+    if (!channel) channel = pageChannel();
+    /* judged before the page named itself: keep the card re-judgeable (scanCard does not stamp it), so the next sweep after the header arrives hides it */
+    if (onChannelPage() && !channel) { try { el.setAttribute('data-ytf-nochan', '1'); } catch (e) {} } else { try { el.removeAttribute('data-ytf-nochan'); } catch (e) {} }
     /* a channel card's name is its title: the JSON layer judges it with blocks(name, name), so hideChannels and
        Show-only channels judge the name too (real m-search ytm-compact-channel-renderer; JsonFilter compactChannelRenderer branch) */
     if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) channel = title;
-    if (cardBlocked(title, channel)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); }
-    else if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); }
+    if (cardBlocked(title, channel)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); fillDirty = true; }
+    else if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; }
   }
 
   /* a rich section whose cards the filter all hid keeps its header: hide the section too (JSON layer removes an emptied shelf with its title).
      Only sections that have cards; a section hidden by another rule is left; one we hid comes back when a card is visible again. */
   var EMPTIABLE = 'ytm-rich-section-renderer, ytd-rich-section-renderer, grid-shelf-view-model, ytm-reel-shelf-renderer, ytd-reel-shelf-renderer';   /* reel shelf: the Shorts shelf on watch pages; JsonFilter drops reelShelfRenderer whole under hideShorts, so the emptied DOM shelf goes with its cards (real watch-mix-mobile + watch-player-desktop captures) */   /* grid-shelf-view-model: the mobile search Shorts shelf (real m-search capture: header "Latest from <channel>" + 4 Shorts); emptied by hideShorts it left its header alone */
-  function scanEmptied(scope) {
+
+  /* Section emptiness is the one judgement whose cost grows with the feed: it walks every card of the section.
+     A continuation that adds or hides 20 cards inside one section ran that walk 20 times per observer callback
+     (O(cards x cards) while scrolling a long feed). Inside a callback the sections are collected and judged once,
+     after every card of that callback is judged; outside one (the global sweep) they are judged at once. */
+  var empQueue = null, empSeen = [];
+  function beginEmptied() { empQueue = []; empSeen = []; }
+  function queueEmptied(sec) {
+    if (!sec) return;
+    if (!empQueue) { scanEmptied(sec); return; }
+    if (empSeen.indexOf(sec) !== -1) return;
+    empSeen.push(sec); empQueue.push(sec);
+  }
+  function endEmptied() {
+    var list = empQueue; empQueue = null; empSeen = [];
+    for (var ei = 0; ei < list.length; ei++) scanEmptied(list[ei]);
+    return list.length;
+  }  function scanEmptied(scope) {
     if (!CONT_ALL) return;
     var secs = Array.prototype.slice.call(scope.querySelectorAll(EMPTIABLE));
     var up = scope.closest && scope.closest(EMPTIABLE);
@@ -577,7 +608,7 @@
         for (var e = cards[j]; e && e !== sec; e = e.parentElement) if (e.classList.contains('ytf-keyword-hidden')) { hid = true; break; }
         if (!hid) vis = true;
       }
-      if (cards.length && !vis) { sec.classList.add('ytf-keyword-hidden'); sec.setAttribute('data-ytf-sec', '1'); }
+      if (cards.length && !vis && !holdsSentinel(sec)) { sec.classList.add('ytf-keyword-hidden'); sec.setAttribute('data-ytf-sec', '1'); }
       else if (mine) { sec.classList.remove('ytf-keyword-hidden'); sec.removeAttribute('data-ytf-sec'); }
     }
   }
@@ -599,7 +630,11 @@
       var hs = scope.querySelectorAll(MIXHERO_SEL);
       for (var h = 0; h < hs.length; h++) scanMixHero(hs[h]);
     }
-    scanEmptied(scope);
+    if (empQueue) {
+      /* inside an observer callback: collect the sections this node can affect, judged once at the end of the callback */
+      try { var ds = scope.querySelectorAll(EMPTIABLE); for (var di = 0; di < ds.length; di++) queueEmptied(ds[di]); } catch (e) { /* ignore */ }
+      queueEmptied(scope.closest ? scope.closest(EMPTIABLE) : null);
+    } else scanEmptied(scope);
   }
 
   /* Cards are rescanned right before the next paint (rAF), so a blocked card never shows.
@@ -614,17 +649,28 @@
     var list = dirty; dirty = [];
     /* the same node marked several times in one round (a removed-only record marks its parent once per removal: 30 removals from a 200-card feed = 30 scans of the feed) is judged once: the result is the same */
     var seen = typeof Set === 'function' ? new Set() : null, done = 0;
+    beginEmptied();
     for (var i = 0; i < list.length && done < 300; i++) {
       var t = list[i];
       if (!t.isConnected) continue;
       if (seen) { if (seen.has(t)) continue; seen.add(t); }
       done++;
+      /* a card the observer callback already judged in this epoch, with no mutation inside it since (voidMarks clears the
+         stamp), needs nothing from the batch: it was judged before the paint it is queued for */
+      if (CONT_ALL && t.matches && t.matches(CONT_ALL) && t._ytfEp === swEp) continue;
       scanNode(t);
       var a = (t.closest && CONT_ALL) ? t.closest(CONT_ALL) : null;
       /* a card filled or recycled inside a wrapper container (rich-item > item > card): the wrappers are rejudged too, as a fresh sweep would, or the inner card is hidden and an empty shell stays */
       if (a) { scanCard(a); for (var pp = a.parentElement; pp; pp = pp.parentElement) if (pp.matches(CONT_ALL)) scanCard(pp); }
       if (CFG.hideMixes && t.closest) { var mh2 = t.closest(MIXHERO_SEL); if (mh2) scanMixHero(mh2); }
+      /* the rich section around this node, to be rejudged below once its cards are judged */
+      if (t.nodeType === 1 && t.closest && EMPTIABLE) queueEmptied(t.closest(EMPTIABLE));
+      if (a && a.closest) queueEmptied(a.closest(EMPTIABLE));
     }
+    /* scanNode() runs scanEmptied() before the card the node sits in is judged, so the round that hid a section's last card
+       left its header and an empty gap standing until the next sweep (a removal in one round, the recycled title that hid the
+       remaining card in the next). The sections this round touched are rejudged here, with every card already judged. */
+    endEmptied();
     /* more than 300 distinct nodes in one round: the rest is judged in the NEXT round, not dropped (a 2000-card rewrite left 1700 cards unjudged, and nothing ever came back for them) */
     if (i < list.length) {
       dirty = list.slice(i).concat(dirty);
@@ -651,14 +697,34 @@
      Hiding cards can leave a feed shorter than the screen. YouTube then never sees its continuation come into view and
      stops loading. Keep a transparent spacer (#ytf-fill) that makes the page at least 1.5 screens tall, and nudge with a
      few scroll events (bounded) in case the page listens for them. Feed pages only; the user's scrolling is untouched. */
-  var FILL_ID = 'ytf-fill', fillTimer = 0, fillCheck = 0, fillTries = 0, fillCards = -1, fillH = 0, fillTotal = 0, FILL_MAX_TOTAL = 20;
+  var FILL_ID = 'ytf-fill', fillTimer = 0, fillCheck = 0, fillTries = 0, fillCards = -1, fillH = 0, fillTotal = 0, fillSince = 0, fillStopped = 0, FILL_MAX_TOTAL = 20;
+  /* A fill pass queries every container on the page (one querySelectorAll(CONT_ALL), about one node per card: 1046 nodes at
+     1000 cards, counter 2026-12-14) and it was running every 60 ms while the page mutated. It only needs to run again when
+     something that can change its answer changed: a card was hidden or shown, a card entered or left the DOM, or a spacer is
+     up and still being nudged. */
+  var fillDirty = true;
   /* budget: at most FILL_MAX_TOTAL nudges (= continuation requests) per page; a real user scroll/touch refills it */
   ['touchstart', 'wheel', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { fillTotal = 0; }, { passive: true }); });
-  window.addEventListener('scroll', function (e) { if (e.isTrusted) fillTotal = 0; }, { passive: true });
+  window.addEventListener('scroll', function (e) { if (e.isTrusted) { fillTotal = 0; fillStopped = 0; } }, { passive: true });
   function isFeedPage() {
     var p = location.pathname;
-    return ytfPageType(p) !== 'other' || p.indexOf('/results') === 0;
+    /* A channel page scrolls the same card list with the same continuation sentinel as the home feed, and an all-filtered
+       channel page is exactly the case the spacer exists for: measured 2026-12-14 on /@MrBeast/videos with the channel
+       hidden, 808/808 cards hidden, scrollRange 0 and no further request for the whole run. */
+    return ytfPageType(p) !== 'other' || p.indexOf('/results') === 0 || isChannelPage();
   }
+  /* A channel page lists videos with the same card markup as the home feed but has no continuation sentinel in the DOM: it
+     loads the next batch on scroll position. Measured 2026-12-14 on /@MrBeast/videos with the channel hidden: 808/808 cards
+     hidden, visibleCards 0, messageRenderer 0, sentinel 0, scrollRange 0, and no further request for the whole run. */
+  function isChannelPage() {
+    var p = location.pathname;
+    return /^\/@[^/]+/.test(p) || /^\/(c|channel|user)\//.test(p);
+  }
+  /* The infinite-scroll sentinel must stay in the layout. Hiding the block that holds it stops YouTube from ever loading the
+     next page: measured 2026-12-12, ytm-continuation-item-renderer sat inside the hidden section-list at height 0 and no
+     continuation arrived for 18 s. A block that holds a sentinel is left visible and its cards are hidden one by one. */
+  var SENTINEL_SEL = 'ytm-continuation-item-renderer, ytd-continuation-item-renderer';
+  function holdsSentinel(el) { try { return !!(el && el.querySelector && el.querySelector(SENTINEL_SEL)); } catch (e) { return false; } }
   function removeFill() {
     var f = document.getElementById(FILL_ID);
     if (f && f.parentNode) f.parentNode.removeChild(f);
@@ -666,79 +732,90 @@
   }
   function ensureFill() {
     fillCheck = 0;
-    if (!topicActive || !isFeedPage() || blockedShown || !document.body) { removeFill(); fillTries = 0; return; }
+    if (!topicActive || !isFeedPage() || blockedShown || !document.body) { removeFill(); fillTries = 0; fillSince = 0; return; }
+    /* the 60 s guard already fired on this page: no more pulling until the user scrolls or navigates */
+    if (fillStopped) { removeFill(); return; }
+    /* nothing that can change the answer changed since the last pass, and no spacer is up: skip the container query */
+    if (!fillDirty && !fillH) return;
+    fillDirty = false;
     var ih = window.innerHeight || 0;
     if (!ih) return;
-    var cards = 0;
-    if (CONT_ALL) { try { cards = document.querySelectorAll(CONT_ALL).length; } catch (e) { /* ignore */ } }
+    var cards = 0, allCards = null;
+    if (CONT_ALL) { try { allCards = document.querySelectorAll(CONT_ALL); cards = allCards.length; } catch (e) { /* ignore */ } }
     if (cards !== fillCards) { fillCards = cards; fillTries = 0; }
-    /* only when our own filter hid something: an empty or unfiltered page needs no spacer */
-    if (!document.querySelector('.ytf-keyword-hidden')) { removeFill(); fillTries = 0; return; }
-    var h = (root.scrollHeight || 0) - fillH, need = Math.ceil(ih * 1.5);
-    if (h >= need) { removeFill(); fillTries = 0; return; }
-    var f = document.getElementById(FILL_ID);
-    if (!f) {
-      f = document.createElement('div');
-      f.id = FILL_ID;
-      f.style.cssText = 'display:block;width:100%;pointer-events:none;visibility:hidden;';
+    /* the owner 2026-12-12: pull whenever the page shows no result card, also when the data layer removed every card
+       (a page whose items were all filtered out of the JSON has no .ytf-keyword-hidden node at all). The stop
+       conditions are below: a visible card, or YouTube's own end-of-list message. */
+    /* The guard is the CARDS, not the page height: a page can be 1.5 screens tall from chrome and shelves while every card
+       is hidden, and the old scrollHeight test then removed the spacer and never nudged (measured 2026-12-12: 0 visible
+       cards, 27 hidden nodes, height 1373 px, no request for 18 s). One visible card means there is nothing to fill. */
+    var visCards = 0;
+    if (CONT_ALL) {
+      try {
+        for (var vc = 0; allCards && vc < allCards.length; vc++) {
+          if (!allCards[vc].classList.contains('ytf-keyword-hidden') && !allCards[vc].closest('.ytf-keyword-hidden')) { visCards++; break; }
+        }
+      } catch (e) { /* ignore */ }
     }
-    fillH = need - h;
-    if (f.style.height !== fillH + 'px') f.style.height = fillH + 'px';
-    if (!f.parentNode || f.parentNode !== document.body || document.body.lastElementChild !== f) document.body.appendChild(f);
-    if (fillTries < 6 && fillTotal < FILL_MAX_TOTAL && !fillTimer) {
+    if (visCards > 0) { removeFill(); fillTries = 0; fillSince = 0; return; }
+    /* YouTube itself says there is nothing left: stop pulling (its message, not ours). */
+    if (document.querySelector('ytm-message-renderer, ytd-message-renderer')) { removeFill(); fillTries = 0; fillSince = 0; return; }
+    /* YouTube answered with no continuation at all (empty continuation): nothing is left to pull. A channel page has no
+       sentinel even while it still has videos, so there the spacer and its nudge are the only way to ask for the next batch;
+       every other page keeps the guard, which is what stops an endless pull loop. */
+    if (!document.querySelector('ytm-continuation-item-renderer, ytd-continuation-item-renderer') && !isChannelPage()) { removeFill(); fillTries = 0; fillSince = 0; return; }
+    var h = (root.scrollHeight || 0) - fillH, need = Math.ceil(ih * 1.5);
+    if (h >= need) {
+      /* Tall enough already: no spacer. The nudge below still runs, because "no visible card" is the condition that matters
+         (a page can be tall from chrome and shelves while every card is hidden). */
+      removeFill(); fillH = 0;
+    } else {
+      var f = document.getElementById(FILL_ID);
+      if (!f) {
+        f = document.createElement('div');
+        f.id = FILL_ID;
+        f.style.cssText = 'display:block;width:100%;pointer-events:none;visibility:hidden;';
+      }
+      /* clamp: the spacer tops the page up to 1.5 screens, it never adds 1.5 screens on top. Without this, a document whose
+         scrollHeight reads 0 (layout not ready yet) made h negative and the spacer grew by another 1.5 screens every pass. */
+      fillH = Math.min(need - h, need);
+      if (fillH < 1) { removeFill(); fillH = 0; }
+      else {
+        if (f.style.height !== fillH + 'px') f.style.height = fillH + 'px';
+        if (!f.parentNode || f.parentNode !== document.body || document.body.lastElementChild !== f) document.body.appendChild(f);
+      }
+    }
+    if (!fillTimer) {
+      /* the owner 2026-12-12: no cap on how far a page is pulled, but a pull episode ends after 60 s if neither stop
+         condition arrives (a visible card, or YouTube's own end-of-results message). Logged, never a hung page. */
+      if (!fillSince) fillSince = Date.now();
+      if (Date.now() - fillSince > 60000) {
+        try { console.warn('[ytf] fill stop: 60 s with no visible card and no end-of-results message'); } catch (e) { /* ignore */ }
+        fillStopped = 1; removeFill(); fillTries = 0; fillSince = 0; return;
+      }
       /* first nudge after new cards arrived goes out quickly (the next request is what we wait for); retries stay slower */
       fillTimer = setTimeout(function () {
         fillTimer = 0; fillTries++; fillTotal++;
-        try { window.dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll')); } catch (e) { /* ignore */ }
+        try {
+          /* The sentinel only loads when it is really in view: a synthetic scroll event does not move the viewport, so
+             scroll the document to the bottom first (measured on the rig 2026-12-12: spacer 666 px, sentinel present,
+             page 770 px, 34 s of nudges, no continuation). The page has no visible card, so nothing moves on screen. */
+          var se = document.scrollingElement || document.documentElement;
+          var y0 = se ? se.scrollTop : 0;
+          if (se) se.scrollTop = se.scrollHeight;
+          window.dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll'));
+          /* restore in the same frame: the sentinel saw the viewport, the user sees nothing move (the owner 2026-12-13) */
+          if (se) se.scrollTop = y0;
+        } catch (e) { /* ignore */ }
         scheduleFill();
       }, fillTries === 0 ? 100 : 350);
     }
-    filteringHint(f, cards);
   }
   function scheduleFill(fast) { if (!fillCheck) fillCheck = setTimeout(ensureFill, fast ? 60 : 150); }
   /* light "filtering" line while the filter has hidden every card so far and more are still being fetched */
   /* The spacer is the LAST thing in <body>, below the fold, so the hint cannot sit inside it: it is fixed to the viewport, just above the bottom nav
      (<ytm-pivot-bar-renderer>, measured; 64px when there is none), and never over it. Colour follows the page theme: #aaa on dark (>= 4.5:1 on #0f0f0f), #606060 on light (>= 4.5:1 on #fff). */
-  function hintBottom() {
-    var ih = window.innerHeight || 0, top = ih - 64;
-    try {
-      var nb = document.querySelector('ytm-pivot-bar-renderer'), r = nb && nb.getBoundingClientRect();
-      if (r && r.height > 0 && r.top > 0 && r.top <= ih) top = r.top;
-    } catch (e) { /* ignore */ }
-    return Math.max(0, ih - top) + 8;
-  }
-  function hintColor() {
-    var dark = false, known = false, els = [document.body, document.documentElement];
-    for (var i = 0; i < els.length && !known; i++) {
-      try {
-        var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(getComputedStyle(els[i]).backgroundColor || '');
-        if (m && (m[4] === undefined || +m[4] > 0)) { known = true; dark = (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) < 128; }
-      } catch (e) { /* ignore */ }
-    }
-    if (!known) { try { dark = !document.documentElement.hasAttribute('light'); } catch (e) { dark = true; } } /* no media-query read: injection.js must not depend on the viewport or media (no-viewport-dependence-test) */
-    return dark ? '#aaaaaa' : '#606060';
-  }
-  function filteringHint(f, cards) {
-    var h = f.querySelector('#ytf-filtering');
-    if (document.getElementById('ytf-blocked-notice') || document.getElementById(EMPTY_ID)) { if (h) f.removeChild(h); return; }   /* a results-hidden / empty-state notice is up: no fetching hint with it (overlap-UX) */
-    /* a recycled card can lose the hidden class a frame before the observer re-hides it; its data-ytf mark is still on it, so it is not visible content (counting it blinked the hint off/on when a continuation landed) */
-    var marked = 0;
-    try { marked = document.querySelectorAll('[data-ytf-kw="1"]:not(.ytf-keyword-hidden), [data-ytf-auto="1"]:not(.ytf-keyword-hidden)').length; } catch (e) { /* ignore */ }
-    var visible = cards - document.querySelectorAll('.ytf-keyword-hidden').length - marked;
-    if (visible > 0 || fillTotal >= FILL_MAX_TOTAL || fillTries >= 6) { if (h) f.removeChild(h); return; }
-    if (h) { h.style.bottom = hintBottom() + 'px'; h.style.color = hintColor(); return; }
-    h = document.createElement('div');
-    h.id = 'ytf-filtering';
-    h.setAttribute('role', 'status');
-    h.style.cssText = 'visibility:visible;position:fixed;left:0;right:0;bottom:' + hintBottom() + 'px;z-index:2147483647;pointer-events:none;padding:8px 24px;text-align:center;font:14px Roboto,Arial,sans-serif;color:' + hintColor() + ';';
-    h.textContent = isVi() ? 'Đang lọc…' : 'Filtering…';
-    f.appendChild(h);
-  }
-
-  /* ---------- search page: blocked word in the query blocks results ---------- */
-  /* empty state shown when the filter leaves nothing on a search page */
-  /* In-page text follows the YouTube page language. Any of these says Vietnamese: <html lang> (read when the text is built; it can
-     be set after this script starts), an hl=vi in the URL (remembered: an in-page navigation drops it), or hl=vi in the PREF cookie. */
+  /* In-page text follows the YouTube page language: <html lang>, an hl=vi in the URL (remembered), or hl=vi in the PREF cookie. */
   var seenHlVi = false;
   function hlIsVi(v) { return !!v && String(v).toLowerCase().indexOf('vi') === 0; }
   function isVi() {
@@ -755,161 +832,76 @@
 
   /* Which filter hid the results. The Kotlin layer records it when it cuts items out of the data ("kw", "topic" or "both");
      a search query that matched a keyword, and cards the DOM hid, are always the keyword filter. */
-  function blockedCauseText(cause, vi) {
-    if (cause === 'topic') return vi ? 'Bị chặn bởi bộ lọc chủ đề YTFocus' : 'Blocked by the YTFocus topic filter';
-    if (cause === 'both') return vi ? 'Bị chặn bởi bộ lọc YTFocus' : 'Blocked by the YTFocus filters';
-    return vi ? 'Bị chặn bởi bộ lọc từ khóa YTFocus' : 'Blocked by the YTFocus keyword filter';
-  }
-  function docCause() {
-    try {
-      if (location.pathname + location.search !== DOC_URL) return '';
-      return (window.ytInitialData && window.ytInitialData.ytfRemovedCause) || '';
-    } catch (e) { return ''; }
-  }
-
-  function blockedNotice(cause) {
-    var n = document.getElementById('ytf-blocked-notice');
-    var vi = isVi();
-    if (n) {   /* the node stays (a role=status re-insert is re-announced): only the line under the title follows the cause */
-      var why = document.getElementById('ytf-blocked-why');
-      if (why) why.textContent = blockedCauseText(cause, vi);
-      return n;
+  /* Unhook's rule, applied to search: hide with a class and let the stylesheet do the hiding
+     (.ytf-keyword-hidden { display:none } in filters.json). Nothing is inserted in place of a hidden container - no notice,
+     no text - and nothing is hidden when the container cannot be found: a DOM the selectors do not match (m.youtube.com can
+     differ from the captured tree) must leave the page exactly as YouTube has it. The query is the only thing that hides the
+     results here; a page whose cards the filter emptied is YouTube's own empty page, not ours to replace. */
+  /* A container this rule may hide has to hold the results and NOT the page chrome. On some m.youtube.com variants the only
+     match for the searchResults list is a wrapper around the whole page (topbar, pivot bar), and hiding it blanked the page
+     (rig 2026-12-12: query "asmr" -> white page, no topbar, no bottom nav; a clean query on the same build kept the topbar).
+     Selector order decides: the section list first, a page-wide wrapper last. */
+  var CHROME_SEL = 'ytm-mobile-topbar-renderer, ytm-pivot-bar-renderer, ytd-masthead, #masthead, ytm-home-logo';
+  var qbMarked = 0;   /* containers hidden for a blocked search query: the give-back scan below runs only when one exists */
+  function searchResultsBoxes() {
+    var out = [], l = selList('searchResults');
+    for (var i = 0; i < l.length; i++) {
+      var els;
+      try { els = document.querySelectorAll(l[i]); } catch (e) { continue; }
+      for (var j = 0; j < els.length; j++) if (els[j] && out.indexOf(els[j]) < 0) out.push(els[j]);
     }
-    n = document.createElement('div');
-    n.id = 'ytf-blocked-notice'; n.setAttribute('role', 'status');
-    n.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 24px;text-align:center;font-family:Roboto,Arial,sans-serif;background:#fff;';
-    var icon = document.createElement('div');
-    icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24"><path fill="#909090" d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/><path fill="#909090" opacity=".45" d="M9 8l7 4-7 4V8z"/><path stroke="#fff" stroke-width="1.4" d="M4 20L20 4"/></svg>';
-    var h = document.createElement('div');
-    h.style.cssText = 'margin-top:20px;font-size:16px;font-weight:500;color:#0f0f0f;';
-    h.textContent = vi ? 'Kết quả đã bị ẩn' : 'Results hidden';
-    var s = document.createElement('div');
-    s.id = 'ytf-blocked-why';
-    s.style.cssText = 'margin-top:6px;font-size:13px;color:#606060;';
-    s.textContent = blockedCauseText(cause, vi);
-    n.appendChild(icon); n.appendChild(h); n.appendChild(s);
-    return n;
+    return out;
   }
-
   function checkSearchPage() {
-    var old = document.getElementById('ytf-blocked-notice');
-    var rm = docRemoved();
-    if (kwCount === 0 && !rm) { if (old) old.parentNode.removeChild(old); return; }
-    if (location.pathname.indexOf('/results') !== 0) { if (old) old.parentNode.removeChild(old); return; }
+    if (location.pathname.indexOf('/results') !== 0) return;
     var q = '';
     try { q = new URLSearchParams(location.search).get('search_query') || ''; } catch (e) {}
-    var results = document.querySelector(selJoin('searchResults'));
-    var queryBlocked = q && anyKw(norm(q));
-    if (queryBlocked && results) {
-      results.classList.add('ytf-keyword-hidden');
-      results.setAttribute('data-ytf-qb', '1');   /* marked: YT may reuse this container for the next in-page search */
-    } else {   /* the query is clean now: give back what the blocked query hid */
-      var qb = document.querySelectorAll('[data-ytf-qb="1"]');
-      for (var qi = 0; qi < qb.length; qi++) { qb[qi].classList.remove('ytf-keyword-hidden'); qb[qi].removeAttribute('data-ytf-qb'); }
+    var cands = (q && anyKw(norm(q))) ? searchResultsBoxes() : [];
+    if (cands.length) {
+      var box = null;
+      for (var ci = 0; ci < cands.length; ci++) if (!cands[ci].querySelector(CHROME_SEL)) { box = cands[ci]; break; }
+      /* every match wraps the page: hide the cards themselves rather than the chrome around them */
+      var list = box ? [box] : [].slice.call(document.querySelectorAll(selJoin('containers')));
+      var hit = false;
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        if (!e || e.querySelector(CHROME_SEL)) continue;
+        e.classList.add('ytf-keyword-hidden');
+        e.setAttribute('data-ytf-qb', '1');   /* marked: YT may reuse this container for the next in-page search */
+        qbMarked++;
+        hit = true;
+      }
+      if (hit) return;
     }
-    /* show the empty state when the filter left nothing visible */
-    var cards = document.querySelectorAll(selJoin('searchCards'));
-    var anyVisible = false;
-    for (var i = 0; i < cards.length; i++) {
-      if (!cards[i].classList.contains('ytf-keyword-hidden')) { anyVisible = true; break; }
-    }
-    /* the Kotlin layer cut the results out of the data before the page drew them: no card in the DOM, so the test above cannot see it. Only after 3 s of emptiness. */
-    var rmEmpty = false;
-    if (rm && !anyVisible) {
-      if (!rmSince) rmSince = Date.now();
-      if (Date.now() - rmSince >= 3000) rmEmpty = true;
-      else if (!rmTimer) rmTimer = setTimeout(function () { rmTimer = 0; checkSearchPage(); }, 3100 - (Date.now() - rmSince));
-    } else rmSince = 0;
-    var needNotice = (queryBlocked && results && results.classList.contains('ytf-keyword-hidden')) ||
-      (cards.length > 0 && !anyVisible) || rmEmpty;
-    /* the query and the DOM path are keyword work; the data path knows which filter dropped the cards.
-       A blocked query can ALSO have been emptied by a Show-only topic: the data says so, and then the page must
-       name both filters instead of blaming the keyword alone (rig 2026-12-10: keywords=piano, topic Programming). */
-    var dc = docCause();
-    var cause = queryBlocked ? (dc === 'topic' || dc === 'both' ? 'both' : 'kw') : (dc || 'kw');
-    var show = false;
-    if (needNotice && results && results.parentNode) {
-      show = true;
-      /* already up in place: keep the node. Re-inserting a role=status element makes TalkBack announce it again */
-      if (!old || old.previousSibling !== results) results.parentNode.insertBefore(blockedNotice(cause), results.nextSibling);
-    } else if (rmEmpty && !results) {
-      var sp = document.querySelector('ytm-search');
-      if (sp) { show = true; if (!old || old.parentNode !== sp) sp.appendChild(blockedNotice(cause)); }
-    }
-    if (!show && old) old.parentNode.removeChild(old);
-    if (document.getElementById('ytf-blocked-notice')) {   /* notice just went up: drop the "Filtering..." hint at once, do not wait for the fill loop (overlap-UX) */
-      var fh = document.getElementById('ytf-filtering');
-      if (fh && fh.parentNode) fh.parentNode.removeChild(fh);
-    }
+    /* the query is clean now: give back what a blocked query hid */
+    if (!qbMarked) return;
+    var qb = document.querySelectorAll('[data-ytf-qb="1"]');
+    for (var qi = 0; qi < qb.length; qi++) { qb[qi].classList.remove('ytf-keyword-hidden'); qb[qi].removeAttribute('data-ytf-qb'); }
+    qbMarked = 0;
   }
 
-  /* ---------- one-line empty state: Watch related and Home/Subs feeds the filter emptied ----------
-     Shown only after >= 3 s of continuous emptiness (page may still be loading) and never where the section is hidden on purpose
-     (hideRecommended / hideHome / hideSubscriptions) or where YouTube itself serves no cards. Removed as soon as a card is visible. */
-  var EMPTY_ID = 'ytf-empty-notice', emptySince = 0, emptyTimer = 0;
-  function emptyNotice() {
-    var n = document.getElementById(EMPTY_ID);
-    if (n) return n;
-    n = document.createElement('div');
-    n.id = EMPTY_ID;
-    n.style.cssText = 'display:block;padding:24px 16px;text-align:center;font-family:Roboto,Arial,sans-serif;font-size:13px;color:#606060;';
-    n.textContent = isVi() ? '\u0110\u00e3 \u1ea9n b\u1edfi b\u1ed9 l\u1ecdc YTFocus' : 'Hidden by YTFocus filter';
-    return n;
-  }
-  function emptyBox() {
-    var p = location.pathname, box = null, watch = false;
-    if (p.indexOf('/watch') === 0) {
-      if (root.classList.contains('ytf-hide-recommended') || !document.querySelector('ytm-slim-video-metadata-section-renderer')) return null;
-      box = document.querySelector('ytm-single-column-watch-next-results-renderer [section-identifier="related-items"]');
-      watch = true;
-    } else {
-      var t = ytfPageType(p);
-      if (t === 'home') {
-        if (root.classList.contains('ytf-hide-home')) return null;
-        box = document.querySelector('ytm-browse ytm-rich-grid-renderer');
-      } else if (t === 'subscriptions') {
-        if (root.classList.contains('ytf-hide-subscriptions')) return null;
-        box = document.querySelector('ytm-browse ytm-section-list-renderer') || document.querySelector('ytm-browse ytm-rich-grid-renderer');
-      }
-    }
-    return box ? { box: box, watch: watch } : null;
-  }
-  function checkEmptyNotice() {
-    var old = document.getElementById(EMPTY_ID);
-    var tgt = (topicActive && CONT_ALL && !blockedShown) ? emptyBox() : null;
-    var empty = false;
-    if (tgt) {
-      var cards = [];
-      try { cards = tgt.box.querySelectorAll(CONT_ALL); } catch (e) { /* ignore */ }
-      var vis = 0;
-      for (var i = 0; i < cards.length; i++) if (!cards[i].classList.contains('ytf-keyword-hidden')) { vis++; break; }
-      if (cards.length > 0) empty = vis === 0;
-      else {
-        if (tgt.watch) { var ll = tgt.box.querySelector('lazy-list'); empty = !!ll && ll.children.length === 0; }
-        if (!empty && docRemoved()) empty = true;   /* no card drawn because the data layer cut them all */
-      }
-    }
-    if (!empty) {
-      emptySince = 0;
-      if (old && old.parentNode) old.parentNode.removeChild(old);
-      return;
-    }
-    if (!emptySince) emptySince = Date.now();
-    if (Date.now() - emptySince < 3000) {
-      if (!emptyTimer) emptyTimer = setTimeout(function () { emptyTimer = 0; checkEmptyNotice(); }, 3100 - (Date.now() - emptySince));
-      return;
-    }
-    if (!old && tgt.box.parentNode) {
-      tgt.box.parentNode.insertBefore(emptyNotice(), tgt.box.nextSibling);
-      var fh = document.getElementById('ytf-filtering');   /* notice just went up: drop the "Filtering..." hint at once (overlap-UX) */
-      if (fh && fh.parentNode) fh.parentNode.removeChild(fh);
-    }
-  }
+  /* ---------- no app text on the page ----------
+     The emptied feed / related list stays blank: the owner's rule (2026-12-12) is that the page carries no text of ours at all,
+     with the one exception of the blocked-video overlay. The sweep stage name stays so the sweep order is unchanged. */
+  function checkEmptyNotice() { /* deliberately empty: nothing is drawn */ }
 
   /* ---------- blocked video: YouTube's own "Video unavailable" look ---------- */
-  var blockedShown = false;
-  function showUnavailable() {
-    blockedShown = true;
+  var blockedShown = false, blockedReload = false, blockedFor = null;
+  /* blockedReload: an overlay was raised, so Back from it needs the reload (a bare SPA back leaves the page blank).
+     blockedFor: the page the overlay was raised for, so it can be dropped when the same page stops matching.
+     It is written exactly once, at the transition from down to up, and never rewritten while the overlay is up: a sweep or
+     mutation that still matches calls showUnavailable() again, and by then document.title is the overlay's own placeholder,
+     so re-capturing there would record the placeholder as the page title and drop the side that actually matched. */
+  function showUnavailable(match) {
+    blockedReload = true;
+    if (blockedShown) {
+      if (document.getElementById('ytf-unavailable')) return;   /* already up: the captured state and the DOM stay as they are */
+      /* still latched, but the page re-rendered the overlay away: rebuild the DOM below, keep the state captured at the raise */
+    } else {
+      blockedShown = true;
+      blockedFor = { title: (match && match.title) || '', channel: (match && match.channel) || '',
+                     byTitle: !!(match && match.byTitle), byChannel: !!(match && match.byChannel), byTopic: !!(match && match.byTopic) };
+    }
     var vi = isVi();
     document.title = vi ? 'Video không khả dụng' : 'Video unavailable';
     var body = document.body;
@@ -920,13 +912,30 @@
       bst.textContent = 'html.ytf-blocked body > *:not(#ytf-unavailable){display:none!important}';
       (document.head || root).appendChild(bst);
     }
-    root.classList.add('ytf-blocked');
     var oldw = document.getElementById('ytf-unavailable'); if (oldw) return;
     var wrap = document.createElement('div');
     wrap.id = 'ytf-unavailable'; wrap.setAttribute('role', 'status');
     wrap.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;font-family:Roboto,Arial,sans-serif;text-align:center;padding:24px;';
     var icon = document.createElement('div');
-    icon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24"><path fill="#909090" d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/><path fill="#909090" opacity=".45" d="M9 8l7 4-7 4V8z"/><path stroke="#fff" stroke-width="1.4" d="M4 20L20 4"/></svg>';
+    /* SVG built with DOM APIs, never innerHTML: m.youtube.com enforces Trusted Types, and an innerHTML write throws
+       "This document requires 'TrustedHTML' assignment" there. That throw used to leave the page hidden with no overlay
+       (blank page instead of "Video unavailable"). */
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('xmlns', SVGNS);
+    svg.setAttribute('width', '72'); svg.setAttribute('height', '72'); svg.setAttribute('viewBox', '0 0 24 24');
+    var iconPaths = [
+      ['M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z', {fill: '#909090'}],
+      ['M9 8l7 4-7 4V8z', {fill: '#909090', opacity: '.45'}],
+      ['M4 20L20 4', {stroke: '#fff', 'stroke-width': '1.4'}]
+    ];
+    for (var ip = 0; ip < iconPaths.length; ip++) {
+      var p = document.createElementNS(SVGNS, 'path');
+      p.setAttribute('d', iconPaths[ip][0]);
+      for (var an in iconPaths[ip][1]) { if (Object.prototype.hasOwnProperty.call(iconPaths[ip][1], an)) p.setAttribute(an, iconPaths[ip][1][an]); }
+      svg.appendChild(p);
+    }
+    icon.appendChild(svg);
     var h1 = document.createElement('h1');
     h1.style.cssText = 'margin:24px 0 8px;font-size:20px;font-weight:500;color:#0f0f0f;';
     h1.textContent = vi ? 'Video không khả dụng' : 'Video unavailable';
@@ -935,15 +944,21 @@
     sub.textContent = vi ? 'Video này không còn tồn tại nữa' : "This video isn't available anymore";
     wrap.appendChild(icon); wrap.appendChild(h1); wrap.appendChild(sub);
     body.appendChild(wrap);
+    /* hide the rest of the page only now that the overlay is in the DOM: if building it fails, the page stays visible
+       instead of turning into a blank page (m.youtube.com enforces Trusted Types) */
+    root.classList.add('ytf-blocked');
   }
 
   function clearBlocked() {
+    /* the latch feeds ensureFill() too: left set after a blocked video it keeps the continuation spacer off for every
+       later feed page in the tab, so an all-filtered feed stays too short for YouTube to load more */
+    blockedShown = false; blockedFor = null;
     root.classList.remove('ytf-blocked');
     var w = document.getElementById('ytf-unavailable'); if (w && w.parentNode) w.parentNode.removeChild(w);
   }
 
   function checkWatchPage() {
-    if (!topicActive) return false;
+    if (!topicActive) { if (blockedShown) clearBlocked(); return false; }
     if (!/^\/(watch|live\/[\w-]+|v\/[\w-]+)\/?$/.test(location.pathname)) return false; /* /live/ID and /v/ID serve the same watch page in place */
     var title = curTitle();
     var channel = textOf(document.body || document, selJoin('watchChannel'), false);
@@ -960,9 +975,32 @@
     }
     /* topics (Hide channel, Show-only) block a direct link the same way they empty the feed */
     var tl = title.replace(/\s*-\s*youtube\s*$/, '');
-    if ((title && anyKw(title)) || (channel && anyKw(channel)) || (tl && tl !== 'youtube' && channel && cardBlocked(tl, channel, ownWatch()))) {
-      showUnavailable();
+    /* remember which side matched: only a side that actually matched may keep the overlay up later, or a channel that never
+       matched anything would hold it there after the title that did match stops matching */
+    var byTitle = !!(title && anyKw(title));
+    var byChannel = !!(channel && anyKw(channel));
+    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked(tl, channel, ownWatch()));
+    if (byTitle || byChannel || byTopic) {
+      showUnavailable({ title: tl, channel: channel, byTitle: byTitle, byChannel: byChannel, byTopic: byTopic });
       return true;
+    }
+    /* The same page can stop matching in two ways: the title changes, or the channel text that made it match turns out to be
+       the previous video's and the real one arrives (a mobile watch page can carry the old channel for a moment). Keep both
+       the title and the channel the overlay was raised for. The title is compared only once document.title is no longer the
+       placeholder the overlay itself wrote, or it would clear the overlay the moment it went up. A side with no text is no
+       evidence, so it can neither keep the overlay nor clear it: the overlay goes only when every side that has text differs,
+       which is what stops a late channel from dropping a block the title still justifies. */
+    if (blockedShown && blockedFor) {
+      var ph = isVi() ? 'Video kh\u00f4ng kh\u1ea3 d\u1ee5ng' : 'Video unavailable';
+      var tNow = document.title === ph ? '' : norm(title || '');
+      var cNow = norm(channel || '');
+      var keeps = false;
+      /* only the side that matched at raise time can keep it, and only while that side still says the same thing; a side with
+         no text at raise time (or one that never matched) is ignored instead of holding the overlay up */
+      if (blockedFor.byTitle) keeps = tNow === '' || tNow === norm(blockedFor.title || '');
+      if (!keeps && blockedFor.byChannel) keeps = cNow !== '' && cNow === norm(blockedFor.channel || '');
+      if (!keeps && blockedFor.byTopic) keeps = !!(tl && tl !== 'youtube' && cNow && cardBlocked(tl, cNow, ownWatch()));
+      if (!keeps) clearBlocked();
     }
     return false;
   }
@@ -970,30 +1008,124 @@
   /* opened short that is keyword-blocked: same unavailable look (feed-level removal
      happens in the proxy's JSON filter, so the feed itself stays seamless) */
   var SHORTS_TITLE_DEFAULT = ['yt-shorts-video-title-view-model h1', 'h1.ytShortsVideoTitleViewModelShortsVideoTitle'];
+  /* Real page 2026-12-14: the reel's h1 is sometimes still empty for a long time (slow player, weak device), and the
+     pre-hide then waits out its 2.5 s safety timer with the whole reel invisible. Any source that names the Short is
+     enough to decide: the overlay h1 first, then a wider set of title nodes, then document.title (the keyword path). */
+  var SHORTS_TITLE_FALLBACK = SHORTS_TITLE_DEFAULT.concat(['ytm-reel-player-overlay-renderer h1', 'h1']);
   function checkShortsPage() {
-    if (kwCount === 0) return false;
-    if (location.pathname.indexOf('/shorts/') !== 0) return false;
+    if (kws.length === 0) return false;
+    if (location.pathname.indexOf('/shorts/') !== 0) {
+      /* off the Shorts feed: the visit is over, so nothing about it may carry into the next visit to the same Short */
+      if (skipState.path || skipState.waitPath) resetSkipState();
+      return false;
+    }
+    /* A Short given up on while still blocked stays hidden; once the page stops naming it (YouTube finally advanced, or the
+       title changed), the hiding is undone so the reel is not left black over a Short that is fine. */
+    if (skipState.gaveUp === location.pathname && !shortsStillBlocked()) resetSkipState();
     var title = curTitle();
     /* real mobile capture 2026-12-05: the short's title lives in yt-shorts-video-title-view-model > h1 (text + aria-label), document.title is often just "YouTube" */
     var st = selList('shortsTitle'); if (!st.length) st = SHORTS_TITLE_DEFAULT;
     var overlayTitle = textOf(document.body || document, st.join(','), true);
+    if (!overlayTitle) overlayTitle = textOf(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
     var channel = textOf(document.body || document, selJoin('shortsChannel'), false);
     if ((title && anyKw(title)) || (overlayTitle && anyKw(overlayTitle)) || (channel && anyKw(channel))) {
       skipBlockedShort();
       return true;
     }
-    if (skipState.path && skipState.path !== location.pathname) {
-      document.documentElement.classList.remove('ytf-skipping');
-      skipState = { path: '', t: 0, fell: false };
-    }
-    if (overlayTitle) root.classList.remove('ytf-shorts-check');
+    if (skipState.path && skipState.path !== location.pathname) resetSkipState();
+    /* reveal as soon as ANY source names this Short: an empty h1 must not hold the reel hidden (measured 2.49-2.53 s of blank screen after every advance on the real page 2026-12-14) */
+    /* document.title is only a real name once YouTube has replaced its placeholder ("YouTube" / "m.youtube.com") */
+    var named = !!(overlayTitle || channel) || !!(title && title !== 'youtube' && title !== 'm.youtube.com');
+    if (named) root.classList.remove('ytf-shorts-check');
     return false;
   }
-  /* A blocked Short is skipped like a Short that is not there: hide the player, press the
-     reel's own "next" button, and un-hide once the next (allowed) Short is showing. No
-     "unavailable" page when a next button exists. If nothing moved after ~1 s (last Short),
-     go back, or show the unavailable page when there is nowhere to go. */
-  var skipState = { path: '', t: 0, fell: false };
+  /* A blocked Short is skipped like a Short that is not there: hide the player, press the reel's own "next" button, and
+     un-hide once the next (allowed) Short is showing. The Shorts feed has no end state - swiping past a channel's last Short
+     loads Shorts from other channels - so this path never concludes "last Short": it never shows the unavailable page and
+     never navigates back. Its only outcomes are "the next Short arrived" and "gave up quietly", which undoes our hiding and
+     leaves the page exactly as YouTube has it. SKIP_WAIT_BTN: the reel's Next button appears about 1 s after load. */
+  var skipState = { path: '', t: 0, gaveUp: '', waitPath: '', waitT: 0, sigT: 0, navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
+  var SKIP_WAIT_BTN = 1500;
+  /* After Next is pressed the wait follows the page's own load state, not a guessed duration: a navigation in flight, page
+     data that just arrived, a title the reel is swapping, or a player still fetching all keep it alive. It ends when the page
+     has been quiet for SKIP_SETTLE_MS and nothing new arrived - that is what "this is the last Short" looks like. SKIP_SAFETY_MS
+     is the one long cap: a next Short lands in ~1.5-2 s, so 15 s is far past any load that will finish, and short enough that a
+     hung page cannot leave the reel hidden; past it the unavailable page is shown. */
+  var SKIP_SETTLE_MS = 600, SKIP_SAFETY_MS = 15000;
+  /* Every field of the visit goes, the Next-button wait window included: left behind, a later visit to the same Short
+     compares Date.now() with the previous visit's waitT and shows the unavailable page before the button had its grace. */
+  function resetSkipState() {
+    if (skipState.waitTimer) clearTimeout(skipState.waitTimer);
+    skipState = { path: '', t: 0, gaveUp: '', waitPath: '', waitT: 0, sigT: 0, navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
+    root.classList.remove('ytf-skipping');
+  }
+  /* Nothing came and the page is idle. The feed has no end state, so there is nothing to announce: undo our hiding and stop,
+     leaving the page exactly as YouTube would have it. The path is remembered so this Short is not tried again (any
+     navigation clears it). */
+  function skipGiveUp(p) {
+    /* A Short that is still blocked must not become visible just because the reel would not move. Measured on the carousel
+       DOM 2026-12-14 (real m.youtube.com): hidden at 1.44 s, Next pressed at 2.30 s, the reel never moved, give-up at 3.28 s
+       un-hid the blocked Short. So when the page still names this Short and the name still matches a keyword, stay hidden and
+       stop retrying for this path; the page behind stays YouTube's own. */
+    if (shortsStillBlocked()) {
+      if (skipState.waitTimer) clearTimeout(skipState.waitTimer);
+      skipState = { path: '', t: 0, gaveUp: p, waitPath: '', waitT: 0, sigT: 0, navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
+      root.classList.add('ytf-skipping');
+      return;
+    }
+    resetSkipState();
+    skipState.gaveUp = p;
+  }
+  /* The page still names this Short and the name still matches a keyword. document.title first: the carousel DOM has no reel
+     h1 and no channel anchor, and curTitle() blanks the title when it equals prevPathTitle, so it cannot answer this alone. */
+  function shortsStillBlocked() {
+    if (!kws.length || location.pathname.indexOf('/shorts/') !== 0) return false;
+    var dt = normTitle(document.title);
+    if (dt && dt !== 'youtube' && anyKw(dt)) return true;
+    var t = curTitle();
+    if (t && anyKw(t)) return true;
+    var st = selList('shortsTitle'); if (!st.length) st = SHORTS_TITLE_DEFAULT;
+    var o = textOf(document.body || document, st.join(','), true) || textOf(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
+    if (o && anyKw(o)) return true;
+    var c = shortsChannelText();
+    return !!(c && anyKw(c));
+  }
+  function skipRecheck() {
+    if (skipState.waitTimer) clearTimeout(skipState.waitTimer);
+    skipState.waitTimer = setTimeout(checkShortsPage, 250);
+  }
+  /* the page is still busy with the next Short: remember when it last said so, and look again shortly */
+  function skipStillLoading() {
+    if (!skipState.path && !skipState.waitPath) return;
+    skipState.sigT = Date.now();
+    skipRecheck();
+  }
+  /* a player that is fetching, stalled or waiting is loading state, not a duration */
+  function skipMediaBusy() {
+    var v = document.querySelector('video');
+    if (!v || v.error || v.ended) return false;
+    return skipState.mediaStalled;
+  }
+  function skipWatchMedia() {
+    var v = document.querySelector('video');
+    if (!v || v._ytfSkipWatched) return;
+    v._ytfSkipWatched = 1;
+    ['waiting', 'loadstart', 'stalled', 'progress'].forEach(function (ev) {
+      v.addEventListener(ev, function () { if (!skipState.path && !skipState.waitPath) return; skipState.mediaStalled = true; skipStillLoading(); });
+    });
+    ['playing', 'canplay', 'loadeddata', 'error', 'ended', 'pause', 'emptied'].forEach(function (ev) {
+      v.addEventListener(ev, function () { skipState.mediaStalled = false; if (skipState.path || skipState.waitPath) skipStillLoading(); });
+    });
+  }
+  /* YouTube's own navigation and page-data events: the page says when it is between Shorts and when the next one landed */
+  ['yt-navigation-start', 'yt-navigate-finish', 'yt-page-data-updated'].forEach(function (ev) {
+    window.addEventListener(ev, function () {
+      if (!skipState.path && !skipState.waitPath) return;
+      if (ev === 'yt-navigation-start') skipState.navInFlight = true;
+      if (ev === 'yt-navigate-finish') skipState.navInFlight = false;
+      skipStillLoading();
+    });
+  });
   function findNextReelButton() {
     var bs = document.querySelectorAll('button[aria-label]');
     for (var i = 0; i < bs.length; i++) {
@@ -1002,13 +1134,61 @@
     }
     return null;
   }
+  /* Next pressed but the reel did not move: on a page whose player has no data the click does nothing (measured on real
+     m.youtube.com 2026-12-14: /shorts/ entry, Next pressed at ~1.5 s, reel still the blocked Short at 2.5 s). Fall back
+     to a swipe the page can act on, then to one more Next press, then give up exactly as before (un-hide, leave the page
+     as YouTube has it). Tries are recorded on skipState so each is used once per visit. */
+  var SKIP_ESCALATE_MS = 600;
+  function skipSwipeUp() {
+    /* Carousel DOM (real m.youtube.com 2026-12-14: shorts-page > shorts-carousel.ytShortsCarouselHost >
+       .ytShortsCarouselCarouselItems > .ytShortsCarouselCarouselItem, no reel overlay, no h1, no channel anchor): the reel is
+       a horizontal strip, so scroll that, and bring the next item into view. The vertical swipe below is the reel's own move. */
+    var strip = document.querySelector('shorts-carousel .ytShortsCarouselCarouselItems');
+    if (strip) {
+      var stepX = Math.max(1, Math.round(strip.clientWidth || window.innerWidth));
+      try { if (strip.scrollBy) strip.scrollBy({ left: stepX }); else strip.scrollLeft += stepX; } catch (e) { try { strip.scrollLeft += stepX; } catch (e2) { /* not scrollable */ } }
+    }
+    var item = document.querySelector('.ytShortsCarouselCarouselItem');
+    if (item && item.nextElementSibling && item.nextElementSibling.scrollIntoView) { try { item.nextElementSibling.scrollIntoView({ inline: 'start', block: 'nearest' }); } catch (e) { /* ignore */ } }
+    var sc = document.querySelector('#reels, shorts-page, ytm-shorts-player, #player-shorts-container');
+    var step = Math.max(1, Math.round((sc && sc.clientHeight) || window.innerHeight));
+    try { if (sc && sc.scrollBy) sc.scrollBy(0, step); } catch (e) { /* not scrollable */ }
+    try { window.scrollBy(0, step); } catch (e) { /* ignore */ }
+    try {
+      var tgt = document.elementFromPoint(window.innerWidth / 2, Math.round(window.innerHeight * 0.75)) || document.body;
+      var ys = [0.75, 0.45, 0.15];
+      ['touchstart', 'touchmove', 'touchend'].forEach(function (ty, i) {
+        var ev = new Event(ty, { bubbles: true, cancelable: true });
+        ev.touches = ev.targetTouches = ev.changedTouches = [{ clientX: Math.round(window.innerWidth / 2), clientY: Math.round(window.innerHeight * ys[i]), identifier: 1, pageX: 0, pageY: 0 }];
+        tgt.dispatchEvent(ev);
+      });
+    } catch (e) { /* touch events unsupported: the scroll above is the fallback */ }
+  }
+  function skipEscalate(p) {
+    if (skipState.escalated >= 2) return;
+    skipState.escalated++;
+    if (skipState.escalated === 1) {
+      skipSwipeUp();
+      setTimeout(function () { if (location.pathname === p) skipRecheck(); }, SKIP_ESCALATE_MS);
+      return;
+    }
+    var b = findNextReelButton();
+    if (b) { try { b.click(); } catch (e) { /* ignore */ } }
+    skipRecheck();
+  }
+
   function skipBlockedShort() {
     var p = location.pathname;
+    if (skipState.gaveUp === p) return;   /* this Short was already given up on: the page is YouTube's again */
     if (skipState.path === p) {
-      if (!skipState.fell && Date.now() - skipState.t > 1000) {
-        skipState.fell = true;
-        if (history.length > 1) history.back(); else showUnavailable();
-      }
+      skipWatchMedia();
+      var now = Date.now();
+      /* still loading the next Short: a navigation in flight, a player fetching, or the page having just said something */
+      var busy = skipState.navInFlight || skipMediaBusy() || (now - (skipState.sigT || skipState.t) < SKIP_SETTLE_MS);
+      /* the reel is still the blocked Short after the first Next press: escalate once per path */
+      if (now - skipState.t >= SKIP_ESCALATE_MS && skipState.escalated < 2 && now - skipState.t < SKIP_SAFETY_MS) { skipEscalate(p); return; }
+      if (busy && now - skipState.t < SKIP_SAFETY_MS) { skipRecheck(); return; }
+      skipGiveUp(p);   /* settled with no new Short: give up quietly, the page goes back to YouTube's */
       return;
     }
     var btn = findNextReelButton();
@@ -1016,13 +1196,13 @@
       /* the reel's Next button appears about 1 s after load: wait for it (player kept hidden) before falling back to the unavailable page */
       if (skipState.waitPath !== p) skipState.waitPath = p, skipState.waitT = Date.now();
       document.documentElement.classList.add('ytf-skipping');
-      if (Date.now() - skipState.waitT < 1500) { setTimeout(checkShortsPage, 150); return; }
-      showUnavailable(); return;
+      if (Date.now() - skipState.waitT < SKIP_WAIT_BTN) { setTimeout(checkShortsPage, 150); return; }
+      skipGiveUp(p); return;   /* no Next button and none came: leave the page as YouTube has it */
     }
-    skipState = { path: p, t: Date.now(), fell: false };
-    document.documentElement.classList.add('ytf-skipping');
+    skipState = { path: p, t: Date.now(), gaveUp: '', waitPath: '', waitT: 0, sigT: Date.now(), navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
+    root.classList.add('ytf-skipping');
     btn.click();
-    setTimeout(checkShortsPage, 1100);
+    skipRecheck();   /* the wait itself is driven by the load-state signals; this is the first look */
   }
   
 
@@ -1085,9 +1265,29 @@
     }
   }
 
+  /* ---------- hideInapt: junk nudge in the feed and the sidebar ----------
+     The same renderer is a promo/survey prompt on a page that has content and the only thing on an empty first-run feed
+     ("Try searching to get started", real capture home.html.gz: 0 cards, 1 nudge), so it goes only when the page already has cards. */
+  var INAPT_NUDGE = 'ytm-feed-nudge-renderer, ytd-feed-nudge-renderer';
+  function hideInaptJunk() {
+    if (!CFG.hideInapt) return;
+    var n;
+    try { n = document.querySelectorAll(INAPT_NUDGE); } catch (e) { return; }
+    if (!n.length) return;
+    var hasCards = false;
+    if (CONT_ALL) { try { hasCards = !!document.querySelector(CONT_ALL); } catch (e) { hasCards = false; } }
+    for (var i = 0; i < n.length; i++) {
+      if (hasCards) { if (!n[i].classList.contains('ytf-inapt-hidden')) n[i].classList.add('ytf-inapt-hidden'); }
+      else if (n[i].classList.contains('ytf-inapt-hidden')) n[i].classList.remove('ytf-inapt-hidden');   /* SPA: the page lost its cards */
+    }
+  }
+
   /* ---------- comments keyword filter (optional, default off) ---------- */
   function filterComments() {
-    if (!CFG.filterComments || kwCount === 0) return;
+    if (!CFG.filterComments || kws.length === 0) return;
+    /* comments are a watch-page thing: on a feed the whole-document query below walked every card of the feed every 120 ms
+       (counter, 2026-12-14: +114 nodes per scroll round at 60 cards, +1224 at 1000) for a page that can never match */
+    if (!WATCH_RE.test(location.pathname)) return;
     var cs = document.querySelectorAll(selJoin('comments'));
     for (var i = 0; i < cs.length; i++) {
       if (cs[i].classList.contains('ytf-keyword-hidden')) continue;
@@ -1101,20 +1301,29 @@
   /* ---------- disable autoplay ---------- */
   /* A click before YouTube has attached its handler does nothing, so "clicked" is not "done": retry (bounded, spaced)
      until the switch is gone from the checked selector; only then stop, so a user who turns it back on is left alone. */
-  var autoplayDone = false, autoplayTries = 0, autoplayLast = 0;
+  var autoplayDone = false, autoplayTries = 0, autoplayLast = 0, autoplayStart = 0;
   function killAutoplay() {
     if (!CFG.disableAutoplay || autoplayDone) return;
+    /* same: the autoplay toggle lives on a watch page, and looking for it on every feed mutation is a full-document scan */
+    if (!WATCH_RE.test(location.pathname)) return;
     var btn = document.querySelector(selJoin('autonav'));
     if (!btn) { if (autoplayTries > 0) autoplayDone = true; return; }
     var now = Date.now();
-    if (autoplayTries >= 5 || now - autoplayLast < 800) return;
+    /* The toggle is in the DOM before playback starts but display:none, and a click on it is a no-op then (real page
+       2026-12-14: aria-checked stayed "true" through 5 clicks on the hidden button, then flipped on the first click
+       once the player was playing). A fixed 5-try budget gave up before the player existed, so retry for 20 s instead. */
+    if (!autoplayStart) autoplayStart = now;
+    if (now - autoplayStart > 20000) { autoplayDone = true; return; }
+    if (now - autoplayLast < 800) return;
     autoplayLast = now; autoplayTries++;
     btn.click();
   }
 
   /* ---------- hide "More from YouTube" guide section (desktop) ---------- */
-  function hideMoreFromYouTube() {
+  var guideSeen = false;   /* a guide (drawer) node was added since the page loaded: only then can "More from YouTube" exist */
+  function hideMoreFromYouTube(fromBatch) {
     if (!CFG.hideMoreFromYouTube) return;
+    if (fromBatch && !guideSeen) return;
     var titles = document.querySelectorAll(selJoin('guideTitle'));
     for (var i = 0; i < titles.length; i++) {
       var txt = norm(titles[i].textContent || '');
@@ -1136,9 +1345,9 @@
     var now = Date.now();
     if (now - canaryAt < 2000) return;
     canaryAt = now;
-    var n = 0, links = 0;
-    try { n = document.querySelectorAll(CONT_ALL).length; } catch (e) { return; }
-    if (n > 0) {
+    var hasCard = null, links = 0;
+    try { hasCard = document.querySelector(CONT_ALL); } catch (e) { return; }
+    if (hasCard) {
       canaryZero = 0;
       if (canarySent) { canaryCleared = true; try { navigator.sendBeacon('/__ytf_canary?ok=1'); } catch (e) {} }   /* selectors match again: the proxy drops the warning */
       return;
@@ -1149,11 +1358,25 @@
     if (++canaryZero >= 5) { canarySent = true; try { navigator.sendBeacon('/__ytf_canary?z=' + canaryZero); } catch (e) {} }
   }
 
+  var sweepErrors = 0, sweepLastErr = '';
+  /* A throw anywhere in a sweep must not stop the sweep silently: log it (bounded, deduped by message) and let the next
+     sweep try again. The body used to run unwrapped, so one failing DOM call skipped every stage after it. */
   function sweep() {
+    try {
+      sweepStages();
+    } catch (e) {
+      sweepErrors++;
+      var msg = (e && e.message) ? String(e.message) : String(e);
+      if (msg !== sweepLastErr && sweepErrors <= 20) { sweepLastErr = msg; try { console.error('[ytf] sweep error: ' + msg); } catch (e2) { /* console gone: nothing else to do */ } }
+    }
+  }
+  function sweepStages() {
     try { var tr = mo.takeRecords(); if (tr.length) onMut(tr); } catch (e) { /* observer not created yet */ }
     redirectShorts();
     redirectHomeToSubs();
     hideInaptShelves();
+    hideInaptJunk();
+    markMixPage();
     if (checkWatchPage()) return;
     if (checkShortsPage()) return;
     checkSearchPage();
@@ -1163,7 +1386,8 @@
     canary();
     checkEmptyNotice();
     filterComments();
-    fillTries = 0; scheduleFill();
+    fillTries = 0; fillStopped = 0; fillDirty = true; scheduleFill();
+    lastSettledTitle = normTitle(document.title);
   }
 
   /* ---------- observe (YouTube is a SPA: content streams in) ---------- */
@@ -1180,6 +1404,9 @@
       voidMarks(vm.target);
     }
     canary();   /* sweep() only runs on navigation events; a static feed must still be checked (the 2 s gap inside keeps it cheap) */
+    /* the autoplay switch is retried on a clock (the click only lands once the player is playing), so it cannot wait for a
+       navigation event: one querySelector on a watch page, and it returns at once everywhere else or when already done */
+    if (CFG.disableAutoplay) killAutoplay();
     if (topicActive || CFG.hideShorts || CFG.hidePlaylist || CFG.hideMixes) {
       /* Mark what changed, not the whole parent: appending one card to a 1000-card feed used to rescan all 1000
          (O(N^2) while scrolling). Added elements are marked themselves (scanNode covers their subtree, closest()
@@ -1191,6 +1418,7 @@
         for (k = 0; an && k < an.length; k++) if (an[k].nodeType === 1) added++;
       }
       var marks = 0, overflow = false;
+      beginEmptied();
       /* every record is marked (a 2000-card rewrite is 2000 records; the old cap of 300 left 1700 cards unjudged for good). Only a really huge batch falls back to one full-page pass. */
       if (muts.length > 3000) markDirty(document.body || document.documentElement);
       for (j = 0; j < muts.length && j < 3000; j++) {
@@ -1203,7 +1431,7 @@
           var mh = CFG.hideMixes && tg && tg.closest ? tg.closest(MIXHERO_SEL) : null;   /* href/label of a Mix hero link changed (recycled): rejudge the hero, not the card around it */
           if (m.attributeName === 'class') { if (mh && tg === mh) markDirty(mh); continue; }   /* the framework reset the class of a hero we hid: rejudge it (only the hero: class noise elsewhere is ignored) */
           if (mh) markDirty(mh);
-          else if (tg && tg.closest && CONT_ALL && tg.closest(CONT_ALL)) markDirty(tg);
+          else if (tg && tg.closest && CONT_ALL && tg.closest(CONT_ALL)) { markDirty(tg); syncCard(tg); }
           continue;
         }
         if (m.type === "characterData" && tg) tg = tg.parentElement; /* recycled card: YT rewrites the title text node in place */
@@ -1213,16 +1441,33 @@
           var nt = an2[k].nodeType;
           if (nt === 1) {
             hadEl = true;
-            if (marks < 300) { marks++; markDirty(an2[k]); } else overflow = true;   /* each added element is judged itself (scanNode covers its subtree), the batch size no longer decides; past 300 in one callback the parent is marked once */
+            if (marks < 300) {
+              marks++; markDirty(an2[k]);
+              if (an2[k].matches && CONT_ALL && an2[k].matches(CONT_ALL)) fillDirty = true;
+              if (!guideSeen && an2[k].tagName && an2[k].tagName.indexOf('GUIDE') !== -1) guideSeen = true;
+              /* Judge the added card NOW, in this callback, not in the rAF batch: the batch runs one frame later, and the
+                 measurement on 2026-12-12 showed every hidden card had a 1-frame gap (2-35 ms) between entering the DOM and
+                 being hidden, i.e. it could be painted once. A MutationObserver callback runs before the next paint. */
+              try {
+                /* querySelectorAll never returns the node it is called on, so an added node that IS a card is judged here */
+                if (CONT_ALL && an2[k].matches && an2[k].matches(CONT_ALL)) scanCard(an2[k]);
+                scanNode(an2[k]);
+              } catch (e) { /* a broken node must not stop the batch */ }
+              /* a card that CONTAINS the added node (a title added into a card already in the page) is judged here too; a card
+                 inside the added node was just judged by the two calls above */
+              var cc = (CONT_ALL && an2[k].closest) ? an2[k].closest(CONT_ALL) : null;
+              if (cc && cc !== an2[k] && !an2[k].contains(cc)) syncCard(an2[k]);
+            } else overflow = true;
           } else if (nt !== 8) textish = true;
         }
-        for (k = 0; rn2 && k < rn2.length; k++) { var rt = rn2[k].nodeType; if (rt === 1) remEl = true; else if (rt !== 8) textish = true; }
+        for (k = 0; rn2 && k < rn2.length; k++) { var rt = rn2[k].nodeType; if (rt === 1) { remEl = true; if (rn2[k].matches && CONT_ALL && rn2[k].matches(CONT_ALL)) fillDirty = true; } else if (rt !== 8) textish = true; }
         var inCard = !!(tg.closest && CONT_ALL && tg.closest(CONT_ALL));
-        if (hadEl) { if (overflow || inCard) markDirty(tg); continue; }
+        if (hadEl) { if (overflow || inCard) { markDirty(tg); if (inCard) syncCard(tg); } continue; }
         /* no element added: a comment-only record, or text/removal in a spot no card judgement reads, cannot change any verdict. A text node replaced inside a card (YT recycling a title) or an element removed stays marked. */
-        if (remEl || (textish && (inCard || (CFG.hideMixes && tg.closest && tg.closest(MIXHERO_SEL))))) markDirty(tg);
+        if (remEl || (textish && (inCard || (CFG.hideMixes && tg.closest && tg.closest(MIXHERO_SEL))))) { markDirty(tg); if (inCard) syncCard(tg); }
       }
     }
+    endEmptied();
     var onlyAttr = true;
     for (j = 0; j < muts.length; j++) if (muts[j].type !== "attributes") { onlyAttr = false; break; }
     if (onlyAttr) return;   /* attribute noise (player buttons...) must not start the 120 ms batch */
@@ -1232,6 +1477,7 @@
       pending = false;
       killAutoplay();
       filterComments();
+      hideMoreFromYouTube(true);
       checkSearchPage();
       checkEmptyNotice();
       checkWatchPage();
@@ -1245,7 +1491,7 @@
       childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title', 'href', 'class']
     });
     window.addEventListener('yt-navigate-finish', function () {
-      autoplayDone = false; autoplayTries = 0;
+      autoplayDone = false; autoplayTries = 0; autoplayStart = 0;
       canaryZero = 0; canarySent = false; canaryCleared = false; canaryAt = 0;   /* a SPA never reloads: every page gets its own canary */
       sweep();
     });
@@ -1259,7 +1505,7 @@
   }
   /* showUnavailable() removed YouTube's page, so its SPA router cannot render the video Back goes to: reload it */
   ['popstate', 'hashchange'].forEach(function (ev) {
-    window.addEventListener(ev, function () { if (blockedShown) { blockedShown = false; location.reload(); } });
+    window.addEventListener(ev, function () { if (blockedReload) { blockedReload = false; location.reload(); } });
   });
   redirectShorts();
   redirectHomeToSubs();

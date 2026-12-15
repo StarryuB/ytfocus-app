@@ -4,6 +4,16 @@ What a brand-new user walks through, step by step, and what happens on every ref
 reopen. Read from the source; every behavior named here is pinned by a test. Companion docs:
 SETUP_BACK_NAV.md (Back behavior), UPGRADE_MIGRATION.md (what an upgrade keeps).
 
+## The measured first run (rig, 2026-12-14, 1.67 vc77)
+
+Five taps from opening the app to a filter that runs: Allow notifications (the step's button), Allow in the
+system dialog, Not now for the battery exemption, Turn on, OK in the VPN dialog. The certificate step is not a
+tap in the app: it sends the user to Settings and comes back on its own once the store has the CA. After the CA
+is installed the browser must be closed and reopened once, or its first page is not filtered (measured: css=0 on
+the page opened right after the install, css=1 on the same page after a force-stop and reopen); the wizard says
+so on the certificate step. Not now on the battery exemption leaves the app off the deviceidle whitelist, so Doze
+may pause the filter; the wizard says so under that skip.
+
 ## The gate
 
 MainActivity computes isSetupDone before composing anything - no frame is drawn until the scan
@@ -27,10 +37,12 @@ The current step is never stored - it is recomputed from live system state (perm
 CA present, filter running, battery flag) plus the skip choices on every open
 (SetupScreen.kt:162 (step), WizardStateTest.theStepItselfIsNeverStoredOnlyDerived,
 stepIsAPureFunctionOfSystemStateAndSkips). Closing the app mid-wizard and reopening lands on the
-first incomplete step, by construction. The skip choices are rememberSaveable, so they survive a
-rotation and process death (WizardStateTest.skipChoicesSurviveRecreation), and a skipped
-notification step does not bounce the user back to step 1
-(WizardStateTest.skippedNotificationsDoNotSendTheUserBackToStep1). The certificate screen's own
+first incomplete step, by construction. The skip choices are kept in the `ytf_setup` prefs
+(`SetupFlow.markSkipped`, read back in `SetupReads.read`), so a Not now survives a rotation, a
+process death and closing the app; they are spent when the setup finishes (`SetupFlow.finishSkips`),
+and the notification one becomes "already asked" so the Home frame does not repeat the dialog. A skipped notification step does not bounce the user back to step 1,
+and the post-setup notification request does not fire after that skip
+(`SetupFlow.shouldAskNotifications`, once per install). The certificate screen's own
 resume is pinned by ytf-CertScreenResumeTest.
 
 ## Every refusal path
@@ -52,14 +64,20 @@ resume is pinned by ytf-CertScreenResumeTest.
   URL (SetupScreen.kt:208 (onGetBrowser)); pinned by BrowserMissingActionTest.
 - Battery: opens the app's own details page first (it carries "Unrestricted"), falls back to
   the battery-optimization list, and if neither opens the step skips itself
-  (SetupScreen.kt:189-195).
+  (SetupScreen.kt:189-195). Not now under it says what it costs
+  (setup_skip_battery_note): without the exemption Doze can pause the filter while the screen is off.
 
-## The one step with no Skip
+## The VPN step: no plain Skip, but never a dead end
 
-VPN (step 3) has no Skip button: the app IS the filter, so a wizard that lets you finish
-without it would land on a Home that does nothing. This is not a trap: system Back exits the
-app from the wizard (SetupBackNavTest.systemBackExitsOnHomeAndSetup, theWizardHasNoBackAffordance),
-nothing is half-applied, and the next open resumes on the same step.
+VPN (step 3) has no plain Skip: the app IS the filter, so the normal path is to turn it on.
+It is not a dead end either (fixed 2026-12-14, lane/wizard-fix): as soon as the step shows a
+refusal or a failed start (VPN permission refused, `establish()` returned null because another
+VPN holds the device or a policy blocks it, the service refused to start), a Not now appears and
+finishes the setup. Home is then reachable with the big Turn on button and the same error line,
+so the app can be set up and the filter turned on later. Before a start was attempted there is no
+skip, and system Back still exits the app from the wizard
+(SetupBackNavTest.systemBackExitsOnHomeAndSetup, theWizardHasNoBackAffordance), nothing is
+half-applied, and the next open resumes on the same step.
 
 ## Done
 

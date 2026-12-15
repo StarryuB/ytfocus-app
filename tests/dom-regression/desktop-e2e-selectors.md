@@ -42,7 +42,7 @@ Zero matches in all 3 (not mobile-looking):
 - ytf-hide-chat: `ytd-engagement-panel-section-list-renderer[target-identifier="live-chat"]`
 - ytf-hide-fundraiser: `ytd-fundraiser-renderer`
 - ytf-hide-endscreen: `.ytp-endscreen-content`
-- ytf-hide-endscreen: `.endscreen-container`
+- ytf-hide-endscreen: `.endscreen-container` (old name: not in www-player.css any more, only inside the kevlar bundle; the live endscreen nodes are `.ytp-endscreen-content`, `.ytp-videowall-still`, `.videowall-endscreen`. Kept as a fallback, recorded DEAD in docs/SELECTOR-AUDIT.md, checked 2026-12-12)
 - ytf-hide-endscreen: `.ytp-pause-overlay`
 - ytf-hide-endscreen: `.ytp-videowall-still`
 - ytf-hide-endscreen: `.videowall-endscreen`

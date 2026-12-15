@@ -38,9 +38,7 @@ data class Config(
     val keywords: List<String> = emptyList(),
     val hideChannels: List<String> = emptyList(),
     val showKeywords: List<String> = emptyList(),
-    val showChannels: List<String> = emptyList(),
-    /** The keyword box's own options. One nested object: they are not hide toggles, so they stay out of TOGGLE_FIELDS and out of the boolean-field scans. */
-    val kw: KeywordOptions = KeywordOptions()
+    val showChannels: List<String> = emptyList()
 ) {
     fun needsJsonFilter(): Boolean =
         keywords.isNotEmpty() || hideChannels.isNotEmpty() || showKeywords.isNotEmpty() || showChannels.isNotEmpty() || hideShorts || hideMixes || hidePlaylist || hideInaptShelves
@@ -70,7 +68,6 @@ data class Config(
         o.put("hideChannels", JSONArray(hideChannels))
         o.put("showKeywords", JSONArray(showKeywords))
         o.put("showChannels", JSONArray(showChannels))
-        o.put("kw", JSONObject().put("word", kw.word).put("regex", kw.regex).put("viIy", kw.viIy))
         /* spliced into <script>: "<!--<script>" in a keyword puts the HTML parser in double-escaped state and swallows the page; "<" only occurs inside strings */
         return o.toString().replace("<", "\\u003c")
     }

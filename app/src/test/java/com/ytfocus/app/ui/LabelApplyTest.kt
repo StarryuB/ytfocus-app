@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * owner's decisions on docs/label-check.md (D1 to D7). Sources: AOSP Settings strings (res/values and res/values-vi, android-11 to 15),
+ * the owner's decisions on docs/label-check.md (D1 to D7). Sources: AOSP Settings strings (res/values and res/values-vi, android-11 to 15),
  * Pixel Phone Help "Add & remove certificates", Samsung pages listed in docs/label-check.md. Nothing was seen on a device.
  */
 class LabelApplyTest {

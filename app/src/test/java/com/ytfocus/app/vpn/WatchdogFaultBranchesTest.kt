@@ -44,7 +44,7 @@ class WatchdogFaultBranchesTest {
         val w = flat("vpn/Watchdog.kt")
         val r = w.substringAfter("classExactAlarmReceiver:BroadcastReceiver()").substringBefore("internalvalexactAlarmActions")
         assertTrue(r.contains("if(!exactAlarmActions.contains(intent.action))return"))
-        assertTrue("with nothing wanted or running, nothing is scheduled", r.contains("rearmDelayMs(Watchdog.wantsOn(ctx),YtVpnService.isRunning.value)?:return"))
+        assertTrue("with the filter off or running, nothing is scheduled", r.contains("rearmDelayMs(Watchdog.isArmed(ctx),YtVpnService.isRunning.value)?:return"))
         assertTrue(r.contains("Uncaught.guard(\"exactalarmreceiver\")"))
     }
 

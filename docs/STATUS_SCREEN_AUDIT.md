@@ -36,7 +36,7 @@ While the filter is off, the evidence rows (3, 4, 12 to 15) are empty by rule (`
 
 ## Numbers that never show, never change or can overflow
 
-- The QUIC count (`quicDropped`) is in the Snapshot and in `InjectEvidence.notes` (a `QUIC` note) but `HomeNotice` and `Attn` have no item for it: it never shows. A row needs a new string (a decision for owner, not added here).
+- The QUIC count (`quicDropped`) is in the Snapshot and in `InjectEvidence.notes` (a `QUIC` note) but `HomeNotice` and `Attn` have no item for it: it never shows. A row needs a new string (a decision for the owner, not added here).
 - `jsons` (filtered JSON answers) never shows. It only switches the no-pages warning off.
 - The tracker counters saturate at `Int.MAX_VALUE` (`inc`). The blind-fallback count and the three `AtomicInteger` counters (Secure DNS, ECH, proxy) wrap after 2^31 events, and a negative count would hide its row. That is not reachable in practice (billions of events in one run), so nothing is changed.
 - `pages` and the skip counters are per run (zeroed at start). Nothing persists across runs.
@@ -48,7 +48,7 @@ While the filter is off, the evidence rows (3, 4, 12 to 15) are empty by rule (`
 
 The red test failed on the old source on 5 checks and passes on the fixed source.
 
-## Open decisions for owner (no string added, also listed in docs/vi-proposals.md section P)
+## Open decisions for the owner (no string added, also listed in docs/vi-proposals.md section P)
 
 - Show the QUIC count as a row, or leave it internal.
 - Say "attempts" in the Secure DNS row, or count the refused DoH names too.

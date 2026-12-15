@@ -33,12 +33,16 @@ screens.push(['Keywords page',targets(between(home,'PageScaffold(stringResource(
 screens.push(['Topic editor',targets(between(topics,'PageScaffold(stringResource(R.string.topic_edit_title), leave) {','\n}\n'))]);
 const seq=Object.fromEntries(screens.map(([n,t])=>[n,t.map(x=>x.kind+(x.label?':'+x.label:''))]));
 const exp={
- 'Setup step 1':['BigButton:setup_allow','Action:setup_open_settings','Action:setup_skip'],   // Open settings only after two refusals (notifDeniedCount >= 2), see status-page-tail-audit P1
- 'Setup step 2':['BigButton:setup_open_settings','Action:setup_skip'],
- 'Setup step 3':['BigButton:setup_start','Action:vpn_try_again','Action:setup_vpn_settings','Action:browser_get'],
- 'Setup step 4':['BigButton:setup_allow_unrestricted','Action:setup_skip'],
+ /* 2026-12-14: step 1 is now the one permission screen - setup_allow when the notification permission is still
+    missing, setup_allow_unrestricted on the battery branch (an if/else, so the source holds both buttons and both are
+    listed), then Open settings only after two refusals (notifDeniedCount >= 2), then Not now. */
+ 'Setup step 1':['BigButton:setup_allow','BigButton:setup_allow_unrestricted','Action:setup_open_settings','Action:setup_skip'],
+ 'Setup step 2':['BigButton:setup_open_settings','Action:setup_skip_cert'],   // the skip label says YouTube will not be filtered (2026-12-13)
+ 'Setup step 3':['BigButton:setup_start','Action:vpn_try_again','Action:setup_vpn_settings','Action:browser_get','Action:setup_skip'],   // the VPN step can be skipped too (2026-12-14)
+ /* the wizard is THREE steps now (SetupFlow.STEPS = 3): the battery exemption moved into step 1, so there is no step 4 */
+ 'Setup step 4':[],
  'Setup step 5':['BigButton:setup_finish'],
- 'Language page (Settings)':['Entry:language_en','Entry:language_vi','Entry:reset_filters'],   // the Undo row (Entry:filters_reset_done) comes first when open, see below
+ 'Language page (Settings)':['Entry:topics_title','Entry:language_en','Entry:language_vi','Entry:reset_filters'],   // Topics row added with TopicsUi (433b70121); the Undo row (Entry:filters_reset_done) comes first when open, see below
  'Keywords page':['text box','Entry:topic_syntax_title'],
  'Topic editor':['text box:topic_name','Entry:topic_mode_show','Entry:topic_mode_hide','Toggle:topic_on','Entry:topic_delete','text box:topic_keywords','text box:topic_channels','Entry:topic_syntax_title'],
 };

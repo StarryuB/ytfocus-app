@@ -84,8 +84,10 @@ internal fun caStepsRes(sdk: Int, manufacturer: String?, brand: String?): Int = 
     else -> R.string.setup_cert_steps
 }
 
-private fun markSetupDone(ctx: Context) =
+private fun markSetupDone(ctx: Context) {
     ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(DONE, true).apply()
+    SetupFlow.finishSkips(ctx)   /* the wizard is over: the skips it took are spent, the notification one becomes "already asked" */
+}
 
 private fun notifOk(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
     ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -159,7 +161,12 @@ fun SetupScreen(finish: () -> Unit) {
     }
 
     // step: 1 both permissions (notifications, then the battery exemption), 2 certificate, 3 VPN
-    val step = SetupFlow.stepFor(notif, cert, running, battery, skippedBattery, skippedNotif, skippedCert)
+    /* a skip made in an earlier session is on disk (SetupReads): the wizard used to ask the same question again after a reopen */
+    LaunchedEffect(skippedNotif) { if (skippedNotif) SetupFlow.markSkipped(ctx, SetupFlow.Skip.NOTIF) }
+    LaunchedEffect(skippedBattery) { if (skippedBattery) SetupFlow.markSkipped(ctx, SetupFlow.Skip.BATTERY) }
+    LaunchedEffect(skippedCert) { if (skippedCert) SetupFlow.markSkipped(ctx, SetupFlow.Skip.CERT) }
+    val step = SetupFlow.stepFor(notif, cert, running, battery,
+        skippedBattery || first.skipBattery, skippedNotif || first.skipNotif, skippedCert || first.skipCert)
     /* three screens, one button each: once the filter runs the wizard marks setup done and leaves, so there is no Finish screen */
     if (step == SetupFlow.DONE) {
         LaunchedEffect(Unit) { withContext(Dispatchers.IO) { markSetupDone(ctx) }; finish() }
@@ -271,12 +278,19 @@ internal fun SetupBody(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     Action(stringResource(R.string.setup_skip)) { onSkip() }
                 }
+                /* the battery exemption is the optional one, and skipping it is not free: Doze can pause the filter while the screen is off.
+                   Measured on the rig 2026-12-14: Not now here leaves the app off the deviceidle whitelist. */
+                if (!needNotif) Label(stringResource(R.string.setup_skip_battery_note), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
+                    mod = Modifier.padding(horizontal = 16.dp))
             }
             2 -> {
                 BigButton(stringResource(R.string.setup_open_settings)) { onCert() }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    Action(stringResource(R.string.setup_skip)) { onSkip() }
+                    /* the skip label says what skipping costs: without the CA the filter runs and YouTube is not filtered */
+                    Action(stringResource(R.string.setup_skip_cert)) { onSkip() }
                 }
+                Label(stringResource(R.string.setup_skip_cert_note), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
+                    mod = Modifier.padding(horizontal = 16.dp))
                 if (certFailed) Label(stringResource(R.string.cert_install_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
                     mod = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite })
                 if (exportFailed) Label(stringResource(R.string.cert_export_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
@@ -287,6 +301,11 @@ internal fun SetupBody(
                     Label(stringResource(caStepsRes, caFile), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
                         mod = Modifier.padding(horizontal = 16.dp))
                 }
+                /* a browser reads the Android trust store when its process starts: measured on the rig 2026-12-14, the first page opened
+                   right after the CA install was not filtered (css=0) and the same page after a force-stop was (css=1). Saying it here is
+                   cheaper than a permission that kills other apps' processes. */
+                Label(stringResource(R.string.setup_browser_restart_note), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
+                    mod = Modifier.padding(horizontal = 16.dp))
             }
             3 -> {
                 BigButton(stringResource(R.string.setup_start)) { onVpn() }
@@ -311,6 +330,12 @@ internal fun SetupBody(
                 }
                 if (vpnFailed) Label(stringResource(R.string.vpn_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
                     mod = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                /* A device where the tunnel cannot come up (another VPN holds it, a policy blocks it, establish returns null) must not
+                   trap the user on this step: Not now finishes the setup, and Home keeps the big Turn on button and the same error line.
+                   Only after a refusal or a failed start, so the normal path stays "turn it on". */
+                if (vpnDenied || vpnFailed || serviceError != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    Action(stringResource(R.string.setup_skip)) { onFinish() }
+                }
             }
             else -> BigButton(stringResource(R.string.setup_finish)) { onFinish() }
         }
@@ -333,7 +358,9 @@ internal fun setupServiceError(step: Int, lastErrorId: Int?, localShown: Boolean
 
 /** What the Setup steps need from the system; [read] does the work and must run on Dispatchers.IO. [last] is null until the first read. */
 internal object SetupReads {
-    data class Snap(val notif: Boolean, val cert: Boolean, val battery: Boolean)
+    data class Snap(val notif: Boolean, val cert: Boolean, val battery: Boolean,
+        val skipNotif: Boolean = false, val skipBattery: Boolean = false, val skipCert: Boolean = false)
     @Volatile var last: Snap? = null
-    fun read(ctx: Context): Snap = Snap(notifOk(ctx), isCaInstalled(ctx), batteryOk(ctx)).also { last = it }
+    fun read(ctx: Context): Snap = Snap(notifOk(ctx), isCaInstalled(ctx), batteryOk(ctx),
+        SetupFlow.skipped(ctx, SetupFlow.Skip.NOTIF), SetupFlow.skipped(ctx, SetupFlow.Skip.BATTERY), SetupFlow.skipped(ctx, SetupFlow.Skip.CERT)).also { last = it }
 }

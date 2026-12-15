@@ -39,7 +39,4 @@ class DocViStringsTest {
         assertTrue(file("src/main/assets/injection.js").contains("Video không khả dụng"))
     }
 
-    @Test fun resultsHiddenNoticeTextIsInTheScript() {
-        assertTrue(file("src/main/assets/injection.js").contains("vi ? 'Kết quả đã bị ẩn' : 'Results hidden'"))
-    }
 }

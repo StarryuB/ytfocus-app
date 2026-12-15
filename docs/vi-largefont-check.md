@@ -24,7 +24,7 @@ Nút cài đặt (BigButton, HexAtoms.kt:162): BasicText không có maxLines, ch
 - Mục VI đang đúng bằng trần (không còn dòng dư) ở 2.0: keywords_title (2/2 trong 200dp), bg_title (2/2), home_private_dns_strict (5/5), home_no_pages_warn (5/5), home_canary (5/5), vpn_cert_needed và vpn_on_idle (2/2 trong 268dp), t_ignored_reason (4/4 ở cả 248dp và 208dp).
 - Nhạy với sai số: nếu chữ rộng hơn mô hình 3%, chỉ t_ignored_reason (VI, 208dp) lên 5 dòng. Mục này là lý do công tắc bị bỏ qua (Toggle disabledReason, HomeScreen.kt:337), test thật đưa nó vào nhóm công tắc nên đo như tiêu đề 15sp Medium; ở thực tế nó hiện như ghi chú nhỏ hơn, nên rộng hơn ở mô hình là phía an toàn. Ở 248dp (màn 360dp, cột test thật kiểm) nó đang 4/4.
 - Không có mục nào VI cần nhiều dòng hơn EN tại cùng quy tắc mà vượt trần.
-- Một mục EN, không phải VI: home_canary (EN) ra 6 dòng so với trần 5 trong mô hình ở 2.0, 328dp. Mô hình dùng trục opsz 14 (giá trị mặc định của phông); với opsz 20 hoặc 32 thì ra 5. LAP 19 không báo LinesAtLargeFontTest đỏ, nên có thể test thật đo ra 5; con số này nằm sát biên và chỉ xác nhận được khi chạy test. Nếu test thật đỏ ở homeNotesAndSetupBodyFitTheirLines, đây là mục đầu tiên cần xem (chữ EN thuộc về owner).
+- Một mục EN, không phải VI: home_canary (EN) ra 6 dòng so với trần 5 trong mô hình ở 2.0, 328dp. Mô hình dùng trục opsz 14 (giá trị mặc định của phông); với opsz 20 hoặc 32 thì ra 5. LAP 19 không báo LinesAtLargeFontTest đỏ, nên có thể test thật đo ra 5; con số này nằm sát biên và chỉ xác nhận được khi chạy test. Nếu test thật đỏ ở homeNotesAndSetupBodyFitTheirLines, đây là mục đầu tiên cần xem (chữ EN thuộc về the owner).
 
 ## Còn lại không đo được
 

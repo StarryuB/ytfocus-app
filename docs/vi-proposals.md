@@ -1,6 +1,6 @@
-# Đề xuất chữ cần owner quyết
+# Đề xuất chữ cần the owner quyết
 
-Chỉ thêm tài liệu. Không đổi chuỗi nào, không đổi file nào khác. Mọi mục dưới đây chờ quyết định của owner về chữ.
+Chỉ thêm tài liệu. Không đổi chuỗi nào, không đổi file nào khác. Mọi mục dưới đây chờ quyết định của the owner về chữ.
 
 Cột "320dp" ở mục B là mô hình đo riêng bằng phông Inter của ứng dụng (cùng file inter_variable.ttf), cỡ chữ HexTokens.NoteSp = 13 sp, trọng lượng thường, lề trang 16 dp mỗi bên (PageScaffold) cộng lề chữ 16 dp mỗi bên (cả ba chuỗi đều nằm trong khối có padding horizontal 16 dp). Cột chữ vì vậy rộng 256 dp ở màn 320 dp và 296 dp ở màn 360 dp. Cả ba nhãn đặt lines = Int.MAX_VALUE (không cắt, không dấu …), nên thêm dòng chỉ làm khối cao hơn trong trang cuộn. Gradle chưa chạy, chưa có số của test thật; sai số của mô hình khoảng một dòng. Mục A là tài liệu markdown, không có độ rộng màn hình.
 
@@ -34,7 +34,7 @@ Cách TalkBack đọc là dự đoán, chưa nghe trên máy thật.
 
 Không cần đổi: DNS, VPN, OK, số nhiều (đọc chấp nhận được).
 
-## C. Đã áp dụng (owner quyết)
+## C. Đã áp dụng (the owner quyết)
 
 | Mục | Thay đổi | Chỗ |
 |---|---|---|
@@ -61,7 +61,7 @@ The length limits stay: a short VI string may be at most 1.3 times its EN string
 
 ## E. Tiêu đề thông báo ở cỡ chữ 2.0
 
-Chưa đổi chuỗi nào. Mọi mục dưới đây chờ owner quyết định về chữ. Gradle chưa chạy; số là từ mô hình `tools/vi-layout-more.py` (phông Inter 500, 14 sp nhân cỡ chữ). Chiều rộng chữ của thông báo là GIẢ ĐỊNH 230 dp trên màn 320 dp: Android vẽ thông báo, không phải app, và chiều rộng thật khác theo bản Android và hãng máy.
+Chưa đổi chuỗi nào. Mọi mục dưới đây chờ the owner quyết định về chữ. Gradle chưa chạy; số là từ mô hình `tools/vi-layout-more.py` (phông Inter 500, 14 sp nhân cỡ chữ). Chiều rộng chữ của thông báo là GIẢ ĐỊNH 230 dp trên màn 320 dp: Android vẽ thông báo, không phải app, và chiều rộng thật khác theo bản Android và hãng máy.
 
 Đọc code (WatchdogRestart.post, YtVpnService dòng 960 và 983, dòng 473):
 - Mọi cảnh báo (id 2 đến 7) đặt `setContentTitle` + `setContentText` và luôn dùng `BigTextStyle` với đúng chuỗi nội dung (`alertNeedsBig(text) = text.isNotEmpty()`, YtVpnService đặt BigText trực tiếp). Vậy khi người dùng mở rộng, nội dung được đưa nguyên văn. Mô hình không đọc được giới hạn số dòng của Android cho BigText (không có trong code); ở 2.0 nội dung dài nhất là 9 dòng (EN, alert_noalarm_text) ở chiều rộng giả định. Chưa kiểm trên máy thật.
@@ -128,7 +128,7 @@ Không đổi: các đoạn chứa tên mục của Samsung và Pixel bằng ti�
 
 ## F. Quét thống nhất values-vi/strings.xml
 
-Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.xml, đối chiếu README.vi.md và bản EN. Gradle chưa chạy. Mọi đề xuất chờ owner (hoặc Main theo ủy quyền); "pin" là test hoặc tài liệu trích đúng chữ nên phải đổi cùng.
+Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.xml, đối chiếu README.vi.md và bản EN. Gradle chưa chạy. Mọi đề xuất chờ the owner (hoặc Main theo ủy quyền); "pin" là test hoặc tài liệu trích đúng chữ nên phải đổi cùng.
 
 Ảnh README "-en": đã mở `docs/screenshots/dark-home-en.jpg` và `dark-topics-en.jpg`. Cả hai hiện chữ tiếng Anh ("Filter is off", "Turn filter on", "Hide page elements", "Block by keyword", "Topics", "Presets", "Programming", "Show only", "Add topic"). Chú thích "(giao diện tiếng Anh)" ở lượt trước đúng. Ảnh cũ: màn chính còn hàng "HTTPS certificate" và "Topics 0", khác bản hiện tại; README đã ghi ảnh chụp trước các thay đổi.
 
@@ -164,7 +164,7 @@ Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.
 
 ## G. Đọc lại values-vi/strings.xml lần hai
 
-Đọc lại cả 177 chuỗi (không tính plurals) cạnh bản EN như người dùng mới. Gradle chưa chạy; kiểm bằng đọc và script đếm ký tự. Chỉ G1 được áp (có test). G2 chờ owner.
+Đọc lại cả 177 chuỗi (không tính plurals) cạnh bản EN như người dùng mới. Gradle chưa chạy; kiểm bằng đọc và script đếm ký tự. Chỉ G1 được áp (có test). G2 chờ the owner.
 
 Đo: so độ dài VI với EN cùng khóa, cờ trên 130% với chuỗi EN từ 20 ký tự: chỉ setup_b3 (26 thành 45, đã chốt và có test, tối đa 50) và attn_data_saver (29 thành 44, tên cài đặt "Trình tiết kiệm dữ liệu" đã chốt). Dấu chấm cuối: không chuỗi nào có chấm cuối khác EN. Thiếu khóa VI: không.
 
@@ -182,9 +182,9 @@ Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.
 | G2b | setup_b4 | ...để Android không tắt. | ...để Android không tắt ứng dụng. | "tắt" thiếu tân ngữ. Dài thêm 10 ký tự, trên mức đã đo; chưa quyết cùng đề xuất rút gọn EN setup_b4. |
 | G2c | topic_syntax_hint | ^ để khớp đầu tiêu đề | ^ để khớp phần đầu tiêu đề hoặc tên kênh | Là F2b, chưa áp. keywords_help có "tiêu đề hoặc tên kênh". |
 | G2d | cert_install_failed, setup_cert_steps_14 | "Cài đặt chứng chỉ" | giữ | "Cài đặt" vừa là Settings vừa là Install. Đây là nhãn Android tiếng Việt thật nên giữ; chỉ ghi lại là chỗ dễ đọc nhầm. |
-| G2e | t_hideChat, t_hideHome | giữ B8, B10 | giữ | Vẫn chờ owner như ở vi-walk. |
+| G2e | t_hideChat, t_hideHome | giữ B8, B10 | giữ | Vẫn chờ the owner như ở vi-walk. |
 
-### G3. Đã chọn (owner giao chọn)
+### G3. Đã chọn (the owner giao chọn)
 
 - G2a giữ nguyên ("khi không có VPN" trong alert_lockdown_text).
 - G2b đã chọn và đã áp, bản 53 ký tự: setup_b4 VI "Đặt YTFocus là Không hạn chế để Android không tự tắt." (cũ "...không tắt."). Bản "để Android không tự tắt ứng dụng" (62 ký tự) ra 4 dòng ở cỡ chữ 2.0 trên màn 320 dp (mô hình Inter, 15 sp, cột 288 dp), quá mức 3 của LinesAtLargeFontTest, nên không dùng. Vẫn vừa 3 dòng ở 2.0 trên cả 320 và 360 dp. Pin đã sửa: ViPlainWordsTest, DocEnApplyTest.
@@ -209,7 +209,7 @@ Chỉ thêm tài liệu, không sửa README.vi.md. Lý do: chưa có bản READ
 
 ### Phần tham khảo kỹ thuật (giữ nguyên)
 
-Các câu trên 35 chữ ở dòng 95, 97, 99, 101, 103, 105, 113, 117, 139, 155, 160 là mô tả kỹ thuật (DNS, chữ ký, giới hạn kết nối, nhật ký). Không đề xuất sửa: người đọc phần này là người đọc mã; mỗi câu đã có số hoặc tên cụ thể, và tách ra không làm dễ hiểu hơn. Nếu owner muốn bản gọn cho học sinh: dòng 105 (57 chữ) và 117 (40 chữ) là hai câu có thể tách ở dấu phẩy.
+Các câu trên 35 chữ ở dòng 95, 97, 99, 101, 103, 105, 113, 117, 139, 155, 160 là mô tả kỹ thuật (DNS, chữ ký, giới hạn kết nối, nhật ký). Không đề xuất sửa: người đọc phần này là người đọc mã; mỗi câu đã có số hoặc tên cụ thể, và tách ra không làm dễ hiểu hơn. Nếu the owner muốn bản gọn cho học sinh: dòng 105 (57 chữ) và 117 (40 chữ) là hai câu có thể tách ở dấu phẩy.
 
 ### H6. Đã áp trên README ghép r64 (bản Main gửi)
 
@@ -221,7 +221,7 @@ H1 đến H4 đã áp lên README.vi.md ghép, chỉ tách câu trong cùng mộ
 
 Kết quả: không có chuỗi nào sai rõ ràng hoặc khó hiểu, nên không sửa chuỗi nào. Mọi thông báo alert_*_text đều có việc cần làm ("Chạm để..." hoặc "Hãy..."). Các ghi chú attn_* và status_* là dòng trạng thái ngắn, người dùng đọc cạnh nhãn của hàng đó nên không cần câu hướng dẫn riêng.
 
-### Ý kiến, không áp (owner quyết)
+### Ý kiến, không áp (the owner quyết)
 
 | # | Chuỗi | Hiện tại | Đề xuất có thể | Vì sao không áp |
 |---|---|---|---|---|
@@ -247,8 +247,8 @@ Không có chỗ nào sai, nên không sửa tài liệu hay chuỗi.
 
 | # | Chỗ | Ghi nhận | Vì sao không áp |
 |---|---|---|---|
-| J1 | README mục 3 và 4 | Không nêu tên nút trong trình hướng dẫn ("Bật", "Mở cài đặt pin"); README mô tả bằng việc ("Bật bộ lọc", "Nút mở trang thông tin ứng dụng"). | Thiếu chứ không sai. Thêm tên nút phải sửa README EN cùng dòng để giữ parity. owner quyết. |
-| J2 | README.vi.md dòng 45, docs/device-checks.vi.md (các dòng 18 đến 101) | Vẫn dùng "bấm" ("bấm Dừng", "bấm Bật bộ lọc"), trong khi GLOSSARY chọn "Chạm". | Ngoài phạm vi màn Setup, và nhiều test ghim chữ trong các dòng đó. owner quyết có đổi hàng loạt không. |
+| J1 | README mục 3 và 4 | Không nêu tên nút trong trình hướng dẫn ("Bật", "Mở cài đặt pin"); README mô tả bằng việc ("Bật bộ lọc", "Nút mở trang thông tin ứng dụng"). | Thiếu chứ không sai. Thêm tên nút phải sửa README EN cùng dòng để giữ parity. the owner quyết. |
+| J2 | README.vi.md dòng 45, docs/device-checks.vi.md (các dòng 18 đến 101) | Vẫn dùng "bấm" ("bấm Dừng", "bấm Bật bộ lọc"), trong khi GLOSSARY chọn "Chạm". | Ngoài phạm vi màn Setup, và nhiều test ghim chữ trong các dòng đó. the owner quyết có đổi hàng loạt không. |
 
 Test: ViSetupFlowDocTest ghim thứ tự 4 bước README với setup_t1 đến t4, thứ tự các mục 2, 3, 4, đường dẫn "Chứng chỉ > Cài chứng chỉ trong cài đặt", số bước (4, không có "Bước N"), và tên 6 nút.
 
@@ -262,7 +262,7 @@ Tài liệu phải sửa theo vì d66d9f25 thêm chuỗi "Bước N trên 4" th�
 
 | # | Chuỗi | Hiện tại | Có thể | Vì sao không áp |
 |---|---|---|---|---|
-| K1 | setup_step_of | Bước %1$d trên %2$d | Bước %1$d trong %2$d | "trên" đọc như phân số ("một trên bốn"), hiểu được; "trong" tự nhiên hơn một chút. Không sai, giữ. owner quyết. |
+| K1 | setup_step_of | Bước %1$d trên %2$d | Bước %1$d trong %2$d | "trên" đọc như phân số ("một trên bốn"), hiểu được; "trong" tự nhiên hơn một chút. Không sai, giữ. the owner quyết. |
 | K2 | keywords_hint | skibidi, =game, ^đánh giá (gợi ý ô nhập) | không đổi | TalkBack đọc "=" và "^" thành tên ký tự; đây là ví dụ cú pháp, đúng ý. Giữ. |
 
 Test: ViA11ySpokenTest ghim 17 chuỗi: setup_step_of đúng dạng và đúng thứ tự tham số trong SetupScreen, mỗi chuỗi <= 12 chữ, không có ký tự đọc dở (/ & ~ ≈ → > < | * _ ^ …), không có "bấm", "app", viết tắt, không dùng các từ GLOSSARY đã thay (khoá, chứng nhận, chủ điểm).
@@ -292,11 +292,11 @@ Số dòng trong bảng này là của README.vi.md trước khi thêm mục "H�
 | 13 | Tắt rồi mà mất mạng thì sao? | Có | 79: "Mất mạng khi bộ lọc tắt." | Chỉ xảy ra khi bật "Chặn kết nối không dùng VPN" của Android; dòng 79 ghi rõ. |
 | 14 | Dùng với Firefox, Samsung Internet, Brave được không? | Có | 87: "Chỉ lọc Chrome và Cromite: Samsung Internet, Brave, Edge, Firefox, Opera, Vivaldi và mọi trình duyệt khác kết nối thẳng, không qua VPN." | Rõ nhưng ở mục Giới hạn. |
 | 15 | Dùng trên máy trường hoặc cơ quan được không? | Một phần | 27: "quản trị viên của thiết bị (cơ quan hoặc trường học) có thể đã chặn. Hãy hỏi họ." | Chỉ nói về bước cài chứng chỉ. |
-| 16 | Có cần root không? | THIẾU (không có câu nói thẳng) | 103 chỉ nhắc "máy đã root" như cách tấn công | Suy ra từ các bước cài (dòng 22 đến 33, chỉ dùng Cài đặt thường), không có dòng nào khẳng định. owner quyết có thêm không. |
+| 16 | Có cần root không? | THIẾU (không có câu nói thẳng) | 103 chỉ nhắc "máy đã root" như cách tấn công | Suy ra từ các bước cài (dòng 22 đến 33, chỉ dùng Cài đặt thường), không có dòng nào khẳng định. the owner quyết có thêm không. |
 | 17 | Có chặn quảng cáo không? | THIẾU | 3 liệt kê cái được ẩn, không nói "không phải chặn quảng cáo" | Chưa có nguồn: không đề xuất câu. |
 | 18 | YouTube đổi giao diện thì sao? | Có | 134: "Khi YouTube đổi giao diện, một số video có thể còn hiện cho tới khi cập nhật ứng dụng. Màn hình chính báo khi nhiều trang không thấy thẻ video." | Rõ. |
 | 19 | Phải tạo tài khoản không? | Có | 153: "Không có tài khoản" | Rõ. |
-| 20 | Dùng cái này có bị YouTube khóa tài khoản hoặc vi phạm điều khoản không? | THIẾU | không có | Không có nguồn trong mã hay tài liệu; không đề xuất câu khẳng định. owner quyết có ghi "chưa kiểm" hay không. |
+| 20 | Dùng cái này có bị YouTube khóa tài khoản hoặc vi phạm điều khoản không? | THIẾU | không có | Không có nguồn trong mã hay tài liệu; không đề xuất câu khẳng định. the owner quyết có ghi "chưa kiểm" hay không. |
 
 
 Tổng (đếm chặt): Có 9 (câu 1, 5, 6, 7, 10, 13, 14, 18, 19), Một phần 4 (câu 2, 3, 8, 15), THIẾU 7 (câu 4, 9, 11, 12, 16, 17, 20).
@@ -313,14 +313,14 @@ Chỉ những câu có nguồn. Vị trí gợi ý: một mục ngắn "Hỏi nh
 
 **L-P4 (câu 3, 8).** "Chứng chỉ chỉ dùng được cho youtube.com và các tên miền con của nó, không dùng được cho ngân hàng hay trang khác. Khóa của chứng chỉ nằm trong bộ nhớ riêng của ứng dụng và không được sao lưu." (Nguồn: dòng 30, 103; Certs.kt:46.) Không dùng chữ "Name Constraints" ở đoạn này.
 
-Không đề xuất đoạn cho câu 12, 16, 17, 20 vì chưa có nguồn. Cần owner quyết: có thêm "chưa đo mức hao pin và độ chậm" (câu 12), "không cần root" (câu 16, suy ra từ các bước cài), và có nói gì về điều khoản YouTube (câu 20) hay không.
+Không đề xuất đoạn cho câu 12, 16, 17, 20 vì chưa có nguồn. Cần the owner quyết: có thêm "chưa đo mức hao pin và độ chậm" (câu 12), "không cần root" (câu 16, suy ra từ các bước cài), và có nói gì về điều khoản YouTube (câu 20) hay không.
 
 Test: ViNewcomerReadmeTest ghim bảng đủ 20 dòng, các trích dẫn (README.vi.md còn đúng các câu ở dòng 3, 24, 30, 35, 79, 87, 134, 153, 157, 167 và bảng còn trích chúng), và các dữ kiện mã dùng làm nguồn (isTarget chỉ youtube.com, nút Tắt bộ lọc và Dừng, chuỗi vpn_running, home_pages_filtered).
 
 
 ## T. Bốn chuỗi VI vượt trần ở cỡ chữ 2.0: đề xuất chữ ngắn hơn và dòng knownOver (chưa áp)
 
-Chỉ đề xuất, không đổi strings.xml (chữ là quyết định của owner). Nền z21 (37992e25). Chưa chạy gradle: số dòng là mô hình của tools/vi-largefont-measure.py (Pillow, phông Inter, ngắt tham lam), do tools/vi-over-ceiling.py in ra; tools/vi-over-ceiling-test.js kiểm bảng dưới khớp output của tool, cột "hiện tại" khớp values-vi, và các từ glossary còn nguyên. Cỡ chữ 2.0; trần là trần chính sách của LinesAtLargeFontTest (3 dòng thân cài đặt, 5 dòng ghi chú Home); vượt trần chỉ làm trang cao hơn, không cắt chữ.
+Chỉ đề xuất, không đổi strings.xml (chữ là quyết định của the owner). Nền z21 (37992e25). Chưa chạy gradle: số dòng là mô hình của tools/vi-largefont-measure.py (Pillow, phông Inter, ngắt tham lam), do tools/vi-over-ceiling.py in ra; tools/vi-over-ceiling-test.js kiểm bảng dưới khớp output của tool, cột "hiện tại" khớp values-vi, và các từ glossary còn nguyên. Cỡ chữ 2.0; trần là trần chính sách của LinesAtLargeFontTest (3 dòng thân cài đặt, 5 dòng ghi chú Home); vượt trần chỉ làm trang cao hơn, không cắt chữ.
 
 ### T1. Bảng (đo trước và sau)
 
@@ -335,7 +335,7 @@ Cả bốn đề xuất xuống bằng hoặc dưới trần ở 360dp và 320dp
 
 ### T2. Những gì mỗi đề xuất đổi (so nghĩa, thuật ngữ)
 
-- T1 setup_b4: bỏ "tự" ("không tự tắt" thành "không tắt"). Nghĩa gần như giữ nguyên; thuật ngữ giữ ("Không hạn chế", "YTFocus"). Đây là chữ cũ trước G2b: docs/vi-proposals.md mục G (G2b) ghi owner đã chọn thêm "tự" (53 ký tự), nên T1 là quay lại bản cũ, owner quyết. Nếu giữ "tự" thì dùng dòng knownOver ở T4.
+- T1 setup_b4: bỏ "tự" ("không tự tắt" thành "không tắt"). Nghĩa gần như giữ nguyên; thuật ngữ giữ ("Không hạn chế", "YTFocus"). Đây là chữ cũ trước G2b: docs/vi-proposals.md mục G (G2b) ghi the owner đã chọn thêm "tự" (53 ký tự), nên T1 là quay lại bản cũ, the owner quyết. Nếu giữ "tự" thì dùng dòng knownOver ở T4.
 - T2 home_private_dns_strict: bỏ câu "YTFocus cho nó đi qua." Mất thông tin "ứng dụng đã cho DNS riêng tư đi qua" (người dùng không còn thấy lời trấn an đó); các chữ README.vi.md:82 trích ("DNS riêng tư đang dùng tên máy chủ.") và đoạn cuối mà ViApplyFStringsTest.kt:25 đòi ("Nếu trang không tải, hãy đặt DNS riêng tư về Tự động.") vẫn đúng. Chưa tìm được cách ngắn hơn mà giữ cả câu bỏ đó và xuống 5 dòng ở 320dp: các bản thử giữ "YTFocus cho qua" vẫn ra 6 dòng ở 320dp.
 - T3 home_no_pages_warn: "Nếu trang chưa được lọc" thành "Nếu trang chưa lọc"; "kiểm tra xem chứng chỉ đã cài chưa (trang Chứng chỉ)" thành "kiểm tra chứng chỉ ở trang Chứng chỉ". Mất ý "đã cài hay chưa" (người đọc vẫn mở trang Chứng chỉ sẽ thấy trạng thái). Thuật ngữ "chứng chỉ", "Chứng chỉ", "trang" giữ nguyên. Không thấy test nào pin nguyên văn chuỗi này.
 - T4 home_canary: "trên nhiều trang" thành "ở nhiều trang"; "Một số video có thể chưa được lọc" thành "Một số có thể chưa lọc". Nghĩa giữ. Chuỗi này được trích nguyên văn ở docs/RELEASE_NOTES_1.0.vi.md dòng 13, nên phải đổi cả dòng đó (README.vi.md:141 chỉ nói chung, không trích). EN không đổi.
@@ -348,7 +348,7 @@ Cả bốn đề xuất xuống bằng hoặc dưới trần ở 360dp và 320dp
 - Kết luận: theo mô hình, setup_b4@vi vượt trần (4/3) ở 320dp và vừa (3/3) ở 360dp. Mục G2b của docs/vi-proposals.md ghi chính chuỗi này "vẫn vừa 3 dòng ở 2.0 trên cả 320 và 360 dp" (cùng cột 288dp, Inter, 15 sp); tool hiện tại cho 4 dòng ở 320dp với cùng các thông số. Tôi không tái hiện được con số cũ (có thể khác phiên bản tool hoặc khác chữ lúc đo). Compose thật chưa chạy nên chưa biết chắc: mô hình sai khoảng một dòng.
 - Nghĩa là test thật (LinesAtLargeFontTest.homeNotesAndSetupBodyFitTheirLines) nhiều khả năng đỏ ở setup_b4 (vi) khi gradle mở, vì knownOver chỉ có "setup_b4@en".
 
-### T4. Dòng knownOver đề xuất (LinesAtLargeFontTest.kt:133-134; owner quyết, tôi không sửa test)
+### T4. Dòng knownOver đề xuất (LinesAtLargeFontTest.kt:133-134; the owner quyết, tôi không sửa test)
 
 Trạng thái hiện tại trong test:
 `"setup_b4@en", "home_canary@en", "home_canary@vi", "home_no_pages_warn@en", "home_no_pages_warn@vi", "home_private_dns_strict@en", "home_private_dns_strict@vi"`
@@ -365,16 +365,16 @@ Trạng thái hiện tại trong test:
 
 | # | Kiểm | Kết quả | Ghi chú |
 |---|---|---|---|
-| U1 | NFC (cả tệp và từng chuỗi) | 0 chuỗi không NFC trên 210; tệp NFC: True |  |
+| U1 | NFC (cả tệp và từng chuỗi) | 0 chuỗi không NFC trên 199; tệp NFC: True |  |
 | U2 | Ký tự tổ hợp rời | 0 chuỗi |  |
 | U3 | Khoảng trắng đôi, đầu và cuối chuỗi, NBSP, ký tự rộng bằng 0, tab | 0 chuỗi |  |
 | U4 | Ba chấm thay …, dấu gạch dài | 0 chuỗi |  |
 | U5 | Nháy thẳng lẫn nháy cong | nháy thẳng 0 chuỗi; nháy cong “ ” 11 chuỗi, lệch cặp 0; nháy đơn cong 0 | Tất cả dùng “ ”. |
-| U6 | Dấu thanh ở âm tiết mở (hòa/hoà, thủy/thuỷ) | kiểu mới (dấu trên nguyên âm đầu): hóa 5, khóa 15, tùy 1, xóa 3; kiểu cũ: 0 | Quỹ và quý không tính: qu là phụ âm. |
+| U6 | Dấu thanh ở âm tiết mở (hòa/hoà, thủy/thuỷ) | kiểu mới (dấu trên nguyên âm đầu): hóa 5, khóa 13, tùy 1, xóa 3; kiểu cũ: 0 | Quỹ và quý không tính: qu là phụ âm. |
 | U7 | Chuỗi bắt đầu bằng chữ thường | 4: keywords_hint, a11y_expanded, a11y_collapsed, status_n_more#other | Không phải câu: ví dụ gõ (keywords_hint), mô tả trạng thái đọc sau nhãn (a11y_expanded, a11y_collapsed), cụm đi sau số (thêm %d). |
 | U8 | Chữ thường sau dấu kết câu | 0 chuỗi |  |
 | U9 | Xưng hô và từ cuối câu (tao/mày, anh/chị/em, mình, tôi, nhé, ạ) | chỉ có: bạn 4 | bạn ở 4 chuỗi: cert_body, setup_b1, home_notifications_off, home_cert_expiring#other. |
-| U10 | Viết hoa tên riêng và viết tắt | YTFocus: YTFocus 17; Wi-Fi: Wi-Fi 1; Android: Android 4; VPN: VPN 9; DNS: DNS 5 | youtube và chrome viết thường chỉ ở tên miền (youtube.com) và chrome://flags. |
+| U10 | Viết hoa tên riêng và viết tắt | YTFocus: YTFocus 17; Wi-Fi: Wi-Fi 1; Android: Android 5; VPN: VPN 9; DNS: DNS 5 | youtube và chrome viết thường chỉ ở tên miền (youtube.com) và chrome://flags. |
 | U11 | Chỗ giữ chỗ (%1$d, %2$s) giống bản EN | 0 chuỗi lệch |  |
 
 Kết luận: không có lỗi chắc chắn nào, nên không có bước đỏ trước. Kiểu dấu thanh đang dùng là kiểu mới (hóa, khóa, xóa, tùy) và không có ngoại lệ kiểu cũ. Chữ “bạn” là cách xưng hô duy nhất.
@@ -397,16 +397,16 @@ Kết luận: không có lỗi chắc chắn nào, nên không có bước đỏ
 |---|---|---|
 | V1 | Trích dẫn tên giao diện lệch chuỗi values-vi (so từng cặp EN-VI cùng dòng) | 0:  |
 | V2 | Trích dẫn gần giống nhưng không đúng chuỗi nào (độ giống từ 0,85, bỏ ngoại lệ) | 0:  |
-| V3 | Câu dài hơn 40 từ (không tính bảng, mã và phần trích) | 44: README.vi.md 16, RELEASE_NOTES_1.0.vi.md 9, RELEASE_NOTES_1.39.vi.md 1, KNOWN_LIMITS.vi.md 13, RC_CHECKLIST.vi.md 5 |
+| V3 | Câu dài hơn 40 từ (không tính bảng, mã và phần trích) | 53: README.vi.md 16, RELEASE_NOTES_1.0.vi.md 15, RELEASE_NOTES_1.39.vi.md 1, KNOWN_LIMITS.vi.md 15, RC_CHECKLIST.vi.md 6 |
 | V4 | “bấm” ngoài mã và phần trích (bảng thuật ngữ: Chạm) | README.vi.md 1, KNOWN_LIMITS.vi.md 1, RC_CHECKLIST.vi.md 2 |
 | V5 | “app” viết nguyên trong văn VI (bảng thuật ngữ: ứng dụng) | RELEASE_NOTES_1.39.vi.md 1 |
 | V6 | “relay” không kèm “Bộ chuyển tiếp” (bảng thuật ngữ: Bộ chuyển tiếp (relay)) | README.vi.md 2, RELEASE_NOTES_1.0.vi.md 1, RELEASE_NOTES_1.39.vi.md 1, KNOWN_LIMITS.vi.md 2 |
 
-Ghi chú: V1 đếm sau khi sửa nên phải là 0 khi test xanh; bảng trên là kết quả hiện tại. Test Kotlin DocViStringsTest chỉ quét README.vi.md, RELEASE_NOTES_1.0.vi.md và RC_CHECKLIST.vi.md nên không bắt được lỗi ở RELEASE_NOTES_1.39.vi.md; script này quét cả năm tệp. Trích "Kết quả không liên quan" (RELEASE_NOTES_1.0.vi.md dòng 47) khác tên công tắc thật "Ẩn kết quả không liên quan" nhưng nằm trong danh sách ngoại lệ có chủ ý của test; EN cũng viết "Unrelated results", nên đổi cả hai là quyết định của owner (V-d).
+Ghi chú: V1 đếm sau khi sửa nên phải là 0 khi test xanh; bảng trên là kết quả hiện tại. Test Kotlin DocViStringsTest chỉ quét README.vi.md, RELEASE_NOTES_1.0.vi.md và RC_CHECKLIST.vi.md nên không bắt được lỗi ở RELEASE_NOTES_1.39.vi.md; script này quét cả năm tệp. Trích "Kết quả không liên quan" (RELEASE_NOTES_1.0.vi.md dòng 47) khác tên công tắc thật "Ẩn kết quả không liên quan" nhưng nằm trong danh sách ngoại lệ có chủ ý của test; EN cũng viết "Unrelated results", nên đổi cả hai là quyết định của the owner (V-d).
 
 Không có xung đột "bộ lọc" và "danh sách lọc" chắc chắn. Một chỗ cần xem: RELEASE_NOTES_1.39.vi.md dòng 31 viết "Lần làm mới bộ lọc" cho việc tải lại danh sách (thông báo đọc là "Filters updated").
 
-Đề xuất (không đổi tài liệu, chữ là quyết định của owner):
+Đề xuất (không đổi tài liệu, chữ là quyết định của the owner):
 
 | # | Trước | Sau | Lý do |
 |---|---|---|---|
@@ -428,21 +428,21 @@ Câu dài trên 40 từ (V3) không đề xuất tách hàng loạt: phần lớ
 | W2 | Chạm: chuỗi EN có “Tap” mà VI không có “Chạm” / VI có “Chạm” mà EN không có “Tap” | 12 chuỗi EN có Tap, 12 chuỗi VI có Chạm; thiếu 0; thừa 0 |
 | W3 | Dấu hiệu dịch sát: “bởi” / “thực hiện” / “sự …” / “nó” | bởi 0, thực hiện 0, sự 0, nó 1: home_private_dns_strict |
 | W4 | Câu bị động “được” (tự nhiên khi nói về việc lọc, không phải “bởi”) | 23 chuỗi |
-| W5 | Dấu câu: “...” và “…”, nháy thẳng, nháy cong “ ” (EN dùng \" ở N chuỗi), ngoặc đơn | “...” 0, “…” 0, nháy thẳng 0, nháy cong 11 chuỗi VI / EN có nháy ở 9 chuỗi; ngoặc đơn 6: browser_missing, cert_cromite_hint, home_no_pages_warn, kw_warn_regex_unsafe, setup_cert_steps, setup_cert_steps_14 |
+| W5 | Dấu câu: “...” và “…”, nháy thẳng, nháy cong “ ” (EN dùng \" ở N chuỗi), ngoặc đơn | “...” 0, “…” 0, nháy thẳng 0, nháy cong 11 chuỗi VI / EN có nháy ở 9 chuỗi; ngoặc đơn 6: browser_missing, cert_cromite_hint, home_no_pages_warn, setup_cert_steps, setup_cert_steps_14, setup_skip_cert |
 | W6 | Số nhiều: nhóm có plurals ở EN và VI; mục “one” của VI; chỗ giữ chỗ lệch EN | EN 9 nhóm, VI 9 nhóm; VI có mục one ở 5 mục (tiếng Việt không phân số ít, nhóm chỉ có other là đúng); chỗ giữ chỗ lệch 0 |
 | W7 | Đơn vị đi sau số: phút, giây, giờ, ngày, MB, MiB, KB; viết tắt (s, h, min) | phút 2; ngày 2; viết tắt 0 |
-| W8 | Một khái niệm một từ: “bộ lọc” (dịch vụ) và “danh sách lọc” (danh sách); chuỗi EN nói về danh sách mà VI dùng “bộ lọc” | bộ lọc 12 chuỗi, danh sách lọc 3 chuỗi; lệch 0 |
-| W9 | Dừng và tắt cho bộ lọc: số chuỗi có “dừng” / “tắt” | dừng 9, tắt 16 (xem W-b) |
+| W8 | Một khái niệm một từ: “bộ lọc” (dịch vụ) và “danh sách lọc” (danh sách); chuỗi EN nói về danh sách mà VI dùng “bộ lọc” | bộ lọc 13 chuỗi, danh sách lọc 3 chuỗi; lệch 0 |
+| W9 | Dừng và tắt cho bộ lọc: số chuỗi có “dừng” / “tắt” | dừng 10, tắt 17 (xem W-b) |
 | W10 | Độ dài so trần: dòng bảng vi-length-risk, mục vi-over-ceiling (T1-T4 chưa quyết) | 10 dòng rủi ro, 4 mục vượt trần |
 
 Kết luận: không có chuỗi nào chắc chắn sai chính tả hoặc dấu, nên không có bước đỏ trước và không sửa chuỗi. Chuỗi app đã theo bảng thuật ngữ ở mọi chỗ đo được: mọi “Tap” của EN là “Chạm” ở VI và ngược lại, không có “bởi”, “thực hiện”, “sự”, không có đơn vị viết tắt, “danh sách lọc” đúng ở mọi chuỗi nói về danh sách. Lỗi thuật ngữ nằm ở tài liệu VI (mục V), không nằm ở app.
 
-Điểm để owner xem (chữ là quyết định của owner, không có cái nào bắt buộc):
+Điểm để the owner xem (chữ là quyết định của the owner, không có cái nào bắt buộc):
 
 | # | Chuỗi | Quan sát | Đề xuất |
 |---|---|---|---|
-| W-a | home_private_dns_strict: "YTFocus cho nó đi qua" | Đại từ “nó” duy nhất trong app, chỉ DNS riêng tư. Tự nhiên trong tiếng Việt nói, hơi lỏng trong văn viết. Chuỗi này đang vượt trần (T2). | Nếu owner chọn T2, sửa luôn câu này; nếu không, giữ nguyên. |
-| W-b | stop_vpn "Dừng", alert_stopped_title "Bộ lọc đã dừng", vpn_stopped "Bộ lọc đang tắt", stop_filter "Tắt bộ lọc" | Hai động từ cho cùng một bộ lọc: “tắt” cho trạng thái và công tắc (người dùng làm), “dừng” cho việc hệ thống dừng hoặc nút Dừng. Phân công này đang nhất quán (EN: Stop, stopped, off, turn off). | Giữ. Chỉ cần ghi vào bảng thuật ngữ nếu owner muốn: tắt = người dùng chủ động, dừng = tự dừng. |
+| W-a | home_private_dns_strict: "YTFocus cho nó đi qua" | Đại từ “nó” duy nhất trong app, chỉ DNS riêng tư. Tự nhiên trong tiếng Việt nói, hơi lỏng trong văn viết. Chuỗi này đang vượt trần (T2). | Nếu the owner chọn T2, sửa luôn câu này; nếu không, giữ nguyên. |
+| W-b | stop_vpn "Dừng", alert_stopped_title "Bộ lọc đã dừng", vpn_stopped "Bộ lọc đang tắt", stop_filter "Tắt bộ lọc" | Hai động từ cho cùng một bộ lọc: “tắt” cho trạng thái và công tắc (người dùng làm), “dừng” cho việc hệ thống dừng hoặc nút Dừng. Phân công này đang nhất quán (EN: Stop, stopped, off, turn off). | Giữ. Chỉ cần ghi vào bảng thuật ngữ nếu the owner muốn: tắt = người dùng chủ động, dừng = tự dừng. |
 | W-c | Cài đặt, Cài đặt chứng chỉ, Cài lại, cert_install_settings | “Cài đặt” vừa là Settings (danh từ), vừa là Install (động từ) trong “Cài đặt chứng chỉ”. Cả hai khớp nhãn tiếng Việt của Android, người dùng sẽ thấy đúng chữ đó trên máy. | Giữ. Không đổi vì phải khớp Android. |
 | W-d | Ngoặc đơn ở browser_missing, cert_cromite_hint, home_no_pages_warn, setup_cert_steps, setup_cert_steps_14 | Dùng cho tên menu hoặc ví dụ ngắn, không lồng nhau, giống EN. | Giữ. |
 
@@ -454,13 +454,13 @@ Bảng 195 cặp với kết luận từng cặp: docs/vi-en-parity-pairs.md (t�
 
 | # | Kiểm | Kết quả |
 |---|---|---|
-| X1 | Cặp EN/VI đã so (VI có, EN có cùng khóa) | 210 cặp; EN có thêm 4 mục số ít mà VI không cần (home_cert_expiring#one, attn_cert_expiring#one, status_n_more#one, status_ech#one) |
+| X1 | Cặp EN/VI đã so (VI có, EN có cùng khóa) | 199 cặp; EN có thêm 4 mục số ít mà VI không cần (home_cert_expiring#one, attn_cert_expiring#one, status_n_more#one, status_ech#one) |
 | X2 | Lệch nghĩa chắc chắn: số khác, đối tượng đổi, động từ nút ngược, số bước khác, VI thiếu tên trích | 0 |
-| X3 | Cặp quét thấy khác về phủ định, điều kiện, may/will, đối tượng (đã đọc từng cặp) | 28 cặp; kết luận khớp 27, lệch 1 |
+| X3 | Cặp quét thấy khác về phủ định, điều kiện, may/will, đối tượng (đã đọc từng cặp) | 25 cặp; kết luận khớp 24, lệch 1 |
 | X4 | Cặp lệch nhẹ hoặc lệch mức chắc chắn (xem mục X-a đến X-c) | 5: cert_body, blocks_group_promos, alert_stopped_title, alert_ipv6_title, status_page_skipped |
 | X5 | Chuỗi nhiều bước (setup_cert_steps, setup_cert_steps_14, ca_steps_honor, cert_remove): số bước và thứ tự tên menu | khớp, số bước EN=VI ở cả 3 chuỗi đánh số |
 
-Kết luận: không có lệch nghĩa chắc chắn (không đảo phủ định, không khác số, không đổi đối tượng, không ngược động từ nút, thứ tự và số bước menu giống EN), nên không có bước đỏ trước và không vá chuỗi. Đã đọc từng cặp bằng tay. 26 cặp mà script thấy khác về phủ định, điều kiện hoặc đối tượng đều chỉ khác cách nói (ví dụ “Not now” là “Để sau”, “No supported browser” là “Thiếu trình duyệt”). 6 cặp lệch nhẹ hoặc lệch mức chắc chắn, để owner quyết:
+Kết luận: không có lệch nghĩa chắc chắn (không đảo phủ định, không khác số, không đổi đối tượng, không ngược động từ nút, thứ tự và số bước menu giống EN), nên không có bước đỏ trước và không vá chuỗi. Đã đọc từng cặp bằng tay. 26 cặp mà script thấy khác về phủ định, điều kiện hoặc đối tượng đều chỉ khác cách nói (ví dụ “Not now” là “Để sau”, “No supported browser” là “Thiếu trình duyệt”). 6 cặp lệch nhẹ hoặc lệch mức chắc chắn, để the owner quyết:
 
 | # | Khóa | EN | VI hiện tại | Đề xuất | Lý do |
 |---|---|---|---|---|---|
@@ -492,7 +492,7 @@ Ghi chú: status_doh_hint giữ “Automatic” bằng tiếng Anh có chủ ý 
 
 Người chưa biết gì về VPN hay chứng chỉ sẽ vấp ở các chỗ sau (đã đọc mã SetupBody, HomeAttention, StopAlert):
 
-| # | Màn | Vấn đề | Đề xuất (chữ là quyết định của owner) |
+| # | Màn | Vấn đề | Đề xuất (chữ là quyết định của the owner) |
 |---|---|---|---|
 | Y-a | Y1, Y2 | Không có màn chào. Chữ đầu tiên người dùng thấy là “Cho phép thông báo / Để bạn biết khi bộ lọc dừng.” Từ “bộ lọc” chưa được nói là gì, và không chỗ nào trong Setup nói YTFocus làm gì. | Thêm một câu vào bước 1, ví dụ “YTFocus ẩn video và trang bạn không muốn thấy khi xem YouTube trong Chrome hoặc Cromite.” (chuỗi mới, cần đo độ dài ở bước Setup). |
 | Y-b | Y3 | “Cài chứng chỉ” chỉ có lý do (“Để YTFocus chỉ lọc youtube.com.”), chưa nói chứng chỉ là gì. Ở Android 11 trở lên, các bước menu nằm ở cỡ chữ ghi chú dưới nút, và câu “Nếu thiếu hoặc không chạm được ... quản trị viên ... có thể đã chặn” (cert_admin_hint) hiện TRƯỚC các bước, nên người mới đọc lời xử lý sự cố trước khi đọc cách làm. | Đổi thứ tự trong SetupBody: các bước (setup_cert_steps) trước, cert_admin_hint sau. Thêm “Android sẽ hiện cảnh báo; đó là bình thường” nếu máy thật xác nhận có cảnh báo (cần kiểm trên máy, chưa kiểm). |
@@ -501,7 +501,7 @@ Người chưa biết gì về VPN hay chứng chỉ sẽ vấp ở các chỗ s
 | Y-e | Y4 | Lỗi ở bước 3 không đủ lối ra: ca_failed (“Không đọc được chứng chỉ”) không có nút ở Setup (Home có nút mở trang Chứng chỉ); vpn_failed không có gợi ý thử lại (Home có RETRY). Chỉ browser_missing có nút “Tải Chrome”. browser_missing còn liệt kê “bản thường, Beta, Dev, Canary”. | Thêm cùng hành động như Home: ca_failed mở trang Chứng chỉ, vpn_failed nói “Chạm Bật để thử lại” (SetupBody, không phải strings). Rút danh sách bản Chrome nếu cần chỗ. |
 | Y-f | Y5 | “Đặt YTFocus là Không hạn chế” nhưng nút “Mở cài đặt pin” mở trang thông tin ứng dụng, người dùng phải tự tìm Pin rồi Không hạn chế (README nêu đường đi, màn hình thì không). | Thêm đường đi như README dòng 39: “chọn Pin (Android 14 trở lên: Mức dùng pin của ứng dụng), rồi Không hạn chế.” |
 | Y-g | Y6 | “Mở YouTube trong Chrome hoặc Cromite.” không nói ứng dụng YouTube không được lọc (README dòng 140 nói). Người xem bằng ứng dụng YouTube sẽ thấy bộ lọc không làm gì và không có chỉ dẫn. “Cromite” là tên riêng chưa giải thích. | Thêm “Ứng dụng YouTube không được lọc.” và viết “trình duyệt Chrome (hoặc Cromite)”. |
-| Y-h | Y7 | Dòng “VPN luôn bật / Đang bật” trên Home dùng thuật ngữ mà người mới chưa gặp; chữ cho biết trạng thái nhưng không nói dòng này để làm gì. | Giữ, vì khớp nhãn Android. Chỉ thêm giải thích nếu owner muốn Home dài hơn. |
+| Y-h | Y7 | Dòng “VPN luôn bật / Đang bật” trên Home dùng thuật ngữ mà người mới chưa gặp; chữ cho biết trạng thái nhưng không nói dòng này để làm gì. | Giữ, vì khớp nhãn Android. Chỉ thêm giải thích nếu the owner muốn Home dài hơn. |
 | Y-i | Y8 | Ghi chú Home không có động từ chỉ đường: attn_data_saver, attn_battery, attn_proxy chỉ nêu điều kiện; home_private_dns_strict nói “đặt DNS riêng tư về Tự động” nhưng không nói đường vào (khác nhau theo máy). | Giữ (đường đi khác theo máy, README nêu). Nếu muốn, thêm “Chạm để mở cài đặt” cho attn_data_saver và attn_battery vì Home đã mở được các trang đó. |
 | Y-j | Y10 | status_ech (“N kết nối dùng ECH nên không được lọc.”) và “DNS bảo mật” nằm ở trang Trạng thái, trang dành cho người đã dùng, và ECH không có giải thích hay việc để làm. | Giữ, đây là trang kỹ thuật; README dòng 146 giải thích ECH. |
 | Y-k | Y11 | alert_lockdown_text nói “tắt mục chặn” mà không gọi tên mục (“Chặn kết nối không dùng VPN”, README nêu). alert_ipv6_text bảo “đổi sang mạng có IPv4” nhưng người dùng thường không biết mạng nào có IPv4. | Gọi tên mục trong thông báo nếu còn chỗ; với IPv6, thêm “thử Wi-Fi khác hoặc dữ liệu di động”. |
@@ -526,7 +526,7 @@ Quét RELEASE_NOTES_1.39, RELEASE_NOTES_1.0, README, KNOWN_LIMITS tìm câu ki�
 
 Đã vá (lệch chắc chắn): RELEASE_NOTES_1.39 dòng 38 (EN+VI) và RELEASE_NOTES_1.0 dòng 15, 49 (EN+VI). Không đổi chuỗi ứng dụng.
 
-Chưa vá, chờ owner: (Z-a) README dòng 31 'Cài chứng chỉ trong cài đặt mở trình cài': trên Android 11+ nút chỉ lưu PEM và mở Cài đặt bảo mật, trình cài thật chỉ dùng ở Android 10 trở xuống; đề xuất 'mở Cài đặt bảo mật (trình cài ở Android 10 trở xuống)'. README.vi.md đã đóng băng, bản VI phải suy ra từ z21; có test ghim (ViReadmeEdApplyTest, DocParityTest). (Z-b) README dòng 145 'Chrome và Cromite không làm vậy' (ECH): không có nguồn trong repo, có thể đã cũ.
+Chưa vá, chờ the owner: (Z-a) README dòng 31 'Cài chứng chỉ trong cài đặt mở trình cài': trên Android 11+ nút chỉ lưu PEM và mở Cài đặt bảo mật, trình cài thật chỉ dùng ở Android 10 trở xuống; đề xuất 'mở Cài đặt bảo mật (trình cài ở Android 10 trở xuống)'. README.vi.md đã đóng băng, bản VI phải suy ra từ z21; có test ghim (ViReadmeEdApplyTest, DocParityTest). (Z-b) README dòng 145 'Chrome và Cromite không làm vậy' (ECH): không có nguồn trong repo, có thể đã cũ.
 
 ## AA. Câu doc về hành vi Android/Chrome từ nguồn ngoài
 
@@ -547,9 +547,9 @@ Chưa vá, chờ owner: (Z-a) README dòng 31 'Cài chứng chỉ trong cài đ�
 
 README.vi.md KHÔNG sửa (đóng băng). Đề xuất VI, cần suy từ z21: dòng 31 '(Chứng chỉ > Cài chứng chỉ trong cài đặt mở Cài đặt bảo mật của Android trên Android 11 trở lên, và trình cài trên Android 10 trở xuống)'; dòng 145 'Chrome có thể dùng ECH (mặc định bật từ Chrome 117), nên bộ lọc xóa khóa ECH khỏi câu trả lời DNS và thường trình duyệt không có khóa để dùng.' Hiện EN và VI lệch ở hai dòng này.
 
-Chưa vá, chờ owner: (AA-a) README dòng 118 'Unrestricted data usage' (Pixel): trang Google ghi menu 'Unrestricted data'; đề xuất làm mềm hoặc bỏ tên chính xác. (AA-b) Cromite và ECH: issue Cromite #1358, #2965 (mở) cho thấy ECH gắn với DoH; chưa đủ để viết gì về Cromite nên câu mới chỉ nói Chrome.
+Chưa vá, chờ the owner: (AA-a) README dòng 118 'Unrestricted data usage' (Pixel): trang Google ghi menu 'Unrestricted data'; đề xuất làm mềm hoặc bỏ tên chính xác. (AA-b) Cromite và ECH: issue Cromite #1358, #2965 (mở) cho thấy ECH gắn với DoH; chưa đủ để viết gì về Cromite nên câu mới chỉ nói Chrome.
 
-AA đã áp vào README.vi.md (dòng 31 và 145, giữ 189 dòng, khớp EN). AA-a: tìm thêm nguồn ngày 2026-12-08; chỉ có trang Google Pixel https://support.google.com/pixelphone/answer/7055392 ("Network & internet > Data Saver > Unrestricted data") và một blog bên thứ ba (totaltech.blog) nhắc nhãn "Unrestricted data usage" trong "Mobile data & Wi-Fi" của App info. Không có nguồn Android chính thức cho nhãn "Unrestricted data usage" hay "Unrestricted mobile data usage" (Android 15), nên không vá; đề xuất làm mềm README dòng 118 thành "bật Unrestricted data (tên có thể khác theo máy)", chờ owner.
+AA đã áp vào README.vi.md (dòng 31 và 145, giữ 189 dòng, khớp EN). AA-a: tìm thêm nguồn ngày 2026-12-08; chỉ có trang Google Pixel https://support.google.com/pixelphone/answer/7055392 ("Network & internet > Data Saver > Unrestricted data") và một blog bên thứ ba (totaltech.blog) nhắc nhãn "Unrestricted data usage" trong "Mobile data & Wi-Fi" của App info. Không có nguồn Android chính thức cho nhãn "Unrestricted data usage" hay "Unrestricted mobile data usage" (Android 15), nên không vá; đề xuất làm mềm README dòng 118 thành "bật Unrestricted data (tên có thể khác theo máy)", chờ the owner.
 
 AB. E3 và E4 trong chuỗi z21: ViReadmeEdApplyTest.e3e4CertAndSamsung đỏ vì README.vi.md (giống z21) chưa áp E3/E4 (đã áp ở chuỗi a94c597b). Câu E3 gốc "...để mở trình cài:" lỗi thời sau mục AA (nút mở Cài đặt bảo mật trên Android 11+). Đã đổi test và README.vi.md dòng 31 sang: "Android bắt buộc bạn tự cài, một lần. Trong ứng dụng, chạm Chứng chỉ > Cài chứng chỉ trong cài đặt: trên Android 11 trở lên nút mở Cài đặt bảo mật của Android, trên Android 10 trở xuống nút mở trình cài:" (cấu trúc E3, nội dung theo AA). E4 áp nguyên (dòng 30). Test cũ không nới: thêm not("để mở trình cài:").
 
@@ -576,17 +576,17 @@ Công cụ: tools/doc-audit.py (--flags, --table, --wrong). Mỗi cặp dòng đ
 | docs/RC_CHECKLIST.md:39 | trích: EN 0 VI 1 | VI thêm tên công tắc trong ngoặc kép |
 | docs/RC_CHECKLIST.md:72 | trích: EN 1 VI 2 | VI nêu đúng tên ghi chú trong ngoặc kép; EN không |
 
-Đề xuất cho owner, không vá (ý hoặc văn phong):
+Đề xuất cho the owner, không vá (ý hoặc văn phong):
 
 - AC-a. README dòng 118 (Samsung): EN trích hai tên 'Allowed to use data while Data saver is on' và 'Allow app while Data saver on'; VI trích tên thứ nhất bằng tiếng Anh và dịch tên thứ hai thành lời. Đề nghị trích cả hai bằng tiếng Anh như EN, hoặc dịch cả hai.
-- AC-b. RELEASE_NOTES_1.0.vi.md dòng 47: EN nêu tên mã (hideInaptShelves) cạnh công tắc tìm kiếm; VI chỉ nêu tên giao diện. Bị ghim bởi ViReleaseNotesReadApplyTest (toggleNamesAreTheUiNames), nên chỉ sửa khi owner muốn.
-- AC-c. KNOWN_LIMITS.vi.md có thêm một dòng giới thiệu (dòng 22, 'Các phần kỹ thuật phía sau danh sách này...') mà KNOWN_LIMITS.md không có, nên VI dài hơn EN một dòng (63 so với 62). DocParityTest chỉ so hai bản đến dòng 21 (phần sau là bản dịch), nên đây là chủ ý; chỉ ghi lại để owner biết.
+- AC-b. RELEASE_NOTES_1.0.vi.md dòng 47: EN nêu tên mã (hideInaptShelves) cạnh công tắc tìm kiếm; VI chỉ nêu tên giao diện. Bị ghim bởi ViReleaseNotesReadApplyTest (toggleNamesAreTheUiNames), nên chỉ sửa khi the owner muốn.
+- AC-c. KNOWN_LIMITS.vi.md có thêm một dòng giới thiệu (dòng 22, 'Các phần kỹ thuật phía sau danh sách này...') mà KNOWN_LIMITS.md không có, nên VI dài hơn EN một dòng (63 so với 62). DocParityTest chỉ so hai bản đến dòng 21 (phần sau là bản dịch), nên đây là chủ ý; chỉ ghi lại để the owner biết.
 - AC-d. KNOWN_LIMITS.md dòng 58 và KNOWN_LIMITS.vi.md dòng 58 đều chứa chữ 'EN:' và 'VI:' (một khối hai ngôn ngữ nằm trong cả hai tài liệu), nên người đọc EN thấy tiếng Việt và ngược lại. Đề xuất mỗi bản chỉ giữ ngôn ngữ của nó.
 - AC-e. README dòng 48 (Trạng thái): EN nhóm hai có 'certificate expiring or expired'; VI nêu 'chứng chỉ sắp hết hạn' và giải thích riêng 'mục cuối được đẩy lên nhóm này'. Cùng ý; bị ghim bởi DocHomeOrderTest và ViReadmeHApplyTest.
 - AC-f. README dòng 31: VI dùng hai câu (cấu trúc E3), EN dùng ngoặc đơn. Cùng ý, khác cấu trúc.
-- AC-g (quan trọng). ViReadmeEdApplyTest còn đỏ theo đọc code ở E1, E2, E5, E6 đến E9, E15 (không chỉ E3, E4): README.vi.md của chuỗi z21 chưa áp các sửa chữ đó (ví dụ README.vi.md dòng 40 vẫn là 'DNS riêng của hệ thống' trong khi mọi chỗ khác và EN dùng 'DNS riêng tư'/'Private DNS'; dòng 64 vẫn là 'Ẩn thắng Chỉ hiện'). Chúng là sửa chữ đã được owner duyệt, ghim bằng test, và chưa áp được bằng cherry-pick vì a94c597b nằm trên chuỗi README cũ (182 dòng). Cần một việc riêng: áp E1, E2, E5-E9, E15 lên README.vi.md hiện tại.
+- AC-g (quan trọng). ViReadmeEdApplyTest còn đỏ theo đọc code ở E1, E2, E5, E6 đến E9, E15 (không chỉ E3, E4): README.vi.md của chuỗi z21 chưa áp các sửa chữ đó (ví dụ README.vi.md dòng 40 vẫn là 'DNS riêng của hệ thống' trong khi mọi chỗ khác và EN dùng 'DNS riêng tư'/'Private DNS'; dòng 64 vẫn là 'Ẩn thắng Chỉ hiện'). Chúng là sửa chữ đã được the owner duyệt, ghim bằng test, và chưa áp được bằng cherry-pick vì a94c597b nằm trên chuỗi README cũ (182 dòng). Cần một việc riêng: áp E1, E2, E5-E9, E15 lên README.vi.md hiện tại.
 
-AD. Áp E1, E2, E5 đến E9, E15 lên README.vi.md (189 dòng, khớp EN). Tất cả theo đúng chữ owner đã duyệt trong mục E, trừ hai chỗ theo EN hiện tại:
+AD. Áp E1, E2, E5 đến E9, E15 lên README.vi.md (189 dòng, khớp EN). Tất cả theo đúng chữ the owner đã duyệt trong mục E, trừ hai chỗ theo EN hiện tại:
 - E2 (bước 4 Pin): bản duyệt viết "khoảng cách tăng dần tới 10 phút", bỏ các số 1, 2, 4, 8. EN hiện nêu "grow from 1 to 2, 4, 8 and then 10 minutes" và DocParityTest, readme-timing-pin ghim các số đó, nên VI giữ "khoảng cách tăng từ 1 phút lên 2, 4, 8 rồi 10 phút (mỗi phút khi bật \"Chặn kết nối không dùng VPN\")". ViReadmeEdApplyTest.e2 đổi theo (thêm not("tăng dần tới 10 phút")).
 - Ghim cũ "tối đa 5 phút sau (tối đa 1 phút khi bật" (DocParityTest.watchdogTimes, doc-sim.py, readme-timing-pin-test.js) đổi sang "chậm nhất 5 phút sau. Khi bật \"Chặn kết nối không dùng VPN\", chậm nhất 1 phút". Số vẫn do Watchdog.kt quyết định (readme-timing-pin xanh 10/10).
 - E15: chữ theo test đã duyệt ("Nếu danh sách loại không có \"Chứng chỉ CA\", hãy chọn loại chứng chỉ CA."), không dùng "Cơ quan chứng nhận" (chưa xác nhận trên máy thật). EN nói "CA / Certificate authority"; VI không nêu vế sau.
@@ -602,9 +602,9 @@ vi-doc-quotes.py bỏ sót (thử bằng đột biến trên 26 ca, 15 ca không
 - Chỉ so khi VI và EN cùng dòng có cùng số trích; lệch số thì cả dòng bị bỏ qua.
 - Ngoặc ‘…’, «…», thiếu ngoặc đóng không bị bắt.
 - Thông báo trong injection.js (ví dụ "Video không khả dụng") không có nguồn nên phải để trong danh sách ngoại lệ.
-Giữ nguyên vi-doc-quotes.py (còn dùng cho bảng V). Danh sách ngoại lệ của strings-quotes.py chỉ gồm chữ của Android, Cromite, Samsung, tên chung ("starts with") và ba tên công tắc chờ owner:
+Giữ nguyên vi-doc-quotes.py (còn dùng cho bảng V). Danh sách ngoại lệ của strings-quotes.py chỉ gồm chữ của Android, Cromite, Samsung, tên chung ("starts with") và ba tên công tắc chờ the owner:
 - AE-a: "Kết quả không liên quan" (VI) và "Unrelated results" (EN) bỏ chữ Ẩn/Hide của chuỗi t_hideInapt ("Ẩn kết quả không liên quan", "Hide unrelated results"); EN "More from YouTube" bỏ "Hide" của t_hideMoreFromYouTube (VI “Thêm từ YouTube” đã đúng chuỗi). Đề xuất: giữ, vì đó là tên công tắc nói theo kiểu danh từ, hoặc đổi cả hai bản sang tên đầy đủ.
-- AE-b (owner duyệt, đã áp, tools/ae-b-test.js): README.vi.md:62 viết "thông báo kết quả đã ẩn" không trích, còn thông báo thật là "Kết quả đã bị ẩn" (injection.js:595); EN trích "Results hidden". Đề xuất: VI trích "Kết quả đã bị ẩn".
+- AE-b (the owner duyệt, đã áp; kiểm bằng tools/readme-quotes-test.js): README.vi.md:62 viết "thông báo kết quả đã ẩn" không trích, còn thông báo thật là "Kết quả đã bị ẩn" (injection.js:595); EN trích "Results hidden". Đề xuất: VI trích "Kết quả đã bị ẩn".
 Chưa phủ: tên không đặt trong ngoặc (đường dẫn Màn hình chính > Chứng chỉ > Cài chứng chỉ, tên in đậm) và chuỗi chỉ gần giống dưới 0,88 mà không trùng đầu hoặc cuối. Số trích EN và VI lệch ở 9 dòng được in ra ở dạng INFO; doc-audit (mục AC) đã giải thích từng dòng.
 
 AF. Vá các đột biến còn bỏ sót của kiểm trích dẫn (tools/strings-quotes.py, tools/vi-doc-quotes.py --wrong).
@@ -614,9 +614,9 @@ Còn không bắt được: tên bỏ hẳn ngoặc (không còn dấu hiệu n�
 
 ## D2. Mẫu 40 chuỗi VI quan trọng: đối chiếu với EN (từ aa0b0637; đổi tên mục khi hợp nhất vì mục D đã có)
 
-Chỉ đề xuất. Không đổi chuỗi nào. Mọi mục có chữ đề xuất chờ quyết định của owner. Đã đối chiếu từng chuỗi với bản EN cùng khóa trong values/strings.xml và values-vi/strings.xml, theo bốn mặt: nghĩa, thuật ngữ, xưng hô, dấu câu. Chưa có người bản ngữ đọc lại và chưa xem trên máy thật. Cụm đề xuất đặt trong dấu huyền để không bị DocViStringsTest đọc như chuỗi hiện có. Nhãn hệ thống Android (Cài đặt chứng chỉ, Mã hóa và thông tin xác thực) chưa đối chiếu với máy tiếng Việt thật.
+Chỉ đề xuất. Không đổi chuỗi nào. Mọi mục có chữ đề xuất chờ quyết định của the owner. Đã đối chiếu từng chuỗi với bản EN cùng khóa trong values/strings.xml và values-vi/strings.xml, theo bốn mặt: nghĩa, thuật ngữ, xưng hô, dấu câu. Chưa có người bản ngữ đọc lại và chưa xem trên máy thật. Cụm đề xuất đặt trong dấu huyền để không bị DocViStringsTest đọc như chuỗi hiện có. Nhãn hệ thống Android (Cài đặt chứng chỉ, Mã hóa và thông tin xác thực) chưa đối chiếu với máy tiếng Việt thật.
 
-Kết quả: OK là khớp EN ở cả bốn mặt. Sửa là có đề xuất. Hỏi là cần owner xem nhãn trên máy thật.
+Kết quả: OK là khớp EN ở cả bốn mặt. Sửa là có đề xuất. Hỏi là cần the owner xem nhãn trên máy thật.
 
 | # | Khóa | Kết quả | Ghi chú và đề xuất |
 |---|---|---|---|
@@ -626,7 +626,7 @@ Kết quả: OK là khớp EN ở cả bốn mặt. Sửa là có đề xuất. 
 | D4 | cert_admin_hint | OK | `Cài đặt chứng chỉ` là nhãn hệ thống, khớp EN `Install a certificate`. `không chạm được` đã áp dụng (mục C). |
 | D5 | cert_cromite_hint | Sửa | Hai nhãn trình duyệt để nguyên tiếng Anh (`allow-user-certificates`, `user certificate`) là đúng vì là cờ chrome://flags. Câu `Bật mục đó rồi khởi động lại Cromite` thiếu `hãy` trong khi các lời khuyên khác có. Xem T6. |
 | D6 | cert_install_failed | Hỏi | `Install from device storage` để tiếng Anh, nhưng ca_steps_honor dịch cùng nhãn là `Cài đặt từ bộ nhớ`. Một nhãn, hai dạng. Đề xuất đối chiếu nhãn Samsung tiếng Việt trên máy thật rồi dùng một dạng. |
-| D7 | cert_remove | Sửa | Bốn chữ `rồi` liên tiếp, đọc nặng. Đề xuất: `Để gỡ, vào Mã hóa và thông tin xác thực, chọn Thông tin xác thực người dùng, chọn YTFocus CA, rồi chạm Gỡ.` Thêm động từ vào/chọn/chạm mà EN không có, nên cần owner gật. |
+| D7 | cert_remove | Sửa | Bốn chữ `rồi` liên tiếp, đọc nặng. Đề xuất: `Để gỡ, vào Mã hóa và thông tin xác thực, chọn Thông tin xác thực người dùng, chọn YTFocus CA, rồi chạm Gỡ.` Thêm động từ vào/chọn/chạm mà EN không có, nên cần the owner gật. |
 | D8 | cert_expires | OK | Ngày đã nói ở B5. |
 | D9 | cert_export_failed | OK | `Thử lại.` là lệnh ngắn không `hãy`, nhất quán với nút. |
 | D10 | home_cert_missing | OK | `không tải được` là load. |
@@ -684,33 +684,33 @@ Tóm tắt: 40 chuỗi, 24 OK, 13 Sửa (D5, D7, D12, D13, D17, D26, D27, D29, D
 AG. Đường dẫn trong ứng dụng không đặt trong ngoặc (tools/strings-quotes.py, hàm crumbs).
 Đường dẫn bắt đầu bằng "Home >" (VI "Màn hình chính >") phải gồm các bước đúng từng chữ với chuỗi app (ví dụ Chứng chỉ > Cài chứng chỉ, Ngôn ngữ > Đặt lại danh sách lọc). Một bước kết thúc bằng dấu câu hoặc lời văn (trong cài đặt, mở, xóa, đếm, "hàng", "row") thì đường dẫn dừng ở đó. Đường dẫn của Android (Cài đặt > Bảo mật > ...) không kiểm, vì chuỗi nằm ngoài ứng dụng.
 Kết quả: 0 lỗi trên 10 đường dẫn VI và 11 đường dẫn EN. strings-quotes-test.js làm hỏng từng bước của 7 đường dẫn mỗi ngôn ngữ (hoa thường, sai chữ, thêm chữ, bỏ dấu, tên khác) và đòi bắt được cả 5 kiểu.
-README.vi.md:31 viết "chạm Chứng chỉ > Cài chứng chỉ" không có "Màn hình chính" ở đầu nên không được kiểm (EN dòng 31 có "Home >"); đề xuất AG-a: thêm "Màn hình chính >" cho giống EN. owner quyết, chưa sửa.
+README.vi.md:31 viết "chạm Chứng chỉ > Cài chứng chỉ" không có "Màn hình chính" ở đầu nên không được kiểm (EN dòng 31 có "Home >"); đề xuất AG-a: thêm "Màn hình chính >" cho giống EN. the owner quyết, chưa sửa.
 ## G. Từ khóa ngắn trong ô từ khóa (chỉ đề xuất)
 Đo trên 863 tiêu đề tiếng Việt thật (tests/dom-regression/corpus/vi-titles-20261207.tsv, kết quả: tests/dom-regression/vi-keyword-real-corpus-results.txt). Từ khóa thường (không có `=`) khớp theo chuỗi con, nên từ ngắn ẩn rất nhiều: `ai` ẩn 205/863 (24%, vì "hai", "mai", "bài", "đại"...) trong khi `=ai` chỉ ẩn 7; `đ` ẩn 568/863 (66%) trong khi `=đ` ẩn 3. Ứng dụng không cảnh báo (kiểm tra ở filters-publish-check chỉ áp cho list đăng, không cho ô của người dùng).
-Đề xuất: khi người dùng thêm từ khóa thường dưới 3 chữ (đếm sau khi bỏ dấu), hiện một dòng gợi ý "Từ này ngắn nên sẽ khớp cả trong từ khác. Dùng =ai để chỉ khớp nguyên từ." Cần chuỗi mới EN và VI, nên là quyết định của owner. Không tự thêm. Tiêu chuẩn đang dùng ở cổng list: thường tối thiểu 3 ký tự, `=` hoặc `^` tối thiểu 2.
+Đề xuất: khi người dùng thêm từ khóa thường dưới 3 chữ (đếm sau khi bỏ dấu), hiện một dòng gợi ý "Từ này ngắn nên sẽ khớp cả trong từ khác. Dùng =ai để chỉ khớp nguyên từ." Cần chuỗi mới EN và VI, nên là quyết định của the owner. Không tự thêm. Tiêu chuẩn đang dùng ở cổng list: thường tối thiểu 3 ký tự, `=` hoặc `^` tối thiểu 2.
 
 ## H. Preset "drama" `=reaction` and "code" `=react` keep or hide the wrong videos (chỉ đề xuất)
 Đo bằng tests/dom-regression/preset-real-corpus-measure.cjs trên 1928 tiêu đề thật EN+VI (kết quả tests/dom-regression/preset-real-corpus-results.txt). Corpus lấy từ kết quả tìm kiếm theo 40 truy vấn, nên tỷ lệ khớp cao hơn thực tế; số tuyệt đối chỉ để so sánh. Preset: code (hiện) 317 (16.4%), study (hiện) 440 (22.8%), games (ẩn) 328 (17.0%), drama (ẩn) 199 (10.3%). Ẩn tổng 520, hiện-riêng 637.
 Ẩn nhầm theo cảm tính (preset ẩn, nặng hơn): "Cơ Chế Phản Ứng (Intro to reaction mechanism)" (hóa học), "MIRROR/SILVER PLATING reaction | Why not use AgNO3?", "Trump's reaction to F-16 ... Iran" (tin tức), "International community's reaction to the news of Danthy's passing", "Chris Isaak - Wicked Game - Reaction Compilation" (nhạc, dính `=game`), "This is the craziest La Liga game ever" và "Youri Tielemans' First Game For United! | PSG v Man Utd | Highlights" (bóng đá, dính `=game`), "Exhausted worker who had a meltdown over viral prank receives 250k" (tin).
 Giữ nhầm (preset hiện-riêng, nhẹ hơn): "[Chemistry 9-11-12] Does CuSO4 react with NaCl?" và "Brits React to ... National Anthem" (dính `=react`), "Top 10 Game Sinh Tồn ... Dành Cho Android" và "How to Download The Isle Mobile ... Android" (dính `android`; loại trừ hiện có chỉ !phone !dien thoai !review).
-Đề xuất (đổi list và Presets.kt, cần owner quyết): drama thêm `!hoa hoc !chemistry !mechanism !news !highlights` vào `=reaction`; games thêm `!highlights !la liga` vào `=game`; code thêm `!game !chemistry` vào `=react`, `!game` vào `android`. Mỗi thay đổi phải sửa filters.json, Presets.kt, tools/preset-excl-test.js và baseline.
+Đề xuất (đổi list và Presets.kt, cần the owner quyết): drama thêm `!hoa hoc !chemistry !mechanism !news !highlights` vào `=reaction`; games thêm `!highlights !la liga` vào `=game`; code thêm `!game !chemistry` vào `=react`, `!game` vào `android`. Mỗi thay đổi phải sửa filters.json, Presets.kt, tools/preset-excl-test.js và baseline.
 
 ## I. Từ khóa preset khớp tên kênh (chỉ đề xuất; hành vi hiện tại đã có test pin)
 Thẻ bị ẩn khi từ khóa khớp tiêu đề HOẶC tên kênh (injection.js, dòng khoảng 317 và 730). Đo trên 2038 thẻ thật, 1249 kênh (tests/dom-regression/channel-name-keyword-corpus-test.cjs, danh sách đầy đủ trong results.txt). Số thẻ chỉ khớp qua tên kênh: code 3, study 19, games 31, drama 12 (các số này được pin).
 Nhầm đáng chú ý theo cảm tính: games `=fifa` ẩn mọi video của kênh "FIFA" (highlights U-17 World Cup); games `gaming` ẩn video bóng đá của "DSR GAMING"; drama `=soc` ẩn kênh game "Sóc AOV"; drama `boc phot` ẩn kênh tài chính "Bóc Phốt Tài Chính"; study `on thi` khớp qua ranh giới từ trong "Mr.Skeleton Thí Nghiệm" (skeleTON THI); study `=hoc` giữ kênh nấu ăn "Dạy nấu ăn Học làm bánh", "Tiểu Học Muội" (chuyện phiếm), "Trường học thân thiện"; code `python` giữ kênh Minecraft "PythonMC", `=dev` giữ "Dev Gaming".
 Hai bẫy khi người dùng gõ tên kênh: `=vevo` KHÔNG khớp "OneRepublicVEVO" (không có ranh giới từ; dùng `vevo` thường), `=vtv` KHÔNG khớp "VTV24" (dùng `=vtv24` hoặc `vtv`, nhưng `vtv` cũng khớp mọi kênh VTV). Danh sách kênh ẩn (hideChannels) luôn là toàn từ.
-Đề xuất (cần owner quyết, mỗi thay đổi sửa filters.json, Presets.kt, preset-excl-test, baseline): bỏ `=fifa` và `gaming` khỏi games hoặc đưa vào dạng chỉ tiêu đề (cần cú pháp mới, nên chưa làm); đổi `on thi` thành `=on thi`.
+Đề xuất (cần the owner quyết, mỗi thay đổi sửa filters.json, Presets.kt, preset-excl-test, baseline): bỏ `=fifa` và `gaming` khỏi games hoặc đưa vào dạng chỉ tiêu đề (cần cú pháp mới, nên chưa làm); đổi `on thi` thành `=on thi`.
 
 ## J. Chủ đề tự gõ: từ khóa có dấu khớp cả từ không dấu khác nghĩa (chỉ đề xuất; hành vi hiện tại có test pin)
 Đo bằng tests/dom-regression/topic-editor-walkthrough-test.cjs: 5 chủ đề tiếng Việt như người dùng gõ (học, game, nhạc, tin tức, nấu ăn), chạy qua code thật cardBlocked của injection.js trên 863 thẻ vi (kết quả: topic-editor-walkthrough-results.txt). Mọi điều README nói về Chủ đề đều đúng trong code: "Hide wins over Show only", chỉ giữ video khớp một chủ đề Show-only, bỏ qua trên trang kênh và Thư viện, kênh "TED" khớp "TED-Ed" và "TED Talks".
 Mỗi chủ đề riêng lẻ (ẩn N thẻ / giữ N thẻ khi Show-only): học 118, game 109, nhạc 132, tin tức 53, nấu ăn 156. Chủ đề chạm nhau: nấu ăn và tin tức 18 thẻ, nấu ăn và học 12, học và tin tức 4... Kịch bản A (học, nhạc, nấu ăn là Show-only; game, tin tức là Hide): còn 360/863 thẻ, 28 thẻ khớp cả Show lẫn Hide và Hide thắng (ví dụ "Ôn thi đại học" của kênh VTV24 bị ẩn vì kênh VTV24 nằm trong chủ đề tin tức).
 Vấn đề thật: tìm không phân biệt dấu, nên `phở` thành `pho` và khớp cả "bóc phốt", "phone", "photo", "phố". Chủ đề nấu ăn có `phở` khớp 131 thẻ, chỉ 40 thẻ có chữ "phở" thật (`=phở` còn 61). Tương tự `mv` khớp "FMVP", `official` khớp mọi kênh "... Official" (24 thẻ), `ai` khớp 244 thẻ. Đây là quyết định thiết kế (khớp không dấu, ghi trong README) nên không sửa.
-Đề xuất cho owner: khi từ khóa gõ có dấu và bỏ dấu ra thì trùng một chuỗi khác nghĩa phổ biến (phở/phốt), cho phép chế độ "khớp đúng dấu" bằng một tiền tố mới (ví dụ `~phở`). Cần đổi JsonFilter.kt, injection.js, chuỗi giao diện và test; cú pháp mới là quyết định sản phẩm.
+Đề xuất cho the owner: khi từ khóa gõ có dấu và bỏ dấu ra thì trùng một chuỗi khác nghĩa phổ biến (phở/phốt), cho phép chế độ "khớp đúng dấu" bằng một tiền tố mới (ví dụ `~phở`). Cần đổi JsonFilter.kt, injection.js, chuỗi giao diện và test; cú pháp mới là quyết định sản phẩm.
 ## Tiêu đề thông báo bị cắt ở chữ 2.0 (đề xuất, chưa áp)
 
 Nguồn: docs/NOTIFICATION_TEXT_LIMITS.md (ước lượng bằng Pillow, chưa chạy trên máy). Ở chữ 2.0, tiêu đề thu gọn mất từ cuối ở 12 trong 24 trường hợp (7 ở 320 dp, 5 ở 360 dp; 11 là tiếng Anh, 1 là tiếng Việt: "Thiếu trình duyệt" ở 320 dp). Các cảnh báo dài đặt hành động ở câu cuối, mà bản mở rộng ở chữ 2.0 có thể cắt.
 
-Đề xuất cho owner quyết (không đổi chuỗi nào):
+Đề xuất cho the owner quyết (không đổi chuỗi nào):
 - Tiêu đề ngắn hơn (bản EN xem docs/en-proposals.md): "Filter stopped", "Restart is off", "No browser", "No IPv4 here". VI: "Thiếu trình duyệt" có thể thành "Thiếu trình duyệt" giữ nguyên (chỉ bị cắt ở 320 dp và chữ 2.0), hoặc "Không có trình duyệt" dài hơn nên không đề xuất.
 - Đưa hành động lên câu đầu ở alert_noalarm_text, alert_lockdown_text, alert_ipv6_text, alert_browser_text (ví dụ lockdown: "Chạm để mở cài đặt VPN và tắt mục chặn. YTFocus không bật được vì Android chặn kết nối khi không có VPN."). Văn bản mới cần bản EN cùng lúc và các test ghim văn bản cũ phải đổi cùng.
 
@@ -735,7 +735,7 @@ Nguồn: docs/EMPTY_ERROR_STATES.md. Ba chỗ chạm mà không có gì xảy ra
 
 Kiểm tay biến thể C: "SỐC: chồng bỏ vợ..." và "Phản ứng sốc khi xem" vẫn bị ẩn; kênh "Sóc AOV", "Sóc Game", "Sóc nâu ngoài vườn" không bị ẩn; kênh "Sóc TV" vẫn bị ẩn (mọi video của kênh tên Sóc ...). 
 Giới hạn của số đo: corpus thiên về kết quả tìm kiếm và không có tiêu đề "sốc" nào, nên "bỏ sót drama thật" chỉ là 0 trên mẫu này, không chứng minh được B an toàn.
-Đề xuất (cần owner quyết; sửa list thì phải sửa filters.json, Presets.kt, preset-excl-test.js, baseline, rồi coordinator bump version): chọn C (giữ từ "sốc" trong tiêu đề, loại kênh game), vì "sốc" là chữ câu view phổ biến ở drama/phản ứng. B đơn giản hơn nhưng mất cả "sốc" thật. Cả hai đều không sửa được mọi kênh tên "Sóc ...": muốn vậy cần khớp riêng tiêu đề (tính năng mới, không đề xuất ở đây).
+Đề xuất (cần the owner quyết; sửa list thì phải sửa filters.json, Presets.kt, preset-excl-test.js, baseline, rồi coordinator bump version): chọn C (giữ từ "sốc" trong tiêu đề, loại kênh game), vì "sốc" là chữ câu view phổ biến ở drama/phản ứng. B đơn giản hơn nhưng mất cả "sốc" thật. Cả hai đều không sửa được mọi kênh tên "Sóc ...": muốn vậy cần khớp riêng tiêu đề (tính năng mới, không đề xuất ở đây).
 
 ### Quét `=từ` trúng tên kênh mà tiêu đề không trúng (4 preset, 2038 thẻ)
 14 mục whole-word có thẻ chỉ trúng nhờ tên kênh; 9 mục có từ gốc <= 5 ký tự. Số thẻ chỉ-kênh: study `=hoc ...` 15 (Cùng Học Lập Trình, Lớp Học Vật Lí...), code `=code ...` 11 (Bro Code, Code with fazi), code `=dev` 8 (Ông Dev, Dev Gaming), study `=math` 8 (Andy Math), games `=game ...` 8 (Trải Nghiệm Game, SA Game), code `=coding !morse` 5, drama `=drama` 5 (Ổ Drama, k-Drama with siki), drama `=soc ...` 5 (Sóc AOV), games `=games` 4 (Neko Games), games `=fifa ...` 3 (FIFA), drama `=reaction !=time` 2 (JayGray Reaction), code `=programmer` 1, `=programmers` 1, study `=lessons` 1.
@@ -756,7 +756,7 @@ Kết luận từ số tổng hợp:
 2. C và D bằng A trên bộ này (chúng chỉ sửa kênh game, bộ tổng hợp không có kênh game). C vẫn đúng cho Sóc AOV (mục K).
 3. Vấn đề lớn hơn là tiêu đề, không phải kênh: mục hiện tại ẩn 11/20 tiêu đề không liên quan: sóc con vật ("nuôi sóc cảnh", "sóc chuột", "Cho sóc ăn"), "Sóc Sơn", "SOC analyst", "SoC", "sốc phản vệ", "sốc điện". Nó chỉ chừa lại được "sóc nâu", "sốc nhiệt", "sóc bay", "Sóc Trăng" nhờ các `!=` sẵn có. Ngoài corpus, tức là trên phone thật, `=soc` là mục over-match nhiều nhất của preset drama theo bộ này.
 4. Mục BỎ SÓT 3/20 drama vì `!=nang`: "sốc nặng" (rất phổ biến) bị loại do "nặng" gấp thành "nang" (tìm không phân biệt dấu). `!=nang` chắc chỉ nhằm "nắng" (sốc nắng). Không tách được "nặng" và "nắng" khi không phân biệt dấu.
-Đề xuất (owner quyết): giữ C cho Sóc AOV; thêm loại `!phan ve !dien !analyst !chuot !canh !son` (vi: phản vệ, điện, sóc chuột, sóc cảnh, Sóc Sơn) để cắt 6-7/11 over-match; thay `!=nang` bằng `!sốc nắng` kiểu cụm nếu thêm được chế độ khớp đúng dấu (mục J), nếu không thì chấp nhận mất "sốc nặng" hoặc bỏ `!=nang`. Mọi thay đổi list đều đi kèm filters.json, Presets.kt, preset-excl-test.js, baseline, version bump bởi coordinator. Chưa thử các loại trừ đề xuất này, chỉ là đề xuất.
+Đề xuất (the owner quyết): giữ C cho Sóc AOV; thêm loại `!phan ve !dien !analyst !chuot !canh !son` (vi: phản vệ, điện, sóc chuột, sóc cảnh, Sóc Sơn) để cắt 6-7/11 over-match; thay `!=nang` bằng `!sốc nắng` kiểu cụm nếu thêm được chế độ khớp đúng dấu (mục J), nếu không thì chấp nhận mất "sốc nặng" hoặc bỏ `!=nang`. Mọi thay đổi list đều đi kèm filters.json, Presets.kt, preset-excl-test.js, baseline, version bump bởi coordinator. Chưa thử các loại trừ đề xuất này, chỉ là đề xuất.
 
 ### K3. Đánh giá loại trừ đề xuất cho `=soc` (chỉ đề xuất, không đổi filters.json)
 Script: tests/dom-regression/soc-exclusions-eval-test.cjs (node, không phải phone). Dữ liệu: 40 tiêu đề TỔNG HỢP của K2 + 4 tiêu đề "sốc nắng" TỔNG HỢP + corpus thật 2038 thẻ. Cột 4 là thẻ corpus thật chỉ trúng nhờ mục soc.
@@ -774,8 +774,8 @@ Script: tests/dom-regression/soc-exclusions-eval-test.cjs (node, không phải p
 Đọc số:
 1. Đề xuất gốc dùng `!dien !son !canh` kiểu chuỗi con làm mất thêm 3 drama thật ("diễn viên", "điện thoại", "Đời Sống"... vì "son" nằm trong "song"). Không dùng. Bản cụm/nguyên từ cắt false hide 11 -> 4 mà không mất drama nào so với C.
 2. Còn 4 nhầm: 3 tiêu đề con sóc ("Đảo sóc Nhật Bản", "Cho sóc ăn", "Sóc chạy bánh xe") và "cài SoC mạch điện tử". Muốn loại cần thêm từ theo từng tiêu đề, không có quy luật chung; đề nghị chấp nhận.
-3. `!=nang`: giữ thì mất 3/20 drama ("sốc nặng"), bỏ thì 4/4 "sốc nắng" bị ẩn (drama 20/20). `!=nang nong` thử cho 2/4 sốc nắng bị ẩn, mất 0 vs 17 drama, không tốt hơn bỏ hẳn nhiều. Do tìm không phân biệt dấu nên không thể có cả hai; đây là lựa chọn của owner: "sốc nặng" (drama phổ biến) hay "sốc nắng" (y tế, ít gặp hơn trong drama preset). Tôi nghiêng về bỏ `!=nang`, nhưng đó là phán đoán, chưa có tỷ lệ thật.
-Đề xuất cuối (owner quyết): `=soc !=trang !=cham !=nau !=bay !=nhiet !aov !game !phan ve !soc dien !=analyst !soc chuot !soc canh !=son !=snapdragon !=chip` (đã bỏ `!=nang`). Chưa chạy trên phone/Kotlin. Mọi đổi list: filters.json, Presets.kt, preset-excl-test.js, baseline, version bump bởi coordinator.
+3. `!=nang`: giữ thì mất 3/20 drama ("sốc nặng"), bỏ thì 4/4 "sốc nắng" bị ẩn (drama 20/20). `!=nang nong` thử cho 2/4 sốc nắng bị ẩn, mất 0 vs 17 drama, không tốt hơn bỏ hẳn nhiều. Do tìm không phân biệt dấu nên không thể có cả hai; đây là lựa chọn của the owner: "sốc nặng" (drama phổ biến) hay "sốc nắng" (y tế, ít gặp hơn trong drama preset). Tôi nghiêng về bỏ `!=nang`, nhưng đó là phán đoán, chưa có tỷ lệ thật.
+Đề xuất cuối (the owner quyết): `=soc !=trang !=cham !=nau !=bay !=nhiet !aov !game !phan ve !soc dien !=analyst !soc chuot !soc canh !=son !=snapdragon !=chip` (đã bỏ `!=nang`). Chưa chạy trên phone/Kotlin. Mọi đổi list: filters.json, Presets.kt, preset-excl-test.js, baseline, version bump bởi coordinator.
 
 ### K4. Audit chuỗi con của 3 preset còn lại (code, study, games). Chỉ đề xuất, không đổi filters.json
 Script: tests/dom-regression/preset-substring-audit-test.cjs (node, không phải phone). Dữ liệu: corpus thật 2038 thẻ + 57 tiêu đề TỔNG HỢP do tôi viết (30 nên ẩn, 27 nên giữ; nhãn là phán đoán của tôi, không phải ground truth). Có 166 mục (head thường + từng `!` kiểu chuỗi con); 156 mục không có nghi vấn nào trên corpus.
@@ -805,7 +805,7 @@ Bảng mục tệ nhất (số corpus = thẻ trúng chuỗi con mà bản nguy�
 - corpus 2038: preset hit 1009 -> 1005; 4 thẻ không còn bị ẩn, cả 4 là false hide đã xác định ở mục 1 và 2; 0 thẻ mới bị ẩn.
 - Đổi toàn bộ `!x` thành `!=x` (bản "blanket") cho kết quả giống targeted trên cả hai bộ dữ liệu.
 - Còn 5 tiêu đề nên-giữ vẫn bị ẩn: Instagram algorithm, Algorithmic trading, "học toàn diện", và hai tiêu đề lấy ở mục khác (Minecraft Java edition, "Learning English") do các mục khác; không phải lỗi chuỗi con.
-Giới hạn: bộ 57 là do tôi viết, nên số "27->30" chứng minh cơ chế, không phải tỷ lệ thật; nhãn là phán đoán. Đề xuất cần owner quyết; sửa list thì phải sửa filters.json, Presets.kt, preset-excl-test.js, baseline, version bump bởi coordinator.
+Giới hạn: bộ 57 là do tôi viết, nên số "27->30" chứng minh cơ chế, không phải tỷ lệ thật; nhãn là phán đoán. Đề xuất cần the owner quyết; sửa list thì phải sửa filters.json, Presets.kt, preset-excl-test.js, baseline, version bump bởi coordinator.
 
 ## Giới hạn chủ đề (Add topic ở 100)
 
@@ -824,7 +824,7 @@ Sai nghĩa có bằng chứng (1):
 |---|---|---|---|---|---|
 | 1 | `attn_data_saver` | Data Saver may block YTFocus. | Trình tiết kiệm dữ liệu chặn YTFocus. | Mất "may": VI khẳng định chặn. README.md/README.vi.md dòng 120 nói "có thể chặn", và `attn_battery` cùng cặp dùng "có thể dừng". | Trình tiết kiệm dữ liệu có thể chặn YTFocus. |
 
-Lệch nhẹ (liệt kê để owner chọn; chưa coi là sai):
+Lệch nhẹ (liệt kê để the owner chọn; chưa coi là sai):
 | # | Khóa | Vấn đề | Đề xuất |
 |---|---|---|---|
 | Chủ đề, dưới hàng Thêm khi đủ 100 | chạm không có gì | "Giới hạn là 100 chủ đề." (chỉ với phương án 2, hoặc kèm phương án 1) | Phương án 1 ẩn hàng và không nói gì; dòng này giải thích lý do. |
@@ -845,7 +845,7 @@ Mã: WatchdogRestart.post đặt setContentText và, vì alertNeedsBig(text) đ�
 - Dòng thu gọn thấy được (VI, 320 dp, chữ 1.0): "VPN đã dừng nên YouTube không còn", "YTFocus không đặt được hẹn giờ khởi", "YTFocus không bật được và Android", "YTFocus cần Chrome hoặc Cromite", "Mạng này chỉ có IPv6 nên YouTube có", "Android đã đặt lại quyền VPN. Chạm để". Ở chữ 2.0 chỉ còn 2 đến 4 từ ("YTFocus cần", "Mạng này chỉ có").
 - Phần đọc được khi thu gọn luôn có đủ sự việc chính ở tiêu đề (alert_*_title) cộng đầu câu; phần "Chạm để ..." (hành động) nằm cuối nên mất khi thu gọn. Muốn xem phải mở rộng (vuốt xuống).
 - Mở rộng (BigText), VI 320 dp: 2 đến 4 dòng ở 1.0, 4 đến 5 ở 1.3, 6 đến 7 ở 2.0 (alert_noalarm_text, alert_lockdown_text dài nhất, 7 dòng). Giới hạn dòng của BigText do hệ thống quyết, chưa kiểm được; 7 dòng có thể bị cắt trên máy chật.
-- Không đề xuất đổi chữ ở đây (quyết định của owner).
+- Không đề xuất đổi chữ ở đây (quyết định của the owner).
 
 
 ## Đặt lại danh sách lọc và Hoàn tác: hai chỗ im lặng
@@ -869,7 +869,7 @@ Hai test: narrowRowsStayWithinThirtyPercentOfEnglish (hàng hẹp: VI trên 24 k
 
 Tác động số dòng (mô hình hiệu chỉnh, 320 dp): ở chữ 2.0 bốn chuỗi này đều thành 2 dòng (setup_b3 thành 3). Với chữ đề xuất: reset_filters, filters_reset_done, filters_updated còn 1 dòng ở 2.0 theo mô hình; setup_b3 còn 2.
 
-Quyết định của owner: giữ danh sách lọc đầy đủ (test phải nới) hay rút ngắn như đề xuất. Chưa áp dụng gì.
+Quyết định của the owner: giữ danh sách lọc đầy đủ (test phải nới) hay rút ngắn như đề xuất. Chưa áp dụng gì.
 
 ## AJ2 - cập nhật số dòng của AJ bằng model đã sửa (chỉ số liệu, không đề xuất chữ mới)
 
@@ -886,12 +886,12 @@ Số dòng của 4 chuỗi này không đổi so với model cũ. Model mới ch
 
 ### cert_cromite_hint: nguyên nhân thật của ” mồ côi ở 2.0 / 320 dp
 
-Từ “allow-user-certificates” (kèm ”) rộng hơn cột 287 dp khoảng 1 dp (0,4%), nên bộ ngắt dòng cắt khẩn cấp trước ký tự cuối và ” rơi xuống đầu dòng 4. U+2060 và NBSP không sửa được. Bỏ cặp dấu ngoặc kép thì còn dư khoảng 11 dp. Ở 1.3 / 320, 1.3 / 360 và 2.0 / 360 chuỗi này ngắt đúng. Số đo này nhạy: sai 0,5% là kết quả đảo. Quyết định (bỏ dấu ngoặc hoặc giữ) thuộc về owner.
-## AL. Rà chính tả, dấu thanh, dấu câu, giọng và thuật ngữ của 181 chuỗi + 9 plurals VI (chỉ liệt kê và đề xuất, chưa đổi chuỗi nào; sửa chuỗi là quyết định của owner)
+Từ “allow-user-certificates” (kèm ”) rộng hơn cột 287 dp khoảng 1 dp (0,4%), nên bộ ngắt dòng cắt khẩn cấp trước ký tự cuối và ” rơi xuống đầu dòng 4. U+2060 và NBSP không sửa được. Bỏ cặp dấu ngoặc kép thì còn dư khoảng 11 dp. Ở 1.3 / 320, 1.3 / 360 và 2.0 / 360 chuỗi này ngắt đúng. Số đo này nhạy: sai 0,5% là kết quả đảo. Quyết định (bỏ dấu ngoặc hoặc giữ) thuộc về the owner.
+## AL. Rà chính tả, dấu thanh, dấu câu, giọng và thuật ngữ của 181 chuỗi + 9 plurals VI (chỉ liệt kê và đề xuất, chưa đổi chuỗi nào; sửa chuỗi là quyết định của the owner)
 
 Đọc toàn bộ values-vi/strings.xml. Tools/vi-diacritics-audit.py không báo lỗi dấu thanh, và đọc tay không thấy lỗi chính tả hay dấu thanh sai trong 190 mục. Dấu ngoặc kép: tất cả chuỗi VI dùng “ ” cong, không có " hay ' thẳng. Phần dưới là các chỗ không nhất quán. Test tools/vi-spelling-tone-test.js khóa danh sách hiện tại (tools/vi-spelling-tone.pin), đỏ khi có chỗ mới hoặc khi một chỗ đã được sửa (lúc đó cập nhật pin và mục này).
 
-| # | Khóa | Vấn đề | Đề xuất (chờ owner) |
+| # | Khóa | Vấn đề | Đề xuất (chờ the owner) |
 |---|---|---|---|
 | 1 | status_doh_hint | Còn chữ Anh “Automatic”; home_private_dns_strict cùng ý dùng “Tự động” | “…hoặc chọn “Tự động”.” Nếu nhãn thật trong Chrome/Cromite tiếng Việt khác, dùng nhãn đó (chưa kiểm trên máy) |
 | 2 | cert_install_failed | Còn chữ Anh “Install from device storage”; ca_steps_honor (Honor) dùng nhãn VI “Cài đặt từ bộ nhớ” | Dùng nhãn VI của Samsung (có thể “Cài đặt từ bộ nhớ thiết bị”, chưa kiểm trên máy). Nếu muốn giữ nhãn Anh vì Samsung hiện nhãn Anh, ghi rõ lý do |
@@ -908,14 +908,14 @@ Từ “allow-user-certificates” (kèm ”) rộng hơn cột 287 dp khoảng 
 | 13 | “dừng” và “tắt” | vpn_stopped “đang tắt”, alert_stopped “đã dừng”, nút “Dừng”, stop_filter “Tắt bộ lọc” | Có thể cố ý (dừng bất thường và tắt chủ động). Chỉ ghi nhận |
 | 14 | Plurals | vi chỉ có nhóm “other”; 5 plurals có thêm “one” giống hệt “other” (topic_n_keywords, topic_n_channels, home_pages_filtered, minutes_ago, status_json_skipped). Lint có thể báo UnusedQuantity (cảnh báo) | Bỏ mục “one” nếu muốn sạch lint; chưa chạy lint nên chưa xác nhận |
 | 15 | %d và %1$d | 5 plurals dùng %d (attn_cert_expiring, minutes_ago, status_ech, status_n_more, topic_n_*), phần còn lại dùng %1$d | Chỉ ghi nhận, không gây lỗi |
-| 16 | topic_hint | “giữ video khớp bất kỳ chủ đề nào” trong khi người dùng đang ở trong một chủ đề: đúng nghĩa EN (“any topic”) nhưng dễ đọc nhầm | Có thể “…khớp bất kỳ chủ đề đang bật nào”; hỏi owner ý gốc |
+| 16 | topic_hint | “giữ video khớp bất kỳ chủ đề nào” trong khi người dùng đang ở trong một chủ đề: đúng nghĩa EN (“any topic”) nhưng dễ đọc nhầm | Có thể “…khớp bất kỳ chủ đề đang bật nào”; hỏi the owner ý gốc |
 | 17 | Thuật ngữ Anh | “topic” không xuất hiện trong chuỗi VI (luôn “chủ đề”). Không còn “app”, “filter”, “settings” trong chuỗi VI. Còn Shorts, Mix, Game, Drama, câu view, VPN, DNS, IPv4, ECH, proxy, Wi-Fi, Chrome, Cromite, Canary, Beta, Dev | Giữ. Chỉ “Game” (preset_games) có thể là “Trò chơi”, nhưng ngắn hơn và quen với người dùng, nên chỉ ghi nhận |
 
-## AM. Rà chính tả, viết hoa, dấu câu và thuật ngữ của 181 chuỗi + 9 plurals EN (chỉ liệt kê và đề xuất, chưa đổi chuỗi nào; sửa chuỗi là quyết định của owner)
+## AM. Rà chính tả, viết hoa, dấu câu và thuật ngữ của 181 chuỗi + 9 plurals EN (chỉ liệt kê và đề xuất, chưa đổi chuỗi nào; sửa chuỗi là quyết định của the owner)
 
 Đọc toàn bộ values/strings.xml. Không thấy lỗi chính tả. Viết hoa: tất cả nhãn theo kiểu chữ hoa đầu câu (sentence case), chữ hoa giữa nhãn chỉ ở tên riêng (YouTube, Shorts, Mixes, Explore and Trending, More from YouTube, Subscriptions, Subscribe, Chrome, Cromite, Android, Unrestricted). Không có chữ “cert” viết tắt trong chuỗi EN: luôn “certificate”. Không có dấu phẩy Oxford nào cần quyết (không có danh sách 3 mục nối bằng “and”). Test tools/en-spelling-tone-test.js khóa danh sách hiện tại (tools/en-spelling-tone.pin), đỏ khi có chỗ mới hoặc khi một chỗ đã được sửa (lúc đó cập nhật pin và mục này).
 
-| # | Khóa | Vấn đề | Đề xuất (chờ owner) |
+| # | Khóa | Vấn đề | Đề xuất (chờ the owner) |
 |---|---|---|---|
 | 1 | t_showOnChannels, topic_mode_show, preset_only_show, topics_only | Ba kiểu: “Show-only on channel pages”, “Show only”, “Only show: %1$s”, “Only: %1$d” | Thống nhất “Show only”: “Show only on channel pages”, “Show only: %1$s”, “Show only: %1$d”. Ghi chú: VI đã dùng “Chỉ hiện” cho cả bốn, nên đổi EN là khớp VI hơn. Kiểm độ dài ở 320 dp |
 | 2 | start_filter, stop_filter, setup_t3, setup_start, stop_in_vpn_settings, topic_on_named | Thứ tự “Turn filter on” và “Turn on the filter” lẫn nhau | Chọn một: “Turn on filter”/“Turn off filter”, hoặc giữ “Turn filter on” cho nút và “Turn on the filter” cho tiêu đề bước (đang cố ý?) |
@@ -935,7 +935,7 @@ Từ “allow-user-certificates” (kèm ”) rộng hơn cột 287 dp khoảng 
 
 Không có “cert” viết tắt, “App” (blocks_group_app) khớp VI “Ứng dụng”. IPv4/IPv6 viết đúng.
 
-## AN. So 181 chuỗi + 9 plurals VI của ứng dụng với bảng GLOSSARY.vi.md mới (chỉ đề xuất, chưa đổi chuỗi nào; sửa chuỗi là quyết định của owner)
+## AN. So 181 chuỗi + 9 plurals VI của ứng dụng với bảng GLOSSARY.vi.md mới (chỉ đề xuất, chưa đổi chuỗi nào; sửa chuỗi là quyết định của the owner)
 
 Cách làm: đọc cả values-vi/strings.xml (190 mục) cạnh values/strings.xml; quét bằng script các từ bị cấm trong bảng (bấm, nhấn, nhấp, click, app, watchdog, restart, running, stopped, reboot, kill, Home, Start, Stop, consent, revoke, alarm, lockdown, Airplane, wizard, store) ngoài phần trong dấu “ ” (nhãn của Android và của trình duyệt); chạy tools/terminology-test.js. Làm bằng script và đọc, chưa chạy máy, chưa mở Gradle.
 

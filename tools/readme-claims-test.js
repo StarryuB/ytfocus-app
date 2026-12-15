@@ -56,7 +56,8 @@ check('package add/remove/change restarts the filter (receiver registered)', /AC
 const js = rd('app/src/main/assets/injection.js');
 check('page script watches nodes, text, aria-label and title only (no old values)', /childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: \['aria-label', 'title', 'href', 'class'\]/.test(js) && !/OldValue/.test(js));
 check('page script removes its own script tag', /me\.parentNode\.removeChild\(me\)/.test(js));
-check('"Results hidden" and "Video unavailable" notices exist in the page script', /'Results hidden'/.test(js) && /'Video unavailable'/.test(js));
+check('the page script inserts no results notice (search hides with a class, CSS does the hiding)', !/'Results hidden'/.test(js) && /\.ytf-keyword-hidden \{ display: none !important; \}/.test(fs.readFileSync(path.join(__dirname,'..','filters','filters.json'),'utf8')));
+check('"Video unavailable" stays in the page script (watch page)', /'Video unavailable'/.test(js));
 const fr = rd(J + 'ui/FocusRing.kt');
 check('keyboard: Tab / Shift+Tab move, Space presses, Esc leaves a text box then Back', /Key\.Tab ->[\s\S]{0,40}isShiftPressed/.test(fr) && /Key\.Spacebar/.test(fr) && /Key\.Escape -> \{[^}]*focus\.clearFocus/.test(fr) && /Key\.Escape/.test(rd(J + 'ui/Page.kt')));
 console.log((fail ? 'FAILED ' : 'PASSED ') + ok + ' ok, ' + fail + ' fail');

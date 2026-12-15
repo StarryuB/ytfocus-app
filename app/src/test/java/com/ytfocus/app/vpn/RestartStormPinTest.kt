@@ -18,7 +18,7 @@ class RestartStormPinTest {
     }
 
     @Test fun bothRebuildChecksShareTheGateAndTheSingleFlightFlag() {
-        assertEquals(2, SrcPin.count(svc, "RebuildGate.waitMs(lastRebuildAt,System.currentTimeMillis())"))
+        assertEquals(2, SrcPin.count(svc, "RebuildGate.waitMs(lastRebuildAt,android.os.SystemClock.elapsedRealtime())"))
         assertEquals(2, SrcPin.count(svc, "if(!rebuildPending.compareAndSet(false,true))return"))
         assertTrue(SrcPin.count(svc, "privatevalrebuildPending") == 1)
     }

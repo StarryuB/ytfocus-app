@@ -48,6 +48,8 @@ internal fun attnIsCounter(a: Attn): Boolean = a == Attn.ECH || a == Attn.PAGES_
 enum class ErrorAction { NONE, GET_BROWSER, OPEN_CERT, RETRY, OPEN_VPN_SETTINGS }
 internal fun errorAction(lastErrorId: Int?, lockdownOff: Boolean = false): ErrorAction = when (lastErrorId) {
     com.ytfocus.app.R.string.vpn_failed -> ErrorAction.RETRY
+    /* Android reset the VPN permission after a reboot: one tap opens the system dialog, so the line must carry the action */
+    com.ytfocus.app.R.string.alert_consent_text -> ErrorAction.RETRY
     com.ytfocus.app.R.string.ca_failed -> ErrorAction.OPEN_CERT
     /* the network is blocked by lockdown: the store cannot open, VPN settings is the way out */
     com.ytfocus.app.R.string.browser_missing -> if (lockdownOff) ErrorAction.OPEN_VPN_SETTINGS else ErrorAction.GET_BROWSER

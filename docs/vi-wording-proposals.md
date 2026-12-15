@@ -2,7 +2,7 @@
 
 > Một phần đã áp dụng: xem docs/vi-wording-applied.md. Số dòng và cột "Hiện tại" bên dưới là của lúc viết (lịch sử).
 
-Đây là đề xuất để owner quyết. Không câu nào dưới đây đã được sửa trong README.vi.md, docs/RELEASE_NOTES_1.0.vi.md hay docs/RC_CHECKLIST.vi.md. Quy ước giữ nguyên: thuật ngữ kỹ thuật giữ tiếng Anh (exact alarm, watchdog, proxy, relay, SNI, filter list), "Chạm" thay "Bấm" cho thao tác trên màn hình, "ứng dụng" thay "app" trong văn xuôi.
+Đây là đề xuất để the owner quyết. Không câu nào dưới đây đã được sửa trong README.vi.md, docs/RELEASE_NOTES_1.0.vi.md hay docs/RC_CHECKLIST.vi.md. Quy ước giữ nguyên: thuật ngữ kỹ thuật giữ tiếng Anh (exact alarm, watchdog, proxy, relay, SNI, filter list), "Chạm" thay "Bấm" cho thao tác trên màn hình, "ứng dụng" thay "app" trong văn xuôi.
 
 Số dòng theo cây doc-red-fix 5db2fdfe (z20: dc7eb064). Cột "Test ghim" nói câu nào có test đọc nguyên văn, để biết sửa thì phải sửa test theo.
 

@@ -1,6 +1,6 @@
 # Dest gate (Http1.DEST_GATE): rig evidence
 
-Status: the gate is NOT enabled and NOT merged (patches r51a/b/c). The decision is owner's. This page records the one measurement that exists.
+Status: the gate is NOT enabled and NOT merged (patches r51a/b/c). The decision is the owner's. This page records the one measurement that exists.
 
 Question: may a page script read the user's keywords by fetching a YouTube HTML page (`fetch("/")`), which the proxy injects like a document? The gate would inject an HTML answer only for Sec-Fetch-Dest document, iframe, frame or no header.
 

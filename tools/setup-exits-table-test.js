@@ -13,8 +13,10 @@ const stepFor=(n,c,r,b,sb,sn,sc)=>((!n&&!sn)||(!b&&!sb))?1:(!c&&!sc)?2:!r?3:5;
 const body=scr.split('when (step) {').pop();   /* the last one is SetupBody's step blocks: the title and body maps above it are also when(step) */
 const blk=n=>{const a=body.indexOf('\n            '+n+' -> {');const b=body.indexOf('\n            '+(n+1)+' -> {');return body.slice(a,b>0?b:body.indexOf('else -> BigButton'))};
 const b={1:blk(1),2:blk(2),3:blk(3)};
-const hasSkip=n=>/Action\(stringResource\(R\.string\.setup_skip\)\) \{ onSkip\(\) \}/.test(b[n]);
-ok(hasSkip(1)&&hasSkip(2)&&!hasSkip(3),'Skip is on screens 1 and 2; screen 3 (VPN) has none');
+/* screen 2's escape is setup_skip_cert (its label says YouTube will not be filtered): still an onSkip action on the screen */
+const hasSkip=n=>new RegExp('Action\\(stringResource\\(R\\.string\\.'+(n===2?'setup_skip_cert':'setup_skip')+'\\)\\) \\{ onSkip\\(\\) \\}').test(b[n]);
+const vpnEscape=/if \(vpnDenied \|\| vpnFailed \|\| serviceError != null\)[\s\S]*?Action\(stringResource\(R\.string\.setup_skip\)\) \{ onFinish\(\) \}/.test(b[3]);
+ok(hasSkip(1)&&hasSkip(2)&&!hasSkip(3)&&vpnEscape,'Skip is on screens 1 and 2; screen 3 (VPN) has Not now only after a refusal or a failed start, and it finishes the setup');
 ok(/vpn_try_again\)\) \{ onVpn\(\) \}/.test(b[3])&&/vpnDeniedCount >= 2[\s\S]*setup_vpn_settings/.test(b[3]),'step 3: after a refusal "try again" is shown; from the 2nd refusal the VPN settings button too');
 /* 1.48: screen 1 is merged, so the skip follows the branch that is drawn: needNotif also honours skippedNotif,
    otherwise a second tap on screen 1 changed nothing and the wizard stayed there. */

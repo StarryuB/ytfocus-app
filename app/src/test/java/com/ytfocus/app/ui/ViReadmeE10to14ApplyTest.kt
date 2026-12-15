@@ -4,7 +4,7 @@ import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** owner's call (through Main): README.vi.md small wording fixes E10 to E14 (docs/vi-proposals.md section E). Wording only. */
+/** the owner's call (through Main): README.vi.md small wording fixes E10 to E14 (docs/vi-proposals.md section E). Wording only. */
 class ViReadmeE10to14ApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private val r: String by lazy { listOf(File("README.vi.md"), File("../README.vi.md"), File("app/README.vi.md")).first { it.isFile }.readText() }

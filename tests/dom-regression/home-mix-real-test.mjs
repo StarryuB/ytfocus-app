@@ -1,6 +1,6 @@
 // REAL negative: the Mix WATCH page (rig capture, fixtures tools/fixtures/watch-mix-desktop.html.gz, url carries list=RD...) has 4 real yt-lockup-view-model VIDEO cards.
 // With hidePlaylist + hideMixes on they must NOT be hidden (a video inside a Mix is a video). injection.js REAL in jsdom.
-// NOT covered, no capture exists: a Mix lockup or a podcast card in a feed/search (searched Rig-a /data, /downloads: only these watch-Mix pages; the Mix lockup case stays constructed).
+// NOT covered, no capture exists: a Mix lockup or a podcast card in a feed/search (searched rig-a /data, /downloads: only these watch-Mix pages; the Mix lockup case stays constructed).
 import { readFileSync } from 'node:fs'; import zlib from 'node:zlib'; import { JSDOM } from 'jsdom';
 const HERE = new URL('./', import.meta.url).pathname;
 const js = readFileSync(HERE + '../../app/src/main/assets/injection.js', 'utf8');

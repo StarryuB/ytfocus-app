@@ -13,7 +13,7 @@ function rows(root){
   RANK.forEach((t,i)=>{
     const CL={hideActionBar:'hide-actionbar',hideChannelBar:'hide-channelbar',hideVideoInfo:'hide-videoinfo',hideCommentAvatars:'hide-comment-avatars'};const cls='html.ytf-'+(CL[t]||t.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()))+' ';
     const sels=new Set();
-    for(const m of css.matchAll(/([^{}]+)\{[^}]*\}/g))for(const p of m[1].split(',')){const q=p.trim();if(q.startsWith(cls))sels.add(q.slice(cls.length).trim());}
+    for(const m of css.matchAll(/([^{}]+)\{[^}]*\}/g))for(const p of m[1].split(',')){const q=p.trim();if(q.startsWith(cls.replace(/ $/,''))&&/[ .:[>]/.test(q.charAt(cls.replace(/ $/,'').length)))sels.add(q.slice(cls.length).trim());}
     let mob=0,desk=0;const mobHit=[];
     for(const sel0 of sels){const sel=sel0.replace(/\[(page-subtype|data-ytf-page)="[a-z]*"\]/g,'').trim();let m=0,d=0;for(const x of docs){try{const n=x.doc.querySelectorAll(sel).length;if(n){if(/desktop/.test(x.name))d++;else{m++;}}}catch(e){}}
       if(m){mob++;mobHit.push(sel0)}else if(d)desk++;}

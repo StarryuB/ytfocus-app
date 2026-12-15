@@ -1,10 +1,14 @@
-// lane/empty-results-notice. The Kotlin layer cuts items out of ytInitialData, so the DOM can end with 0 cards and the DOM-only notices never fire (blank page).
-// Kotlin marks the document: top-level "ytfRemoved": n in ytInitialData (JsonFilter.processInitialDataChecked). injection.js reads window.ytInitialData.ytfRemoved
-// and shows the EXISTING notices (search: ytf-blocked-notice "Results hidden"; Home/Subs/Watch: ytf-empty-notice "Hidden by YTFocus filter") when RM>0 and no card is visible.
-// Run: node empty-results-rm-test.mjs  (JSDOM_DIR=<dir holding node_modules/jsdom>, default /data/ytf-js/)
+// lane/empty-results-notice. The Kotlin layer cuts items out of ytInitialData, so the DOM can end with 0 cards and a DOM-only
+// notice would never fire. Kotlin marks the document: top-level "ytfRemoved": n in ytInitialData (JsonFilter.processInitialDataChecked)
+// and injection.js reads window.ytInitialData.ytfRemoved.
+// the owner decided on 2026-12-13 that a fully blocked page stays blank — the app inserts no text of its own — so this file now pins
+// the opposite of what it used to: with RM>0 and no card visible there is NO notice on Search, Home or Subscriptions, and the
+// document is left as YouTube returned it. The checks that the notice is absent when a card is visible, when RM is 0, when
+// ytfRemoved is missing, and after an SPA navigation are kept.
+// Run: node empty-results-rm-test.mjs  (JSDOM_DIR=<dir holding node_modules/jsdom>, default /work/ytf-js/)
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const here = path.dirname(fileURLToPath(import.meta.url)); const root = path.join(here, '../..');
-const { JSDOM } = createRequire(process.env.JSDOM_DIR || '/data/ytf-js/')('jsdom');
+const { JSDOM } = createRequire(process.env.JSDOM_DIR || '/work/ytf-js/')('jsdom');
 const js = fs.readFileSync(path.join(root, 'app/src/main/assets/injection.js'), 'utf8'), css = fs.readFileSync(path.join(root, 'app/src/main/assets/injection.css'), 'utf8');
 const SELJ = JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, 'filters/filters.json'), 'utf8')).selectors);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -16,19 +20,23 @@ const home = body => new JSDOM(`<!doctype html><html lang="en"><head></head><bod
 const run = (dom, cfg, rm) => { const w = dom.window, d = w.document; const st = d.createElement('style'); st.textContent = css; d.head.appendChild(st);
   if (rm !== undefined) w.eval('window.ytInitialData = ' + JSON.stringify({ contents: {}, ytfRemoved: rm }));
   w.eval(js.replace('__YTF_SELECTORS__', SELJ).replace('__YTF_CONFIG__', JSON.stringify(Object.assign({ keywords: [], hideChannels: [], showKeywords: [], showChannels: [] }, cfg)))); return w; };
+/* No element the app would have inserted to speak, and none of the old notice texts anywhere in the page. */
+const appNotice = d => !!d.querySelector('[id^="ytf-"][id$="notice"]') || /Results hidden|Kết quả đã bị ẩn|Hidden by YTFocus filter|Đã ẩn bởi bộ lọc YTFocus/.test(d.body.textContent);
+const visible = d => [...d.querySelectorAll('ytm-video-with-context-renderer, ytm-rich-item-renderer, ytm-compact-video-renderer, ytm-playlist-video-renderer')].filter(e => !e.closest('.ytf-keyword-hidden')).length;
 const SO = { showKeywords: ['zzqqxx'] };
-{ const w = run(search(''), SO, 12); await sleep(3800); const n = w.document.getElementById('ytf-blocked-notice');
-  check('R1 search, 0 cards in DOM, Kotlin cut 12 (Show-only) -> "Results hidden" notice', !!n && /Results hidden/.test(n.textContent), n && n.textContent); }
-{ const w = run(search(''), { keywords: ['prank'] }, 5); await sleep(3800); check('R2 same with a Hide keyword', !!w.document.getElementById('ytf-blocked-notice')); }
-{ const w = run(search('', undefined, 'vi'), SO, 12); await sleep(3800); const n = w.document.getElementById('ytf-blocked-notice'); check('R3 Vietnamese page -> "Kết quả đã bị ẩn"', !!n && /Kết quả đã bị ẩn/.test(n.textContent), n && n.textContent); }
-{ const w = run(search(''), SO, 0); await sleep(3800); check('R4 RM = 0 (YouTube itself had no results) -> no notice', !w.document.getElementById('ytf-blocked-notice')); }
-{ const w = run(search('')); const w2 = w; await sleep(3800); check('R5 no ytfRemoved at all -> no notice', !w2.document.getElementById('ytf-blocked-notice')); }
-{ const w = run(search(vid('a', 'zzqqxx tutorial')), SO, 12); await sleep(3800); check('R6 a card is visible -> no notice (behaviour unchanged)', !w.document.getElementById('ytf-blocked-notice')); }
+{ const w = run(search(''), SO, 12); await sleep(3800);
+  check('R1 search, 0 cards in DOM, Kotlin cut 12 (Show-only) -> no notice, nothing visible', !appNotice(w.document) && visible(w.document) === 0); }
+{ const w = run(search(''), { keywords: ['prank'] }, 5); await sleep(3800); check('R2 same with a Hide keyword -> no notice', !appNotice(w.document) && visible(w.document) === 0); }
+{ const w = run(search('', undefined, 'vi'), SO, 12); await sleep(3800); check('R3 Vietnamese page -> no "Kết quả đã bị ẩn" text', !appNotice(w.document) && !/Kết quả đã bị ẩn/.test(w.document.body.textContent), w.document.body.textContent.slice(0, 80)); }
+{ const w = run(search(''), SO, 0); await sleep(3800); check('R4 RM = 0 (YouTube itself had no results) -> no notice', !appNotice(w.document)); }
+{ const w = run(search('')); const w2 = w; await sleep(3800); check('R5 no ytfRemoved at all -> no notice', !appNotice(w2.document)); }
+{ const w = run(search(vid('a', 'zzqqxx tutorial')), SO, 12); await sleep(3800); check('R6 a card is visible -> no notice, card stays visible', !appNotice(w.document) && visible(w.document) === 1); }
 { const dom = search(''); const w = run(dom, SO, 12); await sleep(600); w.history.pushState({}, '', '/results?search_query=other'); await sleep(3800);
-  check('R7 SPA navigation to another search: the old document count is stale -> no notice', !w.document.getElementById('ytf-blocked-notice')); }
-{ const w = run(search(''), SO, 12); await sleep(1000); check('R8 not before 3 s of emptiness (page may still load)', !w.document.getElementById('ytf-blocked-notice')); }
-{ const w = run(search(''), SO, 12); await sleep(3800); const n = w.document.querySelectorAll('#ytf-blocked-notice').length; await sleep(1200); check('R9 exactly one notice, stays one', n === 1 && w.document.querySelectorAll('#ytf-blocked-notice').length === 1); }
-{ const w = run(home(''), SO, 9); await sleep(3800); const n = w.document.getElementById('ytf-empty-notice'); check('R10 Home, 0 cards, Kotlin cut 9 -> "Hidden by YTFocus filter"', !!n && /Hidden by YTFocus filter/.test(n.textContent), n && n.textContent); }
-{ const w = run(home(''), Object.assign({ hideHome: true }, SO), 9); await sleep(3800); check('R11 Home with hideHome ON -> no notice', !w.document.getElementById('ytf-empty-notice')); }
-{ const w = run(home(rich('a', 'zzqqxx x')), SO, 9); await sleep(3800); check('R12 Home with a visible card -> no notice', !w.document.getElementById('ytf-empty-notice')); }
+  check('R7 SPA navigation to another search: the old document count is stale -> no notice', !appNotice(w.document)); }
+{ const w = run(search(''), SO, 12); await sleep(1000); check('R8 not before 3 s of emptiness (page may still load)', !appNotice(w.document)); }
+{ const w = run(search(''), SO, 12); await sleep(3800); const n = w.document.querySelectorAll('[id^="ytf-"][id$="notice"]').length; await sleep(1200);
+  check('R9 never an app notice, and none appears later', n === 0 && w.document.querySelectorAll('[id^="ytf-"][id$="notice"]').length === 0); }
+{ const w = run(home(''), SO, 9); await sleep(3800); check('R10 Home, 0 cards, Kotlin cut 9 -> no notice, nothing visible', !appNotice(w.document) && visible(w.document) === 0); }
+{ const w = run(home(''), Object.assign({ hideHome: true }, SO), 9); await sleep(3800); check('R11 Home with hideHome ON -> no notice', !appNotice(w.document)); }
+{ const w = run(home(rich('a', 'zzqqxx x')), SO, 9); await sleep(3800); check('R12 Home with a visible card -> no notice, card stays visible', !appNotice(w.document) && visible(w.document) === 1); }
 console.log(`${pass} pass, ${fail} fail`); process.exit(fail ? 1 : 0);

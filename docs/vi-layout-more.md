@@ -52,4 +52,4 @@ Không có AlertDialog, Toast hay Snackbar trong mã app (SetupScreen.kt có m�
 ## Chuỗi hoặc bố cục đã đổi vì phép đo
 
 Không có. Không chuỗi nào bị cắt chữ; mọi chỗ vượt chỉ làm trang cao hơn. Tiêu đề thông báo bị rút gọn ở cỡ chữ lớn là hành vi của hệ thống và nội dung vẫn mang đủ ý.
-Nếu owner muốn tiêu đề ngắn hơn thì đó là quyết định về câu chữ, chưa làm. Vì không đổi mã hay chuỗi nên không thêm test.
+Nếu the owner muốn tiêu đề ngắn hơn thì đó là quyết định về câu chữ, chưa làm. Vì không đổi mã hay chuỗi nên không thêm test.

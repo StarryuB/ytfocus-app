@@ -82,6 +82,10 @@
     <string name="setup_cert_steps">1. Mã hóa và thông tin xác thực\n2. Cài đặt chứng chỉ, Chứng chỉ CA\n3. Vẫn cài đặt, %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
     <string name="setup_cert_steps_14">1. Cài đặt, Bảo mật và quyền riêng tư\n2. Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác), Mã hóa và thông tin xác thực, Cài đặt chứng chỉ\n3. Chứng chỉ CA, Vẫn cài đặt\n4. %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
     <string name="setup_skip">Để sau</string>
+    <string name="setup_skip_cert">Bỏ qua (YouTube sẽ không được lọc)</string>
+    <string name="setup_skip_cert_note">Có thể cài chứng chỉ sau trong Cài đặt.</string>
+    <string name="setup_browser_restart_note">Sau đó đóng và mở lại trình duyệt một lần, nếu không trang đầu tiên sẽ không được lọc.</string>
+    <string name="setup_skip_battery_note">Bỏ qua bước này: Android có thể tạm dừng bộ lọc khi màn hình tắt.</string>
     <string name="topics_title">Chủ đề</string>
     <string name="topics_add">Thêm chủ đề</string>
     <string name="topic_new_name">Chủ đề mới</string>
@@ -128,21 +132,6 @@
     <string name="kw_warn_glued_bang">Dòng %1$d: cần dấu cách trước “!” để tạo loại trừ, ví dụ remix !=từ. Viết liền thì “!” chỉ là ký tự bình thường.</string>
     <string name="kw_warn_exclusion_only">Dòng %1$d: chỉ có loại trừ, không có từ khóa phía trước nên dòng này bị bỏ qua. Hãy viết từ khóa trước, ví dụ remix !=từ.</string>
     <string name="kw_warn_double_marker">Dòng %1$d: không dùng chung = và ^. Chỉ đặt một trong hai ở đầu dòng.</string>
-    <string name="kw_opt_word">Khớp cả từ</string>
-    <string name="kw_opt_word_note">Mỗi dòng chỉ khớp khi là cả một từ; đặt ~ ở đầu dòng để dòng đó vẫn khớp chuỗi con.</string>
-    <string name="kw_opt_regex">Biểu thức chính quy</string>
-    <string name="kw_opt_regex_note">Dòng bắt đầu bằng re: là mẫu, ví dụ re:^top [0-9]+.</string>
-    <string name="kw_opt_vi">Tiếng Việt: i và y</string>
-    <string name="kw_opt_vi_note">Kỹ và kĩ được coi là một từ.</string>
-    <string name="kw_export">Xuất danh sách</string>
-    <string name="kw_import_add">Nhập danh sách, giữ phần đang có</string>
-    <string name="kw_import_replace">Nhập danh sách, thay cả ô</string>
-    <string name="kw_import_ok">Ô hiện có %1$d dòng.</string>
-    <string name="kw_import_bad">Tệp đó không phải danh sách từ khóa.</string>
-    <string name="kw_export_ok">Đã lưu từ khóa.</string>
-    <string name="kw_export_bad">Không ghi được tệp đó.</string>
-    <string name="kw_warn_regex_invalid">Dòng %1$d: mẫu sau re: không hợp lệ nên dòng này không bao giờ khớp. Sửa mẫu hoặc bỏ re:.</string>
-    <string name="kw_warn_regex_unsafe">Dòng %1$d: mẫu này có thể lặp lùi vô hạn trên tiêu đề dài nên bị bỏ qua. Tránh lặp lồng nhau như (a+)+ và tham chiếu ngược.</string>
     <string name="notif_channel_running">YTFocus đang chạy</string>
     <string name="notif_channel_alerts">Cảnh báo YTFocus</string>
     <string name="notif_channel_info">Thông báo YTFocus</string>

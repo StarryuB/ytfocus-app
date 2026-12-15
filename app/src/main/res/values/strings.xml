@@ -82,6 +82,10 @@
     <string name="setup_cert_steps">1. Encryption &amp; credentials\n2. Install a certificate, CA certificate\n3. Install anyway, %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
     <string name="setup_cert_steps_14">1. Settings, Security &amp; privacy\n2. More security &amp; privacy (or More security settings), Encryption &amp; credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
     <string name="setup_skip">Not now</string>
+    <string name="setup_skip_cert">Skip for now (YouTube won\'t be filtered)</string>
+    <string name="setup_skip_cert_note">You can install the certificate later in Settings.</string>
+    <string name="setup_browser_restart_note">Then close and reopen the browser once, or its first page is not filtered.</string>
+    <string name="setup_skip_battery_note">Skipping this: Android may pause the filter when the screen is off.</string>
     <string name="topics_title">Topics</string>
     <string name="topics_add">Add topic</string>
     <string name="topic_new_name">New topic</string>
@@ -128,21 +132,6 @@
     <string name="kw_warn_glued_bang">Line %1$d: put a space before \"!\" to make an exclusion, e.g. remix !=word. As typed, \"!\" is plain text.</string>
     <string name="kw_warn_exclusion_only">Line %1$d: only an exclusion, no keyword before it, so this line is ignored. Write the keyword first, e.g. remix !=word.</string>
     <string name="kw_warn_double_marker">Line %1$d: = and ^ cannot be combined. Use just one of them at the start of the line.</string>
-    <string name="kw_opt_word">Match whole words</string>
-    <string name="kw_opt_word_note">A line matches only as a whole word. Start a line with ~ to keep it a substring match.</string>
-    <string name="kw_opt_regex">Regular expressions</string>
-    <string name="kw_opt_regex_note">Lines starting with re: are patterns, for example re:^top [0-9]+.</string>
-    <string name="kw_opt_vi">Vietnamese i and y</string>
-    <string name="kw_opt_vi_note">kỹ and kĩ match each other. Also makes English my and mi match.</string>
-    <string name="kw_export">Export list</string>
-    <string name="kw_import_add">Import list, keep what is here</string>
-    <string name="kw_import_replace">Import list, replace the box</string>
-    <string name="kw_import_ok">%1$d lines now in the box.</string>
-    <string name="kw_import_bad">That file is not a keyword list.</string>
-    <string name="kw_export_ok">Keyword list saved.</string>
-    <string name="kw_export_bad">Could not write that file.</string>
-    <string name="kw_warn_regex_invalid">Line %1$d: the pattern after re: does not compile, so this line never matches. Fix the pattern or remove re:.</string>
-    <string name="kw_warn_regex_unsafe">Line %1$d: this pattern can backtrack exponentially on a long title, so it is ignored. Avoid nested repeats such as (a+)+ and backreferences.</string>
     <string name="notif_channel_running">YTFocus running</string>
     <string name="notif_channel_alerts">YTFocus alerts</string>
     <string name="notif_channel_info">YTFocus notices</string>

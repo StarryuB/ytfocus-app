@@ -9,7 +9,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /**
- * The two halves of owner's language request (2026-11-30 18:54): the UI starts in English even on a Vietnamese device,
+ * The two halves of the owner's language request (2026-11-30 18:54): the UI starts in English even on a Vietnamese device,
  * and the Vietnamese choice in Settings wins and is still there the next time the app opens.
  * Robolectric: the device locale is vi-VN for the whole class.
  */

@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * L10n.defaultFor: with nothing chosen yet the app language is English, whatever the device language is
- * (owner, 2026-11-30 18:54 asked for an English UI). It used to follow the device: a Vietnamese device read "vi".
+ * (the owner, 2026-11-30 18:54 asked for an English UI). It used to follow the device: a Vietnamese device read "vi".
  * The choice in Settings still wins: L10nDefaultEnChoiceTest covers set / current / persisted value.
  * Plain JVM (java.util.Locale only).
  */

@@ -1,7 +1,6 @@
 package com.ytfocus.app.inject
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -30,19 +29,19 @@ class SparseShowOnlyTest {
         val m = JsonFilter.process(page("kotlin tips"))
         assertTrue(m.contains("kotlin tips")); assertTrue(hasCont(m))
     }
-    @Test fun showOnlyListStillEndsAfterTheCeiling() {
-        repeat(JsonFilter.SHOW_EMPTY_STREAK_MAX) { assertTrue(hasCont(JsonFilter.process(page("cooking $it")))) }
-        assertFalse("no match in 20 pages: the list ends (bounded, not an endless scroll)", hasCont(JsonFilter.process(page("cooking last"))))
+        @Test fun showOnlyListNeverEndsByItself() {
+        repeat(JsonFilter.SHOW_EMPTY_STREAK_MAX + 20) { assertTrue("page $it keeps its token", hasCont(JsonFilter.process(page("cooking $it")))) }
+        assertTrue("no match in 40 pages: the list keeps paging (the owner 2026-12-12)", hasCont(JsonFilter.process(page("cooking last"))))
     }
     @Test fun aMatchingCardInTheStreakRestartsTheCount() {
         repeat(15) { JsonFilter.process(page("cooking $it")) }
         assertTrue(hasCont(JsonFilter.process(page("kotlin tips"))))
         repeat(JsonFilter.SHOW_EMPTY_STREAK_MAX) { assertTrue(hasCont(JsonFilter.process(page("cooking again $it")))) }
     }
-    @Test fun hideOnlyKeepsTheShortThreshold() {
+        @Test fun hideOnlyKeepsItsToken() {
         FilterConfig.update(Config(keywords = listOf("cooking"))); JsonFilter.resetEmptyStreak()
-        repeat(JsonFilter.EMPTY_STREAK_MAX) { assertTrue(hasCont(JsonFilter.process(page("cooking $it")))) }
-        assertFalse(hasCont(JsonFilter.process(page("cooking last"))))
+        repeat(JsonFilter.EMPTY_STREAK_MAX + 20) { assertTrue(hasCont(JsonFilter.process(page("cooking $it")))) }
+        assertTrue(hasCont(JsonFilter.process(page("cooking last"))))
     }
     @Test fun showAndHideTogetherUseTheShowThreshold() {
         FilterConfig.update(Config(keywords = listOf("cooking"), showKeywords = listOf("kotlin"))); JsonFilter.resetEmptyStreak()

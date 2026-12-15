@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 const APP = path.join(__dirname, '..', 'app/src/main/java/com/ytfocus/app');
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.kt') ? [path.join(d, e.name)] : []);
 const files = walk(APP).map(f => [path.relative(APP, f), fs.readFileSync(f, 'utf8')]);
-const COMMITS = { 'ui/SetupFlow.kt': 1, 'proxy/Certs.kt': 1, 'L10n.kt': 1, 'vpn/AlwaysOn.kt': 1, 'vpn/Watchdog.kt': 12 };
+const COMMITS = { 'ui/SetupFlow.kt': 1, 'proxy/Certs.kt': 1, 'L10n.kt': 1, 'vpn/AlwaysOn.kt': 1, 'vpn/Watchdog.kt': 13 };
 function commitDiff(fs_) {
   const got = {};
   for (const [f, s] of fs_) { const n = (s.match(/\.commit\(\)/g) || []).length; if (n) got[f] = n; }

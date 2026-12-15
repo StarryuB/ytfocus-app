@@ -1,6 +1,6 @@
 // header-real: what the 2 hideHeader selectors really match in the committed captures (jsdom; Kotlin not run).
 // Pins: exactly the rules under html.ytf-hide-header are the 3 mobile ones (logo, page title, Open App button, all inside ytm-mobile-topbar-renderer) and ytd-masthead (whole desktop bar).
-// Every real mobile page with a top bar has exactly ONE ytm-home-logo match, and no match outside ytm-mobile-topbar-renderer#header-bar; every real desktop page exactly ONE ytd-masthead#masthead (child of ytd-app).
+// Every real mobile page with a top bar has exactly ONE ytm-home-logo match, and no match outside ytm-mobile-topbar-renderer#header-bar; every real desktop page exactly ONE ytd-masthead#masthead inside ytd-app (2026-12-14 capture: YouTube wraps it in div#masthead-container inside div#content, so the parent is not ytd-app itself).
 // No other element in any capture matches: the count is per page, not per element type, so a selector that starts matching something else changes the number and fails.
 const fs=require('fs'),zlib=require('zlib'),path=require('path');const {JSDOM}=require('jsdom');
 const root=path.join(__dirname,'..');
@@ -15,7 +15,7 @@ for(const f of files){let b=fs.readFileSync(path.join(root,f));if(f.endsWith('.g
   const els=sels.flatMap(s=>[...d.querySelectorAll(s)]);const isD=/desk/.test(f);
   if(!els.length){none.push(path.basename(f));continue;}
   if(isD){ck(f+': exactly 1 element matches ('+els.length+')',els.length===1);const e=els[0];
-    ck(f+': it is ytd-masthead#masthead inside ytd-app',e.tagName.toLowerCase()==='ytd-masthead'&&e.id==='masthead'&&e.parentElement&&e.parentElement.tagName.toLowerCase()==='ytd-app');desk++;continue;}
+    ck(f+': it is ytd-masthead#masthead inside ytd-app',e.tagName.toLowerCase()==='ytd-masthead'&&e.id==='masthead'&&!!e.closest('ytd-app'));desk++;continue;}
   const logos=[...d.querySelectorAll('ytm-mobile-topbar-renderer#header-bar ytm-home-logo')];
   /* real playlist pages (data-mode="playlist", captures playlist-m-*): the top bar has a back arrow instead of the home logo, so 0 logos and the page title is the match; anchored for these 4 only */
   if(/playlist-m-/.test(f)){const tt=[...d.querySelectorAll('ytm-mobile-topbar-renderer#header-bar .mobile-topbar-title')];
@@ -23,6 +23,9 @@ for(const f of files){let b=fs.readFileSync(path.join(root,f));if(f.endsWith('.g
   else ck(f+': exactly 1 ytm-home-logo in ytm-mobile-topbar-renderer#header-bar ('+logos.length+')',logos.length===1);
   ck(f+': every match is inside ytm-mobile-topbar-renderer#header-bar, child of ytm-app ('+els.length+' matches)',els.every(e=>{const b=e.closest('ytm-mobile-topbar-renderer');return !!b&&b.id==='header-bar'&&b.parentElement&&b.parentElement.tagName.toLowerCase()==='ytm-app';}));
   mob++;}
-ck('15 mobile pages (11 + 4 real playlist-m) and 2 desktop pages have a header ('+mob+'/'+desk+')',mob===15&&desk===2);
+/* +10 mobile captures and +5 desktop captures on 2026-12-14 since the 15/6 pin: the kw6-* set, the search-results-*
+   set, watch-mobile-comments, watch-tickets-desktop, home-desktop, trending-desktop, search-ad-slot and
+   search-mixcards-desktop. Every one of them carries a top bar (mobile) or the masthead (desktop). */
+ck('25 mobile pages (21 + 4 real playlist-m) and 11 desktop pages have a header ('+mob+'/'+desk+')',mob===25&&desk===11);
 console.log('fixtures without a match (fragments, no app shell): '+none.length);
-console.log(bad?bad+' FAILED':'ALL GREEN (hideHeader: 15 mobile + 2 desktop real pages, mobile: logo/title/Open App inside the top bar, desktop: the masthead)');process.exit(bad?1:0);
+console.log(bad?bad+' FAILED':'ALL GREEN (hideHeader: 15 mobile + 6 desktop real pages, mobile: logo/title/Open App inside the top bar, desktop: the masthead)');process.exit(bad?1:0);

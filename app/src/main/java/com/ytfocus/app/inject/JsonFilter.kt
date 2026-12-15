@@ -61,8 +61,7 @@ object JsonFilter {
         out
     }
 
-    /** [viIy]: fold the Vietnamese i/y spelling variants together ("kỹ" and "kĩ", "mỹ" and "mĩ"): both become i. Off by default (Config.kwViIy): it also folds English "my" and "mi". Mirrors injection.js norm(s, viIy). */
-    fun norm(s: String, viIy: Boolean = false): String {
+    fun norm(s: String): String {
         /* NFKD (not NFD): also folds full-width, circled, math-bold and ligature forms
            to plain ASCII, so styled titles cannot evade keyword matching.
            Mirrors injection.js norm(), including its pre-pass: NFKD canonical reordering is quadratic on long
@@ -78,16 +77,15 @@ object JsonFilter {
            (JS \s already does; without it the JSON filter and the DOM filter disagree). */
         /* Case folds that lowercase() leaves: sharp s -> ss (STRASSE vs the sharp-s spelling) and final sigma -> sigma (lowercase() picks the
            final form at the end of a word, so capitals and small letters typed with a plain sigma would not match). Mirrors injection.js norm(). */
-        val folded = t.lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i')
+        return t.lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i')
             .replace('\u2018', '\'').replace('\u2019', '\'').replace('\u201B', '\'').replace('\u2032', '\'')   /* curly quotes, mirror of injection.js */
             .replace('\u201C', '"').replace('\u201D', '"').replace('\u201F', '"')
             .replace(WS_RE, " ").trim()
-        /* Vietnamese spelling variants: "kỹ" and "kĩ" are the same word, so a keyword typed one way matches the other. Only when the box asks for it. */
-        return if (viIy) folded.replace('y', 'i') else folded
     }
 
     /* exclusion marker: "!" at line start or after whitespace; same set as JS \s (Kotlin \s is ASCII-only) */
     private val EXCL_SPLIT = Regex("(?:^|[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF])!")
+    /* scripts written without spaces between words (no word boundary to test): see wordHit */
     internal fun isWordCp(cp: Int): Boolean = if (EXTRA_MARK_CPS.contains(cp)) true else when (Character.getType(cp).toByte()) {
         Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER, Character.MODIFIER_LETTER, Character.OTHER_LETTER,
         Character.DECIMAL_DIGIT_NUMBER, Character.LETTER_NUMBER, Character.OTHER_NUMBER,
@@ -113,68 +111,41 @@ object JsonFilter {
         }
     }
 
-    class Kw(raw0: String, scope0: String = "", private val defaultWord: Boolean = false, allowRegex: Boolean = true, private val viIy: Boolean = false) {
-        val mode: Int // 0 contains, 1 exact words, 2 starts-with, 3 regular expression
+    class Kw(raw0: String) {
+        val mode: Int // 0 contains, 1 exact words, 2 starts-with
         val phrase: String
-        /** The channel this line is limited to, normalised; "" means every channel (a "#@Channel" line in the box). */
-        val scope: String
-        /** false: the line cannot match (an empty phrase, a pattern that is invalid or refused). The caller drops it. */
-        val enabled: Boolean
         private val wordRe: Regex?
-        private val re: Regex?
         /** Exclusions: "=game !nba" matches game unless the text also contains nba (contains-match, normalised). */
         private class Ex(val text: String, val word: Boolean) {
             fun hits(t: String) = if (word) wordHit(text, t) else t.contains(text)
         }
         private val excl: List<Ex>
         init {
-            scope = scope0
             val parts = java.text.Normalizer.normalize(foldUnicodeNew(raw0).replace(LONG_MARKS) { m -> m.value.substring(0, m.value.offsetByCodePoints(0, 16)) }.replace("\u2122", "").replace("\u2120", ""), java.text.Normalizer.Form.NFKC).replace(Regex("\\p{Cf}"), "").trim().split(EXCL_SPLIT)
             excl = parts.drop(1).mapNotNull {
                 var x = it.trim(); val w = x.startsWith("="); if (w) x = x.substring(1)
-                val t = norm(x, viIy); if (t.isEmpty()) null else Ex(t, w)
+                val t = norm(x); if (t.isEmpty()) null else Ex(t, w)
             }
-            val head = parts[0].trim()
-            if (head.startsWith(KeywordRule.REGEX_PREFIX)) {
-                val pattern = head.substring(KeywordRule.REGEX_PREFIX.length).trim()
-                mode = 3
-                phrase = pattern
-                re = if (allowRegex && KeywordRule.patternIssue(pattern) == null) KeywordRule.compile(pattern) else null
-                wordRe = null
-                enabled = re != null
-            } else {
-                var r = head
-                /* the default mode comes from the box (Config.kwWord); a line marker overrides it, and "~" is how a single line stays a substring rule in a whole-word box */
-                var m = if (defaultWord) 1 else 0
-                when {
-                    r.startsWith("=") -> { r = r.substring(1); m = 1 }
-                    r.startsWith("^") -> { r = r.substring(1); m = 2 }
-                    r.startsWith("~") -> { r = r.substring(1); m = 0 }
-                }
-                mode = m
-                phrase = norm(r, viIy)
-                enabled = phrase.isNotEmpty()
-                re = null
-                /* only an empty phrase keeps the regex (it matches any boundary); a real phrase uses wordHit, like injection.js */
-                wordRe = if (mode == 1 && phrase.isEmpty())
-                    Regex("(^|[^\\p{L}\\p{N}\\p{M}])([^\\p{L}\\p{N}\\p{M}]|$)")
-                else null
+            var r = parts[0].trim()
+            mode = when {
+                r.startsWith("=") -> { r = r.substring(1); 1 }
+                r.startsWith("^") -> { r = r.substring(1); 2 }
+                else -> 0
             }
+            phrase = norm(r)
+            /* only an empty phrase keeps the regex (it matches any boundary); a real phrase uses wordHit, like injection.js */
+            wordRe = if (mode == 1 && phrase.isEmpty())
+                Regex("(^|[^\\p{L}\\p{N}\\p{M}])([^\\p{L}\\p{N}\\p{M}]|$)")
+            else null
         }
         fun matches(normText: String): Boolean {
             val hit = when (mode) {
                 1 -> if (wordRe != null) wordRe.containsMatchIn(normText) else wordHit(phrase, normText)
                 2 -> normText.startsWith(phrase)
-                3 -> { val rx = re; rx != null && normText.length <= KeywordRule.MAX_REGEX_TEXT && rx.containsMatchIn(normText) }
                 else -> normText.contains(phrase)
             }
             return hit && excl.none { it.hits(normText) }
         }
-        /** The scope test: a rule with no scope applies everywhere, a scoped one only to a card whose channel matches it (whole word). */
-        fun inScope(normChannel: String): Boolean = scope.isEmpty() || (normChannel.isNotEmpty() && wordHit(scope, normChannel))
-        /** Title and channel of one card, with the scope: the whole test a card runs. Mirrors injection.js kwHits. */
-        fun hits(title: String, channel: String): Boolean =
-            inScope(channel) && ((title.isNotEmpty() && matches(title)) || (channel.isNotEmpty() && matches(channel)))
     }
 
     /* ---------- renderer classification ---------- */
@@ -349,13 +320,26 @@ object JsonFilter {
     /** Playlist-like lockups: the hidePlaylist / hideMixes switches act on all of them (their contentId is PL..., a Mix is RD...). */
     private val LIST_LOCKUP_TYPES = setOf("LOCKUP_CONTENT_TYPE_PLAYLIST", "LOCKUP_CONTENT_TYPE_COURSE", "LOCKUP_CONTENT_TYPE_PODCAST")
 
-    /** The channel of a lockup keeps in the first part of the first metadata row (row 2 is views and age). Other shapes and types are not read. */
+    /** The channel of a lockup keeps in the first part of the first metadata row (row 2 is views and age). Other shapes and types are not read.
+     *  A channel page puts its STATS there instead ("2,7 Tr lượt xem" + "13 giờ trước", real chv capture 2026-12-14), so a stats first part
+     *  is not a channel: read as one it gave every card a channel nobody typed - a channel keyword never matched (keyword "marques" removed
+     *  2 of 30 on that page) while a keyword like "tr" hid all 30. Empty hands the card to Blocker.pageChannel on a channel page. */
+    /* Matched on norm(t): the capture stores the words decomposed (NFD), so the literal ư/ợ/ờ forms never matched raw text. */
+    private val STATS_PART = Regex(
+        "^\\s*(?:[\\d.,]+\\s*(?:[kmb]|tr|nghin|trieu)?\\s*)?(?:luot xem|views?)\\b" +
+            "|^\\s*\\d+\\s*\\S+\\s*(?:truoc|ago)\\b" +
+            "|^\\s*\\d+\\s*(?:videos?|bai hat|tap|shorts?)\\b" +
+            "|^(?:playlist|mix|album|podcast|course|view full playlist|danh sach phat)$" +
+            "|^\\s*\\d+(?:[.,]\\d+)?\\s*[kmb]?(?:\\s*(?:watching|viewers?|nguoi xem))?\\s*$",   /* a count, a badge or "19K watching" is not a channel */
+        RegexOption.IGNORE_CASE
+    )
     private fun lockupVideoChannel(r: JSONObject): String? {
         if (r.optString("contentType") !in CHANNEL_ROW_LOCKUP_TYPES) return null
         val rows = r.optJSONObject("metadata")?.optJSONObject("lockupMetadataViewModel")?.optJSONObject("metadata")
             ?.optJSONObject("contentMetadataViewModel")?.optJSONArray("metadataRows") ?: return null
         val part = rows.optJSONObject(0)?.optJSONArray("metadataParts")?.optJSONObject(0) ?: return null
-        return part.optJSONObject("text")?.optString("content")?.takeIf { it.isNotEmpty() }
+        val t = part.optJSONObject("text")?.optString("content")?.takeIf { it.isNotEmpty() } ?: return null
+        return if (STATS_PART.containsMatchIn(norm(t))) null else t
     }
 
     /** Hide keywords/channels plus Show-only topics (a video stays only if it matches one). */
@@ -363,15 +347,9 @@ object JsonFilter {
     fun isChannelPath(path: String): Boolean =
         Regex("^/(@[^/?#]+|channel/|c/|user/)").containsMatchIn(path)
 
-    class Blocker(cfg: Config, exemptShow: Boolean = false) {
-        /** The box's own normalisation switch (Config.kwViIy): title, channel and keyword are folded the same way. */
-        private val viIy = cfg.kw.viIy
-        private val wordMode = cfg.kw.word
-        private val regexOn = cfg.kw.regex
-        /** Normalise a title or channel name exactly as this blocker's keywords were normalised. */
-        fun norm(s: String): String = JsonFilter.norm(s, viIy)
-        private fun kws(l: List<String>) = KeywordRule.parseLines(l, wordMode, regexOn, viIy)
-        private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^'), viIy = viIy) }.filter { it.enabled }
+    class Blocker(cfg: Config, exemptShow: Boolean = false, /** the channel a channel page's own videos belong to; see channelPageName */ val pageChannel: String = "") {
+        private fun kws(l: List<String>) = l.map { Kw(it) }.filter { it.phrase.isNotEmpty() }
+        private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^')) }.filter { it.phrase.isNotEmpty() }
         val hideKw = kws(cfg.keywords)
         val hideCh = chans(cfg.hideChannels)
         val showKw = if (exemptShow) emptyList() else kws(cfg.showKeywords)
@@ -382,24 +360,24 @@ object JsonFilter {
         /** In-place edits that are not a whole-element removal (e.g. the Mix hero of a search card): the tree changed, so it must be re-serialised. */
         @JvmField var edited = 0
         /** Why cards were dropped: a hide keyword/channel ("kw") or a Show-only topic that nothing matched ("topic").
-            The empty-state page names the filter that really hid the results (owner 2026-12-10: it blamed the keyword filter for a topic). */
+            The empty-state page names the filter that really hid the results (the owner 2026-12-10: it blamed the keyword filter for a topic). */
         @JvmField var kwHit = false
         @JvmField var topicHit = false
         /** Container shelf (reelShelfRenderer): hide keywords/channels only. Show judges the items one by one -
             a show-matching Short keeps its shelf (injection.js keeps a card whose title/channel matches show, line "anyOf(showKw, ...)"). */
         fun blocksContainer(title: String, channel: String): Boolean {
             if (title.isEmpty() && channel.isEmpty()) return false
-            fun kw(k: Kw) = k.inScope(channel) && ((title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel)))
+            fun kw(k: Kw) = (title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel))
             if (hideKw.any { kw(it) } || (channel.isNotEmpty() && hideCh.any { it.matches(channel) })) { kwHit = true; return true }
             return false
         }
         /** Same rule as cardBlocked in injection.js: a keyword is tried on the title and on the channel separately (a phrase never spans both, ^ means start of the title). */
         fun blocks(title: String, channel: String): Boolean {
             if (title.isEmpty() && channel.isEmpty()) return false
-            fun kw(k: Kw) = k.inScope(channel) && ((title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel)))
+            fun kw(k: Kw) = (title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel))
             /* both causes can hold for one card (a hide keyword AND falling outside the Show-only topic): the empty-state
                page must then say "both", so the keyword test may not short-circuit the topic test
-               (owner 2026-12-10: a card that hit both showed the keyword wording) */
+               (the owner 2026-12-10: a card that hit both showed the keyword wording) */
             val byKw = hideKw.any { kw(it) } || (channel.isNotEmpty() && hideCh.any { it.matches(channel) })
             val byTopic = showActive && !(showKw.any { kw(it) } || (channel.isNotEmpty() && showCh.any { it.matches(channel) }))
             if (byKw) kwHit = true
@@ -408,9 +386,43 @@ object JsonFilter {
         }
     }
 
+    /** A lockup kind whose channel the filter models (VIDEO/PLAYLIST/COURSE row 0); any other renderer is judged on the page channel. */
+    private fun pageChannelApplies(r: JSONObject): Boolean {
+        val ct = r.optString("contentType")
+        return ct.isEmpty() || ct in CHANNEL_ROW_LOCKUP_TYPES
+    }
     private fun matchesKw(r: JSONObject, bl: Blocker): Boolean {
         if (!bl.active) return false
-        return bl.blocks(bl.norm(titleTextOf(r)), bl.norm(channelTextOf(r)))
+        /* A channel page's cards name no channel of their own (metadata row 1 is views + age), so the page's channel stands in for them.
+           Only for the kinds whose channel this filter models: a PODCAST (and MOVIE/ALBUM) lockup has no channel row at all, and
+           handing it the page channel hid 3 podcasts on the real 3Blue1Brown answer (JsonLockupKindsTest: with hideChannels
+           ["3Blue1Brown"] the 1 Khan playlist and the 3 podcasts must all survive). */
+        var ch = norm(channelTextOf(r))
+        if (ch.isEmpty() && pageChannelApplies(r)) ch = bl.pageChannel
+        return bl.blocks(norm(titleTextOf(r)), ch)
+    }
+
+    /** The channel a channel page's listed videos belong to: its browse response names it in header.pageHeaderRenderer (pageTitle, or
+     *  content.pageHeaderViewModel.title) or the older header.c4TabbedHeaderRenderer.title. Only the page header is read: a watch
+     *  answer's metadata.channelMetadataRenderer names the playing video's channel and must never be handed to its related cards.
+     *  Real chv capture 2026-12-14: with keyword "mkbhd" 29 of 30 videos of the channel page stayed, because no card carries the name. */
+    internal fun channelPageName(root: JSONObject): String {
+        /* Only a CHANNEL answer may name its channel here. A playlist/album browse also carries header.pageHeaderRenderer.pageTitle
+           (the playlist's title) and its cards have no byline: handing them that title hid cards nobody asked to hide
+           (SearchBrowseRealTest.browseAccuracy, real browse payload: 2 non-matching cards removed). Every real channel capture
+           names the channel in metadata.channelMetadataRenderer (6 of 6) or the older c4TabbedHeaderRenderer. */
+        if (root.optJSONObject("metadata")?.optJSONObject("channelMetadataRenderer") == null &&
+            root.optJSONObject("header")?.optJSONObject("c4TabbedHeaderRenderer") == null) return ""
+        val h = root.optJSONObject("header") ?: return ""
+        h.optJSONObject("pageHeaderRenderer")?.let { p ->
+            p.optString("pageTitle").takeIf { it.isNotEmpty() }?.let { return norm(it) }
+            val c = p.optJSONObject("content")?.optJSONObject("pageHeaderViewModel")?.optJSONObject("title")
+                ?.optJSONObject("dynamicTextViewModel")?.optJSONObject("text")?.optString("content")
+            if (!c.isNullOrEmpty()) return norm(c)
+        }
+        val t = h.optJSONObject("c4TabbedHeaderRenderer")?.optJSONObject("title")?.optString("simpleText")
+        if (!t.isNullOrEmpty()) return norm(t)
+        return ""
     }
 
     /* ---------- tree walk ---------- */
@@ -501,14 +513,14 @@ object JsonFilter {
                 }
                 "compactChannelRenderer", "channelRenderer", "gridChannelRenderer" -> {
                     val r = el.optJSONObject(k) ?: continue
-                    if (bl.active) { val t = bl.norm(textOf(r)); if (bl.blocks(t, t)) return true }
+                    if (bl.active) { val t = norm(textOf(r)); if (bl.blocks(t, t)) return true }
                 }
                 /* search box suggestions (youtubei search/get_search_suggestions): a suggestion holding a hide keyword is dropped; Show-only and channel rules do not apply to a query string */
                 "searchSuggestionRenderer" -> {
                     if (bl.hideKw.isNotEmpty()) {
                         val sb = StringBuilder(64); collectText(el.optJSONObject(k)?.opt("suggestion"), sb)
-                        val t = bl.norm(sb.toString())
-                        if (t.isNotEmpty() && bl.hideKw.any { it.scope.isEmpty() && it.matches(t) }) return true
+                        val t = norm(sb.toString())
+                        if (t.isNotEmpty() && bl.hideKw.any { it.matches(t) }) return true
                     }
                 }
                 in SHORTS_KEYS -> {
@@ -516,7 +528,7 @@ object JsonFilter {
                     val r = el.optJSONObject(k) ?: continue
                     /* reelShelfRenderer is a container: a Show keyword must keep a matching Short AND its shelf
                        (JsonModesTest real-ch-MKBHD: shelf titled "Shorts" held "Tinh nang ..." = show "tinh"); an emptied shelf drops via isEmptiedSection */
-                    if (k == "reelShelfRenderer") { if (bl.blocksContainer(bl.norm(titleTextOf(r)), bl.norm(channelTextOf(r)))) return true }
+                    if (k == "reelShelfRenderer") { if (bl.blocksContainer(norm(titleTextOf(r)), norm(channelTextOf(r)))) return true }
                     else if (matchesKw(r, bl)) return true
                 }
                 in VIDEO_KEYS -> {
@@ -580,9 +592,231 @@ object JsonFilter {
         return removed
     }
 
+    /* ---------- compact writer ---------- */
+
+    /* Serialisation of a tree the filter changed. JSONObject.toString() builds a StringWriter plus a JSONStringer and
+       quotes every value through it; on a 200 KB answer that is ~3.6 ms of the filter's time (JsonLatencyTest, p50).
+       This writer produces the same bytes by construction: the same key order (keys()), the same string quoting
+       (JSONObject.quote) and the same number formatting (JSONObject.numberToString), which are the platform's own on
+       both the JVM and Android. Strings with nothing to escape are appended raw (quote() escapes only < 0x20, '"',
+       '\\', '/' and a few Unicode ranges, so the raw path is limited to printable ASCII without those three). */
+    internal fun appendQuoted(sb: StringBuilder, s: String) {
+        var plain = true
+        for (i in s.indices) {
+            val c = s[i]
+            if (c < ' ' || c > '~' || c == '"' || c == '\\' || c == '/') { plain = false; break }
+        }
+        if (plain) sb.append('"').append(s).append('"') else sb.append(JSONObject.quote(s))
+    }
+
+    internal fun writeJson(node: Any?, sb: StringBuilder, depth: Int) {
+        if (depth > MAX_WALK_DEPTH + 4) throw DepthExceeded()
+        when (node) {
+            null, JSONObject.NULL -> sb.append("null")
+            is JSONObject -> {
+                sb.append('{')
+                var first = true
+                for (k in node.keys()) {
+                    if (!first) sb.append(',')
+                    first = false
+                    appendQuoted(sb, k)
+                    sb.append(':')
+                    writeJson(node.opt(k), sb, depth + 1)
+                }
+                sb.append('}')
+            }
+            is JSONArray -> {
+                sb.append('[')
+                for (i in 0 until node.length()) {
+                    if (i > 0) sb.append(',')
+                    writeJson(node.opt(i), sb, depth + 1)
+                }
+                sb.append(']')
+            }
+            is String -> appendQuoted(sb, node)
+            is Boolean -> sb.append(node)
+            is Number -> sb.append(JSONObject.numberToString(node))
+            else -> appendQuoted(sb, node.toString())
+        }
+    }
+
+    /* ---------- fast strict parser ---------- */
+
+    /* The platform parser (JSONTokener -> JSONObject) costs ~2.5 ms of a 202 KB answer, more than everything else the
+       filter does (JsonLatencyTest). This one builds the same JSONObject/JSONArray graph in one pass over the string.
+       It accepts strict RFC 8259 only: anything else (single quotes, unquoted keys, trailing commas, comments, bad
+       escapes, raw control characters, out-of-range numbers, nesting past MAX_PARSE_DEPTH) throws and processChecked
+       falls back to the platform parser, so its lenient behaviour is unchanged for those bodies.
+       Numbers and key order stay the platform's: integers become Integer/Long exactly as JSONObject.stringToNumber does,
+       decimals and exponents are handed to the platform's own JSONTokener, and keys are inserted in source order into the
+       same map type the platform's parser uses, so serialize() output is byte-identical. */
+    private const val MAX_PARSE_DEPTH = 256
+    private class BadJson(msg: String) : RuntimeException(msg)
+
+    private class FastJson(private val s: String) {
+        private var i = 0
+        fun parse(): Any? {
+            val v = value(0)
+            ws()
+            if (i != s.length) throw BadJson("trailing data at $i")
+            return v
+        }
+        private fun ws() { while (i < s.length) { val c = s[i]; if (c == ' ' || c == '\n' || c == '\r' || c == '\t') i++ else return } }
+        private fun value(depth: Int): Any? {
+            if (depth > MAX_PARSE_DEPTH) throw BadJson("too deep")
+            ws()
+            if (i >= s.length) throw BadJson("eof")
+            return when (val c = s[i]) {
+                '{' -> obj(depth)
+                '[' -> arr(depth)
+                '"' -> str()
+                't' -> { lit("true"); true }
+                'f' -> { lit("false"); false }
+                'n' -> { lit("null"); JSONObject.NULL }
+                else -> if (c == '-' || c in '0'..'9') num() else throw BadJson("value at $i")
+            }
+        }
+        private fun lit(word: String) {
+            if (i + word.length > s.length || !s.regionMatches(i, word, 0, word.length)) throw BadJson("literal at $i")
+            i += word.length
+        }
+        private fun obj(depth: Int): JSONObject {
+            i++
+            val o = JSONObject()
+            ws()
+            if (i < s.length && s[i] == '}') { i++; return o }
+            while (true) {
+                ws()
+                if (i >= s.length || s[i] != '"') throw BadJson("key at $i")
+                val k = str()
+                ws()
+                if (i >= s.length || s[i] != ':') throw BadJson("colon at $i")
+                i++
+                /* the platform parser refuses a duplicate key (putOnce): such a body must keep falling back to it */
+                if (o.has(k)) throw BadJson("duplicate key")
+                o.put(k, value(depth + 1))
+                ws()
+                if (i >= s.length) throw BadJson("eof in object")
+                when (s[i]) {
+                    ',' -> { i++; ws(); if (i < s.length && s[i] == '}') throw BadJson("trailing comma") }
+                    '}' -> { i++; return o }
+                    else -> throw BadJson("separator at $i")
+                }
+            }
+        }
+        private fun arr(depth: Int): JSONArray {
+            i++
+            val a = JSONArray()
+            ws()
+            if (i < s.length && s[i] == ']') { i++; return a }
+            while (true) {
+                a.put(value(depth + 1))
+                ws()
+                if (i >= s.length) throw BadJson("eof in array")
+                when (s[i]) {
+                    ',' -> { i++; ws(); if (i < s.length && s[i] == ']') throw BadJson("trailing comma") }
+                    ']' -> { i++; return a }
+                    else -> throw BadJson("separator at $i")
+                }
+            }
+        }
+        private fun str(): String {
+            i++
+            var start = i
+            var sb: StringBuilder? = null
+            while (true) {
+                if (i >= s.length) throw BadJson("unterminated string")
+                val c = s[i]
+                if (c == '"') {
+                    val out = if (sb == null) s.substring(start, i) else sb!!.append(s, start, i).toString()
+                    i++
+                    return out
+                }
+                if (c == '\\') {
+                    val b = sb ?: StringBuilder(i - start + 16).also { sb = it }
+                    b.append(s, start, i)
+                    i++
+                    if (i >= s.length) throw BadJson("escape eof")
+                    when (val e = s[i]) {
+                        '"' -> b.append('"')
+                        '\\' -> b.append('\\')
+                        '/' -> b.append('/')
+                        'b' -> b.append('\b')
+                        'f' -> b.append('\u000C')
+                        'n' -> b.append('\n')
+                        'r' -> b.append('\r')
+                        't' -> b.append('\t')
+                        'u' -> {
+                            if (i + 4 >= s.length) throw BadJson("short \\u")
+                            var cp = 0
+                            for (k in 1..4) {
+                                val h = hex(s[i + k]) ?: throw BadJson("bad \\u")
+                                cp = (cp shl 4) or h
+                            }
+                            b.append(cp.toChar())
+                            i += 4
+                        }
+                        else -> throw BadJson("escape '$e'")
+                    }
+                    i++
+                    start = i
+                } else if (c < ' ') {
+                    throw BadJson("control character in string")
+                } else {
+                    i++
+                }
+            }
+        }
+        private fun num(): Any {
+            val start = i
+            if (s[i] == '-') i++
+            if (i >= s.length) throw BadJson("number eof")
+            if (s[i] == '0') i++
+            else if (s[i] in '1'..'9') { while (i < s.length && s[i] in '0'..'9') i++ }
+            else throw BadJson("number at $i")
+            var decimal = false
+            if (i < s.length && s[i] == '.') {
+                decimal = true; i++
+                if (i >= s.length || s[i] !in '0'..'9') throw BadJson("fraction at $i")
+                while (i < s.length && s[i] in '0'..'9') i++
+            }
+            if (i < s.length && (s[i] == 'e' || s[i] == 'E')) {
+                decimal = true; i++
+                if (i < s.length && (s[i] == '+' || s[i] == '-')) i++
+                if (i >= s.length || s[i] !in '0'..'9') throw BadJson("exponent at $i")
+                while (i < s.length && s[i] in '0'..'9') i++
+            }
+            val tok = s.substring(start, i)
+            /* decimals and exponents: the platform's own number rules (range check, Double/BigDecimal choice).
+               "-0" is the platform's own special case too (it parses to -0.0, not to Integer 0). */
+            if (decimal || tok == "-0") return org.json.JSONTokener(tok).nextValue()
+            return tok.toIntOrNull() ?: tok.toLongOrNull() ?: org.json.JSONTokener(tok).nextValue()
+        }
+    }
+
+    private fun hex(c: Char): Int? = when (c) {
+        in '0'..'9' -> c - '0'
+        in 'a'..'f' -> c - 'a' + 10
+        in 'A'..'F' -> c - 'A' + 10
+        else -> null
+    }
+
+    /** Strict fast parse; throws on anything the strict grammar does not accept, so callers fall back to the platform parser. */
+    internal fun parseFast(text: String): Any? = FastJson(text).parse()
+
+    /** [node] as compact JSON, byte-identical to the platform's JSONObject/JSONArray.toString(); falls back to it on any surprise (non-finite number, too deep). */
+    internal fun serialize(node: Any?): String = try {
+        val sb = StringBuilder(8192)
+        writeJson(node, sb, 0)
+        sb.toString()
+    } catch (t: Throwable) {
+        if (node == null) "null" else node.toString()
+    }
+
     /* ---------- dead-search short cut ---------- */
 
-    /** A search whose results all get filtered keeps paging: every continuation answers with only its continuationItemRenderer,
+    /** Kept for the tests and pins only: nothing cuts a continuation any more (the owner 2026-12-12).
+     *  A search whose results all get filtered keeps paging: every continuation answers with only its continuationItemRenderer,
      *  so YouTube asks again (~0.6 s each, 13-18 times) before it draws "No more results". After this many consecutive
      *  continuation responses that the filter emptied completely, the next one loses its continuation token (continuationItemRenderer; continuationItemViewModel on mobile surfaces such as playlist continuations) and the page ends. */
     const val EMPTY_STREAK_MAX = 5
@@ -631,15 +865,10 @@ object JsonFilter {
         if (arrays.isEmpty()) return false
         if (arrays.any { hasItemLeaf(it) }) { emptyStreak.set(0); return false }  // a card survived
         if (removed == 0) return false   // nothing to filter here: not a filtered-out page
-        val cfg = FilterConfig.current
-        val streakMax = if (cfg.showKeywords.isNotEmpty() || cfg.showChannels.isNotEmpty()) SHOW_EMPTY_STREAK_MAX else EMPTY_STREAK_MAX
-        if (emptyStreak.get() < streakMax) { emptyStreak.incrementAndGet(); return false }
-        var cut = false
-        for (a in arrays) for (i in a.length() - 1 downTo 0) {
-            val el = a.opt(i)
-            if (el is JSONObject && (el.has("continuationItemRenderer") || el.has("continuationItemViewModel"))) { a.remove(i); cut = true }
-        }
-        return cut
+        emptyStreak.incrementAndGet()
+        /* the owner 2026-12-12: the app never ends a page it filtered. A search whose batches are all blocked keeps its
+           continuation token, so YouTube keeps asking and the next batch is pulled until an unblocked card survives. */
+        return false
     }
 
     /** [text] with every number outside strings that org.json cannot hold (exponent of 4+ digits, or a mantissa of 300+ digits) replaced by 0; null when there was none. */
@@ -693,10 +922,10 @@ object JsonFilter {
             var n = 0
             for (i in list.length() - 1 downTo 0) {
                 val q = list.optJSONArray(i)?.optString(0).orEmpty()
-                val t = bl.norm(q)
-                if (t.isNotEmpty() && bl.hideKw.any { it.scope.isEmpty() && it.matches(t) }) { list.remove(i); n++ }
+                val t = norm(q)
+                if (t.isNotEmpty() && bl.hideKw.any { it.matches(t) }) { list.remove(i); n++ }
             }
-            if (n == 0) jsonText else root.toString()
+            if (n == 0) jsonText else serialize(root)
         } catch (t: Throwable) {
             jsonText
         }
@@ -711,20 +940,22 @@ object JsonFilter {
         val cfg = FilterConfig.current
         if (!cfg.needsJsonFilter()) return Outcome(jsonText, false)   /* the filter is off: nothing ran, so nothing to count */
         return try {
-            val bl = Blocker(cfg, exemptShow)
-            val root = try { JSONObject(jsonText) } catch (e: org.json.JSONException) {
-                /* org.json refuses a non-finite number (1e999): one of those must not switch the filter off for the whole answer */
-                JSONObject(neutralizeHugeNumbers(jsonText) ?: throw e)
+            val root = try { parseFast(jsonText) as JSONObject } catch (t: Throwable) {
+                try { JSONObject(jsonText) } catch (e: org.json.JSONException) {
+                    /* org.json refuses a non-finite number (1e999): one of those must not switch the filter off for the whole answer */
+                    JSONObject(neutralizeHugeNumbers(jsonText) ?: throw e)
+                }
             }
+            val bl = Blocker(cfg, exemptShow, channelPageName(root))
             val removed = walk(root, cfg, bl)
             val cut = emptyStreakStep(root, jsonText, removed)
             if (markRemoved && removed > 0) {
                 root.put("ytfRemoved", removed)
-                /* the empty state names the cause, so a Show-only topic is not reported as a keyword (owner 2026-12-10) */
+                /* the empty state names the cause, so a Show-only topic is not reported as a keyword (the owner 2026-12-10) */
                 if (bl.kwHit || bl.topicHit) root.put("ytfRemovedCause", if (bl.kwHit && bl.topicHit) "both" else if (bl.kwHit) "kw" else "topic")
             }
             /* nothing removed: give back the original text untouched (no re-serialisation, key order and escapes stay) */
-            Outcome(if (removed == 0 && !cut && bl.edited == 0) jsonText else try { root.toString() } catch (e: org.json.JSONException) {
+            Outcome(if (removed == 0 && !cut && bl.edited == 0) jsonText else try { serialize(root) } catch (e: org.json.JSONException) {
                 /* Android's parser keeps an out-of-range number inside an array as Infinity but cannot write it back: write it as 0, keep the filtered tree */
                 fixNonFinite(root, 0); root.toString()
             }, true)
@@ -756,7 +987,7 @@ object JsonFilter {
             val overlay = root.optJSONObject("playerOverlays")?.optJSONObject("playerOverlayRenderer") ?: return jsonText
             if (!overlay.has("endScreen")) return jsonText
             overlay.remove("endScreen")
-            root.toString()
+            serialize(root)
         } catch (t: Throwable) {
             jsonText
         }
@@ -801,7 +1032,7 @@ object JsonFilter {
             if (vid.isNotEmpty() && pre != null) for (i in pre.length() - 1 downTo 0) {
                 if (pre.optJSONObject(i)?.optJSONObject("watchEndpoint")?.optString("videoId") == vid) { pre.remove(i); n++ }
             }
-            if (n == 0) jsonText else root.toString()
+            if (n == 0) jsonText else serialize(root)
         } catch (t: Throwable) {
             jsonText
         }
@@ -816,7 +1047,7 @@ object JsonFilter {
             if (cfg.hideEndscreen) { root.remove("endscreen"); root.remove("endScreen") }
             if (cfg.hideEndcards) root.remove("cards")
             if (cfg.disableAutoplay) root.remove("autoplay")
-            root.toString()
+            serialize(root)
         } catch (t: Throwable) {
             jsonText
         }

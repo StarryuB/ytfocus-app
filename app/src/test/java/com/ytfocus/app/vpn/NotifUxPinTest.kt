@@ -17,7 +17,7 @@ class NotifUxPinTest {
     }
 
     @Test fun disarmClearsBothNoticesAndResetsTheIpv6Episode() {
-        val d = SrcPin.between(wd, "fundisarm(ctx:Context,keepWantsOn:Boolean=false){", "@android.annotation.SuppressLint")
+        val d = SrcPin.between(wd, "fundisarm(ctx:Context){", "@android.annotation.SuppressLint")
         assertTrue(d.contains("StopAlert.clearBrowserMissing(ctx)"))
         assertTrue(d.contains("StopAlert.clearIpv6Only(ctx)"))
         assertTrue(d.contains("putBoolean(IPV6_ALERTED,false)"))
