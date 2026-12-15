@@ -51,14 +51,17 @@ async function settle(w) { const t0 = Date.now(); let last = -1, quiet = 0; whil
   console.log(`machine: ${os.cpus().length} vCPU ${os.arch()} node ${process.version} jsdom ${require('jsdom/package.json').version}; ${CARDS} cards, ${ITERS} sweeps per size; NOT a phone`);
   for (const n of sizes) {
     const lines = makeList(n);
-    const heap0 = mb();
-    const tEval0 = process.hrtime.bigint();
+    /* the DOM first, so the heap delta below is the list and its index only */
     const dom = new JSDOM('<!doctype html><html lang="en"><body><div id="c"></div></body></html>', { url: 'https://m.youtube.com/results?search_query=x', runScripts: 'outside-only', pretendToBeVisual: true });
     const w = dom.window;
+    await sleep(50);
+    const heap0 = mb();
+    const tEval0 = process.hrtime.bigint();
     w.__ct = []; w.__ft = [];
     w.eval(src.replace('__YTF_SELECTORS__', sel).replace('__YTF_CONFIG__', JSON.stringify({ keywords: lines, showKeywords: [], hideChannels: [], showChannels: [], showOnChannels: true })));
     const evalMs = Number(process.hrtime.bigint() - tEval0) / 1e6;
     await sleep(50);
+    const heapEval = mb();
     const c = w.document.getElementById('c');
     const titles = Array.from({ length: CARDS }, (_, i) => (i % 10 === 0 ? lines[i % lines.length].replace(/^[=^~]|^re:|^#@.*$/gm, '').trim() || 'kw' + i : pick(C)));
     c.innerHTML = titles.map((t, i) => card(i, t)).join('');
@@ -80,12 +83,14 @@ async function settle(w) { const t0 = Date.now(); let last = -1, quiet = 0; whil
       await sleep(5);
     }
     const heap1 = mb();
+    /* matching only: the same automaton, 500 titles, no DOM (what a card pays for the keyword test alone) */
+    const anyOf = w.eval('(function(){ return function(list, t) { return anyOf(list, t); }; })()');
     console.log(JSON.stringify({
       keywords: n, eval_ms: +evalMs.toFixed(1), index_build_ms: +buildMs.toFixed(2),
       sweep_ms_p50: pct(sweep, .5), sweep_ms_p95: pct(sweep, .95),
       card_ms_p50: pct(perCard, .5), card_ms_p95: pct(perCard, .95),
       cards_scanned_per_sweep: +(perCard.length / Math.max(1, sweep.length)).toFixed(0),
-      heap_delta_mb: +(heap1 - heap0).toFixed(1), sweeps: sweep.length
+      heap_list_mb: +(heapEval - heap0).toFixed(1), heap_index_mb: +(heap1 - heapEval).toFixed(1), sweeps: sweep.length
     }));
     dom.window.close();
   }
