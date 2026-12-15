@@ -1,8 +1,12 @@
 name: Rig browsers (API 34)
 # lane/rc-browsers: the picker's ON direction, measured on a fresh API 34 emulator.
-# Manual only: it downloads two browser APKs (~700 MB) and boots an emulator, which is far too slow for every push.
+# It downloads two browser APKs (~700 MB) and boots an emulator, so it runs only when these two files change or on demand.
 on:
   workflow_dispatch:
+  # workflow_dispatch needs the file on the default branch, so the branch triggers it on a push that touches only these files
+  push:
+    branches: [lane/rc-browsers]
+    paths: [tools/rig-on-measure.sh, .github/workflows/rig-browsers.yml]
 permissions:
   contents: read
 jobs:
