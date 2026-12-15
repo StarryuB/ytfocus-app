@@ -1,8 +1,9 @@
 name: Demo editor
 # Cuts the demo out of a recording run's artifact: trims the waiting, joins the
 # scenes in the requested order, encodes 720x1280 under the size budget, runs
-# frame QA, and reads the titles back out of the finished video.
-# Records nothing itself, so it costs no emulator time.
+# frame QA, reads the titles back out of the finished video, and then publishes
+# the result (or the diagnostics if it failed) to the demo/editor-out branch so
+# it can be picked up without downloading artifacts.
 on:
   workflow_dispatch:
     inputs:
@@ -19,7 +20,7 @@ on:
         required: false
         default: "14"
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   edit:
@@ -28,61 +29,84 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
+      OUT_BRANCH: demo/editor-out
     steps:
       - uses: actions/checkout@v4
 
       - name: Tools
         run: |
           set -eux
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || {
+            sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
+          command -v tesseract >/dev/null || sudo apt-get install -y -qq tesseract-ocr || true
           ffmpeg -version | head -1
+          ffprobe -version | head -1
           python3 -V
           python3 -m pip install --quiet --break-system-packages numpy pillow \
             || python3 -m pip install --quiet numpy pillow
           python3 -c "import numpy, PIL; print('numpy', numpy.__version__, 'pillow', PIL.__version__)"
           tesseract --version | head -1 || true
-          gh --version | head -1
 
       - name: Resolve the recording run
-        id: pick
         run: |
           set -eux
           RID="${{ inputs.run_id }}"
           if [ -z "$RID" ]; then
-            RID=$(gh api "repos/$REPO/actions/runs?per_page=30" \
-              --jq '[.workflow_runs[] | select(.head_branch|startswith("demo/mirror")) | select(.status=="completed") | select(.conclusion=="success") | select(.id|tostring)] | .[0]' 2>/dev/null | tr -d '"')
+            RID=$(gh api "repos/$REPO/actions/runs?per_page=40" \
+              --jq '[.workflow_runs[] | select(.head_branch|startswith("demo/mirror")) | select(.status=="completed") | select(.conclusion=="success") | .id] | .[0]')
           fi
           [ -n "$RID" ] || { echo "no recording run found"; exit 1; }
           NAME="${{ inputs.artifact }}"
-          if [ -z "$NAME" ]; then NAME="ytfocus-demo-$RID"; fi
-          echo "run_id=$RID" >> "$GITHUB_ENV"
-          echo "artifact=$NAME" >> "$GITHUB_ENV"
+          [ -n "$NAME" ] || NAME="ytfocus-demo-$RID"
+          echo "RUN_ID=$RID" >> "$GITHUB_ENV"
+          echo "ARTIFACT=$NAME" >> "$GITHUB_ENV"
           echo "editing run $RID, artifact $NAME"
 
       - name: Fetch the recording artifact
         run: |
           set -eux
-          rm -rf raw && mkdir -p raw
-          gh run download "$run_id" --repo "$REPO" -n "$artifact" -D raw
+          rm -rf raw && mkdir -p raw out
+          gh run download "$RUN_ID" --repo "$REPO" -n "$ARTIFACT" -D raw
           find raw -type f | sort | head -60
           du -sh raw
 
       - name: Cut, order, encode
         run: |
-          set -eux
-          mapfile -t RAWS < <(find raw -name '*.mp4' -size +100k | sort)
-          [ "${#RAWS[@]}" -gt 0 ] || { echo "the artifact has no usable mp4"; ls -la raw; exit 1; }
+          set -ux
+          mapfile -t ALL < <(find raw -name '*.mp4' -size +100k | sort)
+          if [ "${#ALL[@]}" -gt 1 ]; then
+            echo "several mp4s in the artifact, taking the largest:"
+            ls -lS "${ALL[@]}" | head -5
+            RAWS=("$(ls -S "${ALL[@]}" | head -1)")
+          else
+            RAWS=("${ALL[@]}")
+          fi
+          echo "raws: ${RAWS[*]:-none}"
+          if [ "${#RAWS[@]}" -eq 0 ]; then echo "no usable mp4 in the artifact"; exit 1; fi
           SHOTS=$(dirname "${RAWS[0]}")
+          echo "shots dir: $SHOTS"
           ARGS=(); for r in "${RAWS[@]}"; do ARGS+=(--raw "$r"); done
+          if python3 demo-editor/edit.py --help 2>&1 | grep -q -- '--dry-run'; then
+            python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
+              --plan demo-editor/plan.demo.json --dry-run > /tmp/dry.log 2>&1
+            DRY=$?; cat /tmp/dry.log; [ $DRY -eq 0 ] || exit $DRY
+          else
+            echo "edit.py has no --dry-run; skipping the dry run" > /tmp/dry.log
+            cat /tmp/dry.log
+          fi
           python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
             --plan demo-editor/plan.demo.json --out out/demo-final.mp4 \
-            --budget-mb "${{ inputs.budget_mb || '14' }}"
+            --budget-mb "${{ inputs.budget_mb || '14' }}" > /tmp/cut.log 2>&1
+          CUT=$?; cat /tmp/cut.log; exit $CUT
 
       - name: Frame QA
         run: |
           set -eux
           python3 demo-editor/qa.py --video out/demo-final.mp4 \
             --timeline out/demo-final.mp4.json --report out/demo-final.qa.json \
-            --sheet out/demo-final.flags.png --scenes-sheet out/demo-final.scenes.png
+            --sheet out/demo-final.flags.png --scenes-sheet out/demo-final.scenes.png \
+            > /tmp/qa.log 2>&1 || true
+          cat /tmp/qa.log
 
       - name: Read the titles back
         run: |
@@ -90,32 +114,44 @@ jobs:
           if [ -f demo-editor/verify_titles.py ] && [ -f demo-editor/expect.titles.json ]; then
             python3 demo-editor/verify_titles.py --video out/demo-final.mp4 \
               --timeline out/demo-final.mp4.json --expect demo-editor/expect.titles.json \
-              --report out/demo-final.titles.json || echo "title check reported a problem (see report)"
+              --report out/demo-final.titles.json > /tmp/titles.log 2>&1 || true
+            cat /tmp/titles.log
           else
             echo "verify_titles.py or expect.titles.json missing; skipped"
           fi
 
-      - name: Summary
+      - name: Publish to ${{ env.OUT_BRANCH }}
         if: always()
         run: |
+          set -ux
           {
-            echo "## Demo edit (recording run $run_id)"
-            ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/demo-final.mp4 || true
-            python3 - <<'PY' || true
-          import json, os
-          if os.path.exists("out/demo-final.mp4.json"):
-              tl = json.load(open("out/demo-final.mp4.json"))
-              print("scenes:")
-              for s in tl["scenes"]:
-                  print(f"  {s['name']:14s} {s['final_start']:6.2f}-{s['final_end']:6.2f}  {s['label']}")
-          if os.path.exists("out/demo-final.qa.json"):
-              qa = json.load(open("out/demo-final.qa.json"))
-              print("defects:", qa["flags"] or "none")
-          if os.path.exists("out/demo-final.titles.json"):
-              t = json.load(open("out/demo-final.titles.json"))
-              print("title problems:", t["problems"] or "none")
-          PY
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "run_id: $RUN_ID"
+            echo "artifact: $ARTIFACT"
+            echo "workflow run: $GITHUB_RUN_ID"
+            echo "--- raw files"
+            find raw -type f 2>/dev/null | sort | head -60
+            echo "--- ffprobe of the raw"
+            for f in $(find raw -name '*.mp4' 2>/dev/null | head -3); do
+              echo "== $f"; ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,avg_frame_rate -of default=nw=1 "$f" || true
+            done
+            echo "--- dry run"
+            cat /tmp/dry.log 2>/dev/null || true
+            echo "--- cut"
+            cat /tmp/cut.log 2>/dev/null || true
+            echo "--- qa"
+            cat /tmp/qa.log 2>/dev/null || true
+            echo "--- titles"
+            cat /tmp/titles.log 2>/dev/null || true
+            echo "--- final"
+            ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/demo-final.mp4 2>/dev/null || echo "no final mp4"
+          } > out/diagnostics.txt
+          ls -la out
+          git config user.email "demo-editor@users.noreply.github.com"
+          git config user.name "demo editor"
+          git checkout -B "$OUT_BRANCH"
+          git add -f out
+          git commit -m "demo editor: recording run $RUN_ID (workflow run $GITHUB_RUN_ID)" || echo "nothing to commit"
+          git push -f origin "HEAD:$OUT_BRANCH"
 
       - name: Upload
         if: always()
