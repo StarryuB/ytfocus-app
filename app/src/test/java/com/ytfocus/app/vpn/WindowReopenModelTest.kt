@@ -68,6 +68,16 @@ class WindowReopenModelTest {
         assertFalse("window 1400 -> 2799 does not cross", TcpUtil.reopensWindow(62736, 1399, 2800))
     }
 
+    /** The advertised cap is not always 65535: upWindow() gives 32768 at a 128 MiB heap and 24576 at 96 MiB. The old
+        rule compared against the constant, so on a small heap a full window never "reopened" and the client kept window 0
+        with nothing in flight. Measured on the JVM at a 96 MiB heap: the client stopped at 25,160 of 8 MiB. */
+    @Test fun theWindowReopensWhenTheAdvertisedCapIsSmallerThanSixtyFiveK() {
+        assertFalse("a full 24576 window has not reopened", TcpUtil.reopensWindow(24576, 0, 24576, 2800))
+        assertTrue("a full 24576 window that drains reopens", TcpUtil.reopensWindow(0, 24576, 24576, 2800))
+        assertTrue("the crossing fires on a small window too", TcpUtil.reopensWindow(21776, 2800, 24576, 2800))
+        assertFalse("the constant-65535 rule never fires on a 24576 window, which was the bug", TcpUtil.reopensWindow(0, 24576, 2800))
+    }
+
     @Test fun theNewTookNeverStallsAndNeverOverrunsTheWindow() {
         for (sliver in listOf(true, false)) for (seed in 0 until 3000) {
             val s = Sim(true, sliver, java.util.Random(seed.toLong()), MSS)

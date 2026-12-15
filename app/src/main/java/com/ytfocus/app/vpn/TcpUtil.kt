@@ -4,9 +4,16 @@ package com.ytfocus.app.vpn
 internal object TcpUtil {
     /** Bytes to send now: a whole segment when it fits next to what is in flight; else, with nothing in flight, what the window allows when it is at least half a segment (no sliver segments, no 1-byte probes: the bridge keeps no retransmit); else 0 = wait for an ACK. */
     /** After the upstream writer took [size] bytes and [queuedAfter] bytes are still queued: true when the advertised window (65535 - queued) went from under [threshold] to at least [threshold], so the client must be told. Both ends come from the one atomic queue value, never from two separate reads. */
-    fun reopensWindow(queuedAfter: Int, size: Int, threshold: Int): Boolean {
-        val before = (65535 - (queuedAfter + size)).coerceIn(0, 65535)
-        val after = (65535 - queuedAfter).coerceIn(0, 65535)
+    fun reopensWindow(queuedAfter: Int, size: Int, threshold: Int): Boolean = reopensWindow(queuedAfter, size, 65535, threshold)
+
+    /** The same rule against the window this flow really advertises: [window] is TcpBridge.upWindow() (65535 on a large
+        heap, 32768 at 128 MiB, 24576 at 96 MiB), never the constant 65535. With the constant, a small-heap flow whose
+        queue fills has an advertised window that never drops under [threshold], so no reopen ACK is ever sent and the
+        client keeps window 0 with nothing in flight: measured on the JVM at a 96 MiB heap the client stopped at 25,160
+        of 8 MiB and stayed there (TcpBridgeCoreTest.fastClientAgainstSlowOriginIsHeldBackByTheAdvertisedWindow). */
+    fun reopensWindow(queuedAfter: Int, size: Int, window: Int, threshold: Int): Boolean {
+        val before = (window - (queuedAfter + size)).coerceIn(0, window)
+        val after = (window - queuedAfter).coerceIn(0, window)
         return before < threshold && after >= threshold
     }
 
