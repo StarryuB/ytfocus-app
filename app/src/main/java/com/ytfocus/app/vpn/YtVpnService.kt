@@ -395,6 +395,7 @@ class YtVpnService : VpnService() {
         /* running again: the watchdog's own alert goes (the flag), and StopAlert.clear below removes ids 2 and 3 for every kind of start */
         if (WatchdogRestart.takeShown(Watchdog.alertFlag(this))) StopAlert.clear(this)
         com.ytfocus.app.inject.InjectEvidence.tracker.reset()
+        com.ytfocus.app.diag.DiagStats.reset()   /* the Diagnostics page counts this run, not the last one */
         resetRun()
         isRunning.value = true
         com.ytfocus.app.ui.SetupFlow.markVpnRan(this)

@@ -74,6 +74,44 @@
     if (CFG[k]) root.classList.add(FLAGS[k]);
   }
 
+  /* ---------- diagnostics: the counters the app's Diagnostics page shows ---------- */
+  /* Nothing here reads a title, a URL or a channel name: a sample carries counts, the page type, sweep timings and the keyword
+     that matched (the user's own rule, which is what explains a block). It rides on the sweeps and mutation batches that already
+     run, at most one beacon every 2 s, so it adds no timer and no DOM query to the filtering path. */
+  var dg = { pl: 0, key: '', sw: 0, st: 0, sl: 0, sx: 0, kw: 0, tg: 0, bk: '', bpg: '', bat: 0, sent: 0 };
+  function diagPageType() {
+    var p = location.pathname || '';
+    if (p === '/' || p === '') return 'home';
+    if (p === '/results') return 'search';
+    if (p.indexOf('/shorts/') === 0) return 'shorts';
+    if (WATCH_RE.test(p)) return 'watch';
+    if (p.indexOf('/feed/') === 0) return 'feed';
+    if (p.indexOf('/playlist') === 0) return 'playlist';
+    if (onChannelPage()) return 'channel';
+    return 'other';
+  }
+  /* a new page (a SPA navigation or a reload) starts its own counts: the app's page row is about the page the user is on */
+  function diagNewPage() {
+    var k = location.pathname + location.search;
+    if (k === dg.key) return;
+    dg.key = k; dg.pl++; dg.sw = 0; dg.st = 0; dg.sl = 0; dg.sx = 0; dg.kw = 0; dg.tg = 0;
+  }
+  function diagSweep(t0) {
+    var d = (window.performance && performance.now ? performance.now() : Date.now()) - t0;
+    if (!(d >= 0)) d = 0;
+    dg.sw++; dg.st += d; dg.sl = Math.round(d); if (d > dg.sx) dg.sx = Math.round(d);
+  }
+  function diagSend(force) {
+    var now = Date.now();
+    if (!force && now - dg.sent < 2000) return;
+    dg.sent = now;
+    var q = '/__ytf_diag?v=1&pl=' + dg.pl + '&pg=' + diagPageType() + '&hd=' + (dg.kw + dg.tg) + '&kw=' + dg.kw + '&tg=' + dg.tg +
+      '&sw=' + dg.sw + '&st=' + Math.round(dg.st) + '&sl=' + dg.sl + '&sx=' + dg.sx;
+    if (dg.bk) q += '&bk=' + encodeURIComponent(dg.bk) + '&bpg=' + dg.bpg + '&bat=' + dg.bat;
+    try { navigator.sendBeacon(q); } catch (e) { /* no beacon support: the page keeps filtering */ }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') diagSend(true); });
+
   /* ---------- page type on <html>, so CSS does not depend on YouTube's page-subtype ---------- */
   function ytfPageType(path) {
     if (path === '/' || path === '') return 'home';
@@ -110,7 +148,7 @@
     root.classList.add('ytf-shorts-check');
     clearTimeout(preHideT); preHideT = setTimeout(function () { root.classList.remove('ytf-shorts-check'); }, 2500);
   }
-  function ytfSetPage() { swEp++; noteNav(); preHideShorts(); try { redirectShorts(); } catch (e) { /* CFG not ready on the very first call */ } root.setAttribute('data-ytf-page', ytfPageType(location.pathname)); }
+  function ytfSetPage() { swEp++; noteNav(); diagNewPage(); diagSend(false); preHideShorts(); try { redirectShorts(); } catch (e) { /* CFG not ready on the very first call */ } root.setAttribute('data-ytf-page', ytfPageType(location.pathname)); }
   ytfSetPage();
   ['yt-navigate-finish', 'popstate', 'ytf-locchange'].forEach(function (ev) { window.addEventListener(ev, ytfSetPage); });
   ['pushState', 'replaceState'].forEach(function (fn) {
@@ -272,8 +310,8 @@
     var ix = list._ytfIx;
     if (!ix || ix.n !== list.length) { ix = buildIdx(list); list._ytfIx = ix; }
     var hit = ix.memo.get(hayNorm);
-    if (hit !== undefined) return hit;
-    var res = false, node = 0, i, k, ks, x, kw, st, exMemo = null;
+    if (hit !== undefined) { anyOf.last = hit; return !!hit; }
+    var res = null, node = 0, i, k, ks, x, kw, st, exMemo = null;
     scan: for (i = 0; i < hayNorm.length; i++) {
       var c = hayNorm.charCodeAt(i);
       while (node !== 0 && !ix.next.has(node * 65536 + c)) node = ix.fail[node];
@@ -289,7 +327,7 @@
           /* the exclusions depend on the text only, not on where the hit is: one scan per keyword per text (a keyword hit at every position of a long text rescanned it each time) */
           var ok = exMemo === null ? undefined : exMemo.get(ks[k]);
           if (ok === undefined) { ok = exclOk(kw, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(ks[k], ok); }
-          if (ok) { res = true; break scan; }
+          if (ok) { res = kw.text; break scan; }
         }
         x = ix.dict[x];
       }
@@ -299,15 +337,21 @@
       if (ix.memo.size >= 4096 || (ix.memoChars || 0) + hayNorm.length > 1048576) { ix.memo.clear(); ix.memoChars = 0; }
       ix.memo.set(hayNorm, res); ix.memoChars = (ix.memoChars || 0) + hayNorm.length;
     }
-    return res;
+    anyOf.last = res;   /* the keyword that matched, for the Diagnostics page; null when none did */
+    return !!res;
   }
+  anyOf.last = null;
   function onChannelPage() { return /^\/(@[^\/]+|channel\/|c\/|user\/)/.test(location.pathname); }
   /* the user's own content (Library, History, playlists): Show-only topics do not apply, same as channel pages */
   function onLibraryPage() { return LIB_RE.test(location.pathname); }
   /* feed card: hide keywords/channels, then Show-only topics (mirror of JsonFilter.Blocker) */
+  var blockedKw = null;   /* the keyword of the last true cardBlocked call; a channel rule sets it to '' */
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
+    blockedKw = null;
+    if (title && anyOf(kws, title)) { blockedKw = anyOf.last || ''; return true; }
+    if (channel && anyOf(kws, channel)) { blockedKw = anyOf.last || ''; return true; }
+    if (channel && anyOf(hideCh, channel)) return true;
     if ((showKw.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
       return true;
@@ -469,12 +513,12 @@
       /* a card that only CONTAINS a /shorts/ link (a multi-item watch card) stays: hide when the card is a Shorts tag or its first
          video link, in document order, is the Shorts one (the main item) */
       var sl = SHORTS_TAGS.indexOf(el.tagName) !== -1 ? el : firstItemIsShort(el);
-      if (sl) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); return; }
+      if (sl) { if (!el.classList.contains('ytf-keyword-hidden')) dg.tg++; el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); return; }
     }
     /* hidePlaylist: playlist cards in a feed, as the JSON layer removes compactPlaylistRenderer. Library (own playlists) and a watch opened from it stay, same exemption. */
     if (CFG.hidePlaylist || CFG.hideMixes) {
       var lk = listKind(el) || firstItemKind(el) || (isListLockup(el) ? 'playlist' : '');
-      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); return; }
+      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { if (!el.classList.contains('ytf-keyword-hidden')) dg.tg++; el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
     var title = textOf(el, TITLE_SEL, true);
@@ -483,7 +527,11 @@
     /* a channel card's name is its title: the JSON layer judges it with blocks(name, name), so hideChannels and
        Show-only channels judge the name too (real m-search ytm-compact-channel-renderer; JsonFilter compactChannelRenderer branch) */
     if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) channel = title;
-    if (cardBlocked(title, channel)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); }
+    if (cardBlocked(title, channel)) {
+      if (!el.classList.contains('ytf-keyword-hidden')) dg.kw++;
+      el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1');
+      if (blockedKw) { dg.bk = blockedKw; dg.bpg = diagPageType(); dg.bat = Date.now(); }
+    }
     else if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); }
   }
 
@@ -1077,6 +1125,10 @@
   }
 
   function sweep() {
+    var t0 = (window.performance && performance.now ? performance.now() : Date.now());
+    try { sweep0(); } finally { diagSweep(t0); diagSend(false); }
+  }
+  function sweep0() {
     try { var tr = mo.takeRecords(); if (tr.length) onMut(tr); } catch (e) { /* observer not created yet */ }
     redirectShorts();
     redirectHomeToSubs();
@@ -1163,11 +1215,13 @@
       checkEmptyNotice();
       checkWatchPage();
       checkShortsPage();
+      diagSend(false);
     }, 120);
   }
 
   function start() {
-    sweep();
+    diagNewPage();
+    sweep();   /* sweep() ends with diagSend(false): the first sample needs no extra send */
     mo.observe(document.body || document.documentElement, {
       childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title', 'href', 'class']
     });

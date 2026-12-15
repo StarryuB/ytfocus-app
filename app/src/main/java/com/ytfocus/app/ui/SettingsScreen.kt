@@ -22,7 +22,7 @@ import com.ytfocus.app.L10n
 import com.ytfocus.app.R
 
 @Composable
-fun SettingsScreen(back: () -> Unit, pick: (String) -> Unit, openTopics: () -> Unit = {}) {
+fun SettingsScreen(back: () -> Unit, pick: (String) -> Unit, openTopics: () -> Unit = {}, openDiag: () -> Unit = {}) {
     val ctx = LocalContext.current
     val current = L10n.current(ctx)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -56,6 +56,9 @@ fun SettingsScreen(back: () -> Unit, pick: (String) -> Unit, openTopics: () -> U
         /* Topics lives on Home too; this row makes it reachable from Settings as well (owner, 2026-12-04 19:32 "chinh chu de trong cai dat") */
         Card {
             Entry(stringResource(R.string.topics_title), value = "\u203A", action = { openTopics() })
+            RuleLine()
+            /* last: the numbers are for a bug report, not for everyday use */
+            Entry(stringResource(R.string.diag_title), value = "\u203A", action = { openDiag() })
         }
         Card {
             Entry(stringResource(R.string.language_en), value = if (current == "en") "✓" else "", action = { picked = "en"; pick("en") }, role = Role.RadioButton,

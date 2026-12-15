@@ -6,6 +6,7 @@ object NavBack {
         "topic" -> "topics"
         "topics" -> topicsFrom
         "cert" -> if (certFrom == "status") "status" else "home"
+        "diag" -> "settings"
         else -> "home"
     }
 }
