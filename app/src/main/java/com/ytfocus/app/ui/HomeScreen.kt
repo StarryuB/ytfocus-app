@@ -112,7 +112,7 @@ internal fun privateDnsNote(mode: PrivateDnsMode): Int? =
     if (mode == PrivateDnsMode.STRICT) R.string.home_private_dns_strict else null
 
 @Composable
-fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () -> Unit, openCert: () -> Unit, openSettings: () -> Unit, openStatus: () -> Unit = {},
+fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () -> Unit, openBrowsers: () -> Unit = {}, openCert: () -> Unit, openSettings: () -> Unit, openStatus: () -> Unit = {},
                /* tests only: fixed values replace the real certificate-store and Private DNS reads; null = read them as always */
                caInstalledOverride: Boolean? = null, caDaysOverride: Int? = null, privateDnsOverride: PrivateDnsMode? = null) {
     val ctx = LocalContext.current
@@ -136,6 +136,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
     var certInstalled by rememberSaveable { mutableStateOf<Boolean?>(caInstalledOverride) }
     var caDays by rememberSaveable { mutableStateOf(caDaysOverride ?: Int.MAX_VALUE) }
     var notifOn by remember { mutableStateOf(HomeReads.last.notifOn) }
+    var browserCount by remember { mutableStateOf(HomeReads.last.browsers) }
     /* CaTrustState.paused reads the clock: keep a Compose state copy, refreshed on resume and every 5 s, or the PAUSED note would not appear/disappear */
     var pausedNow by remember { mutableStateOf(CaTrustState.paused) }
     var alwaysOn by remember { mutableStateOf(HomeReads.last.alwaysOn) }
@@ -152,7 +153,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
         val obs = LifecycleEventObserver { _, ev ->
             if (ev == Lifecycle.Event.ON_RESUME) {
                 val g = HomeReads.begin()
-                scope.launch(Dispatchers.IO) { val r = HomeReads.read(ctx, YtVpnService.isRunning.value, g) ?: return@launch; alwaysOn = r.alwaysOn; if (privateDnsOverride == null) privateDns = r.dns; armed = r.armed; down = r.down; bgRestricted = r.bgRestricted; restrictBackgroundStatus = r.restrictBg; notifOn = r.notifOn; filtersBad = r.filtersBad }
+                scope.launch(Dispatchers.IO) { val r = HomeReads.read(ctx, YtVpnService.isRunning.value, g) ?: return@launch; alwaysOn = r.alwaysOn; if (privateDnsOverride == null) privateDns = r.dns; armed = r.armed; down = r.down; bgRestricted = r.bgRestricted; restrictBackgroundStatus = r.restrictBg; notifOn = r.notifOn; filtersBad = r.filtersBad; browserCount = r.browsers }
                 proxyHits = com.ytfocus.app.vpn.ProxyWatch.count
                 echHits = com.ytfocus.app.vpn.EchWatch.count
                 /* the error line says "install Chrome": once it is installed the line must go (the service only clears it on a new start) */
@@ -192,7 +193,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 val l = kotlinx.coroutines.withContext(Dispatchers.IO) { HomeReads.light(ctx, isRunning) }
-                alwaysOn = l.alwaysOn; armed = l.armed; down = l.down; notifOn = l.notifOn
+                alwaysOn = l.alwaysOn; armed = l.armed; down = l.down; notifOn = l.notifOn; browserCount = l.browsers
                 delay(HomeReads.LIGHT_POLL_MS)
             }
         }
@@ -304,6 +305,10 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             RuleLine()
             val onlyTopics = topics.count { it.enabled && it.show }
             Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) + "  ›" else "${topics.count { it.enabled }}  ›", action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
+            RuleLine()
+            /* how many installed browsers the filter covers: the picker's own count, so a row that says "2" opens a page with 2 switches on */
+            /* the count comes from HomeReads: a PackageManager read never runs on Main (HomeColdStartTest) */
+            Entry(stringResource(R.string.browsers_title), value = "$browserCount  ›", action = { LastOpened.key = "browsers"; openBrowsers() }, mod = rowFocus("browsers"))
         }
         Card {
             /* the value is words, not a glyph: a "…" told the user nothing about whether the certificate is installed,

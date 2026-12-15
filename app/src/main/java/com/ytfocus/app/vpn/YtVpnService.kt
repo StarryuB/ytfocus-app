@@ -51,6 +51,8 @@ class YtVpnService : VpnService() {
          *  user taps allow. */
         internal const val OP_ACTIVATE_VPN = "android:activate_vpn"
         internal const val ACTION_REFRESH_NOTIF = "com.ytfocus.app.REFRESH_NOTIF"
+        /** The user flipped a row in the browser picker: the running tun was built for the old list and is rebuilt through the watchdog. */
+        internal const val ACTION_BROWSERS_CHANGED = "com.ytfocus.app.BROWSERS_CHANGED"
         /* Browsers the filter applies to. Every browser that passes
            isUsableBrowser() is added to the VPN's allowed list; apps not in
            the list bypass the VPN entirely. */
@@ -258,8 +260,11 @@ class YtVpnService : VpnService() {
         if (StartPolicy.kind(intent?.action) == StartPolicy.Kind.REFRESH) {
             /* Language changed while the filter runs: rebuild the foreground
                notification. attachBaseContext froze the locale at creation, so
-               plain getString would stay in the old language. */
+               plain getString would stay in the old language.
+               The picker saved a new browser set: a running tun keeps the old allowed list until the gate rebuilds it,
+               debounced and rate-limited the same way as a browser installed or removed while the filter runs. */
             if (vpnInterface != null) {
+                if (intent?.action == ACTION_BROWSERS_CHANGED) { life("browsers changed"); checkBrowserChange() }
                 val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
                 runCatching { nm.notify(1, buildRunningNotification(nm)) }   /* a throw in onStartCommand ends the process */
                 life("refresh notif")
@@ -339,19 +344,19 @@ class YtVpnService : VpnService() {
         for ((a, pfx) in VpnPlan.addresses(dualStack)) builder.addAddress(a, pfx)
         for ((a, pfx) in VpnPlan.routes(dualStack)) builder.addRoute(a, pfx)
 
+        /* The user's picker choice, cut down to the browsers whose APK is really here. BrowserSelection.effective never
+           returns an empty list while a browser is installed, so a stale or empty choice cannot leave the tun covering
+           nothing. A package can still disappear between the check and addAllowedApplication: skip it, do not fail. */
         var browserFound = false
-        for (pkg in Browsers.ALLOWED) {
-            if (!isUsableBrowser(pkg)) {
-                com.ytfocus.app.Dbg.i(TAG, "skipping unusable browser package: $pkg")
-                continue
-            }
+        val covered = usableBrowsers()
+        for (pkg in covered) {
             try {
                 builder.addAllowedApplication(pkg)
                 browserFound = true
                 com.ytfocus.app.Dbg.i(TAG, "filtering browser: $pkg")
-            } catch (_: PackageManager.NameNotFoundException) { }
+            } catch (_: PackageManager.NameNotFoundException) { com.ytfocus.app.Dbg.i(TAG, "browser vanished before establish: $pkg") }
         }
-        establishedBrowsers = usableBrowsers()   /* what this tun was built for: the package watch compares against it */
+        establishedBrowsers = covered   /* what this tun was built for: the package watch and the picker compare against it */
         if (!StartGate.mayEstablish(browserFound)) {
             Log.w(TAG, "no supported browser installed; not starting (the VPN would cover every app)")
             life("start: no browser")
@@ -841,7 +846,9 @@ class YtVpnService : VpnService() {
         }
     }
 
-    private fun usableBrowsers(): Set<String> = Browsers.ALLOWED.filter { isUsableBrowser(it) }.toSet()
+    /** The packages the tun should cover now: the user's picker choice among the browsers that are installed here. */
+    private fun usableBrowsers(): Set<String> =
+        BrowserSelection.effective(BrowserPrefs.get(this), Browsers.installed(packageManager)).toSet()
 
     /** Registered while the filter runs (the package broadcasts cannot be declared in the manifest on Android 8+): a replace shows as REMOVED then ADDED, and the check after the debounce sees the same set again. */
     private fun registerPackageWatch() {

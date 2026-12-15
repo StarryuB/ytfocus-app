@@ -19,7 +19,7 @@
     <string name="language_en">English</string>
     <string name="language_vi">Tiếng Việt</string>
     <string name="reset_filters">Đặt lại danh sách lọc</string>
-    <string name="browser_missing">Chưa cài Chrome (bản thường, Beta, Dev, Canary) hay Cromite. Bộ lọc chưa bật.</string>
+    <string name="browser_missing">Chưa cài trình duyệt nào YTFocus lọc được, hoặc đã tắt hết. Bộ lọc chưa bật.</string>
     <string name="ca_failed">Không đọc được chứng chỉ. Bộ lọc chưa bật.</string>
     <string name="home_notifications_off">Thông báo đang tắt. Bạn sẽ không biết nếu bộ lọc dừng.</string>
     <string name="vpn_failed">Không khởi động được VPN trên máy này</string>
@@ -78,7 +78,7 @@
     <string name="setup_t4">Giữ ứng dụng chạy nền</string>
     <string name="setup_b4">Đặt YTFocus là Không hạn chế để Android không tự tắt.</string>
     <string name="setup_t5">Xong rồi</string>
-    <string name="setup_b5">Mở YouTube trong Chrome hoặc Cromite.</string>
+    <string name="setup_b5">Mở YouTube trong một trình duyệt đã bật.</string>
     <string name="setup_cert_steps">1. Mã hóa và thông tin xác thực\n2. Cài đặt chứng chỉ, Chứng chỉ CA\n3. Vẫn cài đặt, %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
     <string name="setup_cert_steps_14">1. Cài đặt, Bảo mật và quyền riêng tư\n2. Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác), Mã hóa và thông tin xác thực, Cài đặt chứng chỉ\n3. Chứng chỉ CA, Vẫn cài đặt\n4. %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
     <string name="setup_skip">Để sau</string>
@@ -216,6 +216,11 @@
     <string name="filters_updated">Đã cập nhật danh sách lọc</string>
     <string name="filters_title">Danh sách lọc</string>
     <string name="home_cert_expired">Chứng chỉ đã hết hạn.</string>
+    <string name="browsers_title">Trình duyệt</string>
+    <string name="browsers_section">Trình duyệt được lọc</string>
+    <string name="browsers_none">Chưa cài trình duyệt nào YTFocus lọc được.</string>
+    <string name="browsers_last_one">Bộ lọc cần ít nhất một trình duyệt</string>
+    <string name="browsers_firefox_note">Firefox giữ kho chứng chỉ riêng nên chỉ tin chứng chỉ YTFocus sau khi bật mục dùng chứng chỉ của hệ thống trong about:config (chỉ Firefox Beta và Nightly mở được about:config).</string>
     <string name="backup_export">Lưu cài đặt ra tệp</string>
     <string name="backup_import">Nạp cài đặt từ tệp</string>
     <string name="backup_reset">Đặt lại toàn bộ cài đặt</string>

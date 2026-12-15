@@ -14,6 +14,7 @@ The app has no component marked `directBootAware`, no `LOCKED_BOOT_COMPLETED` re
 | `always_on` | SharedPreferences | Always-on and lockdown flags, with their time | `AlwaysOn.status` from the watchdog tick and Home |
 | `ytf_setup` | SharedPreferences | setup state and the CA fingerprint | the service start, through `Certs` |
 | `ytfocus_lang` | SharedPreferences | language | the first screen |
+| `ytfocus_browsers` | SharedPreferences | the browser picker's choice (package names, one per line); absent = every installed browser | `YtVpnService`, before the tun is built; the Browsers page |
 | `filesDir/ca` | files | the CA key and certificate | `ensureProxy` in the service start |
 | `filesDir/filters` | files | the filter list store | the filter reader after the proxy is up |
 | `filesDir/datastore/ytfocus_prefs.preferences_pb` | DataStore | settings | the proxy and Home |
