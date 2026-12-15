@@ -8,10 +8,10 @@ function mk() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "bis-"));
   fs.mkdirSync(path.join(d, "tools")); fs.mkdirSync(path.join(d, "data"));
   fs.writeFileSync(path.join(d, "data/input.txt"), "GOOD-CONTENT-GOOD-CONTENT\n");
-  const rd = "const fs=require('fs');const s=fs.readFileSync(__dirname+'/../work/input.txt','utf8');";
+  const rd = "const fs=require('fs');const s=fs.readFileSync(__dirname+'/../data/input.txt','utf8');";
   fs.writeFileSync(path.join(d, "tools/caught-test.js"), rd + "if(s!=='GOOD-CONTENT-GOOD-CONTENT\\n'){console.log('FAIL input changed');process.exit(1)}console.log('PASS caught');\n");
-  fs.writeFileSync(path.join(d, "tools/vacuous-test.js"), "const fs=require('fs');let s='';try{s=fs.readFileSync(__dirname+'/../work/input.txt','utf8')}catch(e){}console.log('PASS vacuous '+s.length);\n");
-  fs.writeFileSync(path.join(d, "tools/prefail-test.js"), "const fs=require('fs');fs.readFileSync(__dirname+'/../work/input.txt');console.log('FAIL always');process.exit(1);\n");
+  fs.writeFileSync(path.join(d, "tools/vacuous-test.js"), "const fs=require('fs');let s='';try{s=fs.readFileSync(__dirname+'/../data/input.txt','utf8')}catch(e){}console.log('PASS vacuous '+s.length);\n");
+  fs.writeFileSync(path.join(d, "tools/prefail-test.js"), "const fs=require('fs');fs.readFileSync(__dirname+'/../data/input.txt');console.log('FAIL always');process.exit(1);\n");
   fs.writeFileSync(path.join(d, "tools/unrelated-test.js"), "console.log('PASS unrelated');\n");
   return d;
 }

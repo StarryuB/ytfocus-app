@@ -4,7 +4,7 @@
 // (2) downgrade: a newer app's extra fields are ignored on read and DROPPED on the next write (toJson writes exactly name, show, enabled, keywords, channels, preset, id). (3) there is no format version and no migration: the format is the 7 keys with defaults.
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const R=p=>fs.readFileSync(path.join(root,p),'utf8');
-const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),st=R('app/src/main/java/com/ytfocus/app/work/Settings.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt');
+const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),st=R('app/src/main/java/com/ytfocus/app/data/Settings.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt');
 let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 chk(/catch \(_: Throwable\) \{ null \}/.test(tp),'parse catches Throwable (deep nesting StackOverflowError too): no crash');
 chk(/fun fromJson\(s: String\?\): List<Topic> = parse\(s\) \?: emptyList\(\)/.test(tp),'display and filter read unreadable JSON as no topics');

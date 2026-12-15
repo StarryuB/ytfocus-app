@@ -5,7 +5,7 @@
 // (4) overlap with the global box: compile puts both in kws; dedupeSeq keeps the first spelling (global box first), the preset line counts once. Hide preset: same effect as the global line. Show-only preset line also in the global box: Hide wins (cardBlocked).
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const R=p=>fs.readFileSync(path.join(root,p),'utf8');
-const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),st=R('app/src/main/java/com/ytfocus/app/work/Settings.kt'),ps=R('app/src/main/java/com/ytfocus/app/inject/Presets.kt'),inj=R('app/src/main/assets/injection.js');
+const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),st=R('app/src/main/java/com/ytfocus/app/data/Settings.kt'),ps=R('app/src/main/java/com/ytfocus/app/inject/Presets.kt'),inj=R('app/src/main/assets/injection.js');
 let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 const ap=tp.slice(tp.indexOf('fun addPreset'),tp.indexOf('fun addPreset')+700);
 chk(/data class Preset\(val id: String, val show: Boolean, val keywords: List<String>\)/.test(ps),'a Preset is one topic: id, mode, keywords');
