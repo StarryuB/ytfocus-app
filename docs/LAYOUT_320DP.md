@@ -438,6 +438,8 @@ At font scale 1.0 and 1.3 no string breaks inside a word. No title takes 3 lines
 | setup_cert_steps | vi | note | 1.0 | 6 | 0.18 |
 | setup_cert_steps | vi | note | 1.3 | 9 | 0.24 |
 | setup_cert_steps | vi | note | 2.0 | 12 | 0.36 |
+- **`setup_cert_steps_14` rows below were measured on the string before commit 8da04fa** (Android 13+ steps now start at "More security settings", so the string is shorter). Re-measure with the same tool before quoting them.
+
 | setup_cert_steps_14 | en | note | 1.0 | 9 | 0.29 |
 | setup_cert_steps_14 | en | note | 1.3 | 11 | 0.38 |
 | setup_cert_steps_14 | en | note | 2.0 | 17 | 0.58 |

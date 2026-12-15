@@ -86,7 +86,7 @@
     <string name="setup_t5">All set</string>
     <string name="setup_b5">Open YouTube in a browser you turned on.</string>
     <string name="setup_cert_steps">1. Encryption &amp; credentials\n2. Install a certificate, CA certificate\n3. Install anyway, %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
-    <string name="setup_cert_steps_14">1. Settings, Security &amp; privacy\n2. More security &amp; privacy (or More security settings), Encryption &amp; credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
+    <string name="setup_cert_steps_14">1. More security settings\n2. Encryption &amp; credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
     <string name="setup_skip">Not now</string>
     <string name="setup_skip_cert">Skip for now (YouTube won\'t be filtered)</string>
     <string name="setup_skip_cert_note">You can install the certificate later in Settings.</string>
@@ -177,7 +177,7 @@
     <string name="cert_expires">Expires %1$s</string>
     <string name="cert_expiry_unknown">Expiry unknown</string>
     <string name="cert_export_failed">Could not save the certificate file to Downloads. Try again.</string>
-    <string name="cert_remove">To remove it: Encryption &amp; credentials, then User credentials, then YTFocus CA, then Remove.</string>
+    <string name="cert_remove">To remove it: More security settings (Android 13 and newer), Encryption &amp; credentials, User credentials, YTFocus CA, Remove.</string>
     <string name="attn_battery">Battery limit may stop the filter.</string>
     <string name="attn_data_saver">Data Saver may block YTFocus.</string>
     <string name="attn_lockdown">Network is blocked while the filter is off.</string>
@@ -203,6 +203,10 @@
     <plurals name="status_json_skipped">
         <item quantity="one">Filtering skipped: %1$d response</item>
         <item quantity="other">Filtering skipped: %1$d responses</item>
+    </plurals>
+    <plurals name="status_selectors_stale">
+        <item quantity="one">%1$d selector no longer matches</item>
+        <item quantity="other">%1$d selectors no longer match</item>
     </plurals>
     <string name="a11y_expanded">expanded</string>
     <string name="a11y_collapsed">collapsed</string>

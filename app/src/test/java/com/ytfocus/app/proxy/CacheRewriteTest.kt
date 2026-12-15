@@ -179,7 +179,7 @@ class CacheRewriteTest {
     /* ---------- cache edges on rewritten answers (audit: no defect; guards, expected PASS) ---------- */
 
     /** [guard, DECISION] a FILTERED youtubei JSON keeps the origin cache headers: noStoreHeaders is documents-only
-     *  (Http1.kt:1249 calls it under isHtml && !wantsJson). Safe because a POST answer is not cached by a browser,
+     *  (Http1.kt:1284 calls it under isHtml && !wantsJson). Safe because a POST answer is not cached by a browser,
      *  and a GET on an api path revalidates unconditionally (conditionals dropped upstream,
      *  youtubeiPostConditionalsGoThroughAndGetOnesAreDropped), so the surviving ETag can never produce a 304
      *  against a filtered body. */

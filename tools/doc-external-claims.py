@@ -17,7 +17,7 @@ ROWS = [
   "https://chromestatus.com/feature/6196703843581952", "Enabled by default (Chrome 117)", "cu: da cap nhat"),
  ("README:30 Samsung Auto Blocker path Settings > Security and privacy > Auto Blocker",
   "https://www.samsung.com/us/support/answer/ANS10003636/", "\"Open the Settings menu. Then ... select Security and privacy. Tap Auto Blocker.\"", "dung, giu"),
- ("README:32 Settings > Security & privacy > More security settings > Encryption & credentials > Install a certificate",
+ ("README:32 Settings > Security & privacy > More security settings > Encryption & credentials > Install a certificate (AOSP 13-16 security_dashboard_settings.xml links security_advanced_settings; 12 and 12L link encryption_and_credential directly)",
   "https://support.google.com/pixelphone/answer/2844832", "\"Tap Security & privacy More security settings Encryption & credentials. Tap Install a certificate\" (page lists only Wi-Fi certificate; 'CA certificate' + 'Install anyway' not on this page)", "dung phan duong dan; 'CA certificate' chua co nguon chinh thuc, giu"),
  ("README:40 Chrome Settings > Privacy and security > Use secure DNS",
   "https://support.google.com/chrome/answer/10468685", "\"More > Settings > Privacy and security\" then \"Under Security, tap Use secure DNS\"", "dung, giu"),

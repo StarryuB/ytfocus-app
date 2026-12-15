@@ -192,14 +192,14 @@ Only the app's own TCP bridge uses this port. Each CONNECT must carry a random p
 
 ## Clean install / reinstall the certificate
 1. Install the APK and open YTFocus. Tap "Install certificate in settings" (Home > Certificate; the setup wizard has a button for the same step). The app saves `YTFocus-CA-<hash>.pem` to Downloads (hash = first 8 hex of the CA SHA-256; earlier YTFocus-CA files are removed first) and opens Security settings.
-2. Android 14+: Settings > Security & privacy > More security & privacy (or More security settings) > Encryption & credentials > Install a certificate > CA certificate > Install anyway > pick `YTFocus-CA-<hash>.pem` from Downloads. (Menu names vary a little by maker.)
+2. Android 13+: Settings > Security & privacy > More security settings > Encryption & credentials > Install a certificate > CA certificate > Install anyway > pick `YTFocus-CA-<hash>.pem` from Downloads. Android 11 and 12: Encryption & credentials is on the Security page itself. (Menu names vary a little by maker.)
 3. Back in the app, turn the filter on and accept the VPN prompt.
-4. Upgrading from a build before v1.12 (old CA, no Name Constraints): Settings > Security (Android 14 and newer: Security & privacy > More security & privacy) > Encryption & credentials > User credentials > remove the old "YTFocus CA", open the app (it makes a new CA), then repeat steps 1-3.
+4. Upgrading from a build before v1.12 (old CA, no Name Constraints): Settings > Security (Android 13 and newer: More security settings) > Encryption & credentials > User credentials > remove the old "YTFocus CA", open the app (it makes a new CA), then repeat steps 1-3.
 Steps match the in-app text (strings.xml setup_cert_steps and setup_cert_steps_14) as of this build.
 
 ## Uninstall
 1. Open YTFocus and press Turn filter off.
-2. Settings > Security & privacy > More security & privacy > Encryption & credentials > User credentials > YTFocus CA > Remove.
+2. Settings > Security (Android 13 and newer: More security settings) > Encryption & credentials > User credentials > YTFocus CA > Remove.
 3. Uninstall the app. The VPN entry and the stored CA key go with it.
 
 ## Turn off Secure DNS (Private DNS)

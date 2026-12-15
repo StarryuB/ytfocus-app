@@ -20,7 +20,6 @@ import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.PowerManager
-import android.security.KeyChain
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -77,10 +76,16 @@ fun isSetupDone(ctx: Context): Boolean {
     return false
 }
 
-/** Which CA-install step list fits this device (OEM path first, then API-level menu depth). */
-internal fun caStepsRes(sdk: Int, manufacturer: String?, brand: String?): Int = when {
+/**
+ * Which CA-install step list fits this device (OEM path first, then the page that is actually
+ * opened). [nestedPageOpened] is true when the app opens the page that already lists
+ * "Encryption & credentials" (the nested Settings page on 13+, the Security page on 11-12), so
+ * step 1 is "Encryption & credentials". Only a 13+ build without the nested activity falls back to
+ * the Security page, where "More security settings" comes first.
+ */
+internal fun caStepsRes(sdk: Int, manufacturer: String?, brand: String?, nestedPageOpened: Boolean = true): Int = when {
     CaInstall.isHonor(manufacturer, brand) -> R.string.ca_steps_honor
-    CaInstall.needsMoreSecuritySettings(sdk) -> R.string.setup_cert_steps_14
+    CaInstall.needsMoreSecuritySettings(sdk) && !nestedPageOpened -> R.string.setup_cert_steps_14
     else -> R.string.setup_cert_steps
 }
 
@@ -96,18 +101,10 @@ private fun batteryOk(ctx: Context) =
     (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
 
 /** Saves the CA where the system installer can pick it up and opens the right Settings page. */
-private suspend fun openCertInstall(ctx: Context, onExportFailed: () -> Unit, installer: (Intent) -> Unit) {
-    val settings = CaInstall.needsSettingsFlow(Build.VERSION.SDK_INT)
-    val prep = prepareCaInstall(ctx, settings)   /* on IO: key generation and the Downloads write */
-    if (settings) {
-        if (!prep.exported) onExportFailed()   /* a line on the screen, not a Toast (gone before the user is back) */
-        ctx.startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
-    } else {
-        installer(KeyChain.createInstallIntent().apply {
-            putExtra(KeyChain.EXTRA_CERTIFICATE, prep.cert.encoded)
-            putExtra(KeyChain.EXTRA_NAME, "YTFocus CA")
-        })
-    }
+private suspend fun openCertInstall(ctx: Context, onExportFailed: () -> Unit): Boolean {
+    val prep = prepareCaInstall(ctx, true)   /* on IO: key generation and the Downloads write */
+    if (!prep.exported) onExportFailed()   /* a line on the screen, not a Toast (gone before the user is back) */
+    return openCertSettings(ctx)
 }
 
 @Composable
@@ -151,7 +148,6 @@ fun SetupScreen(finish: () -> Unit) {
     }
 
     val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (!granted) notifDeniedCount++; tick++ }
-    val certLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { tick++ }
     val vpnLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val granted = ConsentPolicy.of(res.resultCode) == ConsentResult.GRANTED
         if (granted) vpnDenied = false else { vpnDenied = true; vpnDeniedCount++ }
@@ -178,17 +174,16 @@ fun SetupScreen(finish: () -> Unit) {
         needNotif = !notif && !skippedNotif,
         caFile = caFile,
         showCaSteps = CaInstall.needsSettingsFlow(Build.VERSION.SDK_INT) || certFallback,
-        caStepsRes = caStepsRes(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND),
+        caStepsRes = caStepsRes(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND, nestedPageOpened = !certFallback),
         onAllow = { runCatching { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) } },
         onCert = {
             scope.launch {
                 certFailed = false; exportFailed = false
-                try { openCertInstall(ctx, { exportFailed = true }) { certLauncher.launch(it) } }
+                try { if (!openCertInstall(ctx, { exportFailed = true })) certFallback = true }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) {
-                    // No installer for the direct intent (some OEM builds): fall back to Settings and show the steps.
+                    // No Settings page could be opened (some OEM builds): show the steps and let the user find it.
                     certFallback = true; certFailed = true
-                    try { ctx.startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)) } catch (_: Exception) {}
                 }
             }
         },

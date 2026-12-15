@@ -15,12 +15,7 @@ import com.ytfocus.app.proxy.caDaysLeft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import android.content.Intent
 import android.os.Build
-import android.provider.Settings
-import android.security.KeyChain
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,10 +48,10 @@ fun CertScreen(back: () -> Unit,
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    val installer = rememberLauncherForActivityResult(StartActivityForResult()) { tick++ }
     val needsSettingsFlow = CaInstall.needsSettingsFlow(Build.VERSION.SDK_INT)
     var failed by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     var exportFailed by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    var certFallback by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     /* same state as Home: caNote(installed, days, paused); the store scan runs off the UI thread */
     val installed by produceState<Boolean?>(installedOverride, tick) { if (installedOverride == null) value = withContext(Dispatchers.IO) { com.ytfocus.app.proxy.isCaInstalledOrNull(ctx.applicationContext) } }
@@ -88,18 +83,11 @@ fun CertScreen(back: () -> Unit,
             scope.launch {
                 exportFailed = false
                 try {
+                    /* Android 11+ cannot install a CA by intent (AOSP CertInstaller redirects to Settings):
+                       export the PEM, then open the deepest certificate page this device answers. */
                     val prep = prepareCaInstall(ctx, needsSettingsFlow)
-                    if (needsSettingsFlow) {
-                        // Android 11+ cannot install a CA by intent: export the PEM, open Security settings.
-                        if (!prep.exported) exportFailed = true   /* a line on the screen, not a Toast */
-                        ctx.startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
-                    } else {
-                        val intent = KeyChain.createInstallIntent().apply {
-                            putExtra(KeyChain.EXTRA_CERTIFICATE, prep.cert.encoded)
-                            putExtra(KeyChain.EXTRA_NAME, "YTFocus CA")
-                        }
-                        installer.launch(intent)
-                    }
+                    if (!prep.exported) exportFailed = true   /* a line on the screen, not a Toast */
+                    if (!openCertSettings(ctx)) certFallback = true
                     failed = false
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) { failed = true; com.ytfocus.app.proxy.SwallowLog.w("CertScreen.install", e) }
@@ -115,7 +103,7 @@ fun CertScreen(back: () -> Unit,
             val caFile by androidx.compose.runtime.produceState(initialValue = CaInstall.FILE_PREFIX + ".pem") {
                 value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CaInstall.fileNameOrGeneric { Certs(ctx.applicationContext).caCert } }
             }
-            Label(stringResource(caStepsRes(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND), caFile), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp))
+            Label(stringResource(caStepsRes(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND, nestedPageOpened = !certFallback), caFile), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp))
         }
     }
 }

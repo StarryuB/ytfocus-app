@@ -31,12 +31,12 @@ supplies through the relay).
 
 ## Origin 1xx: swallowed, capped, never relayed
 
-The response side skips 1xx blocks while reading the status line (`Http1.kt:1099-1105`):
+The response side skips 1xx blocks while reading the status line (`Http1.kt:1134-1140`):
 
 - 100/102/103 from the origin never reach the client; exactly one final answer is sent
   (RelayLimitsTest.kt:1509; fuzz mixes in Http1SeedFuzzTest.kt:149,
   Http1ResponseKeepAliveFuzzTest.kt:110).
-- More than 8 interim answers is an error (`Http1.kt:1107`), so a 1xx flood cannot hold the
+- More than 8 interim answers is an error (`Http1.kt:1142`), so a 1xx flood cannot hold the
   connection; stray blank lines between blocks are capped the same way (`Http1.kt:127`).
 - 101 Switching Protocols is refused with 502, never relayed (RelayLimitsTest.kt:1513) - the
   relay speaks HTTP/1.1 only and a protocol switch would desync the keep-alive stream.
