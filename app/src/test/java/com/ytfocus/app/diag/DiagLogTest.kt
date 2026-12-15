@@ -2,6 +2,7 @@ package com.ytfocus.app.diag
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
@@ -30,7 +31,7 @@ class DiagLogTest {
             "pages filtered 7", "cards hidden 128 (keyword 96, rules 32)",
             "current page search, 12 hidden", "recent pages home 4, feed 0",
             "scans 214, last 6 ms, average 5 ms, max 14 ms",
-            "last blocked keyword \"asmr\" on search, 12 s ago",
+            "last blocked \"" + DiagLog.fingerprint("asmr") + "\" on search, 12 s ago",
             "evidence 7 pages injected, 41 JSON answers filtered, 0 skipped"))
             assertTrue("missing: $want\n$t", t.contains(want))
     }
@@ -61,10 +62,26 @@ class DiagLogTest {
         assertEquals("<masked>", DiagLog.maskKeyword("192.168.1.7"))
         assertEquals("<masked>", DiagLog.maskKeyword("x".repeat(DiagLog.MAX_KEYWORD + 1)))
         assertEquals("<empty>", DiagLog.maskKeyword("   "))
-        /* a rule the user typed stays readable, in either language: it is the one thing that explains a block */
+        /* maskKeyword is what the screen shows the user about their own rule; the exported file never uses it, it fingerprints */
         assertEquals("asmr", DiagLog.maskKeyword("asmr"))
         assertEquals("chửi nhau", DiagLog.maskKeyword(" chửi nhau "))
         assertEquals("=game", DiagLog.maskKeyword("=game"))
+    }
+
+    /** The file carries a fingerprint, never the word: five shapes, and the raw rule must not appear anywhere in the text. */
+    @Test fun theFileNeverCarriesTheKeywordItself() {
+        for (k in listOf("zq", "chửi nhau", "zq2", "z".repeat(30), "https://youtube.com/watch?v=dQw4w9WgXcQ")) {
+            val t = text(snap(block = DiagBlock(k, DiagPage.SEARCH, t0 + 60_000)))
+            assertFalse("file holds the keyword $k:\n$t", t.contains(k))
+        }
+        /* the fingerprint is stable, keeps no letter for a one-letter rule, and still tells two rules apart */
+        assertEquals(DiagLog.fingerprint("asmr"), DiagLog.fingerprint("asmr"))
+        assertTrue(DiagLog.fingerprint("q").startsWith("\u2026(1) "))
+        assertTrue(DiagLog.fingerprint("asmr").startsWith("a\u2026(4) "))
+        assertNotEquals(DiagLog.fingerprint("zq"), DiagLog.fingerprint("zq2"))
+        assertEquals("<masked>", DiagLog.fingerprint("https://youtube.com/watch?v=dQw4w9WgXcQ"))
+        /* a Vietnamese rule counts characters, not bytes */
+        assertTrue(DiagLog.fingerprint("chửi").startsWith("c\u2026(4) "))
     }
 
     @Test fun aMaskedKeywordNeverReachesTheFile() {

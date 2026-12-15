@@ -238,7 +238,7 @@
     <string name="diag_export">Export log</string>
     <string name="diag_saved">Saved as %1$s</string>
     <string name="diag_save_failed">Could not save the log</string>
-    <string name="diag_privacy">The file holds counts, timings, page types and the matched keyword only. No video titles, channel names, URLs, video ids or account data. It is saved in Downloads.</string>
+    <string name="diag_privacy">The file holds counts, timings, page types and a keyword fingerprint only. No video titles, channel names, URLs, video ids or account data. It is saved in Downloads.</string>
     <string name="diag_page_home">Home</string>
     <string name="diag_page_search">Search</string>
     <string name="diag_page_feed">Feed</string>

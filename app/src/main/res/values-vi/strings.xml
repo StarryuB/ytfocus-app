@@ -234,7 +234,7 @@
     <string name="diag_export">Xuất log</string>
     <string name="diag_saved">Đã lưu: %1$s</string>
     <string name="diag_save_failed">Không lưu được log</string>
-    <string name="diag_privacy">File chỉ có số đếm, thời gian, loại trang và từ khóa đã chặn. Không có tiêu đề video, tên kênh, URL, mã video hay dữ liệu tài khoản. File nằm trong thư mục Tải xuống.</string>
+    <string name="diag_privacy">File chỉ có số đếm, thời gian, loại trang và dấu vân tay của từ khóa. Không có tiêu đề video, tên kênh, URL, mã video hay dữ liệu tài khoản. File nằm trong thư mục Tải xuống.</string>
     <string name="diag_page_home">Trang chủ</string>
     <string name="diag_page_search">Tìm kiếm</string>
     <string name="diag_page_feed">Bảng tin</string>

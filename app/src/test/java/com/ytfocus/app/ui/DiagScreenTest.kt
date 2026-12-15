@@ -76,7 +76,7 @@ class DiagScreenTest {
         val (name, text) = got ?: throw AssertionError("export was never called")
         assertTrue(name, Regex("""^YTFocus-diag-\d{8}-\d{6}\.txt$""").matches(name))
         assertTrue(text, text.contains("cards hidden 128 (keyword 96, rules 32)"))
-        assertTrue(text, text.contains("last blocked keyword \"asmr\" on search"))
+        assertTrue(text, text.contains("last blocked \"" + com.ytfocus.app.diag.DiagLog.fingerprint("asmr") + "\" on search"))
         assertTrue(text, !text.contains("http"))
         assertTrue(shown(s(R.string.diag_saved, name)))
     }
