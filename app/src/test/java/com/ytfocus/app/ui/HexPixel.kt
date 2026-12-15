@@ -112,6 +112,50 @@ object HexPixel {
     }
 
     /** The longest contiguous run of [color] in row [y]. */
+    /**
+     * Ink width of the leftmost piece of text in [box], with gaps under [gapPx] bridged: the label, not a chevron
+     * standing far to the right of it. Two images drawing the same string at the same size have the same width, and
+     * a width is a long baseline: one pixel of antialiasing on a 100 px word is 1%, where one pixel of x-height is
+     * 5%. That resolution is what lets type be held to a fraction of a sp.
+     */
+    fun textWidth(img: Img, box: Box, bg: Int, gapPx: Int, thr: Int = 90): Int {
+        var first = -1; var last = -1; var gap = 0
+        for (x in box.l..box.r) {
+            var ink = false
+            for (y in box.t..box.b) if (dist(img.at(x, y), bg) > thr) { ink = true; break }
+            if (ink) { if (first < 0) first = x; last = x; gap = 0 }
+            else if (first >= 0) { gap++; if (gap > gapPx) break }
+        }
+        return if (first < 0 || last < first) 0 else last - first + 1
+    }
+
+    /**
+     * The rightmost run of text inside [box], with gaps under [gapPx] bridged: on a header that puts a glyph before
+     * the word (Hex draws the app icon before its title and a check mark before its status), the word is the rightmost
+     * piece, and the glyph is a blob the type must not be read off. Null when the box holds a single piece.
+     */
+    fun rightCluster(img: Img, box: Box, bg: Int, gapPx: Int, thr: Int = 90): Box? {
+        var right = -1
+        for (x in box.r downTo box.l) {
+            var ink = false
+            for (y in box.t..box.b) if (dist(img.at(x, y), bg) > thr) { ink = true; break }
+            if (ink) { right = x; break }
+        }
+        if (right < 0) return null
+        var left = right; var gap = 0
+        var x = right
+        while (x >= box.l) {
+            var ink = false
+            for (y in box.t..box.b) if (dist(img.at(x, y), bg) > thr) { ink = true; break }
+            if (ink) { left = x; gap = 0 } else { gap++; if (gap > gapPx) break }
+            x--
+        }
+        if (left <= box.l) return null
+        var t = Int.MAX_VALUE; var b = -1
+        for (yy in box.t..box.b) for (xx in left..right) if (dist(img.at(xx, yy), bg) > thr) { if (yy < t) t = yy; if (yy > b) b = yy }
+        return if (b < t) null else Box(left, t, right, b)
+    }
+
     fun longestRun(img: Img, y: Int, color: Int, tol: Int = 10): Int {
         var best = 0; var run = 0
         val base = y * img.w
@@ -170,15 +214,20 @@ object HexPixel {
      * into a size in sp.
      */
     fun xHeight(img: Img, box: Box, bg: Int, thr: Int = 90): Int {
-        val counts = HashMap<Int, Int>(32)
+        val runs = ArrayList<Int>()
         for (x in box.l..box.r) {
             var run = 0; var colMax = 0
             for (y in box.t..box.b) {
                 if (dist(img.at(x, y), bg) > thr) { run++; if (run > colMax) colMax = run } else run = 0
             }
-            if (colMax > 1) counts[colMax] = (counts[colMax] ?: 0) + 1
+            if (colMax > 1) runs.add(colMax)
         }
-        return counts.maxByOrNull { it.value }?.key ?: 0
+        if (runs.isEmpty()) return 0
+        /* Columns that only cross a horizontal stroke carry a few pixels; the letter bodies carry the x-height, and
+           a capital or an ascender carries the cap height. The shortest body is the x-height, which is what most
+           letters of any word share, so it does not move when the words do. */
+        val body = runs.filter { it >= runs.max() * 0.6 }
+        return body.minOrNull() ?: runs.max()
     }
 
     /**
@@ -274,6 +323,11 @@ object HexPixel {
         val buttonX: Int,
         val button: Box?,
         val buttonRadiusPx: Int,
+        /* ink width of the same four lines: the type metric with sub-pixel resolution (see textWidth) */
+        val titleW: Int = 0,
+        val rowW: Int = 0,
+        val statusW: Int = 0,
+        val buttonW: Int = 0,
         val titleStroke: Double,
         val rowStroke: Double,
         val buttonStroke: Double,
@@ -357,10 +411,20 @@ object HexPixel {
         val button = lines.filter { it.h > 30 * density && it.w > img.w / 2 }.maxByOrNull { it.w.toLong() * it.h }
         val buttonRadius = button?.let { radius(img, it, ink, 30) } ?: -1
 
-        // text above the button: the title is the tallest line, the status line the last one below it
+        /* Text above the button: the title is the tallest line and the status line the last one below it. Both carry a
+           glyph beside them on Hex's own header (the app icon before the title, a check mark before the status) and that
+           glyph is a separate box on the same rows, so a tie on height or on top is broken by width: the word is always
+           the wider of the two. Reading the glyph as the word is what made the reference title read as the icon body. */
         val above = lines.filter { button == null || it.b < button.t }
-        val title = above.maxByOrNull { it.h }
-        val status = above.filter { it != title }.maxByOrNull { it.t }
+        val tallest = above.maxOfOrNull { it.h } ?: 0
+        val titleBand = above.filter { it.h >= tallest - 3 }.maxByOrNull { it.w }
+        val belowTitle = above.filter { it != titleBand }
+        val lowest = belowTitle.maxOfOrNull { it.t } ?: 0
+        val statusBand = belowTitle.filter { it.t >= lowest - 3 }.maxByOrNull { it.w }
+        /* both bands can hold a glyph before the word (Hex's icon, its check mark): the word is the rightmost piece */
+        val gapWord = (6 * density).toInt()
+        val title = titleBand?.let { b -> rightCluster(img, b, if (cards.any { b.t >= it.t && b.b <= it.b && b.l >= it.l && b.r <= it.r }) sheet else page, gapWord) } ?: titleBand
+        val status = statusBand?.let { b -> rightCluster(img, b, if (cards.any { b.t >= it.t && b.b <= it.b && b.l >= it.l && b.r <= it.r }) sheet else page, gapWord, 60) } ?: statusBand
 
         /* Cap height is read off the type only: Hex's header row starts with the app icon and a row ends with a
            chevron, and neither is type. */
@@ -382,12 +446,33 @@ object HexPixel {
         /* The button label is the page colour on the ink fill in both palettes: half the ink-to-page distance keeps
            antialiasing out of the reading on both sides. */
         val buttonThr = maxOf(dist(ink, page) / 2, 90)
-        val buttonX = button?.let { xHeight(img, it, ink, buttonThr) } ?: 0
+        /* The button fill is mostly empty: the label's x-height is read inside the tight box of the glyphs, else the
+           fill's own rounded edge would be the most common column. */
+        /* The button's rounded corners show the page colour, so the scan for the label stays inside a corner radius
+           of the edge: else the tight box is the whole button and the "label" is a corner. */
+        val buttonInset = (14 * density).toInt()
+        val buttonGlyphs = button?.let { b ->
+            var l = Int.MAX_VALUE; var r = -1; var t = Int.MAX_VALUE; var bt = -1
+            for (y in (b.t + buttonInset)..(b.b - buttonInset)) for (x in (b.l + buttonInset)..(b.r - buttonInset)) if (dist(img.at(x, y), page) <= 60) {
+                if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > bt) bt = y
+            }
+            if (r < 0) null else Box(l, t, r, bt)
+        }
+        val buttonX = buttonGlyphs?.let { xHeight(img, it, ink, buttonThr) } ?: 0
+
+        /* The same four lines by ink width: a gap of 6 dp bridges the space inside a word and the gap between two
+           words of a label, and stops before a chevron sitting at the far edge of the row. */
+        val gapPx = (6 * density).toInt()
+        val titleW = title?.let { textWidth(img, it, bgOf(it), gapPx) } ?: 0
+        val statusW = status?.let { textWidth(img, it, bgOf(it), gapPx, 60) } ?: 0
+        val rowW = rowLine?.let { textWidth(img, it, sheet, gapPx) } ?: 0
+        val buttonW = buttonGlyphs?.let { textWidth(img, it, ink, gapPx, buttonThr) } ?: 0
 
         return Measured(
             density, page, sheet, ink, status?.let { inkColor(img, it, bgOf(it)) } ?: ink, rule,
             cards, gaps, pitches, radius, titleCap, rowCap, statusCap, buttonCap,
             titleX, rowX, statusX, buttonX, button, buttonRadius,
+            titleW, rowW, statusW, buttonW,
             title?.let { stroke(img, it, bgOf(it), titleCap) } ?: 0.0,
             rowLine?.let { stroke(img, it, sheet, rowCap) } ?: 0.0,
             button?.let { stroke(img, it, ink, buttonCap, buttonThr) } ?: 0.0,
@@ -414,13 +499,12 @@ object HexPixel {
 
     /**
      * The metrics every screen is held to, in the order a reader looks at a page: the frame, then the blocks,
-     * then the type on them, then the weight of that type.
-     *
-     * [pxPerSp] is the x-height of one sp, measured by rendering a known string at a known size (see the test's
-     * calibration): it is what turns an x-height in pixels into a size in sp on both images.
+     * then the weight of the type on them. Type sizes are NOT here: a screen carries different words from the
+     * reference frame ("YTFocus" against "Hex"), and an x-height read off different words is not the same
+     * measurement on the two sides. They are measured by [typeRows] on a probe that draws the frame's own
+     * strings instead.
      */
-    fun compare(hex: Measured, ours: Measured, tol: Tol = Tol(), pxPerSp: Double = 0.0): List<Row> {
-        fun spOf(px: Int) = if (pxPerSp > 0) px / pxPerSp else 0.0
+    fun compare(hex: Measured, ours: Measured, tol: Tol = Tol()): List<Row> {
         return listOf(
             Row("side margin", hex.sideMarginDp(), ours.sideMarginDp(), tol.geometryDp, "dp"),
             Row("card width", hex.cardWidthDp(), ours.cardWidthDp(), tol.geometryDp, "dp"),
@@ -429,13 +513,33 @@ object HexPixel {
             Row("card radius", hex.radiusDp(), ours.radiusDp(), tol.radiusDp, "dp"),
             Row("button height", hex.buttonHeightDp(), ours.buttonHeightDp(), tol.geometryDp, "dp"),
             Row("button radius", hex.buttonRadiusDp(), ours.buttonRadiusDp(), tol.radiusDp, "dp"),
-            Row("title size", spOf(hex.titleX), spOf(ours.titleX), tol.typeSp, "sp"),
-            Row("row label size", spOf(hex.rowX), spOf(ours.rowX), tol.typeSp, "sp"),
-            Row("status size", spOf(hex.statusX), spOf(ours.statusX), tol.typeSp, "sp"),
-            Row("button label size", spOf(hex.buttonX), spOf(ours.buttonX), tol.typeSp, "sp"),
             Row("title stroke", hex.titleStroke, ours.titleStroke, tol.stroke, "cap"),
             Row("row label stroke", hex.rowStroke, ours.rowStroke, tol.stroke, "cap"),
             Row("button label stroke", hex.buttonStroke, ours.buttonStroke, tol.stroke, "cap")
+        )
+    }
+
+    /**
+     * Type sizes, read off two images that carry the SAME strings at the same sizes: the reference frame and a
+     * probe that draws the frame's own words (its title, a row label, its status line, its button label) with our
+     * tokens. [pxPerSp] is one sp of x-height on the reference, read from its own row label (Hex's source sets that
+     * label at 16 sp); applying the same factor to the probe is what makes this a comparison of the same
+     * measurement, so a delta means the two apps draw that word differently, not that the words differ.
+     */
+    fun typeRows(hex: Measured, probe: Measured, hexSp: Map<String, Double>, tol: Tol = Tol()): List<Row> {
+        /* [hexSp] is Hex's own size for each role, read from its source (HexSettings.kt: title 26, row label 16,
+           status 14, primary button label 16). The probe's size is that number scaled by the width ratio of the same
+           string: the two images carry the same words, so a width difference is a size difference. */
+        fun sizeOf(role: String, hexW: Int, probeW: Int): Row {
+            val want = hexSp.getValue(role)
+            val got = if (hexW > 0 && probeW > 0) want * probeW / hexW else 0.0
+            return Row("$role size", want, got, tol.typeSp, "sp")
+        }
+        return listOf(
+            sizeOf("title", hex.titleW, probe.titleW),
+            sizeOf("row label", hex.rowW, probe.rowW),
+            sizeOf("status", hex.statusW, probe.statusW),
+            sizeOf("button label", hex.buttonW, probe.buttonW)
         )
     }
 

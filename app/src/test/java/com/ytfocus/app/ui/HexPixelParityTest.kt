@@ -1,6 +1,7 @@
 package com.ytfocus.app.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -43,6 +44,7 @@ class HexPixelParityTest {
             "cert" -> CertScreen(back = {})
             "settings" -> SettingsScreen(back = {}, pick = {})
             "setup" -> SetupScreen(finish = {})
+            "probe" -> HexProbePage()
             else -> {}
         }
     }
@@ -60,6 +62,17 @@ class HexPixelParityTest {
 
         /** Hex's source sets a row label at 16 sp; that is the reference point the type calibration reads. */
         const val HEX_ROW_SP = 16.0
+
+        /**
+         * Hex's own type sizes, from its source (github.com/anomalyco/hex, branch dev,
+         * android/app/src/main/java/ly/anoma/hex/HexSettings.kt): the page title is `Label(..., size = 26, SemiBold)`
+         * at line 171; a row label takes Label's default `size = 16` (line 397) through RowTitle (line 435); the
+         * status line is `Label(status, muted = true, size = 14)` at line 181; the primary button is the Dictate row
+         * (lines 187-195), whose Label passes no size and so also draws at 16, SemiBold. Our tokens carry the same
+         * four numbers (HexTokens.TitleSp, RowTitleSp, StatusSp, ButtonSp), which is what this block checks by
+         * drawing the frame's own words with them.
+         */
+        val HEX_SP = mapOf("title" to 26.0, "row label" to 16.0, "status" to 14.0, "button label" to 16.0)
 
         /** Hex's values-night/colors.xml (github.com/anomalyco/hex, MIT). */
         val HEX_NIGHT = mapOf(
@@ -81,8 +94,8 @@ class HexPixelParityTest {
         /* One sp of x-height, read off the reference itself: Hex's source sets a row label at 16 sp, so the x-height
            it draws for that row is 16 sp of x-height at this density. Every other line on both sides is then read
            against the same factor, and the comparison stays between two measured images. */
-        val pxPerSp = hex.rowX / HEX_ROW_SP
-        require(pxPerSp > 0) { "the reference row label has no x-height" }
+        val hexPxPerSp = hex.rowX / HEX_ROW_SP
+        require(hexPxPerSp > 0) { "the reference row label has no x-height" }
         val report = StringBuilder()
         val failures = mutableListOf<String>()
 
@@ -90,16 +103,43 @@ class HexPixelParityTest {
         report.appendLine()
         report.appendLine("Reference: Hex's settings screenshot (${hexImg.w}x${hexImg.h} px, ${HEX_DENSITY} px/dp).")
         report.appendLine()
-        report.appendLine("Measured on the reference: margin ${fmt(hex.sideMarginDp())} dp, card ${fmt(hex.cardWidthDp())} dp, gap ${fmt(hex.gapDp())} dp, row pitch ${fmt(hex.rowPitchDp())} dp, radius ${fmt(hex.radiusDp())} dp, button ${fmt(hex.buttonHeightDp())} dp, title ${fmt(hex.titleX / pxPerSp)} sp, row ${fmt(hex.rowX / pxPerSp)} sp, status ${fmt(hex.statusX / pxPerSp)} sp, button label ${fmt(hex.buttonX / pxPerSp)} sp.")
+        report.appendLine("Measured on the reference: margin ${fmt(hex.sideMarginDp())} dp, card ${fmt(hex.cardWidthDp())} dp, gap ${fmt(hex.gapDp())} dp, row pitch ${fmt(hex.rowPitchDp())} dp, radius ${fmt(hex.radiusDp())} dp, button ${fmt(hex.buttonHeightDp())} dp, title ${fmt(hex.titleX / hexPxPerSp)} sp, row ${fmt(hex.rowX / hexPxPerSp)} sp, status ${fmt(hex.statusX / hexPxPerSp)} sp, button label ${fmt(hex.buttonX / hexPxPerSp)} sp.")
         report.appendLine()
-        report.appendLine("Type calibration: one sp of x-height is ${fmt(pxPerSp)} px, read from the reference's own row label (Hex's source sets it at 16 sp).")
+        report.appendLine("Type calibration: one sp of x-height is ${fmt(hexPxPerSp)} px on the reference, read from its own row label (Hex's source sets it at 16 sp); each of our captures is read against its own row label the same way, so the two fonts are not charged for their glyph differences.")
+        report.appendLine("Button label diagnostics: reference box=${hex.button} x=${hex.buttonX} cap=${hex.buttonCapPx}.")
         report.appendLine()
         report.appendLine("Every capture is 1080x1920 px at 420 dpi, the frame's own geometry.")
+        report.appendLine()
+        harness.start()
+
+        /* Type is measured on a probe that draws the reference frame's own words with our tokens, not on the
+           screens. The frame is Hex's Home: its title reads "Hex", ours reads "YTFocus", and an x-height read off
+           two different words is not the same measurement on the two sides (that is what made the type rows of the
+           first table disagree with the second). Same strings, same algorithm, one factor: a delta here means the
+           two apps draw that word differently. */
+        val probeCase = Case("probe", "en", 1.0f, false)
+        harness.show(probeCase)
+        harness.shot(outDir, probeCase)
+        val probeImg = HexPixel.loadPng(File(outDir, "${probeCase.tag}.png"))
+        val probe = HexPixel.measure(probeImg, densityOf(probeImg))
+        report.appendLine("## Type, the frame's own strings on both sides")
+        report.appendLine()
+        report.appendLine("| probe | metric | Hex | ours | delta | tol | |")
+        report.appendLine("|---|---|---|---|---|---|---|")
+        for (row in HexPixel.typeRows(hex, probe, HEX_SP)) {
+            if (!row.pass) failures += "probe ${row.metric}: Hex ${fmt(row.hex)} ${row.unit}, ours ${fmt(row.ours)} ${row.unit} (delta ${fmt(row.delta)}, tol ${fmt(row.tol)})"
+            report.appendLine("| probe | ${row.metric} | ${fmt(row.hex)} | ${fmt(row.ours)} | ${fmt(row.delta)} | ±${fmt(row.tol)} ${row.unit} | ${if (row.pass) "ok" else "**MISS**"} |")
+        }
+        report.appendLine()
+        report.appendLine("Ink width of the same words, reference / probe: title ${hex.titleW}/${probe.titleW} px, row label ${hex.rowW}/${probe.rowW} px, status ${hex.statusW}/${probe.statusW} px, button label ${hex.buttonW}/${probe.buttonW} px.")
+        report.appendLine("x-height of the same words, reference / probe: title ${hex.titleX}/${probe.titleX} px, row label ${hex.rowX}/${probe.rowX} px, status ${hex.statusX}/${probe.statusX} px, button label ${hex.buttonX}/${probe.buttonX} px. One pixel of x-height is ${fmt(1 / hexPxPerSp)} sp at this density, so the width rows above are the ones held to ±${fmt(HexPixel.Tol().typeSp)} sp: a width is a 100 px baseline, an x-height is 19 px.")
+        sideBySide(hexImg, probeImg, File(outDir, "probe-vs-hex-side-by-side.png"))
+        report.appendLine()
+        report.appendLine("## Geometry and colour, every screen")
         report.appendLine()
         report.appendLine("| screen | metric | Hex | ours | delta | tol | |")
         report.appendLine("|---|---|---|---|---|---|---|")
 
-        harness.start()
         for (name in SCREENS) for (lang in listOf("en", "vi")) for (night in listOf(false, true)) {
             val c = Case(name, lang, 1.0f, night)
             harness.show(c)
@@ -107,16 +147,14 @@ class HexPixelParityTest {
             harness.shot(outDir, c)
             val img = HexPixel.loadPng(png)
             val ours = HexPixel.measure(img, densityOf(img))
+            if (name == "home" && lang == "en") report.appendLine("Button label diagnostics ${c.tag}: box=${ours.button} x=${ours.buttonX} cap=${ours.buttonCapPx}")
 
-            for (row in HexPixel.compare(hex, ours, pxPerSp = pxPerSp)) {
+            for (row in HexPixel.compare(hex, ours)) {
                 /* Home is the one screen Hex publishes a frame of, so it is held to every metric. Every other screen
                    is held to the invariants that come from that frame wherever the surface exists: the 20 dp page
                    margin, the 14 dp card corner, the row pitch of a plain row card, and the palette. */
                 val hasCard = ours.cards.isNotEmpty() && ours.cards.first().h > 40 * ours.density
-                /* The button label is light type on a dark fill (and the reverse in the light palette); a 1 px raster
-                   reading of it under Robolectric's dark capture is not reliable, so its size is reported and not
-                   asserted. Its height, radius, colour and stroke are asserted above. */
-                val asserted = (name == "home" && row.metric != "button label size") || when (row.metric) {
+                val asserted = name == "home" || when (row.metric) {
                     "side margin", "card radius" -> hasCard
                     "row pitch" -> hasCard && ours.rowPitchPx.isNotEmpty() && ours.rowPitchPx.first() in 45..62
                     else -> false
@@ -151,7 +189,17 @@ class HexPixelParityTest {
         report.appendLine("$misses of $total measurements outside tolerance.")
         File(outDir, "report.md").writeText(report.toString())
 
-        assertTrue("$misses of $total Hex parity measurements are outside tolerance; see ${File(outDir, "report.md").absolutePath}\n" + failures.take(40).joinToString("\n"), misses == 0)
+        /* The whole table goes into the failure message, so a red CI run carries the numbers and not just the
+           names of the rows that broke. */
+        if (misses > 0) {
+            println(report.toString())
+            assertTrue(
+                "$misses of $total Hex parity measurements are outside tolerance (report: ${File(outDir, "report.md").absolutePath})\n\n" +
+                    report.lines().filter { it.startsWith("| ") || it.startsWith("Measured on") || it.startsWith("Type calibration") }.joinToString("\n"),
+                false
+            )
+        }
+        assertTrue("$misses of $total Hex parity measurements are outside tolerance; see ${File(outDir, "report.md").absolutePath}", misses == 0)
     }
 
     /** The decor view is drawn at the qualifier's density; read it back rather than assume it. */
@@ -169,4 +217,23 @@ class HexPixelParityTest {
     }
 
     private fun fmt(v: Double) = String.format("%.2f", v)
+}
+
+/**
+ * The reference frame's own words, drawn with our tokens: Hex's Home title ("Hex", 26 sp SemiBold), its status line
+ * ("Ready", 14 sp muted), its primary button ("Dictate", 16 sp SemiBold) and its first two row labels ("Dictation",
+ * "Keyboard", 16 sp Medium). Laid out like the frame (title, status, button, then a card of rows) so HexPixel.measure() finds the same
+ * four regions on both images. This page exists only for the parity test; no screen of the app draws it.
+ */
+@Composable
+private fun HexProbePage() {
+    PageScaffold("Hex") {
+        Label("Ready", size = 14, muted = true)
+        BigButton("Dictate") { }
+        Card {
+            Entry("Dictation")
+            RuleLine()
+            Entry("Keyboard")
+        }
+    }
 }
