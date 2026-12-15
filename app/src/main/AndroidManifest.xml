@@ -17,6 +17,14 @@
         <package android:name="com.chrome.dev" />
         <package android:name="com.chrome.canary" />
         <package android:name="org.cromite.cromite" />
+        <package android:name="com.brave.browser" />
+        <package android:name="com.microsoft.emmx" />
+        <package android:name="com.vivaldi.browser" />
+        <package android:name="com.sec.android.app.sbrowser" />
+        <package android:name="com.opera.browser" />
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="org.mozilla.firefox_beta" />
+        <package android:name="org.mozilla.fenix" />
     </queries>
 
     <application

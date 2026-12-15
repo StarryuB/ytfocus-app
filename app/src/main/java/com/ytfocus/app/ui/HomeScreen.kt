@@ -112,7 +112,7 @@ internal fun privateDnsNote(mode: PrivateDnsMode): Int? =
     if (mode == PrivateDnsMode.STRICT) R.string.home_private_dns_strict else null
 
 @Composable
-fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () -> Unit, openCert: () -> Unit, openSettings: () -> Unit, openStatus: () -> Unit = {},
+fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () -> Unit, openBrowsers: () -> Unit = {}, openCert: () -> Unit, openSettings: () -> Unit, openStatus: () -> Unit = {},
                /* tests only: fixed values replace the real certificate-store and Private DNS reads; null = read them as always */
                caInstalledOverride: Boolean? = null, caDaysOverride: Int? = null, privateDnsOverride: PrivateDnsMode? = null) {
     val ctx = LocalContext.current
@@ -299,6 +299,10 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             RuleLine()
             val onlyTopics = topics.count { it.enabled && it.show }
             Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) + "  ›" else "${topics.count { it.enabled }}  ›", action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
+            RuleLine()
+            /* how many installed browsers the filter covers: the picker's own count, so a row that says "2" opens a page with 2 switches on */
+            val covered = com.ytfocus.app.vpn.BrowserSelection.effective(com.ytfocus.app.vpn.BrowserPrefs.get(ctx), com.ytfocus.app.vpn.Browsers.installed(ctx.packageManager))
+            Entry(stringResource(R.string.browsers_title), value = "${covered.size}  ›", action = { LastOpened.key = "browsers"; openBrowsers() }, mod = rowFocus("browsers"))
         }
         Card {
             /* the value is words, not a glyph: a "…" told the user nothing about whether the certificate is installed,

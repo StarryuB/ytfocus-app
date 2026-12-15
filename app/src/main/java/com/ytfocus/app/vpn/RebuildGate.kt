@@ -28,9 +28,10 @@ object CrashRestart {
         if (armed && wasRunning && !userStopped) (if (consecutiveDown <= 0) RebuildGate.RESTART_MS else maxOf(RebuildGate.RESTART_MS, WatchdogBackoff.delayMs(consecutiveDown, lockdown))) else null
 }
 
-/** The browsers the VPN was built for (addAllowedApplication) against the ones usable now. */
+/** The browsers the VPN was built for (addAllowedApplication) against the ones it should cover now: a browser was
+ *  installed, removed, enabled or disabled, or the user flipped a row in the browser picker. */
 object BrowserSet {
     /** A package change that can matter: one of the supported browsers. */
     fun relevant(pkg: String?): Boolean = pkg != null && pkg in Browsers.ALLOWED
-    fun needsRebuild(established: Set<String>, now: Set<String>): Boolean = established != now
+    fun needsRebuild(established: Set<String>, now: Set<String>): Boolean = BrowserSelection.needsRebuild(established, now)
 }
