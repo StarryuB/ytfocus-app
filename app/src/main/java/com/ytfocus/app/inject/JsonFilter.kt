@@ -374,7 +374,8 @@ object JsonFilter {
         val whiteOn = cfg.whitelistOn && white.isNotEmpty()
         val showActive = showKw.isNotEmpty() || showCh.isNotEmpty()
         val exempt = exemptShow
-        val active = hideKw.isNotEmpty() || hideCh.isNotEmpty() || showActive
+        /* the whitelist is a rule of its own: with no keywords it must still be asked about every card */
+        val active = hideKw.isNotEmpty() || hideCh.isNotEmpty() || showActive || whiteOn
         /** In-place edits that are not a whole-element removal (e.g. the Mix hero of a search card): the tree changed, so it must be re-serialised. */
         @JvmField var edited = 0
         /** A card dropped only because its channel is not on the whitelist (counted apart from the keyword hits). */
