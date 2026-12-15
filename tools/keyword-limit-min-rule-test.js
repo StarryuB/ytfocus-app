@@ -1,7 +1,7 @@
 // KeywordLimitTest.kt, run as a JS port of KeywordText.lines/clamp/overLimit (SIMULATION: Kotlin NOT COMPILED, NOT RUN) with the Kotlin constants and the SPLIT / pad / budget shape pinned from source.
 // Each assertion of the Kotlin test is replayed. Min rule: the box is bound by BOTH caps (2000 lines, 256 KiB with length+3 per line); the smaller result wins.
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
-const kt=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/inject/KeywordText.kt'),'utf8'),st=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/work/Settings.kt'),'utf8');
+const kt=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/inject/KeywordText.kt'),'utf8'),st=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/data/Settings.kt'),'utf8');
 let bad=0;const ck=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
 const num=k=>+(kt.match(new RegExp(k+' = ([\\d_ *]+)'))[1].replace(/_/g,'').split('*').map(x=>+x.trim()).reduce((a,b)=>a*b,1));
 const MAX_LINES=num('MAX_LINES'),MAX_LINE_CHARS=num('MAX_LINE_CHARS'),MAX_BOX=num('MAX_BOX_CHARS');

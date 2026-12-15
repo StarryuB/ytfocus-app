@@ -75,7 +75,7 @@ class SettingsReadPrefsTest {
     /* names the file by path (the coverage map scopes this test to data/Settings.kt) and pins the seam: the default
      *  read of readPrefsFile IS readPrefsBlocking */
     @Test fun readPrefsBlockingIsTheDefaultReadOfReadPrefsFile() {
-        val src = com.ytfocus.app.SrcPin.flatOf("src/main/java/com/ytfocus/app/work/Settings.kt")
+        val src = com.ytfocus.app.SrcPin.flatOf("src/main/java/com/ytfocus/app/data/Settings.kt")
         assertTrue("readPrefsFile defaults its read to readPrefsBlocking(it, budgetMs)", src.contains("read:(File)->Preferences?={readPrefsBlocking(it,budgetMs)}"))
     }
 

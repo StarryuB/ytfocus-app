@@ -32,7 +32,7 @@ class StoreResetJoinTest {
     @Test fun releaseOfNullIsHarmless() { releaseStoreScope(null) }
 
     @Test fun settingsResetWaitsForTheScope() {
-        val src = File("src/main/java/com/ytfocus/app/work/Settings.kt").let { if (it.exists()) it else File("app/" + it.path) }.readText()
+        val src = File("src/main/java/com/ytfocus/app/data/Settings.kt").let { if (it.exists()) it else File("app/" + it.path) }.readText()
         assert(src.contains("cancelAndJoin")) { "releaseStoreScope must cancelAndJoin" }
         assert(src.contains("withTimeoutOrNull")) { "the wait needs a timeout" }
     }

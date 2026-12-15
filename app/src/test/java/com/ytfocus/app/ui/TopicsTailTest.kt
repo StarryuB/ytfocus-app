@@ -15,7 +15,7 @@ class TopicsTailTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
     private val ui = SrcPin.flatOf("src/main/java/com/ytfocus/app/ui/TopicsUi.kt")
-    private val store = SrcPin.flatOf("src/main/java/com/ytfocus/app/work/Settings.kt")
+    private val store = SrcPin.flatOf("src/main/java/com/ytfocus/app/data/Settings.kt")
 
     @Test fun undoAtTheCapRestoresNothing() {
         val full = Topics.toJson(List(Topics.MAX_TOPICS) { Topic("T$it", id = "t$it") })

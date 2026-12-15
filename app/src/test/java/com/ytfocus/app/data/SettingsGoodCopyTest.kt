@@ -69,7 +69,7 @@ class SettingsGoodCopyTest {
     }
 
     @Test fun sourcePins() {
-        val s = listOf(File("src/main/java/com/ytfocus/app/work/Settings.kt"), File("app/src/main/java/com/ytfocus/app/work/Settings.kt")).first { it.exists() }.readText().replace(Regex("\\s+"), " ")
+        val s = listOf(File("src/main/java/com/ytfocus/app/data/Settings.kt"), File("app/src/main/java/com/ytfocus/app/data/Settings.kt")).first { it.exists() }.readText().replace(Regex("\\s+"), " ")
         assertTrue(s.contains("keepCorruptCopy(file); restoreGood(file) ?: emptyPreferences()"))
         assertTrue(s.contains("keep: (File) -> Unit = ::keepGoodCopy"))   /* open() runs the good-copy step through this default, on a daemon thread */
         assertTrue(s.contains("Thread { try { keep(file) }"))
