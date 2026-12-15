@@ -39,6 +39,7 @@ The write is lost when `commit()` returns false (disk full, folder gone) or `app
 | File and key | Written by | What an old value does after a restart |
 |---|---|---|
 | `ytf_watchdog` `armed` | `Watchdog.arm`, `Watchdog.disarm` | A lost arm: the filter was left on but reads as not armed, so a reboot or a kill is not followed by a restart and every restart gate (`isArmed`) says no. A lost disarm: the filter comes back after the user pressed Stop, until the next Stop. This is the costly key |
+| `ytf_watchdog` `wants_on` | `Watchdog.arm`, `Watchdog.disarm` | The user's "on", kept apart from the alarm. A lost arm: the filter reads as one the user never turned on, so after a VPN consent the system took back, a reboot or an update does not try again (`wantsOn`). The retry itself is unaffected: that is `armed` |
 | `ytf_watchdog` `down` | `bumpDown`, `resetDown`, `arm` | A lost increase restarts the back-off at 1 minute again; a lost reset keeps a longer delay and may show the "stuck" notice early. Self-heals on the next tick |
 | `ytf_watchdog` `nobrowser`, `nobrowser_at` | `bumpNoBrowser`, `arm` | The count of starts without a browser stays low or high; the give-up point moves by a few tries |
 | `ytf_watchdog` `cafail` | `bumpCaFail`, `arm` | Same: the number of CA failures in a row is off by the lost writes |

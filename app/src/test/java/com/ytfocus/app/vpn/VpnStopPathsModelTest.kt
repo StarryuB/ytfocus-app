@@ -53,17 +53,19 @@ class VpnStopPathsModelTest {
     }
 
     @Test fun disarmClearsTheFlagThenCancelsTheSameAlarmAndTheStuckAlerts() {
-        val d = SrcPin.between(wd, "fundisarm(ctx:Context){", "@android.annotation.SuppressLint")
+        val d = SrcPin.between(wd, "fundisarm(ctx:Context,keepWantsOn:Boolean=false){", "@android.annotation.SuppressLint")
         val f = d.indexOf("putBoolean(KEY,false)"); val c = d.indexOf(".cancel(pi(ctx))")
         assertTrue(f in 0 until c)
         assertTrue(d.contains("StopAlert.clearNoAlarm(ctx)")); assertTrue(d.contains("StopAlert.clearLockdownStuck(ctx)"))
         assertTrue("one pending intent for schedule and cancel", wd.contains("ctx,77,Intent(ctx,WatchdogReceiver::class.java)"))
     }
 
-    @Test fun everyReceiverAndTheTickRefuseWhenDisarmed() {
+    /* The tick runs while an alarm is armed OR while the user's "on" survives without one (a consent the system took
+       back): the second case is the probe that brings the filter back when the app-op allows a start again. */
+    @Test fun everyReceiverAndTheTickRefuseWhenNothingIsArmedAndNothingWanted() {
         val r = SrcPin.between(wd, "classWatchdogReceiver:BroadcastReceiver(){", "classReplaceReceiver")
-        assertTrue(r.contains("overridefunonReceive(ctx:Context,intent:Intent){if(!Watchdog.isArmed(ctx))return"))
-        assertTrue(wd.contains("bootRestartDelayMs(Watchdog.isArmed(ctx))?:return"))
+        assertTrue(r.contains("overridefunonReceive(ctx:Context,intent:Intent){if(!Watchdog.isArmed(ctx)&&!Watchdog.wantsOn(ctx))return"))
+        assertTrue(wd.contains("bootRestartDelayMs(Watchdog.wantsOn(ctx))?:return"))
     }
 
     @Test fun stopAfterTheGateClosedStillRemovesTheNotificationAndEndsTheStart() {

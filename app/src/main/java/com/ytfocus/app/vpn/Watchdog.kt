@@ -18,6 +18,16 @@ object Watchdog {
 
     fun isArmed(ctx: Context) = SafePrefs.bool(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE), KEY, false)
 
+    private const val WANTS = "wants_on"
+    /** The user's "on", kept apart from the alarm: a consent the system took back (a reboot resets the app-op)
+     *  disarms the retry, not the choice, so a reboot, an update, the app opening or the consent probe can bring
+     *  the filter back once the app-op allows it. Absent on an install that predates it: there it follows the
+     *  armed flag, which is what that install had. */
+    fun wantsOn(ctx: Context): Boolean {
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return if (p.contains(WANTS)) SafePrefs.bool(p, WANTS, false) else isArmed(ctx)
+    }
+
     private fun pi(ctx: Context) = PendingIntent.getBroadcast(
         ctx, 77, Intent(ctx, WatchdogReceiver::class.java),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -101,12 +111,15 @@ object Watchdog {
 
     /** [resetDown] false for a start the watchdog (or the system) made itself: a service that starts and crashes again must not restart the back-off from 1 minute every time; a tick that finds it running resets the count. */
     fun arm(ctx: Context, resetDown: Boolean = true) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, true).apply { if (resetDown) putInt(DOWN, 0) }.putBoolean(ALERTED, false).putBoolean(CA_ALERTED, false).putLong(NOBROWSER_AT, 0L).putInt(CAFAIL, 0).putInt(NOBROWSER, 0).commit()
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, true).putBoolean(WANTS, true).apply { if (resetDown) putInt(DOWN, 0) }.putBoolean(ALERTED, false).putBoolean(CA_ALERTED, false).putLong(NOBROWSER_AT, 0L).putInt(CAFAIL, 0).putInt(NOBROWSER, 0).commit()
         schedule(ctx)
     }
 
-    fun disarm(ctx: Context) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, false).putBoolean(NOALARM_ALERTED, false).putBoolean(IPV6_ALERTED, false).putBoolean(LOCKDOWN_ALERTED, false).commit()
+    /** [keepWantsOn]: the retry stops but the user's "on" stays (a VPN consent the system took back: no retry can
+     *  fix it, and the choice must outlive the episode). Every other disarm is the user's Stop, a revoke or a
+     *  give-up, and it ends the choice too. */
+    fun disarm(ctx: Context, keepWantsOn: Boolean = false) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, false).putBoolean(WANTS, keepWantsOn).putBoolean(NOALARM_ALERTED, false).putBoolean(IPV6_ALERTED, false).putBoolean(LOCKDOWN_ALERTED, false).commit()
         StopAlert.clearNoAlarm(ctx)
         /* the reasons for these two notices end with a Stop or a give-up; the no-browser start posts its own after this disarm */
         StopAlert.clearBrowserMissing(ctx)
@@ -135,10 +148,21 @@ object Watchdog {
 }
 
 class WatchdogReceiver : BroadcastReceiver() {
+    /* The tick runs while an alarm is armed, and also while the user's "on" survives without one: a consent the system
+       took back disarms the retry (nothing can fix it without a screen) and keeps the choice, so this tick is then the
+       probe that finds out when the app-op allows a start again. */
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (!Watchdog.isArmed(ctx)) return
+        if (!Watchdog.isArmed(ctx) && !Watchdog.wantsOn(ctx)) return
         Uncaught.guard("watchdog receiver", onFail = { runCatching { Watchdog.schedule(ctx, Watchdog.INTERVAL_MS) } }) {
         if (YtVpnService.isRunning.value) { Watchdog.resetDown(ctx); StopAlert.clearLockdownStuck(ctx); Watchdog.lockdownFlag(ctx).shown = false; WatchdogRestart.onTickRunning(Watchdog.alertFlag(ctx)) { StopAlert.clear(ctx) }; val plan = WatchdogInterval.plan(running = true, armed = true, lockdown = AlwaysOn.status(ctx, ctx.packageName).lockdown) ?: return; if (RestartAlarm.newerPending(android.os.SystemClock.elapsedRealtime())) return; /* a restart alarm was set after this tick fired (crash, rebuild): leave it, do not put the 5 minute tick over it */ WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(ctx) }, Watchdog.noAlarmFlag(ctx), Watchdog.schedule(ctx, plan.delayMs, plan.exact)) { StopAlert.clearNoAlarm(ctx) }; return }   /* healthy: slow 5 min exact tick; lockdown keeps 60 s */
+        /* The app-op behind prepare() is read here, before a start: a blocked consent cannot be fixed by a start,
+           and starting the service only to fail costs a start and a notification every tick. */
+        if (ConsentGate.verdict(ConsentGate.op(VpnConsent.mode(ctx))) == ConsentGate.Verdict.WAIT) {
+            Watchdog.schedule(ctx, ConsentGate.PROBE_MS, preferExact = false)
+            Log.i("YTFocus", "watchdog: vpn consent is blocked, probing again in " + ConsentGate.PROBE_MS / 60_000 + " min")
+            return
+        }
+        if (!Watchdog.isArmed(ctx)) Watchdog.arm(ctx)   /* the consent is back: the filter the user left on comes back with it */
         val lockdown = AlwaysOn.status(ctx, ctx.packageName).lockdown
         val down = Watchdog.bumpDown(ctx)
         val next = Watchdog.schedule(ctx, WatchdogBackoff.delayMs(down, lockdown))
@@ -158,9 +182,10 @@ class ReplaceReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Uncaught.guard("replace receiver") {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
-        val delay = bootRestartDelayMs(Watchdog.isArmed(ctx)) ?: return
+        val delay = bootRestartDelayMs(Watchdog.wantsOn(ctx)) ?: return
         Log.i("YTFocus", "package replaced: filter was on, starting")
         Watchdog.resetDown(ctx)   /* a back-off counted before the update must not slow the first retry after it */
+        BootStart.preArm(true) { Watchdog.schedule(ctx, delay) }   /* the fallback alarm before the start: a start killed before startForeground leaves no alarm otherwise */
         BootStart.run(true, { ctx.startForegroundService(Intent(ctx, YtVpnService::class.java).putExtra(YtVpnService.EXTRA_FROM_BOOT, true)) }, { WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(ctx) }, Watchdog.noAlarmFlag(ctx), Watchdog.schedule(ctx, delay)) { StopAlert.clearNoAlarm(ctx) } })   /* start now; refused -> alarm, and no alarm = no restart: say so */
         }
     }
@@ -175,9 +200,10 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Uncaught.guard("boot receiver") {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
-        val delay = bootRestartDelayMs(Watchdog.isArmed(ctx)) ?: return
+        val delay = bootRestartDelayMs(Watchdog.wantsOn(ctx)) ?: return
         Log.i("YTFocus", "boot: filter was on, starting")
         Watchdog.resetDown(ctx)   /* a back-off counted before the reboot must not slow the first retry after it */
+        BootStart.preArm(true) { Watchdog.schedule(ctx, delay) }   /* the fallback alarm before the start: a start killed before startForeground leaves no alarm otherwise */
         BootStart.run(true, { ctx.startForegroundService(Intent(ctx, YtVpnService::class.java).putExtra(YtVpnService.EXTRA_FROM_BOOT, true)) }, { WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(ctx) }, Watchdog.noAlarmFlag(ctx), Watchdog.schedule(ctx, delay)) { StopAlert.clearNoAlarm(ctx) } })   /* start now; refused -> alarm, and no alarm = no restart: say so */
         }
     }
@@ -211,14 +237,6 @@ object WatchdogBackoff {
     }
 }
 
-internal object BootStart {
-    /** Start now; on any refusal use [fallback] (the alarm). Never throws: a receiver that throws is killed with the process work lost. */
-    fun run(armed: Boolean, start: () -> Unit, fallback: () -> Unit) {
-        if (!armed) return
-        try { start() } catch (_: Exception) { try { fallback() } catch (_: Exception) { } }
-    }
-}
-
 internal object TaskRemovedPolicy {
     const val SOON_MS = 5_000L
     /** Next watchdog alarm after the user swiped the app away, or null for no change (user stopped it, watchdog off, not running). */
@@ -232,7 +250,7 @@ class ExactAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         Uncaught.guard("exact alarm receiver") {
         if (!exactAlarmActions.contains(intent.action)) return
-        val delay = rearmDelayMs(Watchdog.isArmed(ctx), YtVpnService.isRunning.value) ?: return
+        val delay = rearmDelayMs(Watchdog.wantsOn(ctx), YtVpnService.isRunning.value) ?: return
         Log.i("YTFocus", "exact alarm permission changed: filter was on, scheduling restart")
         WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(ctx) }, Watchdog.noAlarmFlag(ctx), Watchdog.schedule(ctx, delay)) { StopAlert.clearNoAlarm(ctx) }   /* no alarm = no restart: say so */
         }

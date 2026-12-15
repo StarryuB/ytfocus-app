@@ -30,7 +30,7 @@ T('every settings write is guarded and a corrupt file is replaced by defaults', 
 T('the CA export deletes a half-made entry', () => assert.ok(/if \(!ok\) runCatching \{ delete\(uri\) \}/.test(exp)));
 T('the doc has the table and no em dash', () => { const d = rd('docs/STORAGE_WRITES.md'); assert.ok(/^\| File or store \| Written by/m.test(d)); assert.ok(!d.includes('\u2014')); assert.ok(d.includes('notice id 8')); });
 T('every preference key written in main/ is in the lost-write table', () => {
-  const keys = { 'vpn/Watchdog.kt': ['armed', 'down', 'nobrowser', 'nobrowser_at', 'cafail', 'alerted', 'cafailed_alerted', 'lockdown_alerted', 'ipv6_alerted', 'noalarm_alerted', 'noalarm'], 'ui/SetupScreen.kt': ['done'], 'ui/SetupFlow.kt': ['ran'], 'vpn/AlwaysOn.kt': ['enabled', 'lockdown', 'at'], 'L10n.kt': ['lang'] };
+  const keys = { 'vpn/Watchdog.kt': ['armed', 'down', 'nobrowser', 'nobrowser_at', 'cafail', 'alerted', 'cafailed_alerted', 'lockdown_alerted', 'ipv6_alerted', 'noalarm_alerted', 'noalarm', 'wants_on'], 'ui/SetupScreen.kt': ['done'], 'ui/SetupFlow.kt': ['ran'], 'vpn/AlwaysOn.kt': ['enabled', 'lockdown', 'at'], 'L10n.kt': ['lang'] };
   const section = rd('docs/STORAGE_WRITES.md').slice(rd('docs/STORAGE_WRITES.md').indexOf('## What a lost preference write costs'));
   assert.ok(section.length > 100);
   for (const [f, ks] of Object.entries(keys)) { const src = strip(fs.readFileSync(path.join(APP, f), 'utf8')); for (const k of ks) { assert.ok(src.includes('"' + k + '"'), f + ' has no key ' + k); assert.ok(section.includes('`' + k + '`'), 'table lacks ' + k); } }

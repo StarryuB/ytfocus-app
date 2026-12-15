@@ -49,7 +49,7 @@ Frequency (estimate): a few times a week on a phone with a strict battery manage
 
 What the app does:
 - The system's sticky restart brings the service back with a null intent (`YtVpnService.kt:257 (START_STICKY)`).
-- If the maker does not restart it, the watchdog alarm does: every 5 minutes while the filter runs (`Watchdog.kt:248 (RUNNING_MS)`, chosen in `Watchdog.kt:253 (plan)`), then 1, 2, 4, 8 and 10 minutes while it stays down (`Watchdog.kt:205 (MAX_MS)`).
+- If the maker does not restart it, the watchdog alarm does: every 5 minutes while the filter runs (`Watchdog.kt:266 (RUNNING_MS)`, chosen in `Watchdog.kt:271 (plan)`), then 1, 2, 4, 8 and 10 minutes while it stays down (`Watchdog.kt:231 (MAX_MS)`).
 - A failed system or boot start is retried after 20 s (`Watchdog.kt:197 (BOOT_RESTART_MS)`).
 - A swipe from the recent apps list pulls the alarm forward to 5 s (`Watchdog.kt:222 (TaskRemovedPolicy)`).
 - If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:209 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:954 (notifyStoppedIfUnexpected)`, text `strings.xml:63 (alert_stopped_title)`).
@@ -67,7 +67,7 @@ Scenario: the user turned on Always-on VPN and "Block connections without VPN" i
 Frequency (estimate): low. It needs an opt-in the app only suggests, so maybe a few percent of users. It rides on rank 2, so a user with it on sees a dead app as a dead network.
 
 What the app does:
-- The tick stays at 60 s while lockdown is on, even when the service is running (`Watchdog.kt:17 (INTERVAL_MS)`, `Watchdog.kt:253 (plan)`). Down time is therefore usually about a minute, longer in Doze (rank 5).
+- The tick stays at 60 s while lockdown is on, even when the service is running (`Watchdog.kt:17 (INTERVAL_MS)`, `Watchdog.kt:271 (plan)`). Down time is therefore usually about a minute, longer in Doze (rank 5).
 - After 3 failed ticks a "Network is blocked" alert is posted: tap it to open the VPN settings and turn the block off (`AlwaysOn.kt:55 (LockdownEscape)`, text `strings.xml:202 (alert_lockdown_title)`).
 - Home shows the same line when the filter is off and lockdown is on (`AlwaysOn.kt:49 (LockdownNote)`).
 - A user start that fails with lockdown on alerts at once, since no retry follows it (`StartGate.kt:53 (lockdownAlert)`).
@@ -158,7 +158,7 @@ Scenario: a network with no IPv4 at all. The filter hides IPv6 addresses of YouT
 
 Frequency (estimate): rare, some mobile carriers abroad. Most IPv6-only networks have 464XLAT and work.
 
-What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:443 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
+What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:483 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
 
 How the user recovers: press Stop, or switch network.
 

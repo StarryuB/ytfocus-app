@@ -66,7 +66,7 @@ class UncaughtPathsPinTest {
         val b = src("vpn/Watchdog.kt").substringAfter("class WatchdogReceiver").substringBefore("\n}\n")
         assertTrue(b.contains("Uncaught.guard(\"watchdog receiver\""))
         assertTrue("a throw after bumpDown must not lose the next alarm", b.contains("runCatching { Watchdog.schedule(ctx, Watchdog.INTERVAL_MS) }"))
-        assertTrue(b.substringAfter("override fun onReceive(").substringAfter("{").trimStart().startsWith("if (!Watchdog.isArmed(ctx)) return"))
+        assertTrue(b.substringAfter("override fun onReceive(").substringAfter("{").trimStart().startsWith("if (!Watchdog.isArmed(ctx) && !Watchdog.wantsOn(ctx)) return"))
     }
 
     @Test fun prewarmThreadCatchesThrowable() {
