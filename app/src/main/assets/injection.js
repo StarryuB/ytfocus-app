@@ -196,10 +196,36 @@
     if (!text) return null;
     return { mode: mode, text: text, excl: excl };
   }
-  var kws = arr(CFG.keywords).map(parseKw).filter(Boolean);
-  function chanKw(l) { return arr(l).map(function (x) { return parseKw('=' + jtrim(String(x)).replace(/^[=^]+/, '')); }).filter(Boolean); }
-  var hideCh = chanKw(CFG.hideChannels), showKw = arr(CFG.showKeywords).map(parseKw).filter(Boolean), showCh = chanKw(CFG.showChannels);
-  var topicActive = kws.length > 0 || hideCh.length > 0 || showKw.length > 0 || showCh.length > 0;
+  function chanLine(x) { return '=' + jtrim(String(x)).replace(/^[=^]+/, ''); }
+  function chanKw(l) { return arr(l).map(function (x) { return parseKw(chanLine(x)); }).filter(Boolean); }
+  /* The list the page matches with is packed instead of one object per line: a box can hold 2000 lines and the objects
+     cost about 2 KB each (docs/KEYWORD-MEMORY.md). Only the phrases stay strings; the mode and the exclusions go into
+     typed arrays. anyOf still takes a plain array of parseKw results, which the vectors and the fuzzers build. */
+  function packRules(lines, chan) {
+    var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
+    for (i = 0; i < a.length; i++) {
+      k = parseKw(chan ? chanLine(a[i]) : a[i]);
+      if (!k) continue;
+      mode.push(k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0);
+      txt.push(k.text);
+      exStart.push(exTxt.length);
+      exCnt.push(k.excl.length);
+      for (j = 0; j < k.excl.length; j++) { x = k.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); }
+    }
+    return { n: txt.length, txt: txt, mode: Uint8Array.from(mode), exTxt: exTxt, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord) };
+  }
+  function rsN(l) { return l.txt ? l.n : l.length; }
+  function rsText(l, i) { return l.txt ? l.txt[i] : l[i].text; }
+  function rsMode(l, i) { if (l.txt) return l.mode[i]; var m = l[i].mode; return m === 'word' ? 1 : m === 'starts' ? 2 : 0; }
+  function rsExcl(l, i, hay) {
+    if (!l.txt) return exclOk(l[i], hay);
+    var n = l.exCnt[i], s = l.exStart[i], j, t;
+    for (j = 0; j < n; j++) { t = l.exTxt[s + j]; if (l.exWord[s + j] ? wordHit(t, hay) : hay.indexOf(t) !== -1) return false; }
+    return true;
+  }
+  var kws = packRules(CFG.keywords, false);
+  var hideCh = packRules(CFG.hideChannels, true), showKw = packRules(CFG.showKeywords, false), showCh = packRules(CFG.showChannels, true);
+  var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0;
 
   function kwMatches(kw, hayNorm) {
     if (!kwBase(kw, hayNorm)) return false;
@@ -261,8 +287,8 @@
   }
   function buildIdx(list) {
     var next = new Map(), out = [[]], from = [], chs = [], to = [], n = 1, i, j;
-    for (i = 0; i < list.length; i++) {
-      var t = list[i].text, node = 0;
+    for (i = 0, n0 = rsN(list); i < n0; i++) {
+      var t = rsText(list, i), node = 0;
       for (j = 0; j < t.length; j++) {
         var key = node * 65536 + t.charCodeAt(j), nx = next.get(key);
         if (nx === undefined) { nx = n++; next.set(key, nx); from.push(node); chs.push(t.charCodeAt(j)); to.push(nx); out.push([]); }
@@ -285,15 +311,15 @@
       }
       var fu = fail[u]; dict[u] = out[fu].length ? fu : dict[fu];
     }
-    return { n: list.length, next: next, out: out, fail: fail, dict: dict, memo: new Map() };
+    return { n: rsN(list), next: next, out: out, fail: fail, dict: dict, memo: new Map() };
   }
   function anyOf(list, hayNorm) {
-    if (!hayNorm || !list.length) return false;
+    if (!hayNorm || !rsN(list)) return false;
     var ix = list._ytfIx;
-    if (!ix || ix.n !== list.length) { ix = buildIdx(list); list._ytfIx = ix; }
+    if (!ix || ix.n !== rsN(list)) { ix = buildIdx(list); list._ytfIx = ix; }
     var hit = ix.memo.get(hayNorm);
     if (hit !== undefined) return hit;
-    var res = false, node = 0, i, k, ks, x, kw, st, exMemo = null;
+    var res = false, node = 0, i, k, ks, x, kw, kwMode, st, exMemo = null;
     scan: for (i = 0; i < hayNorm.length; i++) {
       var c = hayNorm.charCodeAt(i);
       while (node !== 0 && !ix.next.has(node * 65536 + c)) node = ix.fail[node];
@@ -302,13 +328,13 @@
       while (x > 0) {
         ks = ix.out[x];
         for (k = 0; k < ks.length; k++) {
-          kw = list[ks[k]]; st = i + 1 - kw.text.length;
-          if (kw.mode === 'starts' && st !== 0) continue;
-          if (kw.mode === 'word' && !isWordAt(hayNorm, st, i + 1)) continue;
+          kw = ks[k]; kwMode = rsMode(list, kw); st = i + 1 - rsText(list, kw).length;
+          if (kwMode === 2 && st !== 0) continue;
+          if (kwMode === 1 && !isWordAt(hayNorm, st, i + 1)) continue;
           ytfStats.verif++;
           /* the exclusions depend on the text only, not on where the hit is: one scan per keyword per text (a keyword hit at every position of a long text rescanned it each time) */
-          var ok = exMemo === null ? undefined : exMemo.get(ks[k]);
-          if (ok === undefined) { ok = exclOk(kw, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(ks[k], ok); }
+          var ok = exMemo === null ? undefined : exMemo.get(kw);
+          if (ok === undefined) { ok = rsExcl(list, kw, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(kw, ok); }
           if (ok) { res = true; break scan; }
         }
         x = ix.dict[x];
@@ -328,7 +354,7 @@
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
     if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
-    if ((showKw.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
+    if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
       return true;
     }
@@ -1013,7 +1039,7 @@
      enough to decide: the overlay h1 first, then a wider set of title nodes, then document.title (the keyword path). */
   var SHORTS_TITLE_FALLBACK = SHORTS_TITLE_DEFAULT.concat(['ytm-reel-player-overlay-renderer h1', 'h1']);
   function checkShortsPage() {
-    if (kws.length === 0) return false;
+    if (kws.n === 0) return false;
     if (location.pathname.indexOf('/shorts/') !== 0) {
       /* off the Shorts feed: the visit is over, so nothing about it may carry into the next visit to the same Short */
       if (skipState.path || skipState.waitPath) resetSkipState();
@@ -1079,7 +1105,7 @@
   /* The page still names this Short and the name still matches a keyword. document.title first: the carousel DOM has no reel
      h1 and no channel anchor, and curTitle() blanks the title when it equals prevPathTitle, so it cannot answer this alone. */
   function shortsStillBlocked() {
-    if (!kws.length || location.pathname.indexOf('/shorts/') !== 0) return false;
+    if (!kws.n || location.pathname.indexOf('/shorts/') !== 0) return false;
     var dt = normTitle(document.title);
     if (dt && dt !== 'youtube' && anyKw(dt)) return true;
     var t = curTitle();
@@ -1284,7 +1310,7 @@
 
   /* ---------- comments keyword filter (optional, default off) ---------- */
   function filterComments() {
-    if (!CFG.filterComments || kws.length === 0) return;
+    if (!CFG.filterComments || kws.n === 0) return;
     /* comments are a watch-page thing: on a feed the whole-document query below walked every card of the feed every 120 ms
        (counter, 2026-12-14: +114 nodes per scroll round at 60 cards, +1224 at 1000) for a page that can never match */
     if (!WATCH_RE.test(location.pathname)) return;
