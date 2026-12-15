@@ -224,7 +224,7 @@
     <string name="diag_recent">Các trang gần đây</string>
     <string name="diag_sweeps">Số lần quét</string>
     <string name="diag_sweeps_note">lần cuối %1$d ms, trung bình %2$d ms, cao nhất %3$d ms</string>
-    <string name="diag_last_block">Video bị chặn gần nhất</string>
+    <string name="diag_last_block">Chặn gần nhất</string>
     <string name="diag_last_block_note">trên %1$s, %2$s</string>
     <string name="diag_none">Chưa có</string>
     <string name="diag_export">Xuất log</string>

@@ -245,6 +245,6 @@
     <string name="diag_page_other">Other</string>
     <string name="diag_ago_now">just now</string>
     <string name="diag_ago_s">%1$d s ago</string>
-    <string name="diag_ago_min">%1$d min ago</string>
+    <string name="diag_ago_min">%1$d minutes ago</string>
     <string name="diag_ago_h">%1$d h ago</string>
 </resources>

@@ -17,8 +17,8 @@ class DeadStringsTest {
     private val manifest = SrcPin.flatOf("src/main/AndroidManifest.xml")
 
     @Test fun bothLanguagesHoldTheSameEntries() {
-        assertEquals(181, SrcPin.count(en, "<stringname="))
-        assertEquals(181, SrcPin.count(vi, "<stringname="))
+        assertEquals(212, SrcPin.count(en, "<stringname="))
+        assertEquals(212, SrcPin.count(vi, "<stringname="))
         assertEquals(9, SrcPin.count(en, "<pluralsname="))
         assertEquals(9, SrcPin.count(vi, "<pluralsname="))
     }
