@@ -15,7 +15,7 @@ class A11ySweep5Test {
     @Test fun contentHasAMaxWidthAndEveryScreenUsesTheScaffold() {
         val m = Regex("""widthIn\(max = (\d+)\.dp\)""").find(f("Page.kt"))
         assertTrue("PageScaffold column needs widthIn(max)", m != null && m.groupValues[1].toInt() in 360..640)
-        assertTrue(f("HomeScreen.kt").contains("PageScaffold(\"YTFocus\")"))
+        assertTrue(f("HomeScreen.kt").contains(Regex("""PageScaffold\(\s*"YTFocus"""")))
         assertTrue(f("TopicsUi.kt").contains("PageScaffold(") && f("CertScreen.kt").contains("PageScaffold("))
         assertTrue("no orientation lock", !File(main, "AndroidManifest.xml").readText().let { it.contains("screenOrientation") || it.contains("resizeableActivity=\"false\"") })
     }

@@ -237,11 +237,13 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
     /* a tap on a "turn it back on" alert: same path as the big button (lockdown or consent still go through the system dialog) */
     LaunchedEffect(NotifTargets.startRequested.value) { if (NotifTargets.takeStartRequest() && !isRunning) startFilter() }
 
-    PageScaffold("YTFocus") {
-        val caState = caNote(certInstalled, caDays, pausedNow)
-        /* evidence lines come from InjectEvidence.notes (one rule), ordered by homeNotices */
-        val notices = homeEvidenceNotices(isRunning, evidence, privateDns, caState, com.ytfocus.app.vpn.NotifNote.show(notifOn, isRunning))
-        val statusLine = homeStatusLine(isRunning && tunUp, certInstalled, pausedNow, HomeNotice.NO_PAGES in notices, proxy = proxyHits > 0)
+    /* Hex keeps the status line inside the header block, with no block gap above it (HexSettings.kt 156-185), so Home
+       hands it to PageScaffold as the line under the title instead of making it the first block of the page. */
+    val caState = caNote(certInstalled, caDays, pausedNow)
+    /* evidence lines come from InjectEvidence.notes (one rule), ordered by homeNotices */
+    val notices = homeEvidenceNotices(isRunning, evidence, privateDns, caState, com.ytfocus.app.vpn.NotifNote.show(notifOn, isRunning))
+    val statusLine = homeStatusLine(isRunning && tunUp, certInstalled, pausedNow, HomeNotice.NO_PAGES in notices, proxy = proxyHits > 0)
+    val homeStatusSlot: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
         // status line: 14 sp quiet, check icon when the filter runs (Hex home)
         /* the certificate store answers off the main thread: stay quiet until it has, so "on" is not read and then corrected */
         Row(Modifier.heightIn(min = 26.dp).semantics(mergeDescendants = true) { if (!(isRunning && certInstalled == null)) liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
@@ -256,6 +258,9 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             Label(stringResource(when (statusLine) { StatusLine.ON -> R.string.vpn_running; StatusLine.NEEDS_CERT -> R.string.vpn_cert_needed; StatusLine.ON_IDLE -> R.string.vpn_on_idle; StatusLine.CHECKING -> R.string.cert_state_checking; StatusLine.OFF -> R.string.vpn_stopped }),
                 size = HexTokens.StatusSp, muted = true, lines = Int.MAX_VALUE)
         }
+    }
+
+    PageScaffold("YTFocus", underTitle = homeStatusSlot) {
         val lockdownOff = com.ytfocus.app.vpn.LockdownNote.show(alwaysOn.lockdown, isRunning, armed, down)
         val stopViaSettings = isRunning && AlwaysOn.stopAction(alwaysOn) == AlwaysOn.StopAction.OPEN_VPN_SETTINGS
         BigButton(stringResource(if (stopViaSettings) R.string.stop_in_vpn_settings else if (isRunning) R.string.stop_filter else R.string.start_filter), mod = Modifier.focusRequester(startFocus)) {

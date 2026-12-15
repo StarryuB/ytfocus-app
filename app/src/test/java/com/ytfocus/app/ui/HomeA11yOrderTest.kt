@@ -34,7 +34,12 @@ class HomeA11yOrderTest {
     }
     @Test fun homeKeepsTheHeadingAndTheReadingOrder() {
         val h = src("ui/HomeScreen.kt")
-        val home = h.substring(h.indexOf("PageScaffold(\"YTFocus\")"), h.indexOf("fun BlocksPage"))
+        /* the status line may be hoisted into a slot above the call (it sits under the title, as in Hex), so the
+           window starts at whichever comes first: the slot or the scaffold call. Reading order is what is asserted. */
+        val start = listOf(Regex("""val caState = caNote"""), Regex("""val homeStatusSlot"""), Regex("""PageScaffold\(\s*"YTFocus""""))
+            .mapNotNull { it.find(h)?.range?.first }.minOrNull() ?: -1
+        assertTrue("Home still draws its status line and goes through PageScaffold", start >= 0)
+        val home = h.substring(start, h.indexOf("fun BlocksPage"))
         val order = listOf("homeStatusLine(", "BigButton(", "startError?.let", "R.string.vpn_denied", "ErrorAction.RETRY", "val pick = pickAttention", "R.string.status_title", "R.string.section_blocks",
             "R.string.setup_cert", "R.string.always_on_title", "R.string.language")
         /* each marker is searched after the previous one: a string id can also be used earlier (always_on_title is the lockdown error action above the cards) */
