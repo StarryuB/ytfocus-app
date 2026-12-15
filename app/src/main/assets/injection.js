@@ -343,11 +343,16 @@
   /* the user's own content (Library, History, playlists): Show-only topics do not apply, same as channel pages */
   function onLibraryPage() { return LIB_RE.test(location.pathname); }
   /* feed card: hide keywords/channels, then Show-only topics (mirror of JsonFilter.Blocker) */
-  var blockedKw = null;   /* the keyword of the last true cardBlocked call; a channel rule sets it to '' */
+  /* The keyword that blocked this card, for the Diagnostics page: null when a channel rule did it (a channel name is not a
+     keyword and must not be logged). anyOf is memoised, so on an already-blocked card this is two lookups, not a rescan. */
+  function kwHit(title, channel) {
+    if (title && anyOf(kws, title)) return anyOf.last || '';
+    if (channel && anyOf(kws, channel)) return anyOf.last || '';
+    return null;
+  }
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel))) { blockedKw = anyOf.last || ''; return true; }
-    if (channel && anyOf(hideCh, channel)) { blockedKw = ''; return true; }
+    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
     if ((showKw.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
       return true;
@@ -526,7 +531,8 @@
     if (cardBlocked(title, channel)) {
       if (!el.classList.contains('ytf-keyword-hidden')) dg.kw++;
       el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1');
-      if (blockedKw) { dg.bk = blockedKw; dg.bpg = diagPageType(); dg.bat = Date.now(); }
+      var hit = kwHit(title, channel);
+      if (hit) { dg.bk = hit; dg.bpg = diagPageType(); dg.bat = Date.now(); }
     }
     else if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); }
   }
