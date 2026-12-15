@@ -12,6 +12,14 @@ android {
     namespace = "com.ytfocus.app"
     compileSdk = 36
 
+    /* The app's own UI is English and Vietnamese (L10n.supported), plus Spanish for the library
+       strings; everything else in the APK came from androidx translations nobody can select. 86
+       locale configs of the string table cost 100 KB of resources.arsc, which is stored uncompressed
+       on API 30+, so they are dropped at merge time rather than shrunk later. */
+    androidResources {
+        localeFilters += listOf("en", "vi", "es")
+    }
+
     defaultConfig {
         applicationId = "com.ytfocus.app"
         minSdk = 30
