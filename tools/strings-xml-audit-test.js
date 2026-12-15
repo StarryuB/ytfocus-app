@@ -46,10 +46,10 @@ ok('no string mixes positional and plain placeholders', [...en, ...vi].every(x =
 ok('no string with two plain placeholders (order could change in a translation)', [...en, ...vi].every(x => (x.v.match(/%[sd]/g) || []).length <= 1));
 ok('no control, no-break space, zero-width, replacement char, double or edge space, unescaped apostrophe or bare & in either file', [...en, ...vi].every(x => !oddChars(x.v)));
 const nonAsciiEn = en.filter(x => /[^\x00-\x7f]/.test(x.v)).map(x => x.k).sort();
-ok('EN is ASCII except language_vi and topic_syntax_hint (a Vietnamese word shown on purpose)', nonAsciiEn.join() === 'language_vi,topic_syntax_hint');
+ok('EN is ASCII except the two language names that are not (language_vi, language_es) and topic_syntax_hint (a Vietnamese word shown on purpose)', nonAsciiEn.join() === 'language_es,language_vi,topic_syntax_hint');
 ok('curly quotes: none in EN, eleven VI strings use them on z22 (house style of the VI file and README.vi.md; lane said ten on the z20 base)', en.every(x => !/[“”‘’]/.test(x.v)) && vi.filter(x => /[“”]/.test(x.v)).length === 11);
 const same = [...V.keys()].filter(k => V.get(k).v === E.get(k).v && /[a-z]{4}/i.test(E.get(k).v)).sort();
-ok('VI equals EN only for app_name and language_en (no untranslated string)', same.join() === 'app_name,language_en');
+ok('VI equals EN only for app_name and the two language names (no untranslated string)', same.join() === 'app_name,language_en,language_es');
 const src = walk(path.join(R, 'app/src')).filter(f => /\.(kt|java|xml)$/.test(f) && !/\/res\/values/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const base = [...new Set([...E.keys()].map(k => k.split(/[#\[]/)[0]))];
 const unused = base.filter(b => !new RegExp('R\\.(string|plurals|array)\\.' + b + '\\b|@(string|plurals|array)/' + b + '\\b').test(src));

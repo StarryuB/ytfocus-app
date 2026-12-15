@@ -17,6 +17,7 @@ object Languages {
     val all: List<Lang> = listOf(
         Lang("en", R.string.language_en),
         Lang("vi", R.string.language_vi),
+        Lang("es", R.string.language_es),
     )
 
     val fallback: Lang get() = all[0]
