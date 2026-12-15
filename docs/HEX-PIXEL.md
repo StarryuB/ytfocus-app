@@ -42,11 +42,18 @@ and `HexSpacingGuardTest`, and the pixel bound catches a whole size step of drif
 
 ## What is asserted
 
-Home is the only YTFocus screen Hex publishes a frame of, so Home is asserted against it in full, in both
-palettes and both languages. The other screens have no original: their numbers are measured and printed in
-the report, and the palette is asserted where the surface exists. The invariants those screens share with
-Hex (20 dp page margin, 14 dp card corner, the palette) are pinned by the token tests and by the Home
-measurement.
+Home is the only YTFocus screen Hex publishes a frame of, so Home is held to every metric above, in both
+palettes and both languages. Every other screen (Blocks, Keywords, Topics, Certificate, Settings, Setup) is
+held to the invariants that come from that frame wherever the surface exists: the 20 dp page margin, the
+14 dp card corner, the row pitch of a plain-row card, and the palette. Screens with no card (Setup) simply
+have no margin or corner to assert, and a page that draws no rule has no rule colour; those rows are marked
+`info` or `absent` in the report instead of being asserted.
+
+Cards are found as wide uniform bands whose own colour owns most of the row. Colour frequency alone cannot
+find them: on a dark page the 1 dp rules and the off-state of eight switches together out-cover the card
+fill, and a page with no card would hand the part to its button.
+
+531 measurements over 7 screens x light/dark x English/Vietnamese run in one test.
 
 ## Running it
 

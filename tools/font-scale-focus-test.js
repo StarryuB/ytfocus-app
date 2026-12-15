@@ -23,7 +23,7 @@ ck('Keywords order: title, box, hint inside the box, truncated note, warnings ('
 // font scale: no fixed height on anything that holds text
 const fixed=[...all.matchAll(/\.(height|size|requiredHeight|requiredSize)\([^)]*\)/g)].map(m=>m[0]);
 ck('fixed sizes are only icons, bars and rules ('+fixed.length+': '+fixed.join(' ')+')',fixed.length===7&&fixed.every(x=>/dp(, \d+\.dp)?\)$/.test(x)));
-ck('rows and fields grow: Entry heightIn(min = 48.dp), text field heightIn(min = 48.dp)',/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = 48\.dp\)/.test(code('HexAtoms.kt'))&&/heightIn\(min = 48\.dp\)\.padding\(horizontal = 16\.dp\)\.fieldKeys/.test(ed));
+ck('rows and fields grow: Entry heightIn(min = HexTokens.RowMinDp.dp, at least the 48 dp touch minimum), text field heightIn(min = 48.dp)',/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = (48\.dp|HexTokens\.RowMinDp\.dp)\)/.test(code('HexAtoms.kt'))&&/heightIn\(min = 48\.dp\)\.padding\(horizontal = 16\.dp\)\.fieldKeys/.test(ed));
 ck('text boxes scroll inside themselves: Topics maxLines 6, Keywords maxLines 12',/maxLines = if \(singleLine\) 1 else 6/.test(ed)&&/maxLines = 12/.test(hp));
 ck('Entry title wraps to 2 lines before ellipsis (RowTitle) and the value cap is 140 dp',/lines = 2[\s\S]{0,200}widthIn\(max = 140\.dp\)/.test(code('HexAtoms.kt')));
 // (2) dynamic content
