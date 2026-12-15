@@ -11,7 +11,7 @@ Section numbers: "§1 to §8" are the numbered sections at the top of docs/devic
 | docs/GUIDE.md | Honor / MagicOS (steps from the in-app text, not tested on an Honor phone) | Gap. A.4 reinstalls the certificate from the app; no step installs it through Settings on an Honor phone. |
 | docs/GUIDE.md | not checked on a device, see the "Boot and update" section | §3 (Boot and update) and H (reboot and app update). |
 | docs/GUIDE.md | This is a decided limitation; it has no device check. | Gap. No step for a work profile. |
-| docs/GUIDE.md | **Dark theme and Vietnamese layouts.** Not checked on the current version. | Access §1 (TalkBack, English then Vietnamese), §2 (font scale 2.0 and 1.3), §3 (dark theme). |
+| docs/GUIDE.md | **Dark theme.** Not checked on the current version. | Access §1 (TalkBack, English then Vietnamese), §2 (font scale 2.0 and 1.3), §3 (dark theme). |
 | docs/GUIDE.md | **Data Saver.** | Gap. No step for Data Saver (Pixel and Samsung labels). |
 | docs/GUIDE.md | Not verified on device. | Gap for DoH (the NXDOMAIN answers, TCP 443 resets, strict Private DNS exemption). No step; JVM tests only. |
 | docs/GUIDE.md | opening it once re-arms the watchdog. Not verified on device. | Partial. §1 and H.1 use kill and force-stop to test the watchdog; no step opens the app once after a force-stop. |
