@@ -357,6 +357,11 @@ object JsonFilter {
     fun isChannelPath(path: String): Boolean =
         Regex("^/(@[^/?#]+|channel/|c/|user/)").containsMatchIn(path)
 
+    /** A channel name as the whitelist compares it: normalised like every other text, whitespace collapsed, and the suffixes a
+        channel name carries on YouTube dropped (" - Topic", "VEVO"). A name that is empty after that is not a name. */
+    internal val WHITE_SUFFIX = Regex("(?:\\s*[-\u2013\u2014]\\s*topic|\\s*vevo)$")
+    fun whiteName(raw: String): String = WHITE_SUFFIX.replace(norm(raw).trim(), "").trim()
+
     class Blocker(cfg: Config, exemptShow: Boolean = false, /** the channel a channel page's own videos belong to; see channelPageName */ val pageChannel: String = "") {
         private fun kws(l: List<String>) = l.map { Kw(it) }.filter { it.phrase.isNotEmpty() }
         private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^')) }.filter { it.phrase.isNotEmpty() }
@@ -364,11 +369,16 @@ object JsonFilter {
         val hideCh = chans(cfg.hideChannels)
         val showKw = if (exemptShow) emptyList() else kws(cfg.showKeywords)
         val showCh = if (exemptShow) emptyList() else chans(cfg.showChannels)
+        /** Channel whitelist: only the channels named here stay. Empty list = the mode does nothing (an empty box must not blank the page). */
+        val white = cfg.whitelist.map { whiteName(it) }.filter { it.isNotEmpty() }.toSet()
+        val whiteOn = cfg.whitelistOn && white.isNotEmpty()
         val showActive = showKw.isNotEmpty() || showCh.isNotEmpty()
         val exempt = exemptShow
         val active = hideKw.isNotEmpty() || hideCh.isNotEmpty() || showActive
         /** In-place edits that are not a whole-element removal (e.g. the Mix hero of a search card): the tree changed, so it must be re-serialised. */
         @JvmField var edited = 0
+        /** A card dropped only because its channel is not on the whitelist (counted apart from the keyword hits). */
+        @JvmField var whiteHit = false
         /** Why cards were dropped: a hide keyword/channel ("kw") or a Show-only topic that nothing matched ("topic").
             The empty-state page names the filter that really hid the results (the owner 2026-12-10: it blamed the keyword filter for a topic). */
         @JvmField var kwHit = false
@@ -392,7 +402,11 @@ object JsonFilter {
             val byTopic = showActive && !(showKw.any { kw(it) } || (channel.isNotEmpty() && showCh.any { it.matches(channel) }))
             if (byKw) kwHit = true
             if (byTopic) topicHit = true
-            return byKw || byTopic
+            /* the whitelist never guesses: a card whose channel this filter cannot name stays (better a leak than hiding a
+               channel the user wanted to watch) */
+            val byWhite = whiteOn && channel.isNotEmpty() && whiteName(channel).let { it.isNotEmpty() && it !in white }
+            if (byWhite) whiteHit = true
+            return byKw || byTopic || byWhite
         }
     }
 

@@ -1,7 +1,7 @@
 // config-roundtrip: every Config toggle has ONE name along the whole path Config -> TOGGLE_FIELDS -> valueOf/with -> toJson -> injection.js CFG, and every toggle has a reader.
 // Static scan (Kotlin is not run). What it pins:
 //  1. data class Config Boolean fields == TOGGLE_FIELDS == toJson puts == valueOf branches == with branches (same set, same spelling, 29), and toJson writes each as o.put("x", x).
-//  2. toJson also writes the 4 lists (keywords, hideChannels, showKeywords, showChannels) and nothing else.
+//  2. toJson also writes the 5 lists (keywords, whitelist, hideChannels, showKeywords, showChannels) and nothing else.
 //  3. injection.js: every CFG.<name> it reads is a name toJson writes (no read without a writer); FLAGS keys are toggles; every FLAGS class has CSS rules in injection.css (no exception).
 //  4. every toggle has a reader: a FLAGS class, a CFG.<name> in injection.js, or a Kotlin reader (JsonFilter, Http1, ui). A toggle nobody reads is dead.
 //  5. every Kotlin runtime read (cfg.<name> / FilterConfig.current.<name> in JsonFilter.kt, Http1.kt, PageInjector.kt) is a Config field.
@@ -25,7 +25,7 @@ const wi=K.match(/fun with\(c: Config, field: String, v: Boolean\): Config = whe
 const WI=[...(wi?wi[1]:'').matchAll(/"(\w+)" -> c\.copy\((\w+) = v\)/g)];
 const S=a=>[...new Set(a)].sort().join(',');
 const diff=(a,b)=>{const A=new Set(a),B=new Set(b);return [...A].filter(x=>!B.has(x)).concat([...B].filter(x=>!A.has(x)).map(x=>'+'+x)).join(' ')};
-ck('scan: 29 Boolean fields, no duplicates in TOGGLE_FIELDS ('+bools.length+')',bools.length===29&&new Set(TF).size===TF.length);
+ck('scan: 30 Boolean fields, no duplicates in TOGGLE_FIELDS ('+bools.length+')',bools.length===30&&new Set(TF).size===TF.length);
 ck('Config Boolean fields == TOGGLE_FIELDS: '+diff(bools,TF),S(bools)===S(TF));
 /* a format marker is neither a toggle nor a list: it is written with a literal and tells the page the shape of the payload ("kwp": the lists are canonical lines) */
 const MARKERS=['kwp'];
@@ -34,7 +34,7 @@ ck('toJson writes the format markers with a literal: '+puts.filter(isM).map(p=>p
 const fp=puts.filter(p=>!isM(p));
 ck('toJson writes every toggle: '+diff(fp.map(p=>p[0]).filter(n=>!lists.includes(n)),TF),S(fp.map(p=>p[0]).filter(n=>!lists.includes(n)))===S(TF));
 ck('toJson: each key is written from the field of the same name: '+fp.filter(p=>p[0]!==p[1]).map(p=>p.join('<-')).join(' '),fp.every(p=>p[0]===p[1]));
-ck('toJson writes the 4 lists: '+lists.join(','),lists.length===4&&lists.every(l=>fp.some(p=>p[0]===l)));
+ck('toJson writes the 5 lists: '+lists.join(','),lists.length===5&&lists.every(l=>fp.some(p=>p[0]===l)));
 ck('toJson writes nothing else ('+puts.length+' keys)',fp.length===TF.length+lists.length&&new Set(puts.map(p=>p[0])).size===puts.length);
 ck('valueOf: every branch reads the field of the same name and covers every toggle: '+diff(VO.map(m=>m[1]),TF),VO.every(m=>m[1]===m[2])&&S(VO.map(m=>m[1]))===S(TF));
 ck('with: every branch sets the field of the same name and covers every toggle: '+diff(WI.map(m=>m[1]),TF),WI.every(m=>m[1]===m[2])&&S(WI.map(m=>m[1]))===S(TF));

@@ -35,6 +35,9 @@ data class Config(
     /** false (default): Show-only topics are not applied on channel pages (/@x, /channel/, /c/, /user/). */
     val showOnChannels: Boolean = false,
     val keywords: List<String> = emptyList(),
+    /** Only videos from the channels in [whitelist] stay; runs beside the hide rules, never instead of them. */
+    val whitelistOn: Boolean = false,
+    val whitelist: List<String> = emptyList(),
     val hideChannels: List<String> = emptyList(),
     val showKeywords: List<String> = emptyList(),
     val showChannels: List<String> = emptyList()
@@ -71,6 +74,10 @@ data class Config(
         o.put("hideChannels", JsonFilter.packForPage(hideChannels, true))
         o.put("showKeywords", JsonFilter.packForPage(showKeywords, false))
         o.put("showChannels", JsonFilter.packForPage(showChannels, true))
+        /* the channel whitelist is a list of names, not keyword rules: each one travels already normalised by the same rule
+           the matcher uses (JsonFilter.whiteName), so the page never normalises the same list a second way */
+        o.put("whitelistOn", whitelistOn)
+        o.put("whitelist", JSONArray(whitelist.map { JsonFilter.whiteName(it) }.filter { it.isNotEmpty() }))
         /* spliced into <script>: "<!--<script>" in a keyword puts the HTML parser in double-escaped state and swallows the page; "<" only occurs inside strings */
         return o.toString().replace("<", "\\u003c")
     }
@@ -82,7 +89,7 @@ data class Config(
             "hideMixes", "hideMerch", "hideVideoInfo", "hideHeader", "hideNotifications",
             "hideInapt", "hideExplore", "hideMoreFromYouTube", "hideSubscriptions",
             "hideInaptShelves", "hideActionBar", "hideChannelBar", "hideDescription", "hideCommentAvatars", "redirectHomeToSubs",
-            "disableAutoplay", "disableAnnotations", "filterComments", "showOnChannels"
+            "disableAutoplay", "disableAnnotations", "filterComments", "showOnChannels", "whitelistOn"
         )
         /** The page script skips hideSubscriptions while the Home redirect is on (Subscriptions is the landing page). The stored value is not changed. */
         fun isIgnored(c: Config, field: String): Boolean = field == "hideSubscriptions" && c.redirectHomeToSubs
@@ -107,6 +114,7 @@ data class Config(
             "disableAutoplay" -> c.disableAutoplay; "disableAnnotations" -> c.disableAnnotations
             "filterComments" -> c.filterComments
             "showOnChannels" -> c.showOnChannels
+            "whitelistOn" -> c.whitelistOn
             else -> false
         }
         fun with(c: Config, field: String, v: Boolean): Config = when (field) {
@@ -129,6 +137,7 @@ data class Config(
             "disableAutoplay" -> c.copy(disableAutoplay = v); "disableAnnotations" -> c.copy(disableAnnotations = v)
             "filterComments" -> c.copy(filterComments = v)
             "showOnChannels" -> c.copy(showOnChannels = v)
+            "whitelistOn" -> c.copy(whitelistOn = v)
             else -> c
         }
     }
