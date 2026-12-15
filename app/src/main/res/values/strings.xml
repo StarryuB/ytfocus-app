@@ -177,7 +177,7 @@
     <string name="cert_expires">Expires %1$s</string>
     <string name="cert_expiry_unknown">Expiry unknown</string>
     <string name="cert_export_failed">Could not save the certificate file to Downloads. Try again.</string>
-    <string name="cert_remove">To remove it: Encryption &amp; credentials, then User credentials, then YTFocus CA, then Remove.</string>
+    <string name="cert_remove">To remove it: More security settings (Android 13 and newer), Encryption &amp; credentials, User credentials, YTFocus CA, Remove.</string>
     <string name="attn_battery">Battery limit may stop the filter.</string>
     <string name="attn_data_saver">Data Saver may block YTFocus.</string>
     <string name="attn_lockdown">Network is blocked while the filter is off.</string>

@@ -176,7 +176,7 @@
     <string name="cert_expires">Hết hạn %1$s</string>
     <string name="cert_expiry_unknown">Chưa rõ ngày hết hạn</string>
     <string name="cert_export_failed">Không lưu được tệp chứng chỉ vào Tải xuống. Thử lại.</string>
-    <string name="cert_remove">Để gỡ: Mã hóa và thông tin xác thực, rồi Thông tin xác thực người dùng, rồi YTFocus CA, rồi Gỡ.</string>
+    <string name="cert_remove">Để gỡ: Chế độ cài đặt bảo mật khác (Android 13 trở lên), Mã hóa và thông tin xác thực, Thông tin xác thực người dùng, YTFocus CA, Gỡ.</string>
     <string name="attn_battery">Giới hạn pin có thể dừng bộ lọc.</string>
     <string name="attn_data_saver">Trình tiết kiệm dữ liệu có thể chặn YTFocus.</string>
     <string name="attn_lockdown">Mạng bị chặn khi bộ lọc tắt.</string>

@@ -40,7 +40,7 @@ class LabelApplyTest {
 
     /** D3, D4: the app's own labels for the same items. */
     @Test fun vietnameseUsesAndroidsOwnLabels() {
-        assertEquals("Để gỡ: Mã hóa và thông tin xác thực, rồi Thông tin xác thực người dùng, rồi YTFocus CA, rồi Gỡ.", res("values-vi", "cert_remove"))
+        assertEquals("Để gỡ: Chế độ cài đặt bảo mật khác (Android 13 trở lên), Mã hóa và thông tin xác thực, Thông tin xác thực người dùng, YTFocus CA, Gỡ.", res("values-vi", "cert_remove"))
         assertFalse(file("src/main/res/values-vi/strings.xml").contains("xác thực của người dùng"))
     }
 
