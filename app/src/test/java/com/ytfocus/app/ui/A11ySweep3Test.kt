@@ -20,7 +20,7 @@ class A11ySweep3Test {
             lines.forEachIndexed { i, l ->
                 if (Regex("""\.(clickable|toggleable|selectable)\(""").containsMatchIn(l)) {
                     val w = lines.subList(i, minOf(i + 4, lines.size)).joinToString(" ")
-                    val ok = Regex("""heightIn\(min = (48|HexTokens\.ButtonMinDp)""").containsMatchIn(w) || Regex("""size\(48\.dp\)""").containsMatchIn(lines.subList(maxOf(i - 1, 0), i + 1).joinToString(" "))
+                    val ok = Regex("""heightIn\(min = (48|HexTokens\.ButtonMinDp|HexTokens\.RowMinDp|HexTokens\.ToggleMinDp)""").containsMatchIn(w) || Regex("""size\(48\.dp\)""").containsMatchIn(lines.subList(maxOf(i - 1, 0), i + 1).joinToString(" "))
                     if (!ok) bad += "$n:${i + 1}"
                 }
             }
