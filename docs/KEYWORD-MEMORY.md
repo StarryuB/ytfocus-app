@@ -74,13 +74,23 @@ adds a layer of indirection to the hottest loop for 50 KB.
 
 At 10 000 lines the change is 20.38 MB to 1.73 MB, so the headroom above the product cap is no longer a cliff.
 
-## Two bugs the bucket index hit, for whoever touches it next
+## Four bugs this change hit, and how to avoid them
 
-- `(c << 16) | c2` is **signed** in JavaScript: any code unit above 0x7FFF makes the key negative, and comparing it
-  with the values of a `Uint32Array` orders them wrongly. CJK and Hangul keywords silently stopped matching (44 cases
-  in `tools/blocker-fuzz-test.js`). The key must be `>>> 0` on both the build and the lookup side.
-- A one-character phrase in `^` mode must still be checked against position 0 of the text. The first version of the
-  separate one-character path only checked the word boundary, so `^x` matched anywhere (20 more fuzz cases).
+Three were caught by the repo's own tests, one was made while fixing them:
+
+- **Signed shift.** `(c << 16) | c2` is signed in JavaScript, so any code unit above 0x7FFF makes the key negative and a
+  `Uint32Array` comparison then orders it wrongly. Symptom: CJK and Hangul keywords silently stopped matching (44 cases
+  in `tools/blocker-fuzz-test.js`). Avoid it by `>>> 0` on both the build and the lookup side.
+- **A one-character phrase in `^` mode.** The separate one-character path checked the word boundary but not that the hit
+  is at position 0, so `^x` matched anywhere (20 fuzz cases). Symptom: cards hidden that should not be. Any shortcut
+  path has to repeat every mode check, not just the one that looks relevant.
+- **Reading the packed list before it exists.** `preHideShorts` runs at load, before the rules are packed, so asking
+  the packed list threw `Cannot read properties of undefined`. Symptom: the whole script dies and no filtering happens
+  (`tools/redirect-gates-test.js`, exit 1). Anything that can run before the pack step has to fall back to the raw
+  config.
+- **A new config name.** Reading `CFG.kwN` broke `tools/config-roundtrip-test.js`, which checks that `injection.js` only
+  reads the names `toJson` writes. Symptom: CI red on a name the app never sends. Do not add a field to the page
+  config for a value the page can compute; derive it instead.
 
 ## How to prove nothing changed
 
