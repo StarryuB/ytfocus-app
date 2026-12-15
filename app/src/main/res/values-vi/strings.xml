@@ -128,6 +128,8 @@
     <string name="kw_warn_glued_bang">Dòng %1$d: cần dấu cách trước “!” để tạo loại trừ, ví dụ remix !=từ. Viết liền thì “!” chỉ là ký tự bình thường.</string>
     <string name="kw_warn_exclusion_only">Dòng %1$d: chỉ có loại trừ, không có từ khóa phía trước nên dòng này bị bỏ qua. Hãy viết từ khóa trước, ví dụ remix !=từ.</string>
     <string name="kw_warn_double_marker">Dòng %1$d: không dùng chung = và ^. Chỉ đặt một trong hai ở đầu dòng.</string>
+    <string name="kw_warn_regex_invalid">Dòng %1$d: mẫu sau re: không hợp lệ nên dòng này không bao giờ khớp. Sửa mẫu hoặc bỏ re:.</string>
+    <string name="kw_warn_regex_unsafe">Dòng %1$d: mẫu này có thể lặp lùi vô hạn trên tiêu đề dài nên bị bỏ qua. Tránh lặp lồng nhau như (a+)+ và tham chiếu ngược.</string>
     <string name="notif_channel_running">YTFocus đang chạy</string>
     <string name="notif_channel_alerts">Cảnh báo YTFocus</string>
     <string name="notif_channel_info">Thông báo YTFocus</string>
