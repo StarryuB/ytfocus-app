@@ -163,7 +163,7 @@ class TcpBridge(
 
         if (flags and F_RST != 0) {
             /* only an RST inside the receive window counts: a late one from an earlier connection on the same ports must not kill this one */
-            if (f != null && TcpUtil.rstInWindow(seq, f.rcvNxt)) { logD("tcp flow ${f.sPort} client RST"); kill(f) }
+            if (f != null && TcpUtil.rstInWindow(seq, f.rcvNxt, upWindow().toLong())) { logD("tcp flow ${f.sPort} client RST"); kill(f) }   /* the flow's window, not the 64 KiB constant: at a 96 MiB heap it is 24576, and an RST beyond it is stale */
             return
         }
         if (flags and F_SYN != 0 && flags and F_FIN != 0) return   /* SYN+FIN is not a connection attempt */
