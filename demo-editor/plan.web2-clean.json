@@ -1,0 +1,99 @@
+{
+  "_comment": "Same cut without the text card (Khang's original 'no text' instruction).",
+  "scenes": [
+    {
+      "name": "01-app-off",
+      "kind": "still",
+      "image": "demo-mirror/appshots/m-app-off.png",
+      "hold": 2.0,
+      "label": "app: Filter is off",
+      "must_show": [
+        "Filter is off"
+      ]
+    },
+    {
+      "name": "02-home-off",
+      "file": "home_off.webm",
+      "trim_blank": true,
+      "min": 3.0,
+      "label": "Home, filter off: 8 videos, slow scroll",
+      "must_show": [
+        "I Survived 100 Days in Minecraft Hardcore"
+      ]
+    },
+    {
+      "name": "03-shorts-off",
+      "file": "shorts_off.webm",
+      "trim_blank": true,
+      "min": 3.0,
+      "label": "Shorts off: A -> B -> C -> D, no cuts",
+      "must_start_with": [
+        "Cat refuses to move from the keyboard"
+      ],
+      "must_end_with": [
+        "Golden retriever tries ice cream for the first time"
+      ]
+    },
+    {
+      "name": "04-app-on",
+      "kind": "still",
+      "image": "demo-mirror/appshots/m-app-on.png",
+      "hold": 2.0,
+      "label": "app: Filter is on",
+      "must_show": [
+        "Filter is on"
+      ]
+    },
+    {
+      "name": "06-home-on",
+      "file": "home_on.webm",
+      "trim_blank": true,
+      "min": 3.0,
+      "label": "Home, filter on: 5 videos, the rest moved up",
+      "must_not_show": [
+        "I Survived 100 Days in Minecraft Hardcore",
+        "Minecraft But Every Block Is Lava",
+        "Building a Minecraft Castle in Survival Mode"
+      ]
+    },
+    {
+      "name": "07-shorts-on",
+      "file": "shorts_on.webm",
+      "trim_blank": true,
+      "min": 2.0,
+      "label": "Shorts on: one swipe A -> D",
+      "must_start_with": [
+        "Cat refuses to move from the keyboard"
+      ],
+      "must_end_with": [
+        "Golden retriever tries ice cream for the first time"
+      ],
+      "must_not_show": [
+        "Minecraft parkour but the floor is lava",
+        "I built a Minecraft house in 60 seconds"
+      ]
+    },
+    {
+      "name": "08-app-keyword",
+      "kind": "still",
+      "image": "demo-mirror/appshots/m-app-final-start.png",
+      "hold": 2.0,
+      "label": "app: the keyword list (Minecraft)",
+      "must_show": [
+        "Block by keyword",
+        "Minecraft"
+      ]
+    },
+    {
+      "name": "09-app-final",
+      "kind": "still",
+      "image": "demo-mirror/appshots/m-app-final-end.png",
+      "hold": 2.5,
+      "label": "app: Block by keyword 1 + Filter is on",
+      "must_show": [
+        "Filter is on",
+        "Block by keyword"
+      ]
+    }
+  ]
+}
