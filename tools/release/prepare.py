@@ -170,6 +170,7 @@ def release_notes(version, code, commits, base, head, today):
         title = "## Changes"
         group = GROUP_EN
     lines = [head_line, "", intro, "", prov, "", title]
+    items_start = len(lines)
     # The commit subject is English. In the Vietnamese file it goes inside backticks, which is how
     # the rest of the tree quotes an English original, so tools/vi-docs-terms-test.js reads the
     # Vietnamese prose and not the quoted subject.
@@ -183,10 +184,11 @@ def release_notes(version, code, commits, base, head, today):
         lines.append("- %s (`%s`)%s" % (c["subject"], c["short"], tail))
     if not commits:
         lines.append("- (no commits since the base)")
-    return "\n".join(lines) + "\n"
+    items = "\n".join(lines[items_start:])
+    return "\n".join(lines) + "\n", items
 
 
-def sync_places(root, version, code, changelog_section_text, notes_en):
+def sync_places(root, version, code, changelog_section_text, notes_en, notes_items, today):
     """Rewrite the seven places. Returns the list of paths written."""
     written = []
     gpath, gsrc, old_code, old_name = gradle_version(root)
@@ -197,18 +199,26 @@ def sync_places(root, version, code, changelog_section_text, notes_en):
 
     cpath = os.path.join(root, "CHANGELOG.md")
     csrc = read_text(cpath)
-    marker = "\n## Unreleased"
-    if marker in csrc:
-        head, rest = csrc.split(marker, 1)
-        csrc = head + "\n" + changelog_section_text + marker + rest
+    # The newest release is the first "## " section of the file (tools/version-sync-test.js reads it
+    # that way), so the new section goes in front of the first one, above any Unreleased section.
+    lines = csrc.split("\n")
+    idx = next((i for i, line in enumerate(lines) if line.startswith("## ")), None)
+    if idx is None:
+        csrc = csrc.rstrip("\n") + "\n\n" + changelog_section_text
     else:
-        lines = csrc.split("\n", 1)
-        csrc = lines[0] + "\n\n" + changelog_section_text + "\n" + (lines[1] if len(lines) > 1 else "")
+        lines.insert(idx, changelog_section_text.rstrip("\n") + "\n")
+        csrc = "\n".join(lines)
     write_text(cpath, csrc)
     written.append(cpath)
 
     en = os.path.join(root, "docs", "RELEASE_NOTES_%s.md" % version)
-    write_text(en, notes_en)
+    if os.path.exists(en):
+        # The notes for this versionName are already written (the launch notes, or an earlier build
+        # of the same release): keep them and put this build's section underneath.
+        existing = read_text(en).rstrip("\n") + "\n"
+        write_text(en, existing + "\n## versionCode %d (%s)\n\n%s\n" % (code, today, notes_items))
+    else:
+        write_text(en, notes_en)
     written.append(en)
 
     spath = os.path.join(root, "STATUS.md")
@@ -231,14 +241,15 @@ def sync_places(root, version, code, changelog_section_text, notes_en):
         written.append(rcvi)
 
     rcs = os.path.join(root, "docs", "RC_STATUS.md")
-    s = re.sub(
-        r"hiện versionCode \d+, versionName [\d.]+",
-        "hiện versionCode %d, versionName %s" % (code, version),
-        read_text(rcs),
-        count=1,
-    )
-    write_text(rcs, s)
-    written.append(rcs)
+    if os.path.exists(rcs):
+        s = re.sub(
+            r"hiện versionCode \d+, versionName [\d.]+",
+            "hiện versionCode %d, versionName %s" % (code, version),
+            read_text(rcs),
+            count=1,
+        )
+        write_text(rcs, s)
+        written.append(rcs)
     return written
 
 
@@ -327,7 +338,7 @@ def main():
     commits = read_commits(root, base)
     today = datetime.date.today().isoformat()
     section = changelog_section(version, code, commits, base, head, today)
-    notes_en = release_notes(version, code, commits, base, head, today)
+    notes_en, notes_items = release_notes(version, code, commits, base, head, today)
 
     plan = {
         "previous_version": old_name,
@@ -346,7 +357,7 @@ def main():
         for c in commits:
             print("  %s %-10s %s" % (c["short"], c["kind"], c["subject"]))
     else:
-        written = sync_places(root, version, code, section, notes_en)
+        written = sync_places(root, version, code, section, notes_en, notes_items, today)
         plan["files"] = [os.path.relpath(p, root) for p in written]
         print("VERSION %s vc%d (was %s vc%d), %d commits since %s"
               % (version, code, old_name, old_code, len(commits), base[:7]))
