@@ -27,7 +27,9 @@ class A11ySweep15Test {
         assertTrue("text drawn in a colour no contrast test covers: $bad", bad.isEmpty())
         val bg = all().flatMap { (n, s) -> Regex("""\.background\(colorResource\((?:if \(\w+\) )?R\.color\.(\w+)(?: else R\.color\.(\w+))?""").findAll(s).flatMap { m -> m.groupValues.drop(1).filter { it.isNotEmpty() } } }.toSet()
         /* key is the off-switch thumb: Hex draws it in key (#FFFFFF day, #32363D night) on the modifier track
-           (HexSettings.kt 452-454), and the switch reads its state from the track, modifier -> ink when on.
+           (HexSettings.kt 452-454). Its state is read from two other cues, not from this ratio: the knob's
+           position (left off, right on) and the track colour (modifier off, ink on). ToggleKnobTravelTest measures
+           both on a render, so this line is a recorded exception, not an oversight.
            Measured: that thumb is 1.35:1 on its track by day and 1.29:1 at night, below the 3:1 a control boundary
            wants, so it is Hex's own weakness, kept for parity and noted here rather than silently allowed. Every
            other background stays in the checked set. */
