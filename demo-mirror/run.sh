@@ -196,10 +196,13 @@ step "9. RECORD"
 CHROME_MAIN=com.android.chrome/com.google.android.apps.chrome.Main
 tab(){ adb shell input tap "$1" 1185; }   # the captured shell has three tabs: 130 Home, 360 Shorts, 598 You
 dismiss
-adb shell rm -f /sdcard/demo.mp4
-adb shell 'screenrecord --time-limit 175 --bit-rate 6000000 --size 720x1280 /sdcard/demo.mp4' &
+BR=--video-bit-rate
+scrcpy --help 2>&1 | grep -q -- '--video-bit-rate' || BR=--bit-rate
+rm -f "$OUT/demo-raw.mp4" "$OUT/scrcpy.log"
+scrcpy --no-playback --record "$OUT/demo-raw.mp4" --record-format mp4 --max-size 1280 --max-fps 30 $BR 6M > "$OUT/scrcpy.log" 2>&1 &
 RECPID=$!
-sleep 4
+sleep 6
+say "scrcpy: $(head -3 "$OUT/scrcpy.log" | tr '\n' ' ')"
 say "scene 1: filter OFF, Home, scrolled through"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 4
 tab 130; sleep 7
@@ -217,11 +220,11 @@ adb shell input swipe 360 950 360 260 220; sleep 5
 shot m-shorts-off-end
 say "scene 3: the app, filter off"
 adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 4
-shot m-app-off; dump_ui app-off
+shot m-app-off
 say "scene 4: turn the filter on"
 tap_text 'Turn filter on' || true
 sleep 8
-shot m-app-on; dump_ui app-on
+shot m-app-on
 say "scene 5: filter ON, Home"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 3
 tab 130; sleep 9
@@ -232,27 +235,35 @@ shot m-home-on-end
 say "scene 6: filter ON, Shorts A -> one swipe -> D"
 tab 360; sleep 9
 shot m-shorts-on-start
-adb shell input swipe 360 950 360 260 220; sleep 14
-shot m-shorts-on-end; dump_ui short-on-end
+swipe_up(){ # swipe until the screen changes (max 3 tries)
+  local before after i
+  before=$(adb exec-out screencap -p | md5sum | cut -d' ' -f1)
+  for i in 1 2 3; do
+    adb shell input swipe 360 950 360 260 220; sleep 6
+    after=$(adb exec-out screencap -p | md5sum | cut -d' ' -f1)
+    [ "$before" != "$after" ] && { say "swipe changed the screen (try $i)"; return 0; }
+    say "swipe did not change the screen, retry $i"
+  done
+  return 1
+}
+swipe_up || say "WARNING: the screen did not change after the swipe"
+sleep 8
+shot m-shorts-on-end
 say "scene 7: the app's keyword list and Filter is on"
 adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 4
 tap_text 'Block by keyword' || true
 sleep 4
-shot m-app-final-start; dump_ui final-start
+shot m-app-final-start
 adb shell input keyevent 4; sleep 4
-shot m-app-final-end; dump_ui final-end
+shot m-app-final-end
 sleep 3
 say "stop recording"
-adb shell 'pkill -INT screenrecord' >/dev/null 2>&1
+kill -INT $RECPID 2>/dev/null
 wait $RECPID 2>/dev/null
-for i in $(seq 1 30); do
-  [ -z "$(adb shell pidof screenrecord 2>/dev/null | tr -d '\r')" ] && break
-  sleep 2
-done
-say "screenrecord still running: '$(adb shell pidof screenrecord 2>/dev/null | tr -d '\r')'"
-adb shell 'ls -l /sdcard/demo.mp4' 2>&1 | tail -1
-adb pull /sdcard/demo.mp4 "$OUT/demo-raw.mp4" >/dev/null 2>&1
-python3 -c 'import sys,os; p=sys.argv[1]; b=open(p,"rb").read(300000) if os.path.exists(p) else b""; print("  demo-raw.mp4", os.path.getsize(p) if b else 0, "bytes, atoms ok=", bool(b) and b[4:8]==b"ftyp" and (b"moov" in b or b"mdat" in b))' "$OUT/demo-raw.mp4" || say "no recording file"
+sleep 3
+tail -5 "$OUT/scrcpy.log" 2>/dev/null
+ls -l "$OUT/demo-raw.mp4" 2>&1 | tail -1
+ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate,nb_frames -show_entries format=duration -of default=nw=1 "$OUT/demo-raw.mp4" 2>&1 | head -6
 
 step "10. evidence: logcat + mirror log"
 adb shell 'logcat -d 2>/dev/null | grep -iE "ytfocus|ytf" | tail -60' > "$OUT/logcat-ytfocus.txt" 2>/dev/null || true
