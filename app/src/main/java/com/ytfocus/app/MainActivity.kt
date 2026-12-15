@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
         val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
         /* An OEM swipe or "clean up" force-stops the app: the system drops the watchdog alarm and nothing
            restarts the filter. Opening the app is the first chance to re-arm it. */
-        rearmDelayMs(Watchdog.isArmed(this), YtVpnService.isRunning.value)?.let { delay ->
+        rearmDelayMs(Watchdog.wantsOn(this), YtVpnService.isRunning.value)?.let { delay ->
             WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(this) }, Watchdog.noAlarmFlag(this),
                 Watchdog.schedule(this, delay)) { StopAlert.clearNoAlarm(this) }
         }

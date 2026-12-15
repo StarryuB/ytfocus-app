@@ -43,7 +43,9 @@ class UpgradePathTest {
         for (n in listOf("BootReceiver", "ReplaceReceiver")) {
             val b = classBody(n)
             assertTrue("$n checks the action", b.contains("intent.action!=Intent.ACTION_"))
-            assertTrue("$n uses the shared delay", b.contains("bootRestartDelayMs(Watchdog.isArmed(ctx))"))
+            /* the shared delay reads the user's "on" (`wantsOn`), not the alarm: a consent the system took back disarms the
+               alarm and keeps the choice, so the first boot after that still brings the filter back */
+            assertTrue("$n uses the shared delay", b.contains("bootRestartDelayMs(Watchdog.wantsOn(ctx))"))
             assertTrue("$n drops the old back-off", b.contains("Watchdog.resetDown(ctx)"))
             assertTrue("$n schedules the restart", b.contains("Watchdog.schedule(ctx,delay)"))
         }

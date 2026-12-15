@@ -19,5 +19,5 @@ chk(/val full = Topics\.atCap\(topics\.size\)/.test(ui)&&/if \(!full\)/.test(ui)
 chk(/val have = topics\.any \{ it\.preset == p\.id \}/.test(ui)&&/action = if \(have\) null/.test(ui),'a preset already present shows the tick and its row does nothing');
 chk(/KeywordText\.dedupeSeq\(src\)/.test(tp)&&/base\.keywords\.asSequence\(\) \+ hide\.asSequence/.test(tp),'compile: global box lines first, then Hide topics; repeats count once');
 const cb=inj.slice(inj.indexOf('function cardBlocked'),inj.indexOf('function cardBlocked')+500);
-chk(cb.indexOf('anyOf(kws')>0&&cb.indexOf('anyOf(kws')<cb.indexOf('anyOf(showKw'),'a hide keyword (global or Hide topic) is judged before Show-only');
+chk(cb.indexOf('kwHits(')>0&&cb.indexOf('kwHits(')<cb.indexOf('anyOf(showKw'),'a hide keyword (global or Hide topic) is judged before Show-only');
 console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);

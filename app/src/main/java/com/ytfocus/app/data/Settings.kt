@@ -136,6 +136,10 @@ internal object SettingsStore {
 
     val KEYWORDS = stringPreferencesKey("keywords")
     val TOPICS = stringPreferencesKey("topics")
+    /* Keyword-box options (not hide toggles: they stay out of Config.TOGGLE_FIELDS, whose count the docs pin). */
+    val KW_WORD = booleanPreferencesKey("kw_word")
+    val KW_REGEX = booleanPreferencesKey("kw_regex")
+    val KW_VIIY = booleanPreferencesKey("kw_vi_iy")
 
     /** The user's last choice for the filter switch, so opening the app can bring it back (see AutoStart). */
     val WANT_ON = booleanPreferencesKey("want_on")
@@ -167,8 +171,13 @@ internal object SettingsStore {
                 c = Config.with(c, f, p.bool(f) ?: Config.valueOf(Config(), f))
             }
             val kw = com.ytfocus.app.inject.KeywordText.lines(p.str(KEYWORDS).orEmpty())
+            c = c.copy(kw = com.ytfocus.app.inject.KeywordOptions(p.bool("kw_word") ?: false, p.bool("kw_regex") ?: true, p.bool("kw_vi_iy") ?: false))
             Topics.compile(c.copy(keywords = kw), Topics.fromJson(p.str(TOPICS)))
         }
+
+    /** The three keyword-box options for the Keywords page. */
+    fun keywordOptionsFlow(ds: DataStore<Preferences>): Flow<com.ytfocus.app.inject.KeywordOptions> =
+        ds.data.safe().map { p -> com.ytfocus.app.inject.KeywordOptions(p.bool("kw_word") ?: false, p.bool("kw_regex") ?: true, p.bool("kw_vi_iy") ?: false) }
 
     fun rawKeywordsFlow(ds: DataStore<Preferences>): Flow<List<String>> =
         ds.data.safe().map { p -> com.ytfocus.app.inject.KeywordText.lines(p.str(KEYWORDS).orEmpty()) }
@@ -223,6 +232,11 @@ internal object SettingsStore {
     suspend fun setKeywords(ds: DataStore<Preferences>, text: String) {
         guarded("edit") { ds.edit { it[KEYWORDS] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
     }
+    /** Only the three known options: a hand-edited or restored file cannot add junk keys. */
+    suspend fun setKeywordOption(ds: DataStore<Preferences>, name: String, value: Boolean) {
+        val key = when (name) { "kw_word" -> KW_WORD; "kw_regex" -> KW_REGEX; "kw_vi_iy" -> KW_VIIY; else -> return }
+        guarded("edit") { ds.edit { it[key] = value } }
+    }
     suspend fun setWantOn(ds: DataStore<Preferences>, value: Boolean) {
         guarded("edit") { ds.edit { it[WANT_ON] = value } }
     }
@@ -259,6 +273,8 @@ object Settings {
     suspend fun removeTopicIfEmptyById(ctx: Context, id: String, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmptyById(ctx.dataStore, id, defaultName, altDefault)
     suspend fun removeTopicIfEmpty(ctx: Context, index: Int, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmpty(ctx.dataStore, index, defaultName, altDefault)
     suspend fun setKeywords(ctx: Context, text: String) = SettingsStore.setKeywords(ctx.dataStore, text)
+    fun keywordOptionsFlow(ctx: Context): Flow<com.ytfocus.app.inject.KeywordOptions> = SettingsStore.keywordOptionsFlow(ctx.dataStore)
+    suspend fun setKeywordOption(ctx: Context, name: String, value: Boolean) = SettingsStore.setKeywordOption(ctx.dataStore, name, value)
     suspend fun setToggle(ctx: Context, field: String, value: Boolean) = SettingsStore.setToggle(ctx.dataStore, field, value)
     suspend fun setWantOn(ctx: Context, value: Boolean) = SettingsStore.setWantOn(ctx.dataStore, value)
     suspend fun wantOn(ctx: Context): Boolean? = SettingsStore.wantOn(ctx.dataStore)
