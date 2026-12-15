@@ -296,6 +296,9 @@ class TcpBridgeCoreTest {
     // ---------------------------------------------------------------- hardening
     /* every wall-clock bound in this file goes through Slow.ms: a loaded machine (YTF_SLOW_FACTOR) must not turn a bounded wait into a red test */
     private fun pollUntil(ms: Long, f: () -> Boolean): Boolean { val e = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(ms); while (System.currentTimeMillis() < e) { if (f()) return true; Thread.sleep(5) }; return f() }
+    /* A wait for "this has NOT happened yet" is a lower bound, and it must stay inside the fixed linger the product uses (2 s).
+       Slow.ms would stretch it past the linger and turn the claim upside down, so this one deliberately does not scale. */
+    private fun pollUntilRaw(ms: Long, f: () -> Boolean): Boolean { val e = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < e) { if (f()) return true; Thread.sleep(5) }; return f() }
     private fun fds() = java.io.File("/proc/self/fd").list()?.size ?: -1
 
     @Test fun fastClientAgainstSlowOriginIsHeldBackByTheAdvertisedWindow() {
@@ -686,8 +689,10 @@ class TcpBridgeCoreTest {
         val srv = Srv { c, _ -> c.getOutputStream().write("bye".toByteArray()); c.getOutputStream().flush(); c.close() }
         val c = C(40402, srv.port); c.syn()!!; c.data("hi".toByteArray())
         val f = wire.next { it.dPort == 40402 && it.fin }!!; val t0 = System.currentTimeMillis()
-        assertTrue("still there after 1.2 s (the linger is 2 s)", !pollUntil(1200) { bridge.activeFlows == 0 })
-        assertTrue("gone within 3.5 s of the FIN (took ${System.currentTimeMillis() - t0} ms)", pollUntil(3500 - 1200) { bridge.activeFlows == 0 })
+        assertTrue("still there after 1.2 s (the linger is 2 s)", !pollUntilRaw(1200) { bridge.activeFlows == 0 })
+        val gone = pollUntil(3500 - 1200) { bridge.activeFlows == 0 }
+        println("client never answers the origin's FIN: flow released ${System.currentTimeMillis() - t0} ms after the FIN (linger 2 s, budget 3.5 s x ${com.ytfocus.app.Slow.factor})")
+        assertTrue("gone within 3.5 s of the FIN (took ${System.currentTimeMillis() - t0} ms)", gone)
     }
     @Test fun fiveThousandRandomShortLivesLeakNothing() {
         bridge.idleKillMs = 500; bridge.idleKillOtherMs = 500
