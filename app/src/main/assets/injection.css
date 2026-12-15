@@ -213,7 +213,10 @@ html.ytf-hide-channelbar ytd-watch-metadata #owner { display: none !important; }
 html.ytf-hide-description ytd-watch-metadata #description,
 html.ytf-hide-description ytd-watch-metadata ytd-text-inline-expander,
 html.ytf-hide-description ytm-watch ytm-crawler-description,
-html.ytf-hide-description ytm-watch ytm-expandable-video-description-body-renderer { display: none !important; }
+html.ytf-hide-description ytm-watch ytm-expandable-video-description-body-renderer,
+/* desktop playlist page (tools/fixtures/desktop-playlist.html.gz, real capture): the playlist's own description sits in
+   the sidebar primary-info renderer, not in a watch metadata block, so no rule reached it (measured 2026-12-15) */
+html.ytf-hide-description ytd-playlist-sidebar-primary-info-renderer #description { display: none !important; }
 html.ytf-hide-comment-avatars ytd-comment-view-model #author-thumbnail,
 html.ytf-hide-comment-avatars ytd-comment-thread-renderer #author-thumbnail,
 html.ytf-hide-comment-avatars comments-entry-point-teaser-view-model avatar-view-model, /* real hydrated mobile watch: comment teaser avatar */
