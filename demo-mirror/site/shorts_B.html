@@ -256,8 +256,11 @@ Subscribe for weekly Minecraft tutorials, and comment below which game myth you 
 (function(){
   var next = "/shorts/C";
   function go(){ location.href = next; }
-  var bs = document.querySelectorAll('button[aria-label="Next video"]');
-  for (var i=0;i<bs.length;i++) bs[i].addEventListener('click', function(e){ e.preventDefault(); go(); });
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var b = t && t.closest ? t.closest('button[aria-label="Next video"]') : null;
+    if (b) { e.preventDefault(); go(); }
+  }, true);
   document.addEventListener('keydown', function(e){ if (e.key==='ArrowDown'||e.key===' ') go(); });
 })();
 </script></body></html>
