@@ -197,7 +197,7 @@ CHROME_MAIN=com.android.chrome/com.google.android.apps.chrome.Main
 tab(){ adb shell input tap "$1" 1180; }   # 90 Home, 270 Shorts in the page's own bottom bar
 dismiss
 adb shell rm -f /sdcard/demo.mp4
-adb shell 'screenrecord --time-limit 260 --bit-rate 6000000 --size 720x1280 /sdcard/demo.mp4' &
+adb shell 'screenrecord --time-limit 175 --bit-rate 6000000 --size 720x1280 /sdcard/demo.mp4' &
 RECPID=$!
 sleep 4
 say "scene 1: filter OFF, Home, scrolled through"
