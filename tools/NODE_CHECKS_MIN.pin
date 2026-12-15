@@ -1,2 +1,2 @@
-# floor measured 2026-12-09, full run on rig-a at cb4fd0b7, OK 318
-318
+# floor measured 2026-12-09, full run on rig-a at cb4fd0b7, OK 318; 319 since tools/scroll-before-click-test.js joined the suite (2026-12-15)
+319
