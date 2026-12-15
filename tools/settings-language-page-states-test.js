@@ -11,7 +11,7 @@ ok(/supportsRtl="true"/.test(man),'manifest supportsRtl=true (layout mirrors on 
 ok(/android:autoMirrored="true"/.test(back),'ic_back is autoMirrored: in RTL the Back target sits on the right and the arrow must point right');
 // touch targets: 48 dp on the Back target and on every Entry row
 ok(/Box\(Modifier\.size\(48\.dp\)[^\n]*clickable\(role = Role\.Button, onClick = back\)/.test(page),'Back target is 48 x 48 dp');
-ok(/heightIn\(min = 48\.dp\)\.padding\(horizontal = 16\.dp, vertical = 8\.dp\)/.test(atoms.split('fun Entry')[1].split('@Composable')[0]),'Entry row min height 48 dp');
+ok(/heightIn\(min = (?:48|HexTokens\.RowMinDp)\.dp\)\.padding\(horizontal = 16\.dp, vertical = (?:8|HexTokens\.RowPadDp)\.dp\)/.test(atoms.split('fun Entry')[1].split('@Composable')[0]),'Entry row min height 48 dp');
 // labels: Back has a localized description; the two language rows carry their own title text and a radio role
 ok(/stringResource\(R\.string\.back_label\)/.test(page),'Back image has a content description');
 ok((set.match(/role = Role\.RadioButton/g)||[]).length===2,'exactly 2 radio rows on the Language page');

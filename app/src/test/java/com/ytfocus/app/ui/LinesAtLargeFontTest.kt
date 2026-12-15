@@ -135,7 +135,7 @@ class LinesAtLargeFontTest {
 
     @Test fun homeNotesAndSetupBodyFitTheirLines() {
         val bad = mutableListOf<String>(); val stale = mutableListOf<String>(); var seen = 0
-        val margin = Regex("""\.padding\(horizontal = (\d+)\.dp\)""").find(File(ui, "Page.kt").readText())!!.groupValues[1].toFloat()
+        val margin = HexTokens.PageMarginDp.toFloat()
         for ((lang, d) in strings) for ((k, t) in d) {
             val isHome = k.startsWith("home_")
             val isSetup = k.startsWith("setup_b") && k.length == 8

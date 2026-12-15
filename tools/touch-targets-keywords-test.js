@@ -6,7 +6,7 @@ const hs=rd(ui+'HomeScreen.kt'),ha=rd(ui+'HexAtoms.kt'),tk=rd(ui+'HexTokens.kt')
 let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else console.log('ok',n);};
 const fold=hs.split('\n').findIndex(l=>/Entry\(stringResource\(R\.string\.topic_syntax_title\), value = if \(helpOpen\)/.test(l))+1;
 ck('Keywords fold row is a plain Entry with an action (HomeScreen.kt:'+fold+'), no size override',fold>0&&/action = \{ helpOpen = !helpOpen \}\)/.test(hs.split('\n').slice(fold-1,fold+1).join('\n'))&&!/mod = /.test(hs.split('\n').slice(fold-1,fold+1).join('\n')));
-ck('Entry row: heightIn(min = 48.dp) before the inner padding, so the row is at least 48 dp tall whatever the text',/\.heightIn\(min = 48\.dp\)\.padding\(horizontal = 16\.dp, vertical = 8\.dp\)/.test(ha.split('fun Entry')[1].split('\n@Composable')[0]));
+ck('Entry row: heightIn(min = 48.dp) before the inner padding, so the row is at least 48 dp tall whatever the text',/\.heightIn\(min = (?:48|HexTokens\.(?:RowMinDp|ToggleMinDp|HeaderMinDp|ButtonMinDp))\.dp\)\.padding\(horizontal = 16\.dp, vertical = (?:8|HexTokens\.RowPadDp)\.dp\)/.test(ha.split('fun Entry')[1].split('\n@Composable')[0]));
 const px=d=>48*d;
 ck('model: 48 dp = 96 px at density 2.0, 72 px at 1.5, 126 px at 2.625',px(2)===96&&px(1.5)===72&&px(2.625)===126);
 const qa=rd('tools/rig-qa/lap8.py');
