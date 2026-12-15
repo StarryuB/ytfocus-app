@@ -52,11 +52,18 @@ function matcherOnly(lines, titles) {
   const f = new Function('CFG', 'function arr(x){return Array.isArray(x)?x:[];}var location={pathname:"/",search:""};var LIB_RE=/^$/;' +
     'function ownWatch(){return false;}function onChannelPage(){return false;}function onLibraryPage(){return false;}' +
     src.slice(a, b) + '; return {norm:norm, parseList:parseList, anyOf:anyOf, kws:null};')({ keywords: lines, hideChannels: [], showKeywords: [], showChannels: [], kw: {} });
+  const tParse0 = process.hrtime.bigint();
   const parsed = f.parseList(lines);
+  const parseMs = Number(process.hrtime.bigint() - tParse0) / 1e6;
   const hay = titles.map(t => f.norm(t));
-  const per = [];
-  for (let r = 0; r < 5; r++) for (const h of hay) { const t0 = process.hrtime.bigint(); f.anyOf(parsed.lit, h); per.push(Number(process.hrtime.bigint() - t0) / 1e6); }
-  return { card_ms_p50: pct(per, .5), card_ms_p95: pct(per, .95), keywords_parsed: parsed.lit.length };
+  /* one call is microseconds, below the timer: time a whole batch of 500 and divide, repeated 20 times, and report the spread of the batches */
+  const batches = [];
+  for (let r = 0; r < 20; r++) {
+    const t0 = process.hrtime.bigint();
+    for (const h of hay) f.anyOf(parsed.lit, h);
+    batches.push(Number(process.hrtime.bigint() - t0) / 1e6 / hay.length);
+  }
+  return { card_ms_p50: pct(batches, .5), card_ms_p95: pct(batches, .95), parse_ms: +parseMs.toFixed(1), keywords_parsed: parsed.lit.length };
 }
 
 (async () => {
@@ -103,7 +110,7 @@ function matcherOnly(lines, titles) {
       card_ms_p50: pct(perCard, .5), card_ms_p95: pct(perCard, .95),
       cards_scanned_per_sweep: +(perCard.length / Math.max(1, sweep.length)).toFixed(0),
       heap_list_mb: +(heapEval - heap0).toFixed(1), heap_index_mb: +(heap1 - heapEval).toFixed(1), sweeps: sweep.length,
-      match_only_card_ms_p50: mo.card_ms_p50, match_only_card_ms_p95: mo.card_ms_p95
+      match_only_card_ms_p50: mo.card_ms_p50, match_only_card_ms_p95: mo.card_ms_p95, parse_list_ms: mo.parse_ms
     }));
     dom.window.close();
   }
