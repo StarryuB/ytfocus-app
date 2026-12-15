@@ -8,7 +8,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.foundation.border
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
@@ -150,10 +149,11 @@ fun Toggle(title: String, note: String?, on: Boolean, enabled: Boolean = true, d
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         /* the title wraps without a cap so a large system font (2.0x) does not truncate (the longest title needs 4 lines at 2.0x in 248 dp) */
         RowTitle(title, note)
+        /* Hex's own toggle: track ink when on and modifier when off, no border, knob page when on and key when off
+           (HexSettings.kt 452-454). The 1.5 dp quiet ring and the quiet knob were ours. */
         Box(Modifier.size(38.dp, 23.dp).background(colorResource(if (on) R.color.ink else R.color.modifier), RoundedCornerShape(50))
-            .then(if (on) Modifier else Modifier.border(1.5.dp, colorResource(R.color.quiet), RoundedCornerShape(50)))
             .padding(3.dp), contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart) {
-            Spacer(Modifier.size(17.dp).background(colorResource(if (on) R.color.page else R.color.quiet), RoundedCornerShape(50)))
+            Spacer(Modifier.size(17.dp).background(colorResource(if (on) R.color.page else R.color.key), RoundedCornerShape(50)))
         }
     }
 }
