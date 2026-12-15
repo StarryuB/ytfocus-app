@@ -131,12 +131,13 @@ function interleave(list) {
 }
 /* once a type has enough pages, drop the rest of its queue: a watch page that only
  * ever returns YouTube's bot check costs a browser navigation and yields nothing */
-const HAVE_ENOUGH = { watch: 140, embed: 12, music: 90, channel: 400, shorts: 220, playlist: 220, home: 24, hashtag: 30 };
+const HAVE_ENOUGH = { 'watch-comments': 90, watch: 140, embed: 12, music: 90, channel: 400, shorts: 220, playlist: 220, home: 24, hashtag: 30 };
 /* YTF_TYPES=shorts,playlist crawls only those types: useful to fill a thin page type */
 const ONLY = (process.env.YTF_TYPES || '').split(',').filter(Boolean);
 const wantsMore = it => (!ONLY.length || ONLY.includes(it.type)) && (state.counts[it.type] || 0) < (HAVE_ENOUGH[it.type] || 1e9);
+const EXTRA = (() => { const f = arg('queue-file', null); if (!f || !existsSync(f)) return []; return JSON.parse(readFileSync(f, 'utf8')); })();
 const queue = interleave(seeds().filter(s => !state.done.includes(s.url)).slice(0, 900)
-  .concat(state.queued.filter(u => !state.done.includes(u.url) && wantsMore(u))).filter(wantsMore));
+  .concat(state.queued.filter(u => !state.done.includes(u.url) && wantsMore(u))).concat(EXTRA.filter(u => !state.done.includes(u.url))).filter(wantsMore));
 
 /* ---------------- in-page extraction ----------------
  * Runs inside the page. Serializes the live DOM with a documented, small set of
@@ -204,9 +205,10 @@ function extract({ maxText, dropAttrs, maxAttr }) {
     if ((m = h.match(/^\/(@[\w.-]{3,40})/))) add(ids.handle, m[1]);
     if ((m = h.match(/^\/channel\/(UC[\w-]{20,24})/))) add(ids.channel, m[1]);
   }
+  const comments = document.querySelectorAll('ytm-comment-thread-renderer,yt-comment-view-model,ytm-comment-view-model,ytd-comment-thread-renderer').length;
   const cards = document.querySelectorAll('ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-rich-item-renderer,ytm-shorts-lockup-view-model,ytd-video-renderer,ytd-rich-item-renderer,yt-lockup-view-model,ytm-playlist-panel-video-renderer,ytd-playlist-video-renderer,ytm-slim-video-metadata-section-renderer,ytd-watch-metadata,ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer').length;
   const bot = /confirm you.re not a bot|unusual traffic|\/sorry\//i.test((document.body && document.body.innerText || '').slice(0, 4000));
-  return { html: out, bot, cards, ids: Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, [...v]])) };
+  return { html: out, bot, cards, comments, ids: Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, [...v]])) };
 }
 
 const CARD_SEL = 'ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-rich-item-renderer,ytm-shorts-lockup-view-model,ytd-video-renderer,ytd-rich-item-renderer,yt-lockup-view-model,ytm-playlist-panel-video-renderer,ytd-playlist-video-renderer,ytm-slim-video-metadata-section-renderer,ytd-watch-metadata,ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer';
@@ -220,6 +222,7 @@ const WAIT = {
   music: 'ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-player-page,ytmusic-shelf-renderer',
   hashtag: 'ytm-video-with-context-renderer,ytm-rich-item-renderer,ytd-rich-item-renderer',
   embed: '#player,.html5-video-player',
+  'watch-comments': 'comments-entry-point-teaser-view-model,yt-comments-entry-point-message-view-model,ytm-comments-entry-point-header-renderer,ytm-comment-thread-renderer',
 };
 
 async function captureOne(browser, item) {
@@ -243,7 +246,28 @@ async function captureOne(browser, item) {
     const t0 = Date.now();
     await page.goto(item.url, { waitUntil: 'domcontentloaded', timeout: 40000 });
     const sel = WAIT[item.type] || 'ytm-app';
+    if (item.type === 'watch-comments') {
+      /* comments are lazy: the watch page ships a teaser, the threads arrive only after
+       * the panel is opened and scrolled */
+      try {
+        await page.waitForSelector('comments-entry-point-teaser-view-model,yt-comments-entry-point-message-view-model,ytm-comments-entry-point-header-renderer', { timeout: 6000 });
+        await page.evaluate(() => {
+          const t = document.querySelector('comments-entry-point-teaser-view-model,yt-comments-entry-point-message-view-model,ytm-comments-entry-point-header-renderer');
+          if (t) { const c = t.closest('button,a,[role="button"]') || t; c.click(); }
+        });
+      } catch (e) { /* no teaser: the page may already show threads */ }
+      try {
+        await page.waitForFunction(() => document.querySelectorAll('ytm-comment-thread-renderer,yt-comment-view-model,ytm-comment-view-model,ytd-comment-thread-renderer').length > 0, { timeout: 9000, polling: 250 });
+      } catch (e) { /* no threads */ }
+      for (let k = 0; k < 2; k++) {
+        await page.evaluate(() => { const p = document.querySelector('ytm-engagement-panel-section-list-renderer[target-identifier="engagement-panel-comments-section"],#comments,ytm-comment-section-renderer'); if (p) p.scrollBy(0, 900); else window.scrollBy(0, 900); });
+        await new Promise(r => setTimeout(r, 500));
+      }
+    }
     try { await page.waitForFunction(s => !!document.querySelector(s), { timeout: 5000, polling: 200 }, sel); } catch (e) { /* shell only: still captured, flagged below */ }
+    /* a card element can exist before its text does (real capture: 5 yt-lockup-view-model
+     * with no text at all); wait for one card with text so a skeleton is not committed */
+    await page.waitForFunction(s => { const c = document.querySelectorAll(s); for (const e of c) if ((e.textContent || '').trim().length > 15) return true; return false; }, { timeout: 2500, polling: 200 }, CARD_SEL).catch(() => {});
     await new Promise(r => setTimeout(r, 250));
     const res = await page.evaluate(extract, { maxText: 120, maxAttr: 200, dropAttrs: ['src', 'srcset', 'sizes', 'style', 'poster', 'nonce', 'integrity', 'crossorigin', 'referrerpolicy', 'loading', 'decoding', 'fetchpriority', 'ping', 'media', 'autoplay', 'preload', 'controlslist', 'data-src', 'data-thumb', 'data-poster'] });
     if (res.bot) return { url: item.url, type: item.type, skip: 'bot-check', ms: Date.now() - t0 };
