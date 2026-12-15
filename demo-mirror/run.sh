@@ -95,22 +95,28 @@ adb install -r -g "$APK" 2>&1 | tail -2
 adb shell dumpsys package $PKG | grep -E 'versionCode|versionName|targetSdk' | head -3
 adb shell appops set $PKG ACTIVATE_VPN allow && say "ACTIVATE_VPN allowed"
 
-step "4. first run: walk the setup wizard (Allow -> Skip cert -> Turn on -> Finish)"
+step "4. skip the wizard (setup marked done) and seed the demo configuration"
+python3 demo-mirror/seed_prefs.py "$OUT/prefs.pb" "$KW"
+adb push "$OUT/prefs.pb" /data/local/tmp/prefs.pb >/dev/null 2>&1
+cat > "$OUT/ytf_setup.xml" <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map><boolean name="done" value="true" /></map>
+XML
+adb push "$OUT/ytf_setup.xml" /data/local/tmp/ytf_setup.xml >/dev/null 2>&1
+UID_APP=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
+say "app uid: $UID_APP"
+adb shell "mkdir -p /data/data/$PKG/files/datastore /data/data/$PKG/shared_prefs"
+adb shell "cp /data/local/tmp/prefs.pb /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb; rm -f /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb.bak"
+adb shell "cp /data/local/tmp/ytf_setup.xml /data/data/$PKG/shared_prefs/ytf_setup.xml"
+adb shell "chown -R $UID_APP:$UID_APP /data/data/$PKG/files/datastore /data/data/$PKG/shared_prefs; chmod 600 /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb; chmod 660 /data/data/$PKG/shared_prefs/ytf_setup.xml; restorecon -R /data/data/$PKG/files /data/data/$PKG/shared_prefs 2>/dev/null; ls -lZ /data/data/$PKG/files/datastore/ /data/data/$PKG/shared_prefs/" 2>&1 | tail -4
 adb shell am start -W -n $PKG/.MainActivity 2>&1 | tail -1
-sleep 8; shot app-first; dump_ui first
-for i in $(seq 1 14); do
-  if tap_text '^(Allow|Not now|Skip for now.*|Skip|Turn on|Turn on the filter|Finish|Continue|Got it|OK)$'; then sleep 4; else break; fi
-done
-say "wizard done, tun count: $(adb shell 'ip -o link show 2>/dev/null | grep -ci tun')"
-if [ "$(adb shell 'ip -o link show 2>/dev/null | grep -ci tun' | tr -d '\r')" = "0" ]; then
-  say "no tun yet: one more attempt from the app"
-  adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 4
-  tap_text '^(Turn on|Turn on the filter|Allow|OK)$' || true
-  sleep 8
-  say "tun count now: $(adb shell 'ip -o link show 2>/dev/null | grep -ci tun')"
-fi
-sleep 4; shot app-after-wizard; dump_ui wizard
-say "tun interfaces: $(adb shell 'ip -o link show 2>/dev/null | grep -ci tun')"
+sleep 8; shot app-home; dump_ui home
+
+step "4b. turn the filter on once so the app generates its CA"
+tap_text 'Turn filter on' || true
+sleep 10
+say "tun count: $(adb shell 'ip -o link show 2>/dev/null | grep -ci tun')"
+shot app-once; dump_ui once
 
 step "5. trust stores: the app's own CA + the mirror CA go into the user store"
 adb shell 'ls -l /data/data/com.ytfocus.app/files/ca/' 2>&1 | head -5
@@ -142,13 +148,12 @@ for pem in "$OUT/ytfocus-ca.pem" demo-mirror/certs/ca.pem; do
 done
 adb shell 'ls -l /system/etc/security/cacerts/ | tail -4' 2>&1
 
-step "6. seed the demo configuration (all hide toggles off, one keyword, filter off)"
-adb shell am force-stop $PKG
-python3 demo-mirror/seed_prefs.py "$OUT/prefs.pb" "$KW"
-UID_APP=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
-say "app uid: $UID_APP"
-adb push "$OUT/prefs.pb" /data/local/tmp/prefs.pb >/dev/null 2>&1
-adb shell "mkdir -p /data/data/$PKG/files/datastore; cp /data/local/tmp/prefs.pb /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb; rm -f /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb.bak; chown $UID_APP:$UID_APP /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb; chmod 600 /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb; restorecon -R /data/data/$PKG/files/datastore 2>/dev/null; ls -lZ /data/data/$PKG/files/datastore/" 2>&1 | tail -3
+step "6. restart the app so it reads the new trust store, and leave the filter off"
+adb shell am force-stop $PKG; sleep 3
+adb shell am start -W -n $PKG/.MainActivity 2>&1 | tail -1
+sleep 7; shot app-restarted; dump_ui restarted
+tap_text 'Turn filter off' || true
+sleep 5; shot app-off; dump_ui off
 
 step "7. app with the seeded config"
 adb shell am start -W -n $PKG/.MainActivity 2>&1 | tail -1
@@ -177,29 +182,36 @@ adb shell rm -f /sdcard/demo.mp4
 adb shell 'screenrecord --time-limit 200 --bit-rate 6000000 --size 720x1280 /sdcard/demo.mp4' &
 RECPID=$!
 sleep 4
-say "scene 1: Home, filter off"
+say "scene 1: filter OFF, Home"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 4
 tab 90; sleep 6
-adb shell input swipe 360 950 360 520 300; sleep 2
-adb shell input swipe 360 950 360 520 300; sleep 3
+adb shell input swipe 360 950 360 480 400; sleep 3
+adb shell input swipe 360 950 360 480 400; sleep 3
+adb shell input swipe 360 950 360 480 400; sleep 3
 shot rec-1-home-off
-say "scene 2: turn the filter on in the app"
+say "scene 2: filter OFF, Shorts A -> B -> C -> D"
+tab 270; sleep 7
+shot rec-2-short-a
+adb shell input swipe 360 950 360 260 220; sleep 5; shot rec-2-short-b
+adb shell input swipe 360 950 360 260 220; sleep 5; shot rec-2-short-c
+adb shell input swipe 360 950 360 260 220; sleep 5; shot rec-2-short-d
+say "scene 3: turn the filter on in the app"
 adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 3
 tap_text 'Turn filter on' || true
-sleep 7; shot rec-2-app-on; dump_ui app-on
-say "scene 3: Home again, now filtered"
+sleep 7; shot rec-3-app-on; dump_ui app-on
+say "scene 4: filter ON, Home"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 3
-tab 90; sleep 7
-shot rec-3-home-on
-adb shell input swipe 360 950 360 520 300; sleep 2
-adb shell input swipe 360 950 360 520 300; sleep 3
-shot rec-3b-home-on-scrolled
-say "scene 4: Shorts A, then swipe up"
+tab 90; sleep 8
+shot rec-4-home-on
+adb shell input swipe 360 950 360 480 400; sleep 3
+adb shell input swipe 360 950 360 480 400; sleep 3
+shot rec-4b-home-on-scrolled
+say "scene 5: filter ON, Shorts A -> one swipe -> D"
 tab 270; sleep 8
-shot rec-4-short-a; dump_ui short-a
-adb shell input swipe 360 950 360 260 220; sleep 10
+shot rec-5-short-a
+adb shell input swipe 360 950 360 260 220; sleep 12
 shot rec-5-short-after-swipe; dump_ui short-after
-say "scene 5: the app's keyword list and Filter is on"
+say "scene 6: the app's keyword list and Filter is on"
 adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 3
 tap_text 'Block by keyword' || true
 sleep 4; shot rec-6-keywords; dump_ui keywords
