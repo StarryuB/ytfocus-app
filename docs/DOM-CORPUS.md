@@ -72,6 +72,28 @@ app's own matcher, so a matcher that is wrong in the same way twice cannot agree
 itself. `lib/harness.js` reads the toggle table out of `injection.js` and the rules out
 of `injection.css`, so a new toggle or rule is covered without editing the harness.
 
+## Selector group coverage
+
+`group-coverage.js` answers the other question: for each named selector group in
+`filters.json`, on how many real pages of each type does it match nothing, and which
+groups are dead on which page type.
+
+```
+node tests/dom-corpus/group-coverage.js --table --md docs/SELECTOR-GROUP-COVERAGE.md
+sh tests/dom-corpus/run-group-check.sh          # full corpus, red on a dead group
+node tools/dom-corpus-groups-test.js            # CI sample
+```
+
+The matrix is pinned in `tests/dom-corpus/group-baseline.json`. A group that matched
+cards on a page type and now matches none of them is red, and the message names a page
+that used to match and one that does not. Groups that only ever matched a few pages of
+a type (Shorts links on search, `shortsChannel` on watch) are reported as `INFO sparse`
+rather than red when a sample misses them, because a sample cannot tell that apart from
+drift; the full run can.
+
+`docs/SELECTOR-GROUP-COVERAGE.md` is generated from the baseline and lists, per group,
+the page types where it is solid, sparse or absent.
+
 ## The gate
 
 `selector-gate.js --write` pins, for a deterministic sample of pages, every selector
