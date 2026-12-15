@@ -159,6 +159,23 @@ step "7. app with the seeded config"
 adb shell am start -W -n $PKG/.MainActivity 2>&1 | tail -1
 sleep 6; shot app-seeded; dump_ui seeded
 
+step "7b. switch Chrome's first-run screens off and settle it on the mirror page"
+adb shell am force-stop $BROWSER
+adb shell 'echo "chrome --disable-fre --no-first-run --no-default-browser-check" > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line; cat /data/local/tmp/chrome-command-line'
+adb shell am set-debug-app --persistent $BROWSER
+adb shell pm clear $BROWSER >/dev/null 2>&1
+dismiss(){ for i in 1 2 3 4; do tap_text '^(Accept & continue|No thanks|Continue|Got it|Turn on sync|Next|Use without an account)$' || return 0; sleep 3; done; }
+open_home(){ adb shell am start -a android.intent.action.VIEW -d 'https://m.youtube.com/' -p $BROWSER >/dev/null 2>&1; sleep 8; dismiss; sleep 2; }
+open_home
+for i in 1 2 3 4 5 6; do
+  dump_ui ready >/dev/null
+  if grep -q 'Relaxing Piano' "$OUT/ui-ready.xml" 2>/dev/null; then say "mirror home is on screen (attempt $i)"; break; fi
+  say "home not on screen yet (attempt $i), retry"
+  open_home
+done
+grep -o 'Relaxing Piano[^<"]*' "$OUT/ui-ready.xml" 2>/dev/null | head -1
+shot chrome-ready
+
 step "8. Chrome first run, then the mirror home page (filter off)"
 adb shell pm clear $BROWSER >/dev/null 2>&1
 adb shell am start -a android.intent.action.VIEW -d 'https://m.youtube.com/' -p $BROWSER 2>&1 | tail -1
@@ -178,6 +195,7 @@ sleep 8; shot pre-home; dump_ui pre-home
 step "9. RECORD"
 CHROME_MAIN=com.android.chrome/com.google.android.apps.chrome.Main
 tab(){ adb shell input tap "$1" 1180; }   # 90 Home, 270 Shorts in the page's own bottom bar
+dismiss
 adb shell rm -f /sdcard/demo.mp4
 adb shell 'screenrecord --time-limit 260 --bit-rate 6000000 --size 720x1280 /sdcard/demo.mp4' &
 RECPID=$!
@@ -227,8 +245,14 @@ sleep 3
 say "stop recording"
 adb shell 'pkill -INT screenrecord' >/dev/null 2>&1
 wait $RECPID 2>/dev/null
-sleep 2
-adb pull /sdcard/demo.mp4 "$OUT/demo-raw.mp4" >/dev/null 2>&1 && say "demo-raw.mp4 $(stat -c%s "$OUT/demo-raw.mp4") bytes" || say "NO mp4"
+for i in $(seq 1 30); do
+  [ -z "$(adb shell pidof screenrecord 2>/dev/null | tr -d '\r')" ] && break
+  sleep 2
+done
+say "screenrecord still running: '$(adb shell pidof screenrecord 2>/dev/null | tr -d '\r')'"
+adb shell 'ls -l /sdcard/demo.mp4' 2>&1 | tail -1
+adb pull /sdcard/demo.mp4 "$OUT/demo-raw.mp4" >/dev/null 2>&1
+python3 -c 'import sys,os; p=sys.argv[1]; b=open(p,"rb").read(300000) if os.path.exists(p) else b""; print("  demo-raw.mp4", os.path.getsize(p) if b else 0, "bytes, atoms ok=", bool(b) and b[4:8]==b"ftyp" and (b"moov" in b or b"mdat" in b))' "$OUT/demo-raw.mp4" || say "no recording file"
 
 step "10. evidence: logcat + mirror log"
 adb shell 'logcat -d 2>/dev/null | grep -iE "ytfocus|ytf" | tail -60' > "$OUT/logcat-ytfocus.txt" 2>/dev/null || true
