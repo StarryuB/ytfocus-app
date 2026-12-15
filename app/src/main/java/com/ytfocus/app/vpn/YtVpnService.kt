@@ -376,7 +376,12 @@ class YtVpnService : VpnService() {
                    tap in the app can fix it), or the consent is there but this call still did not bind it (a start while the
                    device is still locked, an OEM that answers late). The second one is worth retrying, and calling it
                    "denied" is a lie the user cannot act on. */
-                val allowed = activateVpnAllowed()
+                /* StartGate.vpnConsentGranted: MODE_ALLOWED means consented; every other mode, and a check that
+                   throws, means the user still has to grant it. The four outcomes are asserted in VpnConsentGrantedTest. */
+                val allowed = StartGate.vpnConsentGranted {
+                    getSystemService(android.app.AppOpsManager::class.java)
+                        .unsafeCheckOpNoThrow(OP_ACTIVATE_VPN, applicationInfo.uid, packageName)
+                }
                 Log.w(TAG, "vpn consent missing, user must open the app (appop ACTIVATE_VPN allowed=$allowed)")
                 life("start: consent missing appop=${if (allowed) "allow" else "deny"}")
                 notifyConsentMissing()
@@ -1008,10 +1013,6 @@ class YtVpnService : VpnService() {
     /** Whether the user allowed this app to be a VPN. establish() checks the same appop
      *  (frameworks/base Vpn.java establish()), so a false here means no start can succeed until the user taps allow.
      *  A throw (op not exposed on this build) reads as not allowed, which is the safe side. */
-    private fun activateVpnAllowed(): Boolean = runCatching {
-        val ops = getSystemService(android.app.AppOpsManager::class.java)
-        ops.unsafeCheckOpNoThrow(OP_ACTIVATE_VPN, applicationInfo.uid, packageName) == android.app.AppOpsManager.MODE_ALLOWED
-    }.getOrDefault(false)
 
     /* After a reboot or process death the system can forget the VPN consent: establish() then
        fails and the browser connects unfiltered with no visible sign. Say how to turn it back on. */

@@ -33,6 +33,7 @@
 },
 "vpn/YtVpnService.kt:activateVpnAllowed",
 {
+<<<<<<< HEAD
 "entry": "proxy/SlowGuards.kt:ensureSweep",
 "why": "private, reached only from add(); it queues the 1 s watch task. No test can call it: a seam at proxy/SlowGuards.kt:40 (internal, or an injected executor) is needed first."
 },
@@ -47,5 +48,9 @@
 {
 "entry": "data/Settings.kt:setWhitelist",
 "why": "same seam as rawWhitelistFlow: the DataStore and Context overloads (data/Settings.kt:241, :325) need a live DataStore, and the write path is only covered through the JS port tools/settings-store-model.js."
+=======
+"entry": "data/SettingsBackupIo.kt:writeToDownloads",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+>>>>>>> db72561 (vpn consent: the decision has a test, and the presence guard stops passing silently)
 }
 ]
