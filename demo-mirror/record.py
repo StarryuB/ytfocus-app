@@ -48,8 +48,22 @@ async def scene_home(pw, mode, tag):
     await finish(page, ctx, browser, "home_" + tag)
 
 async def next_short(page):
-    btn = page.locator('button[aria-label="Next video"]').first
-    await btn.click(timeout=10000)
+    # the page's own Next button is off-screen for the visibility check: click it the way the
+    # injection does (element.click() in the page), and fall back to the next URL if it is absent
+    ok = await page.evaluate("""() => {
+        const b = document.querySelector('button[aria-label="Next video"]');
+        if (!b) return false;
+        b.click();
+        return true;
+    }""")
+    if not ok:
+        await page.evaluate("""() => {
+            const m = location.pathname.match(/shorts\\/([A-D])/);
+            const order = ['A','B','C','D'];
+            const i = m ? order.indexOf(m[1]) : 0;
+            location.href = '/shorts/' + order[Math.min(i+1, 3)];
+        }""")
+    await page.wait_for_timeout(500)
 
 async def scene_shorts_off(pw):
     browser, ctx, page = await new_page(pw)
