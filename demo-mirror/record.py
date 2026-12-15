@@ -47,13 +47,17 @@ async def scene_home(pw, mode, tag):
     await page.wait_for_timeout(1200)
     await finish(page, ctx, browser, "home_" + tag)
 
+async def next_short(page):
+    btn = page.locator('button[aria-label="Next video"]').first
+    await btn.click(timeout=10000)
+
 async def scene_shorts_off(pw):
     browser, ctx, page = await new_page(pw)
     await page.goto("%s/off/shorts_A.html" % BASE)
     await page.wait_for_timeout(3200)
     await shot(page, "m-shorts-off-start")
     for _ in range(3):
-        await page.mouse.wheel(0, 400)
+        await next_short(page)
         await page.wait_for_timeout(2800)
     await shot(page, "m-shorts-off-end")
     await page.wait_for_timeout(1200)
@@ -64,7 +68,7 @@ async def scene_shorts_on(pw):
     await page.goto("%s/on/shorts_A.html" % BASE)
     await page.wait_for_timeout(3600)
     await shot(page, "m-shorts-on-start")
-    await page.mouse.wheel(0, 400)
+    await next_short(page)
     await page.wait_for_timeout(9500)
     await shot(page, "m-shorts-on-end")
     await page.wait_for_timeout(1200)
