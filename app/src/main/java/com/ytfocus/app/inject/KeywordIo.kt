@@ -35,6 +35,23 @@ object KeywordIo {
         return org.json.JSONObject().put("format", JSON_FORMAT).put("version", JSON_VERSION).put("lines", a).toString(2)
     }
 
+    /** At most [max] bytes of a file, or null when it is longer or cannot be read: the caller says the file is not a keyword list. */
+    fun readBounded(ins: java.io.InputStream, max: Int = MAX_IMPORT_BYTES): String? = try {
+        val buf = ByteArray(8192)
+        val out = java.io.ByteArrayOutputStream(minOf(max, 8192))
+        var total = 0
+        while (true) {
+            val n = ins.read(buf)
+            if (n < 0) break
+            total += n
+            if (total > max) return null
+            out.write(buf, 0, n)
+        }
+        String(out.toByteArray(), Charsets.UTF_8)
+    } catch (_: Throwable) {
+        null
+    }
+
     /** True when the text is a JSON keyword file (its first non-blank character is "{"). */
     fun looksJson(text: String): Boolean = text.trimStart('\uFEFF', ' ', '\t', '\r', '\n').startsWith("{")
 

@@ -48,7 +48,7 @@ class KeywordIoTest {
 
     @Test fun brokenJsonIsNotAKeywordList() {
         assertNull(KeywordIo.parseImport("{\"format\":\"ytfocus-keywords\",\"lines\":["))
-        assertEquals("a plain text line starting with a brace is text, not JSON", listOf("{not json"), KeywordIo.parseImport("{not json"))
+        assertNull("a file that starts like JSON and does not parse is refused, not half-read", KeywordIo.parseImport("{not json"))
     }
 
     @Test fun aHugeFileIsRefusedBeforeItIsRead() {
