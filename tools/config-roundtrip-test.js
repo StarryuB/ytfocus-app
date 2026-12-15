@@ -60,4 +60,4 @@ ck('Kotlin runtime reads only Config members: '+[...rtRead].filter(n=>!fieldsAll
 const dead=TF.filter(n=>!FL.some(f=>f[0]===n)&&!jsReads.includes(n)&&!ktReads.has(n));
 ck('every toggle has a reader (FLAGS class, CFG read in JS, or Kotlin): dead = '+dead.join(','),dead.length===0);
 const defOn=fields.filter(f=>f[1]).map(f=>f[0]);ck('scan: 21 toggles default on ('+defOn.length+')',defOn.length===21);
-console.log(fail?fail+' FAILED':'ALL GREEN (29 toggles, '+defOn.length+' default on, '+FL.length+' FLAGS, '+jsReads.length+' CFG reads in JS)');process.exit(fail?1:0);
+console.log(fail?fail+' FAILED':'ALL GREEN ('+TF.length+' toggles, '+defOn.length+' default on, '+FL.length+' FLAGS, '+jsReads.length+' CFG reads in JS)');process.exit(fail?1:0);
