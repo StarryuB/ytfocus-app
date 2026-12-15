@@ -45,8 +45,5 @@ measure(){ # $1 = WxH  $2 = density
   printf '%s | %s | %s | %s\n' "$size" "${n:-0}" "${d:-0}" "$fps" >> "$OUT/fps-$TAG.md"
 }
 
-measure 720x1280 320
 measure 540x960 240
-measure 480x854 213
-measure 360x640 160
 cat "$OUT/fps-$TAG.md"

@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  nowindow:
+  gpu-guest:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -15,8 +15,13 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; ls -l /dev/kvm
-      - name: ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: ffmpeg + Xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb
+          Xvfb :99 -screen 0 1280x1024x24 > /tmp/xvfb.log 2>&1 &
+          sleep 2
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
       - name: Mirror over plain HTTP
         run: |
           cd demo-mirror/site && nohup python3 -m http.server 8080 --bind 0.0.0.0 > /tmp/http.log 2>&1 &
@@ -29,14 +34,49 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
-          script: bash demo-mirror/measure.sh nowindow
+          emulator-options: -gpu guest -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
+          script: bash demo-mirror/measure.sh gpu-guest
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fps-nowindow
+          name: fps-gpu-guest
           path: out/**
-  window:
+  gpu-off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; ls -l /dev/kvm
+      - name: ffmpeg + Xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb
+          Xvfb :99 -screen 0 1280x1024x24 > /tmp/xvfb.log 2>&1 &
+          sleep 2
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+      - name: Mirror over plain HTTP
+        run: |
+          cd demo-mirror/site && nohup python3 -m http.server 8080 --bind 0.0.0.0 > /tmp/http.log 2>&1 &
+          sleep 2; curl -s -o /dev/null -w 'http=%{http_code}\n' http://127.0.0.1:8080/home.html
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -gpu off -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
+          script: bash demo-mirror/measure.sh gpu-off
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fps-gpu-off
+          path: out/**
+  gpu-swift:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -65,9 +105,9 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
-          script: bash demo-mirror/measure.sh window
+          script: bash demo-mirror/measure.sh gpu-swift
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fps-window
+          name: fps-gpu-swift
           path: out/**
