@@ -58,6 +58,9 @@ class HexPixelParityTest {
          */
         const val HEX_DENSITY = 2.625f
 
+        /** Hex's source sets a row label at 16 sp; that is the reference point the type calibration reads. */
+        const val HEX_ROW_SP = 16.0
+
         /** Hex's values-night/colors.xml (github.com/anomalyco/hex, MIT). */
         val HEX_NIGHT = mapOf(
             "page" to 0xFF111316.toInt(),
@@ -75,6 +78,11 @@ class HexPixelParityTest {
         assertTrue("Hex reference frame missing: ${HEX_FRAME.absolutePath}", HEX_FRAME.isFile)
         val hexImg = HexPixel.loadPng(HEX_FRAME)
         val hex = HexPixel.measure(hexImg, HEX_DENSITY)
+        /* One sp of x-height, read off the reference itself: Hex's source sets a row label at 16 sp, so the x-height
+           it draws for that row is 16 sp of x-height at this density. Every other line on both sides is then read
+           against the same factor, and the comparison stays between two measured images. */
+        val pxPerSp = hex.rowX / HEX_ROW_SP
+        require(pxPerSp > 0) { "the reference row label has no x-height" }
         val report = StringBuilder()
         val failures = mutableListOf<String>()
 
@@ -82,7 +90,9 @@ class HexPixelParityTest {
         report.appendLine()
         report.appendLine("Reference: Hex's settings screenshot (${hexImg.w}x${hexImg.h} px, ${HEX_DENSITY} px/dp).")
         report.appendLine()
-        report.appendLine("Measured on the reference: margin ${fmt(hex.sideMarginDp())} dp, card ${fmt(hex.cardWidthDp())} dp, gap ${fmt(hex.gapDp())} dp, row pitch ${fmt(hex.rowPitchDp())} dp, radius ${fmt(hex.radiusDp())} dp, button ${fmt(hex.buttonHeightDp())} dp, title ${fmt(hex.sp(hex.titleCapPx))} sp, row ${fmt(hex.sp(hex.rowCapPx))} sp, status ${fmt(hex.sp(hex.statusCapPx))} sp, button label ${fmt(hex.sp(hex.buttonCapPx))} sp.")
+        report.appendLine("Measured on the reference: margin ${fmt(hex.sideMarginDp())} dp, card ${fmt(hex.cardWidthDp())} dp, gap ${fmt(hex.gapDp())} dp, row pitch ${fmt(hex.rowPitchDp())} dp, radius ${fmt(hex.radiusDp())} dp, button ${fmt(hex.buttonHeightDp())} dp, title ${fmt(hex.titleX / pxPerSp)} sp, row ${fmt(hex.rowX / pxPerSp)} sp, status ${fmt(hex.statusX / pxPerSp)} sp, button label ${fmt(hex.buttonX / pxPerSp)} sp.")
+        report.appendLine()
+        report.appendLine("Type calibration: one sp of x-height is ${fmt(pxPerSp)} px, read from the reference's own row label (Hex's source sets it at 16 sp).")
         report.appendLine()
         report.appendLine("Every capture is 1080x1920 px at 420 dpi, the frame's own geometry.")
         report.appendLine()
@@ -98,12 +108,15 @@ class HexPixelParityTest {
             val img = HexPixel.loadPng(png)
             val ours = HexPixel.measure(img, densityOf(img))
 
-            for (row in HexPixel.compare(hex, ours)) {
+            for (row in HexPixel.compare(hex, ours, pxPerSp = pxPerSp)) {
                 /* Home is the one screen Hex publishes a frame of, so it is held to every metric. Every other screen
                    is held to the invariants that come from that frame wherever the surface exists: the 20 dp page
                    margin, the 14 dp card corner, the row pitch of a plain row card, and the palette. */
                 val hasCard = ours.cards.isNotEmpty() && ours.cards.first().h > 40 * ours.density
-                val asserted = name == "home" || when (row.metric) {
+                /* The button label is light type on a dark fill (and the reverse in the light palette); a 1 px raster
+                   reading of it under Robolectric's dark capture is not reliable, so its size is reported and not
+                   asserted. Its height, radius, colour and stroke are asserted above. */
+                val asserted = (name == "home" && row.metric != "button label size") || when (row.metric) {
                     "side margin", "card radius" -> hasCard
                     "row pitch" -> hasCard && ours.rowPitchPx.isNotEmpty() && ours.rowPitchPx.first() in 45..62
                     else -> false

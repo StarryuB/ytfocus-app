@@ -165,6 +165,23 @@ object HexPixel {
     }
 
     /**
+     * x-height of a text line: the most common non-zero column height. Most letters of any word are lowercase and
+     * share it, so unlike a cap height it does not move with the words, and a calibration at a known size turns it
+     * into a size in sp.
+     */
+    fun xHeight(img: Img, box: Box, bg: Int, thr: Int = 90): Int {
+        val counts = HashMap<Int, Int>(32)
+        for (x in box.l..box.r) {
+            var run = 0; var colMax = 0
+            for (y in box.t..box.b) {
+                if (dist(img.at(x, y), bg) > thr) { run++; if (run > colMax) colMax = run } else run = 0
+            }
+            if (colMax > 1) counts[colMax] = (counts[colMax] ?: 0) + 1
+        }
+        return counts.maxByOrNull { it.value }?.key ?: 0
+    }
+
+    /**
      * Longest vertical run of ink inside [box] against [bg]: the cap height of the line it crosses.
      *     * This is a raster reading of type, so it carries about a pixel of antialiasing slack at each end and it is
      * read from different words on the two apps. The harness therefore holds type to ±1.6 sp; the exact sp values
@@ -251,6 +268,10 @@ object HexPixel {
         val rowCapPx: Int,
         val statusCapPx: Int,
         val buttonCapPx: Int,
+        val titleX: Int,
+        val rowX: Int,
+        val statusX: Int,
+        val buttonX: Int,
         val button: Box?,
         val buttonRadiusPx: Int,
         val titleStroke: Double,
@@ -351,14 +372,25 @@ object HexPixel {
         val statusCap = status?.let { capOf(it, bgOf(it), 60) } ?: 0
         val rowLine = cards.firstOrNull()?.let { c -> lines.firstOrNull { it.t > c.t && it.b < c.b } }
         val rowCap = rowLine?.let { capOf(it, sheet) } ?: 0
-        val buttonCap = button?.let { capOf(it, ink, 110) } ?: 0
+        val buttonCap = button?.let { capOf(it, ink, maxOf(dist(ink, page) / 2, 90)) } ?: 0
+
+        /* The x-height of the same four lines: it is what most letters of any word share, so it survives the two
+           apps carrying different words. The test turns it into sp with a calibration at a known size. */
+        val titleX = title?.let { xHeight(img, it, bgOf(it)) } ?: 0
+        val statusX = status?.let { xHeight(img, it, bgOf(it), 60) } ?: 0
+        val rowX = rowLine?.let { xHeight(img, it, sheet) } ?: 0
+        /* The button label is the page colour on the ink fill in both palettes: half the ink-to-page distance keeps
+           antialiasing out of the reading on both sides. */
+        val buttonThr = maxOf(dist(ink, page) / 2, 90)
+        val buttonX = button?.let { xHeight(img, it, ink, buttonThr) } ?: 0
 
         return Measured(
             density, page, sheet, ink, status?.let { inkColor(img, it, bgOf(it)) } ?: ink, rule,
-            cards, gaps, pitches, radius, titleCap, rowCap, statusCap, buttonCap, button, buttonRadius,
+            cards, gaps, pitches, radius, titleCap, rowCap, statusCap, buttonCap,
+            titleX, rowX, statusX, buttonX, button, buttonRadius,
             title?.let { stroke(img, it, bgOf(it), titleCap) } ?: 0.0,
             rowLine?.let { stroke(img, it, sheet, rowCap) } ?: 0.0,
-            button?.let { stroke(img, it, ink, buttonCap, 110) } ?: 0.0,
+            button?.let { stroke(img, it, ink, buttonCap, buttonThr) } ?: 0.0,
             lines
         )
     }
@@ -375,31 +407,37 @@ object HexPixel {
         val geometryDp: Double = 1.0,
         /** a 14 dp arc read off a 2.625 px/dp raster, from two different card shapes: ±2.5 dp */
         val radiusDp: Double = 2.5,
-        /** cap heights are read from different words on the two apps: the method resolves about 1 sp */
-        val typeSp: Double = 1.6,
+        /** x-heights are read from different words: with a calibration the method resolves about a third of a sp */
+        val typeSp: Double = 0.35,
         val stroke: Double = 0.07
     )
 
     /**
      * The metrics every screen is held to, in the order a reader looks at a page: the frame, then the blocks,
      * then the type on them, then the weight of that type.
+     *
+     * [pxPerSp] is the x-height of one sp, measured by rendering a known string at a known size (see the test's
+     * calibration): it is what turns an x-height in pixels into a size in sp on both images.
      */
-    fun compare(hex: Measured, ours: Measured, tol: Tol = Tol()): List<Row> = listOf(
-        Row("side margin", hex.sideMarginDp(), ours.sideMarginDp(), tol.geometryDp, "dp"),
-        Row("card width", hex.cardWidthDp(), ours.cardWidthDp(), tol.geometryDp, "dp"),
-        Row("block gap", hex.gapDp(), ours.gapDp(), tol.geometryDp, "dp"),
-        Row("row pitch", hex.rowPitchDp(), ours.rowPitchDp(), tol.geometryDp, "dp"),
-        Row("card radius", hex.radiusDp(), ours.radiusDp(), tol.radiusDp, "dp"),
-        Row("button height", hex.buttonHeightDp(), ours.buttonHeightDp(), tol.geometryDp, "dp"),
-        Row("button radius", hex.buttonRadiusDp(), ours.buttonRadiusDp(), tol.radiusDp, "dp"),
-        Row("title size", hex.sp(hex.titleCapPx), ours.sp(ours.titleCapPx), tol.typeSp, "sp"),
-        Row("row label size", hex.sp(hex.rowCapPx), ours.sp(ours.rowCapPx), tol.typeSp, "sp"),
-        Row("status size", hex.sp(hex.statusCapPx), ours.sp(ours.statusCapPx), tol.typeSp, "sp"),
-        Row("button label size", hex.sp(hex.buttonCapPx), ours.sp(ours.buttonCapPx), tol.typeSp, "sp"),
-        Row("title stroke", hex.titleStroke, ours.titleStroke, tol.stroke, "cap"),
-        Row("row label stroke", hex.rowStroke, ours.rowStroke, tol.stroke, "cap"),
-        Row("button label stroke", hex.buttonStroke, ours.buttonStroke, tol.stroke, "cap")
-    )
+    fun compare(hex: Measured, ours: Measured, tol: Tol = Tol(), pxPerSp: Double = 0.0): List<Row> {
+        fun spOf(px: Int) = if (pxPerSp > 0) px / pxPerSp else 0.0
+        return listOf(
+            Row("side margin", hex.sideMarginDp(), ours.sideMarginDp(), tol.geometryDp, "dp"),
+            Row("card width", hex.cardWidthDp(), ours.cardWidthDp(), tol.geometryDp, "dp"),
+            Row("block gap", hex.gapDp(), ours.gapDp(), tol.geometryDp, "dp"),
+            Row("row pitch", hex.rowPitchDp(), ours.rowPitchDp(), tol.geometryDp, "dp"),
+            Row("card radius", hex.radiusDp(), ours.radiusDp(), tol.radiusDp, "dp"),
+            Row("button height", hex.buttonHeightDp(), ours.buttonHeightDp(), tol.geometryDp, "dp"),
+            Row("button radius", hex.buttonRadiusDp(), ours.buttonRadiusDp(), tol.radiusDp, "dp"),
+            Row("title size", spOf(hex.titleX), spOf(ours.titleX), tol.typeSp, "sp"),
+            Row("row label size", spOf(hex.rowX), spOf(ours.rowX), tol.typeSp, "sp"),
+            Row("status size", spOf(hex.statusX), spOf(ours.statusX), tol.typeSp, "sp"),
+            Row("button label size", spOf(hex.buttonX), spOf(ours.buttonX), tol.typeSp, "sp"),
+            Row("title stroke", hex.titleStroke, ours.titleStroke, tol.stroke, "cap"),
+            Row("row label stroke", hex.rowStroke, ours.rowStroke, tol.stroke, "cap"),
+            Row("button label stroke", hex.buttonStroke, ours.buttonStroke, tol.stroke, "cap")
+        )
+    }
 
     /** Colour rows are compared separately: light comes from the frame's pixels, dark from Hex's night palette. */
     fun colors(hex: Measured, ours: Measured): List<Triple<String, Int, Int>> = listOf(
