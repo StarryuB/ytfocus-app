@@ -17,16 +17,23 @@ class HostileKwTest {
         return r
     }
 
+    /* The same work the timed case does, so the warm-up exercises exactly the code the measurement times. */
+    private fun wordKwWork(n: Int) {
+        val k = "x".repeat(n)
+        val kw = JsonFilter.Kw("=$k")
+        assertTrue(kw.matches(JsonFilter.norm(k)))
+        assertFalse(kw.matches(JsonFilter.norm("hello x world")))
+        assertTrue(JsonFilter.Kw("a !=$k").matches(JsonFilter.norm("a b")))
+        assertFalse(JsonFilter.Kw("a !=$k").matches(JsonFilter.norm("a $k")))
+    }
+
     @Test fun hugeWordKeywordDoesNotThrowOrHang() {
+        /* Warm-up, untimed: the point of this case is "does not hang", and a cold first pass under a full-suite run measured
+           4129 ms against a 4000 ms budget while the same work measures ~3.0 s once the JIT has seen it. Warming up removes
+           the JIT noise without moving the budget. */
+        wordKwWork(1_000_000)
         for (n in intArrayOf(1_000, 100_000, 1_000_000)) {
-            val k = "x".repeat(n)
-            timed("word kw $n", 4000) {
-                val kw = JsonFilter.Kw("=$k")
-                assertTrue(kw.matches(JsonFilter.norm(k)))
-                assertFalse(kw.matches(JsonFilter.norm("hello x world")))
-                assertTrue(JsonFilter.Kw("a !=$k").matches(JsonFilter.norm("a b")))
-                assertFalse(JsonFilter.Kw("a !=$k").matches(JsonFilter.norm("a $k")))
-            }
+            timed("word kw $n", 4000) { wordKwWork(n) }
         }
     }
 

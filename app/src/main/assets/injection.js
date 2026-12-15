@@ -123,7 +123,8 @@
      and is revealed once the overlay title is known and allowed; 2.5 s safety so a page without a title never stays hidden */
   var preHideT = 0;
   function preHideShorts() {
-    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && CFG.keywords && CFG.keywords.length;
+    /* runs before the rules are packed (line ~226), so it reads the raw list on that first call and the count after */
+    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (kws ? kws.n : (CFG.keywords ? CFG.keywords.length : 0)) > 0;
     if (!on) { root.classList.remove('ytf-shorts-check'); return; }
     if (root.classList.contains('ytf-shorts-check')) return;
     root.classList.add('ytf-shorts-check');
@@ -196,10 +197,67 @@
     if (!text) return null;
     return { mode: mode, text: text, excl: excl };
   }
-  var kws = arr(CFG.keywords).map(parseKw).filter(Boolean);
-  function chanKw(l) { return arr(l).map(function (x) { return parseKw('=' + jtrim(String(x)).replace(/^[=^]+/, '')); }).filter(Boolean); }
-  var hideCh = chanKw(CFG.hideChannels), showKw = arr(CFG.showKeywords).map(parseKw).filter(Boolean), showCh = chanKw(CFG.showChannels);
-  var topicActive = kws.length > 0 || hideCh.length > 0 || showKw.length > 0 || showCh.length > 0;
+  function chanLine(x) { return '=' + jtrim(String(x)).replace(/^[=^]+/, ''); }
+  function chanKw(l) { return arr(l).map(function (x) { return parseKw(chanLine(x)); }).filter(Boolean); }
+  /* The list the page matches with is packed instead of one object per line: a box can hold 2000 lines and the objects
+     cost about 2 KB each (docs/KEYWORD-MEMORY.md). Only the phrases stay strings; the mode and the exclusions go into
+     typed arrays. anyOf still takes a plain array of parseKw results, which the vectors and the fuzzers build. */
+  /* A list from the app is {p:1, l:[...]}: one canonical line per rule, already normalised, so the page only splits it.
+     A list from a hand-built config, a fixture or a vector is an array of raw lines and goes through parseKw. */
+  function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord) {
+    var s = String(line), seg = s.split(' !'), head = seg[0], m = 0, j, e, w;
+    if (head.charAt(0) === '=') { m = 1; head = head.slice(1); }
+    else if (head.charAt(0) === '^') { m = 2; head = head.slice(1); }
+    if (!head) return;
+    mode.push(m); txt.push(head);
+    exStart.push(exTxt.length); exCnt.push(seg.length - 1);
+    for (j = 1; j < seg.length; j++) { e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1); if (!e) continue; exTxt.push(e); exWord.push(w ? 1 : 0); }
+  }
+  function packRules(lines, chan, packed) {
+    if (packed) {
+      var pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
+      for (var q = 0; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw);
+      return { n: pt.length, txt: pt, mode: Uint8Array.from(pm), exTxt: pe, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw) };
+    }
+    var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
+    for (i = 0; i < a.length; i++) {
+      if (Array.isArray(a[i])) {
+        /* already parsed by the app: [mode, phrase, excl text, excl word flag, ...] */
+        var pp = a[i], ph = String(pp[1] || '');
+        if (!ph) continue;
+        mode.push(pp[0] | 0); txt.push(ph);
+        exStart.push(exTxt.length); exCnt.push((pp.length - 2) >> 1);
+        for (j = 0; j < (pp.length - 2) >> 1; j++) { exTxt.push(String(pp[2 + j * 2] || '')); exWord.push(pp[3 + j * 2] ? 1 : 0); }
+        continue;
+      }
+      k = parseKw(chan ? chanLine(a[i]) : a[i]);
+      if (!k) continue;
+      mode.push(k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0);
+      txt.push(k.text);
+      exStart.push(exTxt.length);
+      exCnt.push(k.excl.length);
+      for (j = 0; j < k.excl.length; j++) { x = k.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); }
+    }
+    return { n: txt.length, txt: txt, mode: Uint8Array.from(mode), exTxt: exTxt, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord) };
+  }
+  function rsN(l) { return l.txt ? l.n : l.length; }
+  function rsText(l, i) { return l.txt ? l.txt[i] : l[i].text; }
+  function rsMode(l, i) { if (l.txt) return l.mode[i]; var m = l[i].mode; return m === 'word' ? 1 : m === 'starts' ? 2 : 0; }
+  function rsExcl(l, i, hay) {
+    if (!l.txt) return exclOk(l[i], hay);
+    var n = l.exCnt[i], s = l.exStart[i], j, t;
+    for (j = 0; j < n; j++) { t = l.exTxt[s + j]; if (l.exWord[s + j] ? wordHit(t, hay) : hay.indexOf(t) !== -1) return false; }
+    return true;
+  }
+  /* The app already normalised these lines (JsonFilter.packForPage), so the page takes the parsed form when the config
+     carries it and only parses the raw lines when it does not (hand-built configs, the fixtures, the vectors). */
+  /* A list arrives parsed from the app ([mode, phrase, excl text, excl word flag, ...] per rule) and as raw lines from a
+     hand-built config, a fixture or a vector; packRules handles both. */
+  var kws = packRules(CFG.keywords, false, CFG.kwp === 1);
+  var hideCh = packRules(CFG.hideChannels, true, CFG.kwp === 1), showKw = packRules(CFG.showKeywords, false, CFG.kwp === 1), showCh = packRules(CFG.showChannels, true, CFG.kwp === 1);
+  /* the raw lines are not read again: only the packed rules are, so the config copy does not stay alive next to them */
+  CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
+  var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0;
 
   function kwMatches(kw, hayNorm) {
     if (!kwBase(kw, hayNorm)) return false;
@@ -259,59 +317,64 @@
     if (end < hay.length && LN_RE.test(String.fromCodePoint(hay.codePointAt(end)))) return false;
     return true;
   }
+  /* Index for a text scan: the phrases sorted by their first two code units, so one binary search per text position
+     gives the handful of phrases that can start there. A trie cost one node object per character of every phrase
+     (3.3 MB at 2000 keywords, docs/KEYWORD-MEMORY.md); this costs 8 bytes per phrase and no per-character node.
+     One-character phrases (rare) are kept aside and tried directly. Decisions are still memoised by text. */
   function buildIdx(list) {
-    var next = new Map(), out = [[]], from = [], chs = [], to = [], n = 1, i, j;
-    for (i = 0; i < list.length; i++) {
-      var t = list[i].text, node = 0;
-      for (j = 0; j < t.length; j++) {
-        var key = node * 65536 + t.charCodeAt(j), nx = next.get(key);
-        if (nx === undefined) { nx = n++; next.set(key, nx); from.push(node); chs.push(t.charCodeAt(j)); to.push(nx); out.push([]); }
-        node = nx;
-      }
-      out[node].push(i);
+    var n = rsN(list), i, t, key = new Uint32Array(n), tmp = [], single = [];
+    for (i = 0; i < n; i++) {
+      t = rsText(list, i);
+      if (!t) continue;
+      if (t.length < 2) { single.push(i); continue; }
+      key[i] = ((t.charCodeAt(0) << 16) | t.charCodeAt(1)) >>> 0;
+      tmp.push(i);
     }
-    var children = new Array(n), fail = new Int32Array(n), dict = new Int32Array(n).fill(-1);
-    for (i = 0; i < from.length; i++) (children[from[i]] || (children[from[i]] = [])).push(i);
-    var q = [], qi = 0, e;
-    (children[0] || []).forEach(function (x) { q.push(to[x]); });
-    while (qi < q.length) {
-      var u = q[qi++], ce = children[u] || [];
-      for (e = 0; e < ce.length; e++) {
-        var v = to[ce[e]], c = chs[ce[e]], f = fail[u];
-        while (f !== 0 && !next.has(f * 65536 + c)) f = fail[f];
-        var g = next.get(f * 65536 + c); g = g === undefined ? 0 : g;
-        fail[v] = g === v ? 0 : g;
-        q.push(v);
-      }
-      var fu = fail[u]; dict[u] = out[fu].length ? fu : dict[fu];
-    }
-    return { n: list.length, next: next, out: out, fail: fail, dict: dict, memo: new Map() };
+    tmp.sort(function (a, b) {
+      if (key[a] !== key[b]) return key[a] < key[b] ? -1 : 1;
+      var x = rsText(list, a), y = rsText(list, b);
+      return x < y ? -1 : x > y ? 1 : a - b;
+    });
+    var m = tmp.length, ord = new Int32Array(m), skeys = new Uint32Array(m);
+    for (i = 0; i < m; i++) { ord[i] = tmp[i]; skeys[i] = key[tmp[i]]; }
+    return { n: n, keys: skeys, ord: ord, single: Int32Array.from(single), memo: new Map() };
   }
   function anyOf(list, hayNorm) {
-    if (!hayNorm || !list.length) return false;
+    if (!hayNorm || !rsN(list)) return false;
     var ix = list._ytfIx;
-    if (!ix || ix.n !== list.length) { ix = buildIdx(list); list._ytfIx = ix; }
+    if (!ix || ix.n !== rsN(list)) { ix = buildIdx(list); list._ytfIx = ix; }
     var hit = ix.memo.get(hayNorm);
     if (hit !== undefined) return hit;
-    var res = false, node = 0, i, k, ks, x, kw, st, exMemo = null;
+    var res = false, i, k, p, ph, kwMode, st, exMemo = null, ok, lo, hi, mid, want, c;
+    var keys = ix.keys, ord = ix.ord, nk = keys.length, single = ix.single, ns = single.length;
     scan: for (i = 0; i < hayNorm.length; i++) {
-      var c = hayNorm.charCodeAt(i);
-      while (node !== 0 && !ix.next.has(node * 65536 + c)) node = ix.fail[node];
-      var nx = ix.next.get(node * 65536 + c); node = nx === undefined ? 0 : nx;
-      x = ix.out[node].length ? node : ix.dict[node];
-      while (x > 0) {
-        ks = ix.out[x];
-        for (k = 0; k < ks.length; k++) {
-          kw = list[ks[k]]; st = i + 1 - kw.text.length;
-          if (kw.mode === 'starts' && st !== 0) continue;
-          if (kw.mode === 'word' && !isWordAt(hayNorm, st, i + 1)) continue;
-          ytfStats.verif++;
-          /* the exclusions depend on the text only, not on where the hit is: one scan per keyword per text (a keyword hit at every position of a long text rescanned it each time) */
-          var ok = exMemo === null ? undefined : exMemo.get(ks[k]);
-          if (ok === undefined) { ok = exclOk(kw, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(ks[k], ok); }
-          if (ok) { res = true; break scan; }
-        }
-        x = ix.dict[x];
+      c = hayNorm.charCodeAt(i);
+      for (k = 0; k < ns; k++) {
+        p = single[k]; ph = rsText(list, p);
+        if (ph !== hayNorm.charAt(i)) continue;
+        kwMode = rsMode(list, p);
+        if (kwMode === 2 && i !== 0) continue;
+        if (kwMode === 1 && !isWordAt(hayNorm, i, i + 1)) continue;
+        ytfStats.verif++;
+        ok = exMemo === null ? undefined : exMemo.get(p);
+        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok) { res = true; break scan; }
+      }
+      if (i + 1 >= hayNorm.length) continue;
+      want = ((c << 16) | hayNorm.charCodeAt(i + 1)) >>> 0;   /* unsigned: a code unit above 0x7FFF makes <<16 negative */
+      lo = 0; hi = nk;
+      while (lo < hi) { mid = (lo + hi) >> 1; if (keys[mid] < want) lo = mid + 1; else hi = mid; }
+      for (k = lo; k < nk && keys[k] === want; k++) {
+        p = ord[k]; ph = rsText(list, p);
+        if (!hayNorm.startsWith(ph, i)) continue;
+        kwMode = rsMode(list, p); st = i;
+        if (kwMode === 2 && st !== 0) continue;
+        if (kwMode === 1 && !isWordAt(hayNorm, st, i + ph.length)) continue;
+        ytfStats.verif++;
+        /* the exclusions depend on the text only, not on where the hit is: one scan per keyword per text */
+        ok = exMemo === null ? undefined : exMemo.get(p);
+        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok) { res = true; break scan; }
       }
     }
     /* the memo keeps its key strings alive: bound the total characters, not only the entries (4096 x a long text was GBs). A long text is rarely asked twice and costs one linear scan, so it is not kept */
@@ -328,7 +391,7 @@
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
     if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
-    if ((showKw.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
+    if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
       return true;
     }
@@ -1013,7 +1076,7 @@
      enough to decide: the overlay h1 first, then a wider set of title nodes, then document.title (the keyword path). */
   var SHORTS_TITLE_FALLBACK = SHORTS_TITLE_DEFAULT.concat(['ytm-reel-player-overlay-renderer h1', 'h1']);
   function checkShortsPage() {
-    if (kws.length === 0) return false;
+    if (kws.n === 0) return false;
     if (location.pathname.indexOf('/shorts/') !== 0) {
       /* off the Shorts feed: the visit is over, so nothing about it may carry into the next visit to the same Short */
       if (skipState.path || skipState.waitPath) resetSkipState();
@@ -1079,7 +1142,7 @@
   /* The page still names this Short and the name still matches a keyword. document.title first: the carousel DOM has no reel
      h1 and no channel anchor, and curTitle() blanks the title when it equals prevPathTitle, so it cannot answer this alone. */
   function shortsStillBlocked() {
-    if (!kws.length || location.pathname.indexOf('/shorts/') !== 0) return false;
+    if (!kws.n || location.pathname.indexOf('/shorts/') !== 0) return false;
     var dt = normTitle(document.title);
     if (dt && dt !== 'youtube' && anyKw(dt)) return true;
     var t = curTitle();
@@ -1284,7 +1347,7 @@
 
   /* ---------- comments keyword filter (optional, default off) ---------- */
   function filterComments() {
-    if (!CFG.filterComments || kws.length === 0) return;
+    if (!CFG.filterComments || kws.n === 0) return;
     /* comments are a watch-page thing: on a feed the whole-document query below walked every card of the feed every 120 ms
        (counter, 2026-12-14: +114 nodes per scroll round at 60 cards, +1224 at 1000) for a page that can never match */
     if (!WATCH_RE.test(location.pathname)) return;
