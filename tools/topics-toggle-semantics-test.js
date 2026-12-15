@@ -4,7 +4,7 @@
 // a toggle writes by id (replaceById), so it cannot land on another topic, and an Undo snapshot of a deleted topic is a separate copy that a toggle never touches.
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const R=p=>fs.readFileSync(path.join(root,p),'utf8');
-const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),st=R('app/src/main/java/com/ytfocus/app/work/Settings.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),vpn=R('app/src/main/java/com/ytfocus/app/vpn/YtVpnService.kt');
+const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),st=R('app/src/main/java/com/ytfocus/app/data/Settings.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),vpn=R('app/src/main/java/com/ytfocus/app/vpn/YtVpnService.kt');
 let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 const comp=tp.slice(tp.indexOf('fun compile('));
 chk(/val on = topics\.filter \{ it\.enabled \}/.test(comp),'compile: disabled topics are dropped before any list is built (enabled=false stops filtering at once)');

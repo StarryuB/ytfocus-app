@@ -14,5 +14,5 @@ chk(!/R\.string\.topics_(full|cap|max)/.test(ui),'no new string for the cap');
 const sd=fs.readFileSync(path.join(root,'app/src/main/res/values/strings.xml'),'utf8');
 chk(!/name="topics_(full|cap|max)/.test(sd),'strings.xml unchanged: no cap string');
 // the model the UI relies on: Settings.addTopic still refuses at the cap
-chk(/if \(count >= Topics\.MAX_TOPICS\) return@edit/.test(fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/work/Settings.kt'),'utf8')),'Settings.addTopic writes nothing and returns -1 at the cap (backstop; n is set only after the write, 7d73a6c5)');
+chk(/if \(count >= Topics\.MAX_TOPICS\) return@edit/.test(fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/data/Settings.kt'),'utf8')),'Settings.addTopic writes nothing and returns -1 at the cap (backstop; n is set only after the write, 7d73a6c5)');
 console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);

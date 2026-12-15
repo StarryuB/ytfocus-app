@@ -12,3 +12,5 @@ tests/dom-regression/node_modules
 tests/dom-regression/package-lock.json
 tests/dom-regression/package.json
 __pycache__/
+rig.keystore
+*.log

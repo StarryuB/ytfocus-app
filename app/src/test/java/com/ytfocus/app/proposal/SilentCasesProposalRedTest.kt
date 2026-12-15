@@ -14,7 +14,7 @@ import org.junit.Test
 class SilentCasesProposalRedTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private val topics = SrcPin.flatOf("src/main/java/com/ytfocus/app/ui/TopicsUi.kt")
-    private val store = SrcPin.flatOf("src/main/java/com/ytfocus/app/work/Settings.kt")
+    private val store = SrcPin.flatOf("src/main/java/com/ytfocus/app/data/Settings.kt")
 
     @Ignore("Proposal, needs a new string approved by the owner: Add topic at 100 topics (or unreadable list) must answer")
     @Test fun addTopicThatReturnsMinusOneGivesFeedback() {

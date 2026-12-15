@@ -47,6 +47,13 @@ const LIVE = [
   ['watchChannel', '#owner #channel-name', 'desktop watch 1'],
   ['comments', 'ytd-comment-thread-renderer', 'desktop watch 40'],
   ['comments', 'ytd-comment-view-model', 'desktop watch 40'],
+  /* 2026-12-15: the four comment ENTRY POINTS a real mobile watch page renders (measured on 69 captured
+     watch pages: teaser 52, carousel 52, input box 5, entry-point message 4). They are not comments and the
+     comment filter must never hide them, so they are pinned here as hard as the thread renderers are. */
+  ['comments', 'comments-entry-point-teaser-view-model', 'mobile watch 52'],
+  ['comments', 'yt-comment-teaser-carousel-item-view-model', 'mobile watch 52'],
+  ['comments', 'yt-comments-entry-point-message-view-model', 'mobile watch 4'],
+  ['comments', 'yt-comment-input-box-carousel-item-view-model', 'mobile watch 5'],
   ['autonav', '.ytp-autonav-toggle-button[aria-checked="true"]', 'every desktop page 1'],
   ['guideTitle', '#guide-section-title', 'every desktop page 4'],
   ['guideSection', 'ytd-guide-section-renderer', 'every desktop page 4'],
@@ -65,7 +72,7 @@ for (const [g, s] of LIVE) {
 }
 
 /* 3. the groups nobody has seen yet stay whole: unseen is not a reason to delete (docs/SELECTOR_LIVE_VERIFICATION.md) */
-ok(S.comments.length === 3, 'the comments group still has its 3 selectors: the ytm- one is alive with the sheet open, the ytd- twins are desktop');
+ok(S.comments.length === 7, 'the comments group still has its 7 selectors: 3 thread/view-model renderers plus the 4 mobile entry points that must never be hidden as comments');
 ok(S.containers.length === 24, 'the containers group still has its 24 selectors, desktop twins and older names included');
 
 /* 4. the CSS hiding path the JS uses is still there */

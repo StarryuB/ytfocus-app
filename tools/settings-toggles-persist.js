@@ -14,7 +14,7 @@ function flat(rel) {
   return s.replace(/\s+/g, '');
 }
 const home = flat('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt');
-const settings = flat('app/src/main/java/com/ytfocus/app/work/Settings.kt');
+const settings = flat('app/src/main/java/com/ytfocus/app/data/Settings.kt');
 const vpn = flat('app/src/main/java/com/ytfocus/app/vpn/YtVpnService.kt');
 const fc = flat('app/src/main/java/com/ytfocus/app/inject/FilterConfig.kt');
 const rawHome = fs.readFileSync(path.join(root, 'app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt'), 'utf8');
