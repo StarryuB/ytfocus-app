@@ -61,7 +61,8 @@ object JsonFilter {
         out
     }
 
-    fun norm(s: String): String {
+    /** [viIy]: fold the Vietnamese i/y spelling variants together ("kỹ" and "kĩ", "mỹ" and "mĩ"): both become i. Off by default (Config.kwViIy): it also folds English "my" and "mi". Mirrors injection.js norm(s, viIy). */
+    fun norm(s: String, viIy: Boolean = false): String {
         /* NFKD (not NFD): also folds full-width, circled, math-bold and ligature forms
            to plain ASCII, so styled titles cannot evade keyword matching.
            Mirrors injection.js norm(), including its pre-pass: NFKD canonical reordering is quadratic on long
@@ -77,10 +78,12 @@ object JsonFilter {
            (JS \s already does; without it the JSON filter and the DOM filter disagree). */
         /* Case folds that lowercase() leaves: sharp s -> ss (STRASSE vs the sharp-s spelling) and final sigma -> sigma (lowercase() picks the
            final form at the end of a word, so capitals and small letters typed with a plain sigma would not match). Mirrors injection.js norm(). */
-        return t.lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i')
+        val folded = t.lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i')
             .replace('\u2018', '\'').replace('\u2019', '\'').replace('\u201B', '\'').replace('\u2032', '\'')   /* curly quotes, mirror of injection.js */
             .replace('\u201C', '"').replace('\u201D', '"').replace('\u201F', '"')
             .replace(WS_RE, " ").trim()
+        /* Vietnamese spelling variants: "kỹ" and "kĩ" are the same word, so a keyword typed one way matches the other. Only when the box asks for it. */
+        return if (viIy) folded.replace('y', 'i') else folded
     }
 
     /* exclusion marker: "!" at line start or after whitespace; same set as JS \s (Kotlin \s is ASCII-only) */
@@ -110,41 +113,68 @@ object JsonFilter {
         }
     }
 
-    class Kw(raw0: String) {
-        val mode: Int // 0 contains, 1 exact words, 2 starts-with
+    class Kw(raw0: String, scope0: String = "", private val defaultWord: Boolean = false, allowRegex: Boolean = true, private val viIy: Boolean = false) {
+        val mode: Int // 0 contains, 1 exact words, 2 starts-with, 3 regular expression
         val phrase: String
+        /** The channel this line is limited to, normalised; "" means every channel (a "#@Channel" line in the box). */
+        val scope: String
+        /** false: the line cannot match (an empty phrase, a pattern that is invalid or refused). The caller drops it. */
+        val enabled: Boolean
         private val wordRe: Regex?
+        private val re: Regex?
         /** Exclusions: "=game !nba" matches game unless the text also contains nba (contains-match, normalised). */
         private class Ex(val text: String, val word: Boolean) {
             fun hits(t: String) = if (word) wordHit(text, t) else t.contains(text)
         }
         private val excl: List<Ex>
         init {
+            scope = scope0
             val parts = java.text.Normalizer.normalize(foldUnicodeNew(raw0).replace(LONG_MARKS) { m -> m.value.substring(0, m.value.offsetByCodePoints(0, 16)) }.replace("\u2122", "").replace("\u2120", ""), java.text.Normalizer.Form.NFKC).replace(Regex("\\p{Cf}"), "").trim().split(EXCL_SPLIT)
             excl = parts.drop(1).mapNotNull {
                 var x = it.trim(); val w = x.startsWith("="); if (w) x = x.substring(1)
-                val t = norm(x); if (t.isEmpty()) null else Ex(t, w)
+                val t = norm(x, viIy); if (t.isEmpty()) null else Ex(t, w)
             }
-            var r = parts[0].trim()
-            mode = when {
-                r.startsWith("=") -> { r = r.substring(1); 1 }
-                r.startsWith("^") -> { r = r.substring(1); 2 }
-                else -> 0
+            val head = parts[0].trim()
+            if (head.startsWith(KeywordRule.REGEX_PREFIX)) {
+                val pattern = head.substring(KeywordRule.REGEX_PREFIX.length).trim()
+                mode = 3
+                phrase = pattern
+                re = if (allowRegex && KeywordRule.patternIssue(pattern) == null) KeywordRule.compile(pattern) else null
+                wordRe = null
+                enabled = re != null
+            } else {
+                var r = head
+                /* the default mode comes from the box (Config.kwWord); a line marker overrides it, and "~" is how a single line stays a substring rule in a whole-word box */
+                var m = if (defaultWord) 1 else 0
+                when {
+                    r.startsWith("=") -> { r = r.substring(1); m = 1 }
+                    r.startsWith("^") -> { r = r.substring(1); m = 2 }
+                    r.startsWith("~") -> { r = r.substring(1); m = 0 }
+                }
+                mode = m
+                phrase = norm(r, viIy)
+                enabled = phrase.isNotEmpty()
+                re = null
+                /* only an empty phrase keeps the regex (it matches any boundary); a real phrase uses wordHit, like injection.js */
+                wordRe = if (mode == 1 && phrase.isEmpty())
+                    Regex("(^|[^\\p{L}\\p{N}\\p{M}])([^\\p{L}\\p{N}\\p{M}]|$)")
+                else null
             }
-            phrase = norm(r)
-            /* only an empty phrase keeps the regex (it matches any boundary); a real phrase uses wordHit, like injection.js */
-            wordRe = if (mode == 1 && phrase.isEmpty())
-                Regex("(^|[^\\p{L}\\p{N}\\p{M}])([^\\p{L}\\p{N}\\p{M}]|$)")
-            else null
         }
         fun matches(normText: String): Boolean {
             val hit = when (mode) {
                 1 -> if (wordRe != null) wordRe.containsMatchIn(normText) else wordHit(phrase, normText)
                 2 -> normText.startsWith(phrase)
+                3 -> { val rx = re; rx != null && normText.length <= KeywordRule.MAX_REGEX_TEXT && rx.containsMatchIn(normText) }
                 else -> normText.contains(phrase)
             }
             return hit && excl.none { it.hits(normText) }
         }
+        /** The scope test: a rule with no scope applies everywhere, a scoped one only to a card whose channel matches it (whole word). */
+        fun inScope(normChannel: String): Boolean = scope.isEmpty() || (normChannel.isNotEmpty() && wordHit(scope, normChannel))
+        /** Title and channel of one card, with the scope: the whole test a card runs. Mirrors injection.js kwHits. */
+        fun hits(title: String, channel: String): Boolean =
+            inScope(channel) && ((title.isNotEmpty() && matches(title)) || (channel.isNotEmpty() && matches(channel)))
     }
 
     /* ---------- renderer classification ---------- */
@@ -334,8 +364,12 @@ object JsonFilter {
         Regex("^/(@[^/?#]+|channel/|c/|user/)").containsMatchIn(path)
 
     class Blocker(cfg: Config, exemptShow: Boolean = false) {
-        private fun kws(l: List<String>) = l.map { Kw(it) }.filter { it.phrase.isNotEmpty() }
-        private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^')) }.filter { it.phrase.isNotEmpty() }
+        /** The box's own normalisation switch (Config.kwViIy): title, channel and keyword are folded the same way. */
+        private val viIy = cfg.kwViIy
+        /** Normalise a title or channel name exactly as this blocker's keywords were normalised. */
+        fun norm(s: String): String = JsonFilter.norm(s, viIy)
+        private fun kws(l: List<String>) = KeywordRule.parseLines(l, cfg.kwWord, cfg.kwRegex, viIy)
+        private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^'), viIy = viIy) }.filter { it.enabled }
         val hideKw = kws(cfg.keywords)
         val hideCh = chans(cfg.hideChannels)
         val showKw = if (exemptShow) emptyList() else kws(cfg.showKeywords)
@@ -353,14 +387,14 @@ object JsonFilter {
             a show-matching Short keeps its shelf (injection.js keeps a card whose title/channel matches show, line "anyOf(showKw, ...)"). */
         fun blocksContainer(title: String, channel: String): Boolean {
             if (title.isEmpty() && channel.isEmpty()) return false
-            fun kw(k: Kw) = (title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel))
+            fun kw(k: Kw) = k.inScope(channel) && ((title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel)))
             if (hideKw.any { kw(it) } || (channel.isNotEmpty() && hideCh.any { it.matches(channel) })) { kwHit = true; return true }
             return false
         }
         /** Same rule as cardBlocked in injection.js: a keyword is tried on the title and on the channel separately (a phrase never spans both, ^ means start of the title). */
         fun blocks(title: String, channel: String): Boolean {
             if (title.isEmpty() && channel.isEmpty()) return false
-            fun kw(k: Kw) = (title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel))
+            fun kw(k: Kw) = k.inScope(channel) && ((title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel)))
             /* both causes can hold for one card (a hide keyword AND falling outside the Show-only topic): the empty-state
                page must then say "both", so the keyword test may not short-circuit the topic test
                (owner 2026-12-10: a card that hit both showed the keyword wording) */
@@ -374,7 +408,7 @@ object JsonFilter {
 
     private fun matchesKw(r: JSONObject, bl: Blocker): Boolean {
         if (!bl.active) return false
-        return bl.blocks(norm(titleTextOf(r)), norm(channelTextOf(r)))
+        return bl.blocks(bl.norm(titleTextOf(r)), bl.norm(channelTextOf(r)))
     }
 
     /* ---------- tree walk ---------- */
@@ -465,14 +499,14 @@ object JsonFilter {
                 }
                 "compactChannelRenderer", "channelRenderer", "gridChannelRenderer" -> {
                     val r = el.optJSONObject(k) ?: continue
-                    if (bl.active) { val t = norm(textOf(r)); if (bl.blocks(t, t)) return true }
+                    if (bl.active) { val t = bl.norm(textOf(r)); if (bl.blocks(t, t)) return true }
                 }
                 /* search box suggestions (youtubei search/get_search_suggestions): a suggestion holding a hide keyword is dropped; Show-only and channel rules do not apply to a query string */
                 "searchSuggestionRenderer" -> {
                     if (bl.hideKw.isNotEmpty()) {
                         val sb = StringBuilder(64); collectText(el.optJSONObject(k)?.opt("suggestion"), sb)
-                        val t = norm(sb.toString())
-                        if (t.isNotEmpty() && bl.hideKw.any { it.matches(t) }) return true
+                        val t = bl.norm(sb.toString())
+                        if (t.isNotEmpty() && bl.hideKw.any { it.scope.isEmpty() && it.matches(t) }) return true
                     }
                 }
                 in SHORTS_KEYS -> {
@@ -480,7 +514,7 @@ object JsonFilter {
                     val r = el.optJSONObject(k) ?: continue
                     /* reelShelfRenderer is a container: a Show keyword must keep a matching Short AND its shelf
                        (JsonModesTest real-ch-MKBHD: shelf titled "Shorts" held "Tinh nang ..." = show "tinh"); an emptied shelf drops via isEmptiedSection */
-                    if (k == "reelShelfRenderer") { if (bl.blocksContainer(norm(titleTextOf(r)), norm(channelTextOf(r)))) return true }
+                    if (k == "reelShelfRenderer") { if (bl.blocksContainer(bl.norm(titleTextOf(r)), bl.norm(channelTextOf(r)))) return true }
                     else if (matchesKw(r, bl)) return true
                 }
                 in VIDEO_KEYS -> {
@@ -657,8 +691,8 @@ object JsonFilter {
             var n = 0
             for (i in list.length() - 1 downTo 0) {
                 val q = list.optJSONArray(i)?.optString(0).orEmpty()
-                val t = norm(q)
-                if (t.isNotEmpty() && bl.hideKw.any { it.matches(t) }) { list.remove(i); n++ }
+                val t = bl.norm(q)
+                if (t.isNotEmpty() && bl.hideKw.any { it.scope.isEmpty() && it.matches(t) }) { list.remove(i); n++ }
             }
             if (n == 0) jsonText else root.toString()
         } catch (t: Throwable) {
