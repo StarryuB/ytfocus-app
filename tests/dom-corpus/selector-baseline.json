@@ -1836,6 +1836,10 @@
   {
    "kind": "css:ytf-hide-subscriptions",
    "sel": "ytd-mini-guide-entry-renderer:has(a[href^=\"/feed/subscriptions\"])"
+  },
+  {
+   "kind": "css:ytf-hide-description",
+   "sel": "ytd-playlist-sidebar-primary-info-renderer #description"
   }
  ]
 }
