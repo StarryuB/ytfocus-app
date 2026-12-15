@@ -39,7 +39,7 @@ jobs:
           gradle-version: 8.14.3
           cache-read-only: false
 
-      - name: Build the debug APK (debuggable: it trusts the user CA store)
+      - name: Build the debug APK (debug build, so it trusts the user CA store)
         run: |
           set -eux
           gradle assembleDebug --no-daemon --build-cache -x lint -x test
