@@ -14,9 +14,10 @@ Read from the code, not run, not compiled. A full disk, a read-only disk and a m
 | `datastore/ytfocus_prefs.preferences_pb` (settings, keywords, topics) | `SettingsStore` (11 `ds.edit` calls, all inside `guarded`) | DataStore: temp file then rename | Yes (library) | `guarded` swallows and logs the failure; the old value stays. A file that cannot be parsed is replaced by the good copy `ytfocus_prefs.bak` (the last file that read and was not empty, copied at open: temp file then rename; edits since the last start are not in it) or, when there is none, by defaults; the old bytes are kept as `ytfocus_prefs.corrupt-<ms>` (newest 3) |
 | SharedPreferences `ytf_watchdog`, `ytf_setup`, `always_on`, `ytfocus_lang` | `Watchdog`, `SetupFlow`, `SetupScreen`, `AlwaysOn`, `L10n`, `reopenSetup` | `commit()` (Watchdog, `markVpnRan`, `AlwaysOn`, `L10n`, `reopenSetup`) or `apply()` (`SetupScreen`, `SetupFlow`: the consent and the notification-asked flags) | Yes (library) | The return value of `commit()` is not read anywhere. The process keeps the new value in memory, so only a restart after the failed write loses it: for example an armed watchdog flag would read as not armed after a reboot. A disk that full is a limit the app cannot fix; no alert exists for it (a new string would be needed) |
 | `Downloads/YTFocus-CA-<hash>.pem` | `writeExport` (MediaStore) | insert an entry, write the bytes | No | A failed or empty write deletes the half-made entry and returns false |
+| `Downloads/YTFocus-settings-<stamp>.json`, `Downloads/YTFocus-settings-before-import-<stamp>.json` | `SettingsBackupIo.writeToDownloads` (MediaStore, through `writeExport`) | insert an entry, write the bytes, then drop all but the newest 6 of the app's own files | No | A failed or empty write deletes the half-made entry and the export reports that it could not save the file. The before-import copy is best effort: it never stops a restore |
 | The tun | `FileOutputStream` on the VPN descriptor in `YtVpnService` | packets, not a file | n/a | Not storage |
 
-Not written anywhere: logs go to logcat only, no cache directory, no external storage except the CA export above.
+Not written anywhere: logs go to logcat only, no cache directory, no external storage except the CA export and the two settings backup files above.
 
 ## Who calls the filter cache, and on which thread
 
