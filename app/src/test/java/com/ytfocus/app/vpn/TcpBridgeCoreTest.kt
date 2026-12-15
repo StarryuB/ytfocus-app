@@ -308,10 +308,24 @@ class TcpBridgeCoreTest {
         val blk = pattern(1400, 4); var sent = 0; val t0 = System.nanoTime()
         /* half the rule deadline, both scaled by Slow: a window that never reopens fails here with its own message, not as a rule timeout */
         val sendDeadline = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(60_000)
+        var shutSince = 0L
         while (sent < total && System.currentTimeMillis() < sendDeadline) {
             val inflight = (c.sndNxt - rx.lastAck) and M
             val room = rx.lastWin - inflight
-            if (room >= 1) { val k = minOf(1400, total - sent, room.toInt()); c.data(blk.copyOf(k)); sent += k } else Thread.sleep(1)
+            if (room >= 1) { val k = minOf(1400, total - sent, room.toInt()); c.data(blk.copyOf(k)); sent += k; shutSince = 0L }
+            else {
+                /* A real stack does not sit on a shut window with bytes unacknowledged: after its retransmission timeout it
+                   repeats from snd.una (and later probes the window). The bridge may drop a segment that overran the window
+                   it had advertised, and those bytes are never acknowledged, so a client that sends each byte once waits for
+                   ever. The pattern repeats every segment, so repeating blk at snd.una is the same byte stream. */
+                val now = System.currentTimeMillis()
+                if (shutSince == 0L) shutSince = now
+                if (inflight > 0 && now - shutSince >= com.ytfocus.app.Slow.ms(200)) {
+                    c.data(blk.copyOf(minOf(1400L, inflight).toInt()), seq = rx.lastAck, advance = false)
+                    shutSince = now
+                }
+                Thread.sleep(1)
+            }
         }
         val sendS = (System.nanoTime() - t0) / 1e9
         assertTrue("client sent everything before the deadline (window never reopened): sent=$sent of $total", sent >= total)
