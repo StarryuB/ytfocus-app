@@ -96,7 +96,7 @@ class TcpBridge(
         /* before and after come from the one atomic subtract: two separate reads let arrivals in between hide the reopening */
         val q = f.queued.addAndGet(-c.size)
         /* the window was (nearly) shut and has reopened: tell the client, or it waits for its persist timer */
-        if (TcpUtil.reopensWindow(q, c.size, 2 * MSS) && !f.dead) sendAck(f)
+        if (TcpUtil.reopensWindow(q, c.size, upWindow(), 2 * MSS) && !f.dead) sendAck(f)
     }
 
     private fun key(cPort: Int, sIp: Int, sPort: Int): Long =
