@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.ytfocus.app.R
@@ -47,7 +48,7 @@ class TopicRestoreTest {
         var closed = false
         rule.setContent { YTFocusTheme { TopicEditPage(i, back = { closed = true }) } }
         waitFields()
-        rule.onNodeWithText(app.getString(R.string.topic_delete)).performClick()
+        rule.onNodeWithText(app.getString(R.string.topic_delete)).performScrollTo().performClick()
         rule.waitUntil(5_000) { closed }
         val d = TopicUndo.peek(System.currentTimeMillis())
         org.junit.Assert.assertEquals("Mưa", d?.topic?.name)
@@ -70,7 +71,7 @@ class TopicRestoreTest {
         val tester = StateRestorationTester(rule)
         tester.setContent { YTFocusTheme { TopicEditPage(i, back = {}) } }
         waitFields()
-        rule.onAllNodes(hasSetTextAction())[1].performClick()
+        rule.onAllNodes(hasSetTextAction())[1].performScrollTo().performClick()
         rule.onAllNodes(hasSetTextAction())[1].performTextInput("lũ")
         rule.onAllNodes(hasSetTextAction())[1].assertIsFocused()
         tester.emulateSavedInstanceStateRestore()
