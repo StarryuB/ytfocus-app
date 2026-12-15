@@ -242,18 +242,24 @@ shot m-home-on-end
 say "scene 6: filter ON, Shorts A -> one swipe -> D"
 open_short A; sleep 9; chrome_foreground || exit 1
 shot m-shorts-on-start
-swipe_up(){ # swipe until the screen changes (max 3 tries)
+swipe_up(){ # swipe inside the page; it must change the screen AND keep Chrome in front
   local before after i
   before=$(adb exec-out screencap -p | md5sum | cut -d' ' -f1)
   for i in 1 2 3; do
-    adb shell input swipe 360 950 360 260 220; sleep 6
+    adb shell input swipe $((SW/2)) $((SH*83/100)) $((SW/2)) $((SH*31/100)) 220
+    sleep 3
     after=$(adb exec-out screencap -p | md5sum | cut -d' ' -f1)
-    [ "$before" != "$after" ] && { say "swipe changed the screen (try $i)"; return 0; }
+    if [ "$before" != "$after" ]; then
+      say "swipe changed the screen (try $i)"
+      chrome_foreground || return 1
+      return 0
+    fi
     say "swipe did not change the screen, retry $i"
   done
+  say "ERROR: the swipe never changed the screen"
   return 1
 }
-swipe_up || say "WARNING: the screen did not change after the swipe"
+swipe_up || { say "ERROR: short D not reached"; exit 1; }
 sleep 8
 shot m-shorts-on-end
 say "scene 7: the app's keyword list and Filter is on"
