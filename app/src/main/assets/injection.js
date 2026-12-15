@@ -259,7 +259,17 @@
   var hideCh = packRules(CFG.hideChannels, true, CFG.kwp === 1), showKw = packRules(CFG.showKeywords, false, CFG.kwp === 1), showCh = packRules(CFG.showChannels, true, CFG.kwp === 1);
   /* the raw lines are not read again: only the packed rules are, so the config copy does not stay alive next to them */
   CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
-  var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0;
+  /* Channel whitelist: one normalisation rule for both sides (NFKC, case, runs of spaces, the " - Topic" and "VEVO"
+     suffixes), applied to the names the box holds and to a card's own channel. Empty list = no effect. */
+  var WHITE_SUFFIX = /(?:\s*[-\u2013\u2014]\s*topic|\s*vevo)$/;
+  function whiteName(raw) { return norm(String(raw || '')).replace(WHITE_SUFFIX, '').trim(); }
+  var whiteList = arr(CFG.whitelist).map(whiteName).filter(Boolean);
+  var whiteOn = !!CFG.whitelistOn && whiteList.length > 0;
+  var whiteSet = null;
+  function onWhite(ch) { if (!whiteSet) { whiteSet = {}; for (var i = 0; i < whiteList.length; i++) whiteSet[whiteList[i]] = 1; } return whiteSet[ch] === 1; }
+  /* why the last cardBlocked said yes: the DOM marker keeps a whitelist hide apart from a keyword hide */
+  var blockReason = '';
+  var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0 || whiteOn;
 
   function kwMatches(kw, hayNorm) {
     if (!kwBase(kw, hayNorm)) return false;
@@ -391,12 +401,16 @@
   function onLibraryPage() { return LIB_RE.test(location.pathname); }
   /* feed card: hide keywords/channels, then Show-only topics (mirror of JsonFilter.Blocker) */
   function cardBlocked(title, channel, noShow) {
+    blockReason = '';
     if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
+    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) { blockReason = 'kw'; return true; }
     if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
+      blockReason = 'kw';
       return true;
     }
+    /* the whitelist never guesses: a card whose channel cannot be named stays */
+    if (whiteOn && channel) { var wn = whiteName(channel); if (wn && !onWhite(wn)) { blockReason = 'whitelist'; return true; } }
     return false;
   }
   function anyKw(hayNorm) {
@@ -671,7 +685,7 @@
     try { if (EMPTIABLE && c.classList && c.classList.contains('ytf-keyword-hidden')) { var sec = c.closest(EMPTIABLE); if (sec) queueEmptied(sec); } } catch (e) {}
   }
   function scanCard0(el) {
-    var kwHid = el.getAttribute('data-ytf-kw') === '1';
+    var kwHid = el.getAttribute('data-ytf-kw') === '1' || el.getAttribute('data-ytf-kw') === 'whitelist';
     /* hidden by something else (shorts, mixes, search notice): leave it. Hidden by a keyword: re-judge, YT recycles cards. */
     var autoHid = el.getAttribute('data-ytf-auto') === '1';
     if (el.classList.contains('ytf-keyword-hidden') && !kwHid && !autoHid) return;
@@ -707,7 +721,7 @@
     /* YouTube Music: the artist is the first flex column of "Artist • Album • 2023"; matching the whole line would let an album or a year
        block a song. Show-only topics never apply there: they name video topics, and a music page has no channel field the JSON layer agrees on. */
     if (IS_MUSIC && channel) channel = jtrim(channel.split('\u2022')[0]);
-    if (cardBlocked(title, channel, IS_MUSIC)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); fillDirty = true; syncCell(el); }
+    if (cardBlocked(title, channel, IS_MUSIC)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', blockReason === 'whitelist' ? 'whitelist' : '1'); fillDirty = true; syncCell(el); }
     else { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; } syncCell(el); }
   }
 

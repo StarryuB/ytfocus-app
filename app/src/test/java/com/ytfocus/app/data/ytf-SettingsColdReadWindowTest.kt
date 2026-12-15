@@ -67,7 +67,7 @@ class SettingsColdReadWindowTest {
 
     @Test fun defaultsAreTheDocumentedOnes() {
         val d = Config()
-        val off = setOf("hideInaptShelves", "hideActionBar", "hideChannelBar", "hideDescription", "hideCommentAvatars", "redirectHomeToSubs", "filterComments", "showOnChannels")
+        val off = setOf("hideInaptShelves", "hideActionBar", "hideChannelBar", "hideDescription", "hideCommentAvatars", "redirectHomeToSubs", "filterComments", "showOnChannels", "whitelistOn")
         for (f in Config.TOGGLE_FIELDS) assertEquals(f, f !in off, Config.valueOf(d, f))
         assertTrue(d.keywords.isEmpty() && d.hideChannels.isEmpty() && d.showKeywords.isEmpty() && d.showChannels.isEmpty())
     }

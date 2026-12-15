@@ -10,7 +10,7 @@ const comp=tp.slice(tp.indexOf('fun compile('));
 chk(/val on = topics\.filter \{ it\.enabled \}/.test(comp),'compile: disabled topics are dropped before any list is built (enabled=false stops filtering at once)');
 chk(/val hide = on\.filter \{ !it\.show \}/.test(comp)&&/val show = on\.filter \{ it\.show \}/.test(comp),'compile: show=false -> hide lists, show=true -> show-only lists');
 chk(/keywords = cap\(base\.keywords\.asSequence\(\) \+ hide\.asSequence\(\)\.flatMap \{ it\.keywords/.test(comp)&&/hideChannels = cap\(hide[^\n]*channels/.test(comp)&&/showKeywords = cap\(show[^\n]*keywords/.test(comp)&&/showChannels = cap\(show[^\n]*channels/.test(comp),'compile: keywords AND channels of a topic follow its mode');
-chk(/Topics\.compile\(c\.copy\(keywords = kw\), Topics\.fromJson\(p\.str\(TOPICS\)\)\)/.test(st),'the effective Config is recompiled from the stored topics on every DataStore change (no restart, no manual rebuild)');
+chk(/Topics\.compile\(c\.copy\(keywords = kw, whitelist = wl\), Topics\.fromJson\(p\.str\(TOPICS\)\)\)/.test(st),'the effective Config is recompiled from the stored topics on every DataStore change (no restart, no manual rebuild)');
 chk(/followConfig\(sc, Settings\.configFlowStrict\(this@YtVpnService\)\)/.test(vpn),'the running VPN service follows that flow: the proxy filter is updated live');
 chk(/put\("show", t\.show\)\.put\("enabled", t\.enabled\)/.test(tp),'show and enabled are written to the stored JSON (persist across restart)');
 chk(/o\.optBoolean\("show", false\), o\.optBoolean\("enabled", true\)/.test(tp),'read back from JSON; a missing field means Hide and On');

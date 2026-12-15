@@ -137,6 +137,8 @@ internal object SettingsStore {
         }
 
     val KEYWORDS = stringPreferencesKey("keywords")
+    /** Channel whitelist: one channel name per line, same box limits as the keyword box. */
+    val WHITELIST = stringPreferencesKey("whitelist")
     val TOPICS = stringPreferencesKey("topics")
 
     /** The stored format's own version, written by every restore and reset. A file from before this key existed reads as [STORED_SCHEMA].
@@ -175,8 +177,12 @@ internal object SettingsStore {
                 c = Config.with(c, f, p.bool(f) ?: Config.valueOf(Config(), f))
             }
             val kw = com.ytfocus.app.inject.KeywordText.lines(p.str(KEYWORDS).orEmpty())
-            Topics.compile(c.copy(keywords = kw), Topics.fromJson(p.str(TOPICS)))
+            val wl = com.ytfocus.app.inject.KeywordText.lines(p.str(WHITELIST).orEmpty())
+            Topics.compile(c.copy(keywords = kw, whitelist = wl), Topics.fromJson(p.str(TOPICS)))
         }
+
+    fun rawWhitelistFlow(ds: DataStore<Preferences>): Flow<List<String>> =
+        ds.data.safe().map { p -> com.ytfocus.app.inject.KeywordText.lines(p.str(WHITELIST).orEmpty()) }
 
     fun rawKeywordsFlow(ds: DataStore<Preferences>): Flow<List<String>> =
         ds.data.safe().map { p -> com.ytfocus.app.inject.KeywordText.lines(p.str(KEYWORDS).orEmpty()) }
@@ -230,6 +236,10 @@ internal object SettingsStore {
     }
     suspend fun setKeywords(ds: DataStore<Preferences>, text: String) {
         guarded("edit") { ds.edit { it[KEYWORDS] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
+    }
+
+    suspend fun setWhitelist(ds: DataStore<Preferences>, text: String) {
+        guarded("edit") { ds.edit { it[WHITELIST] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
     }
     suspend fun setWantOn(ds: DataStore<Preferences>, value: Boolean) {
         guarded("edit") { ds.edit { it[WANT_ON] = value } }
@@ -295,6 +305,8 @@ object Settings {
     /** Keywords typed by the user (without topic keywords). */
     fun rawKeywordsFlow(ctx: Context): Flow<List<String>> = SettingsStore.rawKeywordsFlow(ctx.dataStore)
 
+    fun rawWhitelistFlow(ctx: Context): Flow<List<String>> = SettingsStore.rawWhitelistFlow(ctx.dataStore)
+
     /** Topics as stored (not folded into the filter lists), for the editor. */
     fun topicsFlow(ctx: Context): Flow<List<Topic>> = SettingsStore.topicsFlow(ctx.dataStore)
 
@@ -309,6 +321,8 @@ object Settings {
     suspend fun removeTopicIfEmptyById(ctx: Context, id: String, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmptyById(ctx.dataStore, id, defaultName, altDefault)
     suspend fun removeTopicIfEmpty(ctx: Context, index: Int, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmpty(ctx.dataStore, index, defaultName, altDefault)
     suspend fun setKeywords(ctx: Context, text: String) = SettingsStore.setKeywords(ctx.dataStore, text)
+
+    suspend fun setWhitelist(ctx: Context, text: String) = SettingsStore.setWhitelist(ctx.dataStore, text)
     suspend fun setToggle(ctx: Context, field: String, value: Boolean) = SettingsStore.setToggle(ctx.dataStore, field, value)
     suspend fun setWantOn(ctx: Context, value: Boolean) = SettingsStore.setWantOn(ctx.dataStore, value)
     suspend fun wantOn(ctx: Context): Boolean? = SettingsStore.wantOn(ctx.dataStore)

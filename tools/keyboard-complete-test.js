@@ -9,7 +9,7 @@ let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else console.
 // every page except Home and Setup has a back; those two are exactly the screens MainActivity does not intercept
 const calls=[];for(const f of ui)for(const m of src[f].matchAll(/PageScaffold\(([^\n]*)/g))calls.push({f,a:m[1]});
 const noBack=calls.filter(c=>/^(stringResource\([^)]*\)|"[^"]*"|stringResource\(titleRes\))\)\s*\{/.test(c.a));
-const sites=calls.filter(c=>!/^title:/.test(c.a));ck('PageScaffold call sites: '+sites.length+' (13, declaration excluded)',sites.length===13);
+const sites=calls.filter(c=>!/^title:/.test(c.a));ck('PageScaffold call sites: '+sites.length+' (15, declaration excluded)',sites.length===15);
 ck('exactly 2 sites without back: Home and Setup ('+noBack.map(c=>c.f).join(',')+')',noBack.length===2&&noBack.some(c=>c.f==='HomeScreen.kt')&&noBack.some(c=>c.f==='SetupScreen.kt'));
 ck('MainActivity intercepts system Back on every screen except home and setup',/BackHandler\(enabled = screen != "home" && screen != "setup"\)/.test(rd('MainActivity.kt')));
 const nb=rd('NavBack.kt');
@@ -20,7 +20,7 @@ ck('PageScaffold: Esc (KeyUp) = back, only when back is set',/Key\.Escape\) \{[\
 ck('Enter / D-pad centre come from clickable; Space from spaceActivates on all 6 tap targets',(all.match(/spaceActivates\(/g)||[]).length===7); // 6 sites + the definition
 ck('Space fires on KeyUp only, armed by its own KeyDown',/KeyEventType\.KeyDown\) armed = true/.test(src['FocusRing.kt'])&&/KeyEventType\.KeyUp\) \{ if \(armed\) onClick\(\)/.test(src['FocusRing.kt']));
 // text boxes: Tab leaves, Esc releases
-ck('both text boxes use fieldKeys (2 uses + the declaration)',(all.match(/\.fieldKeys\(/g)||[]).length===3&&(all.match(/BasicTextField\(/g)||[]).length===2);
+ck('all three text boxes use fieldKeys (3 uses + the declaration)',(all.match(/\.fieldKeys\(/g)||[]).length===4&&(all.match(/BasicTextField\(/g)||[]).length===3);
 const fk=src['FocusRing.kt'].split('fun Modifier.fieldKeys')[1];
 ck('fieldKeys: preview, KeyDown only, Tab/Shift+Tab move focus, Esc clears focus and raises EscGate',/onPreviewKeyEvent/.test(fk)&&/it\.type != KeyEventType\.KeyDown\) false/.test(fk)&&/Key\.Tab -> \{ focus\.moveFocus\(if \(it\.isShiftPressed\) FocusDirection\.Previous else FocusDirection\.Next\); true \}/.test(fk)&&/Key\.Escape -> \{ EscGate\.released = true; focus\.clearFocus\(\); true \}/.test(fk));
 // Done also gives up the saved focus slot (lane/topic-done-slot-fix): without that, a rotation right after Done put the cursor

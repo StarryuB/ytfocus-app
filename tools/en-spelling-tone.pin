@@ -7,6 +7,7 @@ DISABLE_WORD t_disableAutoplay
 DUPLICATE_VALUE cert_title+setup_cert
 DUPLICATE_VALUE retry_action+vpn_try_again
 DUPLICATE_VALUE status_n_more#one+status_n_more#other
+DUPLICATE_VALUE t_whitelistOn+whitelist_title
 INSTALL_CERT_FORM:Install a certificate cert_admin_hint
 INSTALL_CERT_FORM:Install a certificate cert_install_failed
 INSTALL_CERT_FORM:Install a certificate setup_cert_steps
@@ -22,9 +23,11 @@ NO_FINAL_STOP topic_on_disabled
 NO_FINAL_STOP vpn_denied
 NO_FINAL_STOP vpn_failed
 ONLY_WORD_ORDER preset_only_show
+ONLY_WORD_ORDER t_showOnChannels
+ONLY_WORD_ORDER t_whitelistOn
 ONLY_WORD_ORDER topic_mode_show
 ONLY_WORD_ORDER topics_only
-ONLY_WORD_ORDER t_showOnChannels
+ONLY_WORD_ORDER whitelist_title
 PHONE_OR_DEVICE cert_body
 PHONE_OR_DEVICE cert_install_failed
 PHONE_OR_DEVICE vpn_failed
