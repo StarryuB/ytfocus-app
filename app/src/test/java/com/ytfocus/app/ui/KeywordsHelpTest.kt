@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.ytfocus.app.R
 import org.junit.Assert.*
@@ -39,8 +40,10 @@ class KeywordsHelpTest {
         val title = rule.activity.getString(R.string.topic_syntax_title)
         rule.waitUntil(10_000) { rule.onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue("folded by default", rule.onAllNodes(hasText(str("en"))).fetchSemanticsNodes().isEmpty())
-        rule.onNodeWithText(title).performClick()
+        /* the page rhythm of #9 puts this row just below the fold on a 360x640 dp screen, so the tap has to scroll to
+           it the way a user would: a click aimed at an off-screen node lands outside the window and does nothing. */
+        rule.onNodeWithText(title).performScrollTo().performClick()
         rule.waitForIdle()
-        rule.onNode(hasText(str("en"))).assertExists()
+        rule.onNode(hasText(str("en"))).performScrollTo().assertExists()
     }
 }
