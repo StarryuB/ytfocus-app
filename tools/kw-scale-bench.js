@@ -46,6 +46,19 @@ function makeList(n) {
 const card = (i, t) => '<ytm-video-with-context-renderer><a href="/watch?v=v' + i + '"><h3 class="media-item-headline">' + t + '</h3></a><ytm-badge-and-byline-renderer><span>Channel ' + (i % 40) + '</span><span>' + (i * 37) + ' views</span></ytm-badge-and-byline-renderer></ytm-video-with-context-renderer>';
 async function settle(w) { const t0 = Date.now(); let last = -1, quiet = 0; while (Date.now() - t0 < 20000) { await sleep(20); if (w.__ft.length === last) { if (++quiet >= 5) break; } else { quiet = 0; last = w.__ft.length; } } }
 
+/* matching alone: the same parseList/anyOf, 500 titles, no DOM. Answers "what does a card pay for the keyword test" */
+function matcherOnly(lines, titles) {
+  const a = src.indexOf('function norm(s)'), b = src.indexOf('function anyKw');
+  const f = new Function('CFG', 'function arr(x){return Array.isArray(x)?x:[];}var location={pathname:"/",search:""};var LIB_RE=/^$/;' +
+    'function ownWatch(){return false;}function onChannelPage(){return false;}function onLibraryPage(){return false;}' +
+    src.slice(a, b) + '; return {norm:norm, parseList:parseList, anyOf:anyOf, kws:null};')({ keywords: lines, hideChannels: [], showKeywords: [], showChannels: [], kw: {} });
+  const parsed = f.parseList(lines);
+  const hay = titles.map(t => f.norm(t));
+  const per = [];
+  for (let r = 0; r < 5; r++) for (const h of hay) { const t0 = process.hrtime.bigint(); f.anyOf(parsed.lit, h); per.push(Number(process.hrtime.bigint() - t0) / 1e6); }
+  return { card_ms_p50: pct(per, .5), card_ms_p95: pct(per, .95), keywords_parsed: parsed.lit.length };
+}
+
 (async () => {
   const os = require('os');
   console.log(`machine: ${os.cpus().length} vCPU ${os.arch()} node ${process.version} jsdom ${require('jsdom/package.json').version}; ${CARDS} cards, ${ITERS} sweeps per size; NOT a phone`);
@@ -83,14 +96,14 @@ async function settle(w) { const t0 = Date.now(); let last = -1, quiet = 0; whil
       await sleep(5);
     }
     const heap1 = mb();
-    /* matching only: the same automaton, 500 titles, no DOM (what a card pays for the keyword test alone) */
-    const anyOf = w.eval('(function(){ return function(list, t) { return anyOf(list, t); }; })()');
+    const mo = matcherOnly(lines, titles);
     console.log(JSON.stringify({
       keywords: n, eval_ms: +evalMs.toFixed(1), index_build_ms: +buildMs.toFixed(2),
       sweep_ms_p50: pct(sweep, .5), sweep_ms_p95: pct(sweep, .95),
       card_ms_p50: pct(perCard, .5), card_ms_p95: pct(perCard, .95),
       cards_scanned_per_sweep: +(perCard.length / Math.max(1, sweep.length)).toFixed(0),
-      heap_list_mb: +(heapEval - heap0).toFixed(1), heap_index_mb: +(heap1 - heapEval).toFixed(1), sweeps: sweep.length
+      heap_list_mb: +(heapEval - heap0).toFixed(1), heap_index_mb: +(heap1 - heapEval).toFixed(1), sweeps: sweep.length,
+      match_only_card_ms_p50: mo.card_ms_p50, match_only_card_ms_p95: mo.card_ms_p95
     }));
     dom.window.close();
   }
