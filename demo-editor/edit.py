@@ -12,7 +12,7 @@ result is encoded to 720x1280 under a size budget.
 Writes <out>.json with the resolved timeline and exits non-zero on any scene
 that cannot be grounded in the footage.
 """
-import argparse, json, os, subprocess, sys, tempfile, shutil
+import argparse, json, os, re, subprocess, sys, tempfile, shutil
 import numpy as np
 
 MATCH_FPS = 8
@@ -110,6 +110,78 @@ def match_marker(marker, frames_z, frames_raw_z, mask, t_min=0.0, min_gap=0.2):
     return best, run_end, peak, med, second, pix
 
 
+def norm_text(s):
+    return re.sub(r"[^a-z0-9 ]+", " ", s.lower()).split()
+
+
+def text_has(text, phrase):
+    """Is this phrase on the screen? Long titles match on words (OCR drops some),
+    short labels like 'Filter is on' must appear whole, or on/off would collide."""
+    have = norm_text(text)
+    want = norm_text(phrase)
+    long_want = [w for w in want if len(w) >= 4]
+    if len(long_want) >= 2:
+        hits = sum(1 for w in long_want if w in have)
+        return hits >= max(2, int(len(long_want) * 0.6))
+    return " ".join(want) in " ".join(have)
+
+
+def ocr(path):
+    """Tesseract on a 2x upscale: a 540x960 capture reads as noise at 1x, and reads
+    cleanly once doubled, which is what the recording lane is moving to."""
+    try:
+        from PIL import Image
+        im = Image.open(path).convert("L")
+        if im.height < 1100:
+            im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+            tmp = os.path.join(tempfile.gettempdir(), "ocr-" + os.path.basename(path))
+            im.save(tmp)
+            path = tmp
+        p = subprocess.run(["tesseract", path, "stdout", "--psm", "6"],
+                           capture_output=True, text=True)
+        return p.stdout if p.returncode == 0 else ""
+    except FileNotFoundError:
+        return None
+
+
+def check_marker_content(marks, shots_dir, rules, aliases, enabled=True):
+    """Read each marker screenshot and check it shows what the plan says it must.
+
+    This is what catches a recording where the screen never changed: both Shorts
+    markers would read the same title, and the cut is refused before encoding.
+    """
+    if not rules:
+        return
+    if not enabled:
+        print("  marker content check skipped (--no-marker-ocr)")
+        return
+    problems = []
+    for name, rule in rules.items():
+        actual = aliases.get(name, name)
+        path = os.path.join(shots_dir, actual + ".png")
+        if not os.path.exists(path):
+            raise SystemExit(f"marker rule names '{name}' but there is no screenshot {actual}.png "
+                             f"in {shots_dir}; a rule that cannot run must not pass silently")
+        text = ocr(path)
+        if text is None:
+            print("  marker content check skipped: tesseract not installed")
+            return
+        for phrase in rule.get("must_show", []):
+            ok = text_has(text, phrase)
+            print(f"  check {name:22s} must show '{phrase[:44]}' -> {'yes' if ok else 'NO'}")
+            if not ok:
+                problems.append(f"{name} should show '{phrase}' but the screenshot reads: {text.strip()[:160]!r}")
+        for phrase in rule.get("must_not_show", []):
+            ok = not text_has(text, phrase)
+            print(f"  check {name:22s} must not show '{phrase[:40]}' -> {'ok' if ok else 'VIOLATED'}")
+            if not ok:
+                problems.append(f"{name} should not show '{phrase}' but it does")
+        if name in marks:
+            marks[name]["ocr_checked"] = True
+    if problems:
+        raise SystemExit("marker content check failed:\n  - " + "\n  - ".join(problems))
+
+
 def build_mask(h):
     m = np.ones((h, 1), dtype=np.float32)
     m[: int(h * TOP_MASK)] = 0.0
@@ -173,6 +245,10 @@ def main():
     ap.add_argument("--work", default=None)
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--size", default="720x1280")
+    ap.add_argument("--no-marker-ocr", action="store_true",
+                    help="skip reading the marker screenshots (they are checked by default)")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="only locate the markers and print the resolved scenes; cut nothing")
     args = ap.parse_args()
 
     w, h = (int(x) for x in args.size.lower().split("x"))
@@ -181,6 +257,9 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
 
     plan = json.load(open(args.plan, encoding="utf-8"))
+    aliases = {k: v for k, v in plan.get("aliases", {}).items()}
+    if aliases:
+        print(f"aliases: {aliases}")
     infos = [probe(r) for r in args.raw]
     for r, info in zip(args.raw, infos):
         print(f"raw: {r} {info['width']}x{info['height']} {info['fps']:.2f}fps "
@@ -222,9 +301,11 @@ def main():
         for key in ("from", "to"):
             name = scene.get(key)
             if name and name not in marks:
-                cand = [s for s in shots if s == name + ".png" or s == name]
+                actual = aliases.get(name, name)
+                cand = [s for s in shots if s == actual + ".png" or s == actual]
                 if not cand:
-                    raise SystemExit(f"marker screenshot '{name}' not found in {args.shots}; have: {', '.join(shots[:40])}")
+                    raise SystemExit(f"marker screenshot '{actual}' (for '{name}') not found in {args.shots}; "
+                                     f"have: {', '.join(shots[:40])}")
                 got = match_marker(load_marker(os.path.join(args.shots, cand[0])), frames_z, frames_raw_z, mask, t_min=cursor)
                 if got is None:
                     raise SystemExit(f"marker '{name}': raw ends before the marker's expected position ({cursor:.1f}s)")
@@ -248,6 +329,10 @@ def main():
         for key in ("from_time", "to_time"):
             if key in scene:
                 cursor = max(cursor, float(scene[key]) + 0.05)
+
+    # 1b. read the marker screenshots: each one must show what the plan says
+    check_marker_content(marks, args.shots, plan.get("markers", {}), aliases,
+                         enabled=not args.no_marker_ocr)
 
     # 2. resolve scenes to absolute times, validate them
     resolved = []
@@ -278,6 +363,10 @@ def main():
         resolved.append({"name": name, "raw_start": round(start, 3), "raw_end": round(end, 3),
                          "duration": round(dur, 3), "label": scene.get("label", "")})
         print(f"  scene {name:22s} {start:7.2f} -> {end:7.2f}  ({dur:5.2f}s)  {scene.get('label','')}")
+
+    if args.dry_run:
+        print("dry run: markers resolved, nothing cut")
+        return
 
     # 3. cut every scene, then join in plan order
     segs = []

@@ -36,11 +36,7 @@ jobs:
       - name: Tools
         run: |
           set -eux
-          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || {
-            sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
-          command -v tesseract >/dev/null || sudo apt-get install -y -qq tesseract-ocr || true
           ffmpeg -version | head -1
-          ffprobe -version | head -1
           python3 -V
           python3 -m pip install --quiet --break-system-packages numpy pillow \
             || python3 -m pip install --quiet numpy pillow
@@ -86,14 +82,9 @@ jobs:
           SHOTS=$(dirname "${RAWS[0]}")
           echo "shots dir: $SHOTS"
           ARGS=(); for r in "${RAWS[@]}"; do ARGS+=(--raw "$r"); done
-          if python3 demo-editor/edit.py --help 2>&1 | grep -q -- '--dry-run'; then
-            python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
-              --plan demo-editor/plan.demo.json --dry-run > /tmp/dry.log 2>&1
-            DRY=$?; cat /tmp/dry.log; [ $DRY -eq 0 ] || exit $DRY
-          else
-            echo "edit.py has no --dry-run; skipping the dry run" > /tmp/dry.log
-            cat /tmp/dry.log
-          fi
+          python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
+            --plan demo-editor/plan.demo.json --dry-run > /tmp/dry.log 2>&1
+          DRY=$?; cat /tmp/dry.log; [ $DRY -eq 0 ] || exit $DRY
           python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
             --plan demo-editor/plan.demo.json --out out/demo-final.mp4 \
             --budget-mb "${{ inputs.budget_mb || '14' }}" > /tmp/cut.log 2>&1
@@ -145,7 +136,14 @@ jobs:
             echo "--- final"
             ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/demo-final.mp4 2>/dev/null || echo "no final mp4"
           } > out/diagnostics.txt
-          ls -la out
+          # publish the inputs too: the raw recording is a few MB, and having it in
+          # the branch means the cut can be inspected and redone without an artifact
+          RAW=$(find raw -name '*.mp4' | head -1)
+          if [ -n "$RAW" ]; then cp -f "$RAW" out/raw-demo.mp4; fi
+          find raw -name 'm-*.png' -exec cp -f {} out/ \; 2>/dev/null || true
+          find raw -name 'log.txt' -exec cp -f {} out/run-log.txt \; 2>/dev/null || true
+          find raw -name 'ui-*.xml' -exec cp -f {} out/ \; 2>/dev/null || true
+          du -sh out; ls -la out | head -40
           git config user.email "demo-editor@users.noreply.github.com"
           git config user.name "demo editor"
           git checkout -B "$OUT_BRANCH"

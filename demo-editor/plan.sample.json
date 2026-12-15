@@ -1,0 +1,106 @@
+{
+  "_comment": "Same shape as plan.demo.json, pointed at the synthetic sample's markers. Used by test.sh.",
+  "scenes": [
+    {
+      "name": "01-home-off",
+      "label": "Home, filter off",
+      "from": "shot-home-off",
+      "to": "shot-shorts-off-a",
+      "start_off": 0.2,
+      "min": 3.0,
+      "hold": 0.0
+    },
+    {
+      "name": "02-shorts-off",
+      "label": "Shorts off: A->B->C->D",
+      "from": "shot-shorts-off-a",
+      "to": "shot-shorts-off-end",
+      "start_off": 0.2,
+      "min": 3.0,
+      "hold": 0.8
+    },
+    {
+      "name": "03-toggle-on",
+      "label": "app: filter off -> on",
+      "from_time": 19.6,
+      "to_time": 23.8,
+      "min": 1.5,
+      "hold": 0.0
+    },
+    {
+      "name": "04-home-on",
+      "label": "Home, filter on",
+      "from": "shot-home-on",
+      "to": "shot-shorts-on-a",
+      "start_off": 0.2,
+      "min": 3.0,
+      "hold": 0.0
+    },
+    {
+      "name": "05-shorts-on",
+      "label": "Shorts on: A->D",
+      "from": "shot-shorts-on-a",
+      "to": "shot-shorts-on-end",
+      "start_off": 0.2,
+      "min": 2.5,
+      "hold": 0.8
+    },
+    {
+      "name": "06-app-final",
+      "label": "app: keyword + Filter is on",
+      "from": "shot-app-final",
+      "to": "shot-app-final-end",
+      "start_off": 0.1,
+      "min": 2.5,
+      "hold": 3.0
+    }
+  ],
+  "markers": {
+    "shot-home-off": {
+      "must_show": [
+        "I Survived 100 Days in Minecraft Hardcore"
+      ]
+    },
+    "shot-home-on": {
+      "must_not_show": [
+        "I Survived 100 Days in Minecraft Hardcore",
+        "Minecraft But Every Block Is Lava",
+        "Building a Minecraft Castle in Survival Mode"
+      ]
+    },
+    "shot-shorts-off-a": {
+      "must_show": [
+        "Cat refuses to move from the keyboard"
+      ]
+    },
+    "shot-shorts-off-end": {
+      "must_show": [
+        "Golden retriever tries ice cream for the first time"
+      ]
+    },
+    "shot-shorts-on-a": {
+      "must_show": [
+        "Cat refuses to move from the keyboard"
+      ]
+    },
+    "shot-shorts-on-end": {
+      "must_show": [
+        "Golden retriever tries ice cream for the first time"
+      ],
+      "must_not_show": [
+        "Cat refuses to move from the keyboard"
+      ]
+    },
+    "shot-app-off": {
+      "must_show": [
+        "Filter is off"
+      ]
+    },
+    "shot-app-final": {
+      "must_show": [
+        "Filter is on",
+        "Block by keyword"
+      ]
+    }
+  }
+}

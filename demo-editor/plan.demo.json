@@ -57,5 +57,65 @@
       "min": 2.5,
       "hold": 2.5
     }
-  ]
+  ],
+  "markers": {
+    "m-home-off-start": {
+      "must_show": [
+        "I Survived 100 Days in Minecraft Hardcore"
+      ]
+    },
+    "m-home-off-end": {
+      "must_show": [
+        "Building a Minecraft Castle in Survival Mode"
+      ]
+    },
+    "m-home-on-start": {
+      "must_not_show": [
+        "I Survived 100 Days in Minecraft Hardcore",
+        "Minecraft But Every Block Is Lava",
+        "Building a Minecraft Castle in Survival Mode"
+      ]
+    },
+    "m-shorts-off-start": {
+      "must_show": [
+        "Cat refuses to move from the keyboard"
+      ]
+    },
+    "m-shorts-off-end": {
+      "must_show": [
+        "Golden retriever tries ice cream for the first time"
+      ]
+    },
+    "m-app-off": {
+      "must_show": [
+        "Filter is off"
+      ]
+    },
+    "m-app-on": {
+      "must_show": [
+        "Filter is on"
+      ]
+    },
+    "m-shorts-on-start": {
+      "must_show": [
+        "Cat refuses to move from the keyboard"
+      ]
+    },
+    "m-shorts-on-end": {
+      "must_show": [
+        "Golden retriever tries ice cream for the first time"
+      ],
+      "must_not_show": [
+        "Cat refuses to move from the keyboard",
+        "Minecraft parkour but the floor is lava",
+        "I built a Minecraft house in 60 seconds"
+      ]
+    },
+    "m-app-final-start": {
+      "must_show": [
+        "Filter is on",
+        "Block by keyword"
+      ]
+    }
+  }
 }

@@ -18,6 +18,13 @@ def norm(s):
 
 
 def ocr(path):
+    """Tesseract on a 2x upscale for small frames; a 540x960 page is unreadable at 1x."""
+    from PIL import Image
+    im = Image.open(path).convert("L")
+    if im.height < 1100:
+        im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+        path = path.replace(".png", "-2x.png")
+        im.save(path)
     p = subprocess.run(["tesseract", path, "stdout", "--psm", "6"], capture_output=True, text=True)
     return p.stdout if p.returncode == 0 else ""
 

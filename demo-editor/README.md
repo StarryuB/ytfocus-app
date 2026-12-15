@@ -81,6 +81,13 @@ final time per scene, marker confidence) is written to `<out>.json`.
 * `end_off` — seconds added after the `to` point (negative trims back).
 * `min` / `max` — sanity bounds; violating them is an error, not a silent trim.
 
+If the recording run names its screenshots differently, map them in the plan
+instead of renaming files:
+
+```json
+{"aliases": {"m-app-off": "rec-2-app-off", "m-app-final-start": "rec-6-keywords"}}
+```
+
 ## QA
 
 `qa.py` decodes the finished file twice and reports, with times:
@@ -100,3 +107,52 @@ per scene, and one frame per flagged moment.
 reload flash, a frozen stall, a blurred stretch), edits it, and asserts that QA
 finds the white flash and the blur at the right times and does not invent
 anything else.
+
+## Marker content check (on by default)
+
+Locating a marker proves the screen was on screen at that moment, not that it was
+the right screen. Each marker can carry what it must read, and the cut is refused
+before encoding if a screenshot shows something else:
+
+```json
+{"markers": {
+  "m-shorts-on-start": {"must_show": ["Cat refuses to move from the keyboard"]},
+  "m-shorts-on-end":   {"must_show": ["Golden retriever tries ice cream for the first time"],
+                        "must_not_show": ["Cat refuses to move from the keyboard"]},
+  "m-app-on":          {"must_show": ["Filter is on"]}}}
+```
+
+Titles match on words (OCR drops some), short labels like `Filter is on` must
+appear whole so on/off cannot be confused. Screenshots below 1100px tall are
+doubled before OCR: a 540x960 capture reads as noise at 1x. `--no-marker-ocr`
+skips the check; a rule naming a screenshot that does not exist is an error.
+
+## Capture size
+
+The device may write 540x960 to get a higher frame rate; `edit.py` scales any
+capture to 720x1280 on export, so nothing else changes. `test.sh` runs at both
+sizes: `SIZE=540x960 bash test.sh`.
+
+## Checking the video says what it claims
+
+`verify_titles.py` reads the finished file with tesseract (OCR on sampled frames of
+every scene) and checks, per scene, which titles must be visible and which must be
+gone. That is the check that the "Minecraft videos disappeared and the rest moved
+up" part really happens in the footage, instead of trusting the recording lane.
+
+```bash
+python3 demo-editor/verify_titles.py --video out/demo-final.mp4 \
+  --timeline out/demo-final.mp4.json --expect demo-editor/expect.titles.json \
+  --report out/demo-final.titles.json
+```
+
+`expect.titles.json` is keyed by scene name:
+
+```json
+{"01-home-off": {"present": ["I Survived 100 Days in Minecraft Hardcore"], "absent": []},
+ "04-home-on":  {"present": [], "absent": ["I Survived 100 Days in Minecraft Hardcore"]}}
+```
+
+Exit code 1 means a title that should be gone was still read, or one that should
+be there never appeared. OCR drops words, so a title counts as read when at least
+60% of its long words appear in the frame text.
