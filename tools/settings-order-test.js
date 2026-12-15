@@ -9,6 +9,7 @@ const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
 let fails=0;const ck=(n,c)=>{if(c)console.log('ok   '+n);else{fails++;console.log('FAIL '+n);}};
 const strings=p=>{const o={};for(const m of rd(p).matchAll(/<string name="([^"]+)">([\s\S]*?)<\/string>/g))o[m[1]]=m[2].replace(/\\'/g,"'").replace(/&amp;/g,'&');return o;};
 const L={en:{s:strings('app/src/main/res/values/strings.xml'),readme:'docs/GUIDE.md',home:'Home',row:/ row$/}};
+const langTags=[...rd('app/src/main/java/com/ytfocus/app/Languages.kt').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'').matchAll(/Lang\("([a-z]{2,3})"/g)].map(m=>m[1]);
 const home=rd('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt'),sett=rd('app/src/main/java/com/ytfocus/app/ui/SettingsScreen.kt');
 // 1. Home rows, in code order (the main screen body: from PageScaffold("YTFocus") to the next top-level fun)
 const a=home.indexOf('PageScaffold("YTFocus")'),b=home.indexOf('\nfun BlocksPage');
@@ -18,7 +19,8 @@ const want=['status_title','section_blocks','keywords_title','whitelist_title','
 ck('Home rows in code order: '+homeRows.join(', '),JSON.stringify(homeRows)===JSON.stringify(want));
 // 2. Language page rows in code order
 const langRows=[...sett.matchAll(/Entry\(stringResource\(R\.string\.(\w+)\)/g)].map(m=>m[1]).filter(k=>k!=='filters_reset_done');
-ck('Language page rows: '+langRows.join(', '),JSON.stringify(langRows)===JSON.stringify(['topics_title','language_en','language_vi','reset_filters']));
+const langRowsFull=langRows.flatMap(k=>k==='reset_filters'&&/Languages\.all\.forEachIndexed/.test(sett)?langTags.map(t=>'language_'+t).concat([k]):[k]);
+ck('Language page rows: '+langRowsFull.join(', '),JSON.stringify(langRowsFull)===JSON.stringify(['topics_title'].concat(langTags.map(t=>'language_'+t)).concat(['reset_filters'])));
 // 3. toggle groups and labels
 const labels=Object.fromEntries([...home.matchAll(/"(\w+)" to R\.string\.(t_\w+)/g)].map(m=>[m[1],m[2]]));
 const groups=[...home.matchAll(/R\.string\.(blocks_group_\w+) to listOf\(([^)]*)\)/g)].map(m=>[m[1],[...m[2].matchAll(/"(\w+)"/g)].map(x=>x[1])]);

@@ -51,7 +51,8 @@ T('every Entry whose value can be glyph-only still speaks: the cert row has a 3-
   assert.ok(certStates.test(src['HomeScreen.kt']), 'cert row lost its three-state spoken source');
   assert.ok(certEntry.test(src['HomeScreen.kt']), 'cert row lost its spoken state');
   assert.strictEqual((src['TopicsUi.kt'].match(/state = stringResource\(if \(have\) R\.string\.preset_state_added else R\.string\.preset_state_add\)/g) || []).length, 1, 'preset rows lost state=');
-  assert.strictEqual((all.match(/role = Role\.RadioButton/g) || []).length, 4, 'radio rows changed');
+  assert.strictEqual((src['TopicsUi.kt'].match(/role = Role\.RadioButton/g) || []).length, 2, 'the topic mode radios changed');
+  assert.strictEqual((src['SettingsScreen.kt'].match(/role = Role\.RadioButton/g) || []).length, 1, 'the language picker is one row per Languages.all entry, not one row per language in the source');
   const folds = all.match(/value = if \(\w+\) "\\u2212" else "\+",\s*state = stringResource\(if \(\w+\) R\.string\.a11y_expanded else R\.string\.a11y_collapsed\)/g) || [];
   assert.strictEqual(folds.length, 2, 'the two syntax fold rows (Home help, topic editor) must pair the minus glyph with a spoken expanded/collapsed state: ' + folds.length);
 });

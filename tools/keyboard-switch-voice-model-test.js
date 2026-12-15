@@ -12,7 +12,9 @@ const ORDER={
  StatusPage:['HomeScreen.kt','Entry:setup_cert AttentionRow'],
  TopicsPage:['TopicsUi.kt','Entry:topic_deleted Entry Entry Entry:topics_add'],
  TopicEditPage:['TopicsUi.kt','Field:topic_name Entry:topic_mode_show Entry:topic_mode_hide Toggle:topic_on Entry:topic_delete Field:topic_keywords Field:topic_channels Entry:topic_syntax_title'],
- SettingsScreen:['SettingsScreen.kt','Entry:filters_reset_done Entry:topics_title Entry:language_en Entry:language_vi Entry:reset_filters']};
+ SettingsScreen:['SettingsScreen.kt','Entry:filters_reset_done Entry:topics_title Entry Entry:reset_filters']};
+// SettingsScreen's one Entry in the middle is drawn once per entry in Languages.all (settings-language-page-states-test.js
+// and LanguagesNoHardcodedTagTest pin that), so the model sees one row there and the screen shows one per language.
 function scan(m){const v=[];const all=Object.entries(m.src);
  // 1 every press target: clickable or toggleable, a Role, Space before it; no gesture code
  const sites=[];for(const [f,s] of all)s.split('\n').forEach((l,i)=>{if(/\.(clickable|toggleable)\(/.test(l)&&!/^\s*(\/\*|\/\/|\*)/.test(l))sites.push([f,i+1,l]);});
