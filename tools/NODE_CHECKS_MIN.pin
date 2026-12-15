@@ -1,8 +1,2 @@
-# floor = the number of checks the globs actually yield, counted on this tree: 347 tools/*-test.js
-# + 2 app/src/test/*-test.js + oracle-probe-model.js + doc-sim.py = 351.
-# 2026-12-15: the Vietnamese doc checks were removed with the Vietnamese documents (12 scripts),
-# and the 1.0 tree carries more test files than the 332 measured on 2026-12-13, so the floor is
-# re-measured here rather than carried over. A floor above the real count fails every green run.
-# 2026-12-15 (second pass): the phone-check generator and its test, and the TalkBack plan test,
-# went with their documents, so the floor is 347 + 2 + 2 = 351.
-351
+# floor = the number of checks the globs actually yield. Counted on f0ca305 with the four dom-corpus entries present (dom-corpus-property, -fuzz, -groups, -gate) and the home keyword case: 356. Earlier: 351 on f0ca305 without them, 367 on the pre-#28 tree, 332 on 2026-12-13 at 19a0f5e6.
+356

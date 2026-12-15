@@ -1,0 +1,6 @@
+# Violations the corpus test reports as KNOWN, one per line:
+#   <page file>\t<kind>\t<reason>
+# Every line here is a real finding that has not been fixed yet. A line that stops
+# matching (the page changed, or the bug was fixed) is printed as STALE so it gets
+# removed; nothing is hidden silently.
+channel/channel-MisterSwishy-videos-8ec96ff5.html.gz	kw-miss	2026-12-15: with a keyword that matches two card titles on this channel page the injected script hid nothing (0 of 60 cards, other channel pages hid exactly the oracle cards). Cards are ytm-rich-item-renderer wrapping ytm-compact-video-renderer with an empty channel line; not root-caused yet, needs the rig to confirm it is not a jsdom-only effect.

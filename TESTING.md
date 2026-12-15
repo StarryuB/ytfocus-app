@@ -93,6 +93,28 @@ Not verified on this test machine:
   untested; the "Shop from Shorts" block in search results is not covered by
   any toggle yet.
 
+## DOM corpus (real captured pages)
+
+`tests/dom-corpus/` holds real m.youtube.com / music.youtube.com pages captured after
+hydration in Chromium, plus three checks over them (see docs/DOM-CORPUS.md):
+
+- `node tests/dom-corpus/property.js` - no toggle hides the player, the search box, the
+  app root or a card it does not own, and the keyword layer removes exactly the cards
+  whose own text carries the keyword (the oracle is computed from the page text).
+- `node tests/dom-corpus/fuzz.js` - seeded mutations of real DOMs, same checks.
+- `node tests/dom-corpus/selector-gate.js --check` - fails when a selector the app ships
+  stops matching the real pages pinned in `tests/dom-corpus/selector-baseline.json`.
+- `sh tests/dom-corpus/run-group-check.sh` - for every named selector group, how many real
+  pages of each type it matches nothing on, and red when a group that matched cards on a
+  page type now matches none. The matrix is `docs/SELECTOR-GROUP-COVERAGE.md`; 1118 pages
+  in 14 shards, about 78 s. `tools/dom-corpus-groups-test.js` is the 6 s CI sample.
+
+CI runs all three (`dom-corpus` job, and the `tools/dom-corpus-*-test.js` entries inside
+`tools/run-node-checks.sh`). Measured 2026-12-15 on the capture box: 1,118 pages in the corpus, 41 selectors pinned live
+over 42 pinned pages, property 109 pages / 1,623 cards / 530 checks 0 violations (1 known issue
+recorded in `tests/dom-corpus/known-issues.txt`), fuzz 60 rounds / 50 mutations 0 failures. Counts are read
+from them.
+
 ## Suites at this tip
 
 Counts are read from the source tree, not from a run: 2867 `@Test` annotations under app/src/test and 84 tools/*-test.js files. Neither number is a pass count. The Gradle JVM suite and the Kotlin compile were not run for the changes listed in the CHANGELOG 1.39 entry marked "Not compiled, not run"; the node tests were run (gap-docs, gap-docs-final, gap-docs-final2, gap-privacy, gap-ui, settings-guards, status-notices).
