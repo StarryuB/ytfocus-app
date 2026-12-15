@@ -7,7 +7,7 @@ const R = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (n, c, extra) => { if (c) { pass++; console.log('PASS ' + n); } else { fail++; console.log('FAIL ' + n + (extra ? ' ' + extra : '')); } };
 const FILES = ['app/src/main/java/com/ytfocus/app/Languages.kt', 'app/src/main/res/values/strings.xml',
-  'app/src/main/res/values-vi/strings.xml', 'docs/I18N-STRINGS.md'];
+  'app/src/main/res/values-vi/strings.xml', 'app/src/main/res/values-es/strings.xml', 'docs/I18N-STRINGS.md'];
 function copyTree() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-table-'));
   for (const f of FILES) { const d = path.join(dir, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(R, f), d); }

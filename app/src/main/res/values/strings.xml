@@ -18,6 +18,7 @@
     <string name="language">Language</string>
     <string name="language_en">English</string>
     <string name="language_vi">Tiếng Việt</string>
+    <string name="language_es">Español</string>
     <string name="reset_filters">Reset filter list</string>
     <string name="browser_missing">Neither Chrome (stable, Beta, Dev, Canary) nor Cromite is installed. The filter did not start.</string>
     <string name="ca_failed">The certificate could not be read. The filter did not start.</string>

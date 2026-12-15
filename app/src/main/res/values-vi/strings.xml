@@ -18,6 +18,7 @@
     <string name="language">Ngôn ngữ</string>
     <string name="language_en">English</string>
     <string name="language_vi">Tiếng Việt</string>
+    <string name="language_es">Español</string>
     <string name="reset_filters">Đặt lại danh sách lọc</string>
     <string name="browser_missing">Chưa cài Chrome (bản thường, Beta, Dev, Canary) hay Cromite. Bộ lọc chưa bật.</string>
     <string name="ca_failed">Không đọc được chứng chỉ. Bộ lọc chưa bật.</string>
