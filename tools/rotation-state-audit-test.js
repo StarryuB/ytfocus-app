@@ -41,6 +41,7 @@ T('every plain var-by-remember is a pinned ephemeral (live reading, poll tick, f
     'CertScreen.kt': ['tick'],
     'FocusRing.kt': ['armed'],
     'HomeScreen.kt': ['alwaysOn','armed','bgRestricted','dns','down','ech','echHits','ev','evidence','filtersBad','filtersKnown','kwFocusedNow','lockdown','notifOn','pausedNow','privateDns','proxyHits','restrictBackgroundStatus','restrictBg','tryHeld'],   // kwFocusedNow: the restore retry already landed the cursor in THIS composition; a recreate starts it again, so losing it is fine
+    'DiagScreen.kt': ['now','snap'],   // the counters read and the page clock: both taken again on the first read after a recreate
     'SettingsScreen.kt': ['toReset','undoHeld'],
     'SetupScreen.kt': ['keyUsed','snap','tick'],
     'TopicsUi.kt': ['boxCoords','expired','fieldSize','focusedNow','pendingText','refocus','undo','undoHeld'],   // focusedNow: the restore retry already landed the cursor in THIS composition; a recreate starts it again, so losing it is fine. fieldSize: the box's measured size, taken again on the first layout after a recreate, so losing it is fine. boxCoords: the request probe's reading, this box's own layout coordinates written by onGloballyPositioned and only read inside the log line, taken again on the first layout after a recreate

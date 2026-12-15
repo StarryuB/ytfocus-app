@@ -409,6 +409,7 @@ class YtVpnService : VpnService() {
         if (WatchdogRestart.takeShown(Watchdog.alertFlag(this))) StopAlert.clear(this)
         com.ytfocus.app.inject.InjectEvidence.tracker.reset()
         resetRun()
+        com.ytfocus.app.diag.DiagStats.reset()   /* the Diagnostics page counts this run, not the last one */
         isRunning.value = true
         com.ytfocus.app.ui.SetupFlow.markVpnRan(this)
         life("start: clear alerts")

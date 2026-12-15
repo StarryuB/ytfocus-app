@@ -10,8 +10,10 @@ async function run(name,body,expectBeacons,path0){
   const beacons=[];dom.window.navigator.sendBeacon=u=>{beacons.push(u);return true};
   dom.window.eval(src.replace('__YTF_SELECTORS__',JSON.stringify(real)).replace('__YTF_CONFIG__',cfg));
   for(let i=0;i<7;i++){ dom.window.document.body.appendChild(dom.window.document.createElement('i')); dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated')); await new Promise(r=>setTimeout(r,2100)); }
-  const ok=beacons.length===expectBeacons&&(expectBeacons===0||beacons[0].startsWith('/__ytf_canary'));
-  console.log((ok?'PASS ':'FAIL ')+name,'beacons='+beacons.length);return ok;
+  /* the page also sends /__ytf_diag samples (Diagnostics); this test counts the canary beacons only */
+  const cb=beacons.filter(u=>u.indexOf('/__ytf_canary')===0);
+  const ok=cb.length===expectBeacons&&(expectBeacons===0||cb[0].startsWith('/__ytf_canary'));
+  console.log((ok?'PASS ':'FAIL ')+name,'beacons='+cb.length);return ok;
 }
 (async()=>{
   /* cases are independent (own window, own clock): run them side by side, the slowest one (about 20 s) sets the total instead of the sum */
@@ -27,7 +29,8 @@ async function run(name,body,expectBeacons,path0){
     for(let i=0;i<7;i++){ dom.window.document.body.appendChild(dom.window.document.createElement('i')); dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated')); await new Promise(r=>setTimeout(r,2100)); }
     dom.window.document.body.insertAdjacentHTML('beforeend','<ytm-compact-video-renderer><h3>x</h3></ytm-compact-video-renderer>');
     for(let i=0;i<2;i++){ dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated')); await new Promise(r=>setTimeout(r,2100)); }
-    const ok=b.length===2&&b[0].startsWith('/__ytf_canary?z=')&&b[1]==='/__ytf_canary?ok=1';
+    const cb=b.filter(u=>u.indexOf('/__ytf_canary')===0);   /* /__ytf_diag samples share the beacon channel */
+    const ok=cb.length===2&&cb[0].startsWith('/__ytf_canary?z=')&&cb[1]==='/__ytf_canary?ok=1';
     console.log((ok?'PASS ':'FAIL ')+'beacon then matching cards -> ok=1',JSON.stringify(b));return ok;
   })());
   const tiles=Array.from({length:5},(_,i)=>`<div class="not-a-feed"><a href="/watch?v=r${i}">r${i}</a></div>`).join('')+links(2);

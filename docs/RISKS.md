@@ -158,7 +158,7 @@ Scenario: a network with no IPv4 at all. The filter hides IPv6 addresses of YouT
 
 Frequency (estimate): rare, some mobile carriers abroad. Most IPv6-only networks have 464XLAT and work.
 
-What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:456 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
+What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:457 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
 
 How the user recovers: press Stop, or switch network.
 

@@ -39,6 +39,7 @@ import com.ytfocus.app.ui.KeywordsPage
 import com.ytfocus.app.ui.TopicsPage
 import com.ytfocus.app.ui.TopicEditPage
 import com.ytfocus.app.ui.SettingsScreen
+import com.ytfocus.app.ui.DiagScreen
 import com.ytfocus.app.ui.SetupScreen
 import com.ytfocus.app.ui.SetupFlow
 import com.ytfocus.app.ui.isSetupDone
@@ -162,9 +163,11 @@ class MainActivity : ComponentActivity() {
                     "keywords" -> KeywordsPage(back = { screen = "home" })
                     "status" -> StatusPage(back = { screen = "home" }, openCert = { certFrom = "status"; screen = "cert" })
                     "cert" -> CertScreen(back = { screen = NavBack.target("cert", certFrom) })
+                    "diag" -> DiagScreen(back = { screen = "settings" })
                     "settings" -> SettingsScreen(
                         back = { screen = "home" },
                         openTopics = { topicsFrom = "settings"; screen = "topics" },
+                        openDiag = { screen = "diag" },
                         pick = { lang ->
                             L10n.set(this, lang)
                             /* If the filter is running, retitle its notification in the

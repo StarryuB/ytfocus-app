@@ -997,6 +997,19 @@ object Http1 {
             clientOut.write("HTTP/1.1 204 No Content\r\nConnection: ${if (keepAfter) "keep-alive" else "close"}\r\n\r\n".toByteArray(StandardCharsets.US_ASCII)); clientOut.flush()
             return keepAfter
         }
+        /* the page script's diagnostics sample (counts, sweep timings, the keyword that matched): answered here, never sent upstream.
+           Same gate as the canary above: a beacon from one of our own injected pages only, so a foreign origin cannot write these
+           numbers and a page cannot smuggle anything else in (DiagParse drops every key it does not know). */
+        if (reqLine.substringAfter(' ').startsWith("/__ytf_diag")) {
+            if (com.ytfocus.app.inject.InjectEvidence.canaryAccepted(method, header(reqHeaders, "referer"), FilterConfig::isTarget)) {
+                val at = System.currentTimeMillis()
+                com.ytfocus.app.diag.DiagParse.parse(reqLine.substringAfter(' ').substringBefore(' '), at)
+                    ?.let { com.ytfocus.app.diag.DiagStats.onReport(it, at) }
+            }
+            val keepAfter = clientKeepAlive && !streamReq && spilled == null
+            clientOut.write("HTTP/1.1 204 No Content\r\nConnection: ${if (keepAfter) "keep-alive" else "close"}\r\n\r\n".toByteArray(StandardCharsets.US_ASCII)); clientOut.flush()
+            return keepAfter
+        }
         /* A request that may already have been processed by the origin (POST with a body, ...) is never
            replayed: only a stale pooled socket that failed before any response byte is retried. */
         val replayable = method == "GET" || method == "HEAD" || method == "OPTIONS"

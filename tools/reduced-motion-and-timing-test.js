@@ -45,7 +45,7 @@ const real={ui:Object.fromEntries(uiFiles.map(f=>[path.basename(f),read(f)])),kt
   xml:res.filter(f=>/\.xml$/.test(f)).concat([path.join(app,'AndroidManifest.xml')]).map(read).join('\n'),attn:read(path.join(uiDir,'HomeAttention.kt')),home:read(path.join(uiDir,'HomeScreen.kt'))};
 let fail=0,okc=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else{okc++;console.log('ok',n);}};
 const base=scan(real);ck('real source: no violation'+(base.length?' -> '+base.join(' | '):''),base.length===0);
-const delaysReal=[...Object.values(real.ui).map(strip).join('\n').matchAll(/\bdelay\(/g)].length;ck('delay( calls in ui read by the scan: '+delaysReal+' (11 expected: 2 debounce, 4 filter polls at 2 s and 5 s on Home and Status, 2 light polls LIGHT_POLL_MS, 30 s clock, 2 Undo)',delaysReal===11);
+const delaysReal=[...Object.values(real.ui).map(strip).join('\n').matchAll(/\bdelay\(/g)].length;ck('delay( calls in ui read by the scan: '+delaysReal+' (12 expected: 2 debounce, 4 filter polls at 2 s and 5 s on Home and Status, 2 light polls LIGHT_POLL_MS, 30 s clock, 2 Undo, 1 Diagnostics poll at 5 s)',delaysReal===12);
 // mutation proof: each edit of a copy must raise a violation
 const clone=()=>JSON.parse(JSON.stringify(real));
 const mut=(name,fn)=>{const m=clone();fn(m);const r=scan(m);ck('mutation: '+name+' -> '+(r[0]||'NOT CAUGHT').slice(0,80),r.length>0);};

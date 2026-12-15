@@ -18,7 +18,7 @@ const want=['status_title','section_blocks','keywords_title','topics_title','set
 ck('Home rows in code order: '+homeRows.join(', '),JSON.stringify(homeRows)===JSON.stringify(want));
 // 2. Language page rows in code order
 const langRows=[...sett.matchAll(/Entry\(stringResource\(R\.string\.(\w+)\)/g)].map(m=>m[1]).filter(k=>k!=='filters_reset_done');
-ck('Language page rows: '+langRows.join(', '),JSON.stringify(langRows)===JSON.stringify(['topics_title','language_en','language_vi','reset_filters']));
+ck('Language page rows: '+langRows.join(', '),JSON.stringify(langRows)===JSON.stringify(['topics_title','diag_title','language_en','language_vi','reset_filters']));
 // 3. toggle groups and labels
 const labels=Object.fromEntries([...home.matchAll(/"(\w+)" to R\.string\.(t_\w+)/g)].map(m=>[m[1],m[2]]));
 const groups=[...home.matchAll(/R\.string\.(blocks_group_\w+) to listOf\(([^)]*)\)/g)].map(m=>[m[1],[...m[2].matchAll(/"(\w+)"/g)].map(x=>x[1])]);

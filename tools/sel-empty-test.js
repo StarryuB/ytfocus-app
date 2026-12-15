@@ -62,6 +62,7 @@ async function run(html,url,sel,kws,sweeps){
   const c=await run(home,PAGES['m-search.html.gz'],{},['lofi'],7);
   console.log('canary with SEL={} on m-search fixture (57 watch links, 0 matching cards): beacons='+JSON.stringify(c.beacons)+' errs='+c.errs.length);
   if(c.errs.length)bad++;
-  if(c.beacons.length!==1||!c.beacons[0].startsWith('/__ytf_canary')){console.log('FAIL canary should fire once with SEL={} on a page full of watch links');bad++}
+  const cb=c.beacons.filter(u=>u.indexOf('/__ytf_canary')===0);   /* /__ytf_diag samples share the beacon channel */
+  if(cb.length!==1||!cb[0].startsWith('/__ytf_canary')){console.log('FAIL canary should fire once with SEL={} on a page full of watch links');bad++}
   console.log(bad?bad+' PROBLEMS':'sel-empty ok');process.exit(bad?1:0);
 })();
