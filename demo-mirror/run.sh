@@ -114,6 +114,20 @@ for pem in "$OUT/ytfocus-ca.pem" demo-mirror/certs/ca.pem; do
 done
 adb shell 'chmod 644 /data/misc/user/0/cacerts-added/*.0; chown system:system /data/misc/user/0/cacerts-added/*.0; restorecon -R /data/misc/user/0/cacerts-added 2>/dev/null; ls -lZ /data/misc/user/0/cacerts-added/' 2>&1 | tail -5
 
+# the same two CAs into the SYSTEM store: the app's own upstream connection uses the platform
+# trust manager, which does not read the user store
+adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+say "remount: $(adb remount 2>&1 | tail -2 | tr '\n' ' ')"
+adb shell 'mount | grep -m2 " /system "' 2>&1 | head -2
+for pem in "$OUT/ytfocus-ca.pem" demo-mirror/certs/ca.pem; do
+  [ -s "$pem" ] || continue
+  H=$(openssl x509 -in "$pem" -noout -subject_hash_old 2>/dev/null | head -1)
+  [ -n "$H" ] || continue
+  adb push "$pem" "/system/etc/security/cacerts/$H.0" 2>&1 | tail -1
+  adb shell "chmod 644 /system/etc/security/cacerts/$H.0; chown root:root /system/etc/security/cacerts/$H.0; restorecon /system/etc/security/cacerts/$H.0 2>/dev/null"
+done
+adb shell 'ls -l /system/etc/security/cacerts/ | tail -4' 2>&1
+
 step "6. seed the demo configuration (all hide toggles off, one keyword, filter off)"
 adb shell am force-stop $PKG
 python3 demo-mirror/seed_prefs.py "$OUT/prefs.pb" "$KW"
