@@ -70,20 +70,25 @@ const lh=[...all.matchAll(/lineHeight = (\([^()]*\)\.sp|[^,)\n]+)/g)].map(m=>m[1
 ck('every lineHeight is (size + HexTokens.LineExtraSp).sp ('+lh.length+' sites)',lh.length>=5&&lh.every(x=>/^\(.*\+ HexTokens\.LineExtraSp\)\.sp$/.test(x)));
 const tk=rd('HexTokens.kt');const extra=+(tk.match(/LineExtraSp = (\d+)/)||[])[1];
 // --- model: extra leading per size, and the part of the tallest mark that sticks above the line's ascent area
-const sizes=[22,+(tk.match(/CaptionSp = (\d+)/)||[])[1],+(tk.match(/BodySp = (\d+)/)||[])[1],+(tk.match(/ValueSp = (\d+)/)||[])[1],+(tk.match(/StatusSp = (\d+)/)||[])[1],+(tk.match(/InputSp = (\d+)/)||[])[1],+(tk.match(/NoteSp = (\d+)/)||[])[1]];
-ck('sizes read from HexTokens (+ the 22 sp page title)',sizes.every(x=>x>0),sizes.join(','));
+const sizes=[+(tk.match(/TitleSp = (\d+)/)||[])[1],+(tk.match(/CaptionSp = (\d+)/)||[])[1],+(tk.match(/BodySp = (\d+)/)||[])[1],+(tk.match(/ValueSp = (\d+)/)||[])[1],+(tk.match(/StatusSp = (\d+)/)||[])[1],+(tk.match(/InputSp = (\d+)/)||[])[1],+(tk.match(/NoteSp = (\d+)/)||[])[1]];
+ck('sizes read from HexTokens (title, caption, body, value, status, input, note)',sizes.every(x=>x>0),sizes.join(','));
 const over=sz=>{const line=sz+extra,slack=(line-em(asc-desc)*sz)/2;return em(top)*sz-(em(asc)*sz+slack);};
 const under=sz=>{const line=sz+extra,slack=(line-em(asc-desc)*sz)/2;return -em(bot)*sz-(em(-desc)*sz+slack);};
-ck('every size: the line is at least the font content area (1.21 em), so lines never overlap by design',sizes.every(s=>(s+extra)>=em(asc-desc)*s));
+/* The body sizes are the ones that wrap, so their line box must hold Inter's content area. The page title is one
+   line (Hex draws it the same way: lineHeight = size + 5, HexSettings.kt line 399-400), and what it spills above its
+   line box is covered by the page's top padding, which the check further down measures in dp at font 2.0. */
+ck('every body size: the line is at least the font content area (1.21 em), so lines never overlap by design',sizes.slice(1).every(s=>(s+extra)>=em(asc-desc)*s));
 const row=sz=>sz+': mark rises '+over(sz).toFixed(2)+' sp above the line top, descender '+under(sz).toFixed(2)+' sp below the bottom';
 sizes.forEach(s=>console.log('  '+row(s)));
 // worst overshoot at the system font scale 2.0 (dp per sp) must fit in the padding above the first line of each clipping container
 const SC=2.0,worst=Math.max(...sizes.map(over))*SC;
-ck('model: worst overshoot at font 2.0 is '+worst.toFixed(2)+' sp, under 8 dp',worst<8);
+/* the tightest vertical padding inside a clipping container is a row's: HexTokens.RowPadDp */
+const rowPad=+(tk.match(/RowPadDp = (\d+)/)||[])[1], topPad=+(tk.match(/PageTopDp = (\d+)/)||[])[1], titleSp=+(tk.match(/TitleSp = (\d+)/)||[])[1];
+ck('model: worst overshoot at font 2.0 is '+worst.toFixed(2)+' dp, under the '+rowPad+' dp row padding',worst<rowPad);
 const pg=src['Page.kt'];
-ck('page scroll content starts 8 dp below the scroll edge (padding(top = 8.dp) after verticalScroll): the 22 sp title mark has '+(8-over(22)*SC).toFixed(2)+' dp spare at 2.0',/verticalScroll\([\s\S]{0,600}?\)\s*\.padding\(horizontal = 16\.dp\)\.padding\(top = 8\.dp/.test(pg)&&over(22)*SC<8);
+ck('page scroll content starts '+topPad+' dp below the scroll edge (padding(top = HexTokens.PageTopDp.dp) after verticalScroll): the '+titleSp+' sp title mark has '+(topPad-over(titleSp)*SC).toFixed(2)+' dp spare at 2.0',/verticalScroll\([\s\S]{0,600}?\)\s*\.padding\(horizontal = HexTokens\.PageMarginDp\.dp\)\.padding\(top = HexTokens\.PageTopDp\.dp/.test(pg)&&over(titleSp)*SC<topPad);
 const hx=src['HexAtoms.kt'];
-ck('rows inside a clipped Card keep 8 dp vertical padding (Entry, Toggle) so a mark never meets the card edge',/heightIn\(min = 48\.dp\)\.padding\(horizontal = 16\.dp, vertical = 8\.dp\)/.test(hx)&&(hx.match(/vertical = 8\.dp/g)||[]).length>=2);
+ck('rows inside a clipped Card keep the '+rowPad+' dp row padding (Entry, Toggle) so a mark never meets the card edge',/heightIn\(min = HexTokens\.RowMinDp\.dp\)\.padding\(horizontal = 16\.dp, vertical = HexTokens\.RowPadDp\.dp\)/.test(hx)&&(hx.match(/vertical = HexTokens\.RowPadDp\.dp/g)||[]).length>=2);
 ck('BigButton (rounded clip) centres its text with 8 dp vertical padding inside >= 52 dp',/clip\(RoundedCornerShape[\s\S]{0,400}heightIn\(min = HexTokens\.ButtonMinDp\.dp\)\.padding\(horizontal = 16\.dp, vertical = 8\.dp\)[\s\S]{0,60}contentAlignment = Alignment\.Center/.test(hx)&&+(tk.match(/ButtonMinDp = (\d+)/)||[])[1]>=52);
 const clips=Object.entries(src).flatMap(([f,s])=>s.split('\n').map((l,n)=>[f,n+1,l]).filter(x=>/\.clip\(|clipToBounds|drawWithContent/.test(x[2])));
 const clipKey=JSON.stringify(clips.map(c=>c[0]).sort());
