@@ -14,7 +14,7 @@ const T = (name, f) => { n++; try { f(); } catch (e) { failed++; console.log('FA
 const files = walk(APP).map(f => [path.relative(APP, f), fs.readFileSync(f, 'utf8')]);
 const cert = strip(rd('app/src/main/java/com/ytfocus/app/proxy/Certs.kt'));
 const fl = strip(rd('app/src/main/java/com/ytfocus/app/inject/FilterList.kt'));
-const settings = strip(rd('app/src/main/java/com/ytfocus/app/work/Settings.kt'));
+const settings = strip(rd('app/src/main/java/com/ytfocus/app/data/Settings.kt'));
 const exp = strip(rd('app/src/main/java/com/ytfocus/app/ui/CaExport.kt'));
 T('every write site is in the table (a new one fails here, add it to docs/STORAGE_WRITES.md)', () => assert.deepStrictEqual(inventory(files), EXPECTED));
 T('inventory can fail', () => { assert.deepStrictEqual(inventory([['A.kt', 'x.writeText(1)']]), { 'A.kt': { writeText: 1 } }); assert.deepStrictEqual(inventory([['A.kt', '// x.writeText(1)']]), {}); });
