@@ -41,10 +41,10 @@ jobs:
           echo
           curl -sk --resolve m.youtube.com:443:127.0.0.1 https://m.youtube.com/shorts/A | head -c 200
 
-      - name: Emulator (api 34, google_apis, x86_64)
+      - name: Emulator (api 33, google_apis, x86_64)
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_6
