@@ -1,0 +1,90 @@
+name: Demo editor
+# Cuts the demo out of a recording run's artifact: trims the waiting, joins the
+# scenes in the requested order, encodes 720x1280 under the size budget, and runs
+# frame QA. Nothing is recorded here, so it costs no emulator time.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Recording run id to edit (its artifact must be ytfocus-demo-<run_id>)"
+        required: true
+      artifact:
+        description: "Artifact name (default ytfocus-demo-<run_id>)"
+        required: false
+        default: ""
+      budget_mb:
+        description: "Maximum size of the final mp4, in MB"
+        required: false
+        default: "14"
+  push:
+    branches: ['demo/editor*']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ffmpeg
+        run: |
+          set -eux
+          ffmpeg -version | head -1 || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
+          python3 -c "import numpy, PIL; print('numpy', numpy.__version__, 'pillow', PIL.__version__)"
+
+      - name: Fetch the recording artifact
+        if: inputs.run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eux
+          NAME="${{ inputs.artifact }}"
+          [ -n "$NAME" ] || NAME="ytfocus-demo-${{ inputs.run_id }}"
+          rm -rf raw && mkdir -p raw
+          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" -n "$NAME" -D raw
+          find raw -type f \( -name '*.mp4' -o -name '*.png' \) | sort | head -40
+
+      - name: Cut, order, encode
+        run: |
+          set -eux
+          mapfile -t RAWS < <(find raw -name '*.mp4' | sort)
+          [ "${#RAWS[@]}" -gt 0 ] || { echo "no mp4 in the artifact"; exit 1; }
+          SHOTS=$(dirname "${RAWS[0]}")
+          ARGS=(); for r in "${RAWS[@]}"; do ARGS+=(--raw "$r"); done
+          python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
+            --plan demo-editor/plan.demo.json --out out/demo-final.mp4 \
+            --budget-mb "${{ inputs.budget_mb || '14' }}"
+
+      - name: Frame QA
+        run: |
+          set -eux
+          python3 demo-editor/qa.py --video out/demo-final.mp4 \
+            --timeline out/demo-final.mp4.json --report out/demo-final.qa.json \
+            --sheet out/demo-final.flags.png --scenes-sheet out/demo-final.scenes.png
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Demo edit"
+            ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height -of default=nw=1 out/demo-final.mp4 || true
+            python3 - <<'PY' || true
+          import json
+          qa = json.load(open("out/demo-final.qa.json"))
+          tl = json.load(open("out/demo-final.mp4.json"))
+          print("scenes:")
+          for s in tl["scenes"]:
+              print(f"  {s['name']:14s} {s['final_start']:6.2f}-{s['final_end']:6.2f}  {s['label']}")
+          print("defects:", qa["flags"] or "none")
+          PY
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ytfocus-demo-final-${{ github.run_id }}
+          path: out/**
+          if-no-files-found: warn

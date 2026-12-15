@@ -1,0 +1,61 @@
+{
+  "_comment": "Khang's order: filter OFF first (Home 8 videos + Shorts A->B->C->D), then switch the filter on, then filter ON (Home 5 videos, Shorts A->D), ending on the app screen. Every boundary is a marker screenshot taken by the recording run; edit.py locates each one in the raw video by frame matching. Nothing is cut on a guess.",
+  "scenes": [
+    {
+      "name": "01-home-off",
+      "label": "Home, filter off, 8 videos, slow scroll",
+      "from": "m-home-off-start",
+      "to": "m-home-off-end",
+      "start_off": 0.2,
+      "min": 4.0,
+      "hold": 0.0
+    },
+    {
+      "name": "02-shorts-off",
+      "label": "Shorts off: A -> B -> C -> D",
+      "from": "m-shorts-off-start",
+      "to": "m-app-off",
+      "start_off": 0.2,
+      "min": 5.0,
+      "hold": 0.0,
+      "end_off": -0.4
+    },
+    {
+      "name": "03-toggle-on",
+      "label": "app: switch the filter on",
+      "from": "m-app-off",
+      "to": "m-app-on",
+      "start_off": 0.2,
+      "end_off": 0.2,
+      "min": 2.0,
+      "hold": 1.0
+    },
+    {
+      "name": "04-home-on",
+      "label": "Home, filter on: 5 videos, the rest moved up",
+      "from": "m-home-on-start",
+      "to": "m-home-on-end",
+      "start_off": 0.2,
+      "min": 4.0,
+      "hold": 0.0
+    },
+    {
+      "name": "05-shorts-on",
+      "label": "Shorts on: one swipe A -> D",
+      "from": "m-shorts-on-start",
+      "to": "m-shorts-on-end",
+      "start_off": 0.2,
+      "min": 2.5,
+      "hold": 0.8
+    },
+    {
+      "name": "06-app-final",
+      "label": "app: Block by keyword 1 + Filter is on",
+      "from": "m-app-final-start",
+      "to": "m-app-final-end",
+      "start_off": 0.1,
+      "min": 2.5,
+      "hold": 2.5
+    }
+  ]
+}
