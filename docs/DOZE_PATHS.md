@@ -8,6 +8,8 @@ Sources: developer.android.com/training/monitoring-device-state/doze-standby, de
 
 `Watchdog.schedule` uses `setExactAndAllowWhileIdle` when exact alarms are allowed (API 30 always, API 31 and 32 when `canScheduleExactAlarms` is true, API 33 and up through `USE_EXACT_ALARM`), otherwise `setAndAllowWhileIdle`. If the exact call throws, it falls back to the inexact one; if that throws too, no alarm is set and alert id 4 says so. No other alarm call is used: plain `set`, `setExact`, `setRepeating` and `setAlarmClock` are deferred by Doze or change the system UI, and a test pins that none of them appears.
 
+The consent probe is scheduled inexact (`preferExact = false`, `ConsentGate.PROBE_MS` = 15 min): a start it would trigger cannot work while the app-op is blocked, so the probe must not spend the one exact slot the restart itself uses, and a Doze slot of delay costs nothing.
+
 ## Paths
 
 | Situation | What the system does | What the filter does |

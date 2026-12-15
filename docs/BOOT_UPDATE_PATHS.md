@@ -8,7 +8,7 @@ Sources: developer.android.com/develop/background-work/services/fgs/restrictions
 
 | Receiver | Broadcast | Does |
 | --- | --- | --- |
-| `BootReceiver` | `BOOT_COMPLETED` | armed watchdog: reset the down count, start the service with the boot extra; a refusal sets the 20 s alarm |
+| `BootReceiver` | `BOOT_COMPLETED` | the user's choice (`Watchdog.wantsOn`): reset the down count, set the 20 s fallback alarm (`BootStart.preArm`), start the service with the boot extra; a refusal keeps that alarm |
 | `ReplaceReceiver` | `MY_PACKAGE_REPLACED` | same as boot |
 | `ExactAlarmReceiver` | exact-alarm permission changed or granted (API 31 and 32) | armed and not running: 20 s alarm |
 | `WatchdogReceiver` | the watchdog alarm | not armed: nothing. Running: reset the down count. Down: next alarm, then start with the watchdog extra; a refusal posts alert id 2 once per down episode |

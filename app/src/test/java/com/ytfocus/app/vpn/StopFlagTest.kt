@@ -17,8 +17,9 @@ class StopFlagTest {
         assertTrue(wd.substringAfter("class WatchdogReceiver").substringBefore("class ReplaceReceiver").contains("Watchdog.isArmed(ctx)"))
     }
     @Test fun bootAndReplaceReadTheFlag() {
-        assertTrue(wd.substringAfter("class ReplaceReceiver").substringBefore("class BootReceiver").contains("Watchdog.isArmed(ctx)"))
-        assertTrue(wd.substringAfter("class BootReceiver").substringBefore("enum class AlarmKind").contains("Watchdog.isArmed(ctx)"))
+        /* wantsOn, not isArmed: the choice survives a consent the system took back, and the alarm does not */
+        assertTrue(wd.substringAfter("class ReplaceReceiver").substringBefore("class BootReceiver").contains("Watchdog.wantsOn(ctx)"))
+        assertTrue(wd.substringAfter("class BootReceiver").substringBefore("enum class AlarmKind").contains("Watchdog.wantsOn(ctx)"))
     }
     @Test fun taskRemovedAndLinkChangeReadTheFlag() {
         assertTrue(svc.substringAfter("override fun onTaskRemoved").substringBefore("override fun onRevoke").contains("Watchdog.isArmed(this)"))

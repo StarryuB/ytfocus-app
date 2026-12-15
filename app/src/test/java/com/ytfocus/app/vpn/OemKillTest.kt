@@ -13,7 +13,7 @@ class OemKillTest {
     @Test fun notArmedNeedsNoRearm() = assertNull(rearmDelayMs(false, false))
     @Test fun appLaunchRearmsAfterAForceStop() {
         val s = File("src/main/java/com/ytfocus/app/MainActivity.kt").readText().replace(Regex("\\s+"), "")
-        assertTrue(s.contains("rearmDelayMs(Watchdog.isArmed(this),YtVpnService.isRunning.value)"))
+        assertTrue(s.contains("rearmDelayMs(Watchdog.wantsOn(this),YtVpnService.isRunning.value)"))
         assertTrue(s.contains("Watchdog.schedule(this,"))
     }
 }

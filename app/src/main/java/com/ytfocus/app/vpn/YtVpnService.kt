@@ -35,6 +35,8 @@ class YtVpnService : VpnService() {
         internal const val DNS_THREADS = 8
         internal const val DNS_QUEUE = 32
         internal const val UDP_IDLE_MS = 30_000L   /* internal: the timeout scan test reads it */
+        /** How often the run checks its own invariants (HealthProbe). Once a minute: cheap next to a running tunnel, and far below the 5 minute watchdog tick that only sees a dead process. */
+        internal const val HEALTH_CHECK_MS = 60_000L
         private const val CHANNEL_ID = "ytfocus_vpn"
         private const val ALERT_CHANNEL_ID = NotifChannels.ALERTS
         private const val INFO_CHANNEL_ID = NotifChannels.INFO
@@ -73,6 +75,11 @@ class YtVpnService : VpnService() {
     /** The default network as the callback last saw it (Network.networkHandle); null when none. */
     @Volatile private var curNet: Long? = null
     @Volatile private var tcpBridgeRef: TcpBridge? = null
+    /** The run's invariant check: a dead fd or proxy inside a live process is invisible to the watchdog. */
+    @Volatile private var healthExec: java.util.concurrent.ScheduledExecutorService? = null
+    /** When the check first saw isRunning without tunUp (null while they agree): a start sets the flag before the
+     *  tun thread flips its own, and that window is not a fault (HealthProbe.MISMATCH_GRACE_MS). */
+    @Volatile private var healthMismatchSince: Long? = null
 
     private fun applyNet(p: NetPlan) {
         /* one failing reset must not skip the others, and nothing may reach the ConnectivityManager callback thread */
@@ -117,6 +124,35 @@ class YtVpnService : VpnService() {
         }
         /* no proxy build here (ensureProxy): onCreate runs BEFORE onStartCommand's startForeground, and the CA load (first run: RSA-2048 key generation) must come after it; onStartCommand builds the proxy on every path that needs one */
     }
+
+    /** The run's invariants, checked once a minute: a dead tun fd or proxy thread inside a live process is the one
+     *  failure neither the watchdog (an alarm in the system, so it only sees a dead process) nor a thread's own
+     *  recovery (it fires when the thread ends) can see. Traffic is not part of the check: an idle phone sends no
+     *  packet for minutes and that is healthy. */
+    private fun startHealthCheck(ep: Int) {
+        stopHealthCheck()
+        healthMismatchSince = null
+        val ex = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "ytf-health").apply { isDaemon = true } }
+        healthExec = ex
+        runCatching {
+            ex.scheduleWithFixedDelay({
+                Uncaught.guard("health check") {
+                    if (stopRequested || !isRunning.value || !epoch.isCurrent(ep)) return@guard
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    val up = tunUp.value
+                    if (up) healthMismatchSince = null else if (healthMismatchSince == null) healthMismatchSince = now
+                    val verdict = HealthProbe.verdict(
+                        running = isRunning.value, tunUp = up,
+                        fdValid = vpnInterface?.fileDescriptor?.valid() == true,
+                        proxyAlive = proxyThread?.isAlive == true, proxyStopped = proxy?.isStopped ?: true,
+                        mismatchSinceMs = healthMismatchSince, nowMs = now)
+                    if (verdict == HealthProbe.Verdict.REBUILD) { Log.w(TAG, "health check: the tunnel or the proxy is gone"); life("health: rebuild"); recoverAfterCrash("health", ep) }
+                }
+            }, HEALTH_CHECK_MS, HEALTH_CHECK_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+        }.onFailure { Log.w(TAG, "health check could not be scheduled", it) }
+    }
+
+    private fun stopHealthCheck() { runCatching { healthExec?.shutdownNow() }; healthExec = null }
 
     /** The tun was built for the other IP family. Called by the poll and the start path with a tun running; the one rebuild path is checkLinkChange (debounced, at most one a minute, only while the watchdog is armed, because only then does the filter start again). */
     private fun checkRebuild() {
@@ -364,7 +400,12 @@ class YtVpnService : VpnService() {
                 Log.w(TAG, "vpn consent missing, user must open the app")
                 life("start: consent missing")
                 notifyConsentMissing()
-                if (StartGate.disarmsWatchdogForConsent(consentMissing = true)) Watchdog.disarm(this)
+                if (StartGate.disarmsWatchdogForConsent(consentMissing = true)) Watchdog.disarm(this, keepWantsOn = true)
+                /* No retry brings a consent back without a screen, but the system can hand it back on its own (the user
+                   allows it again in Settings, or an Always-on start). Ask again on the probe cadence: it reads the app-op
+                   first and only starts the service when a start can work, so a blocked consent costs no start. Scheduled
+                   before failStart: the retry it would add needs an armed watchdog, and this start just disarmed it. */
+                WatchdogRestart.noAlarm({ StopAlert.showNoAlarm(this) }, Watchdog.noAlarmFlag(this), Watchdog.schedule(this, ConsentGate.PROBE_MS, preferExact = false)) { StopAlert.clearNoAlarm(this) }
                 lastError.value = R.string.vpn_denied
                 failStart(fromWatchdog, fromBoot)
                 return START_NOT_STICKY
@@ -460,6 +501,7 @@ class YtVpnService : VpnService() {
         }
         Log.i(TAG, "vpn established, tun loop started")
         life("start: running")
+        startHealthCheck(tunEpoch)
         Watchdog.arm(this, resetDown = ArmPolicy.userStart(intent != null, intent?.action, fromWatchdog))
         /* after arm: shouldTearDownOnLinkChange needs the armed watchdog (the first start is not armed before this). The link may have changed since underlyingHasV4(): the callback's first events returned early while tunRunning was false. */
         checkRebuild()
@@ -917,6 +959,7 @@ class YtVpnService : VpnService() {
             finally { netCallback = null }
         }
         t.step("pkgwatch") { unregisterPackageWatch() }
+        t.step("health") { stopHealthCheck() }   /* before the tunnel closes: a check that fires during the teardown must not ask for another rebuild */
         t.step("proxy") { proxy?.stop() }
         t.step("proxyThread") { proxyThread?.interrupt() }
         t.step("tunfd") { try { vpnInterface?.close() } finally { vpnInterface = null } }

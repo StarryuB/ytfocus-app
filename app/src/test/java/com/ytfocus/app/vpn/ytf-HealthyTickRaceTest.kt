@@ -33,7 +33,7 @@ class HealthyTickRaceTest {
     }
 
     @Test fun disarmForgetsThePendingAlarm() {
-        val d = SrcPin.between(wd, "fundisarm(ctx:Context){", "@android.annotation.SuppressLint")
+        val d = SrcPin.between(wd, "fundisarm(ctx:Context,keepWantsOn:Boolean=false){", "@android.annotation.SuppressLint")
         assertTrue(d.contains("RestartAlarm.set(0L)"))
         assertTrue("the cancel runs first and nothing re-marks an alarm after it", SrcPin.count(d, "RestartAlarm.set(") == 1 && d.indexOf("RestartAlarm.set(0L)") > d.indexOf(".cancel(pi(ctx))"))
     }
