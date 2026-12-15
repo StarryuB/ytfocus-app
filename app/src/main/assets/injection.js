@@ -99,7 +99,9 @@
      same as the JSON side; Hide keywords and Hide channels still block it. The context sticks across watch -> watch (autoplay, next in playlist)
      and ends at the first page that is neither a watch page nor Library. */
   var LIB_RE = /^\/(feed\/(library|history|playlists|you)|playlist)(?:[\/?#]|$)/;
-  var WATCH_RE = /^\/(watch|live\/[\w-]+|v\/[\w-]+)\/?$/;
+  /* /embed/ID is the player alone: an embedded player on another site is still a youtube.com document, so it gets this script too and a
+     blocked video must not play there either */
+  var WATCH_RE = /^\/(watch|embed\/[\w-]+|live\/[\w-]+|v\/[\w-]+)\/?$/;
   var ownCtx = false;
   try { if (document.referrer) ownCtx = LIB_RE.test(new URL(document.referrer).pathname) && WATCH_RE.test(location.pathname); } catch (e) { /* no referrer */ }
   function noteNav() {
@@ -973,7 +975,8 @@
 
   function checkWatchPage() {
     if (!topicActive) { if (blockedShown) clearBlocked(); return false; }
-    if (!/^\/(watch|live\/[\w-]+|v\/[\w-]+)\/?$/.test(location.pathname)) return false; /* /live/ID and /v/ID serve the same watch page in place */
+    if (!WATCH_RE.test(location.pathname)) return false; /* /live/ID and /v/ID serve the same watch page in place; /embed/ID is the player alone */
+    var embed = location.pathname.indexOf('/embed/') === 0;
     var title = curTitle();
     var channel = textOf(document.body || document, selJoin('watchChannel'), false);
     if (!channel) {
@@ -987,13 +990,23 @@
       var oi = document.querySelector('a.slim-video-owner-icon[aria-label]');
       if (oi) channel = norm((oi.getAttribute('aria-label') || '').replace(/,\s*\d.*$/, '').replace(/\.\s*go to channel\.?$/i, ''));
     }
-    /* topics (Hide channel, Show-only) block a direct link the same way they empty the feed */
+    /* an embedded player: www.youtube.com/embed/ID renders the player alone and its document.title can stay "YouTube", so the player
+       response is the fallback. Real capture of m.youtube.com/embed/ID (2026-12-15): document.title is the video title with a " - YouTube"
+       tail and the page carries the usual watch markup. */
+    if (embed && (!title || title === 'youtube') && !channel) {
+      try {
+        var pr = window.ytInitialPlayerResponse && window.ytInitialPlayerResponse.videoDetails;
+        if (pr) { if (pr.title) title = norm(pr.title); if (pr.author) channel = norm(pr.author); }
+      } catch (e) { /* no player response in the page */ }
+    }
+    /* topics (Hide channel, Show-only) block a direct link the same way they empty the feed; never on an embed, which is one deliberate
+       video and carries no channel field the JSON layer agrees on */
     var tl = title.replace(/\s*-\s*youtube\s*$/, '');
     /* remember which side matched: only a side that actually matched may keep the overlay up later, or a channel that never
        matched anything would hold it there after the title that did match stops matching */
     var byTitle = !!(title && anyKw(title));
     var byChannel = !!(channel && anyKw(channel));
-    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked(tl, channel, ownWatch()));
+    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked(tl, channel, embed ? true : ownWatch()));
     if (byTitle || byChannel || byTopic) {
       showUnavailable({ title: tl, channel: channel, byTitle: byTitle, byChannel: byChannel, byTopic: byTopic });
       return true;
