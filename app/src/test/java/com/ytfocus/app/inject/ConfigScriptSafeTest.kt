@@ -23,10 +23,14 @@ class ConfigScriptSafeTest {
         }
     }
 
+    /* The list travels as canonical lines (JsonFilter.packForPage, flagged by "kwp"), so the value that has to survive the
+       escaping is the canonical line, not the raw text: the same normalisation the page would have applied to it anyway. */
     @Test fun escapingKeepsTheValuesIntact() {
         for (k in hostile) {
-            val back = org.json.JSONObject(Config(keywords = listOf(k)).toJson()).getJSONArray("keywords").getString(0)
-            assertEquals(k, back)
+            val o = org.json.JSONObject(Config(keywords = listOf(k)).toJson())
+            assertEquals("kwp marks the packed lists", 1, o.getInt("kwp"))
+            val back = o.getJSONArray("keywords").getString(0)
+            assertEquals(JsonFilter.Kw(k).canonical(), back)
         }
     }
 

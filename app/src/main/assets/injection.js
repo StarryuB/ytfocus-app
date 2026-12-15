@@ -213,11 +213,10 @@
     exStart.push(exTxt.length); exCnt.push(seg.length - 1);
     for (j = 1; j < seg.length; j++) { e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1); if (!e) continue; exTxt.push(e); exWord.push(w ? 1 : 0); }
   }
-  var PAGE_MARK = '\u0001ytf-parsed';
-  function packRules(lines, chan) {
-    if (lines && lines[0] === PAGE_MARK) {
+  function packRules(lines, chan, packed) {
+    if (packed) {
       var pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
-      for (var q = 1; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw);
+      for (var q = 0; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw);
       return { n: pt.length, txt: pt, mode: Uint8Array.from(pm), exTxt: pe, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw) };
     }
     var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
@@ -254,8 +253,8 @@
      carries it and only parses the raw lines when it does not (hand-built configs, the fixtures, the vectors). */
   /* A list arrives parsed from the app ([mode, phrase, excl text, excl word flag, ...] per rule) and as raw lines from a
      hand-built config, a fixture or a vector; packRules handles both. */
-  var kws = packRules(CFG.keywords, false);
-  var hideCh = packRules(CFG.hideChannels, true), showKw = packRules(CFG.showKeywords, false), showCh = packRules(CFG.showChannels, true);
+  var kws = packRules(CFG.keywords, false, CFG.kwp === 1);
+  var hideCh = packRules(CFG.hideChannels, true, CFG.kwp === 1), showKw = packRules(CFG.showKeywords, false, CFG.kwp === 1), showCh = packRules(CFG.showChannels, true, CFG.kwp === 1);
   /* the raw lines are not read again: only the packed rules are, so the config copy does not stay alive next to them */
   CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
   var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0;

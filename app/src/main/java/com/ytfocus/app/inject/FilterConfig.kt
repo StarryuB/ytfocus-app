@@ -66,6 +66,8 @@ data class Config(
         o.put("showOnChannels", showOnChannels)
         /* the lists travel parsed (JsonFilter.packForPage): the page must not normalise every line again on each load, and a
            second copy of the same list would double the injected config (ConfigFlowSurvivesRedTest holds it under 1 MiB) */
+        /* kwp tells the page the four lists are already canonical lines: it splits them instead of normalising every line again */
+        o.put("kwp", 1)
         o.put("keywords", JsonFilter.packForPage(keywords, false))
         o.put("hideChannels", JsonFilter.packForPage(hideChannels, true))
         o.put("showKeywords", JsonFilter.packForPage(showKeywords, false))

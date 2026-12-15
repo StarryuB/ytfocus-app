@@ -14,9 +14,6 @@ object JsonFilter {
 
     private val WS_RE = Regex("[\\s\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+")
 
-    /** First element of a parsed list in the page config: the rest is one canonical rule line each (see Kw.canonical). */
-    const val PAGE_MARK = "\u0001ytf-parsed"
-
     /* ---------- keyword matching (mirror of injection.js) ---------- */
 
     /* runs of 17+ marks are cut to 16 before NFKC/NFKD: canonical reordering is quadratic on long mark runs */
@@ -403,9 +400,8 @@ object JsonFilter {
         Same normalisation the matcher uses (Kw), so the page never parses a line twice.
         `chan` is the channel-list transform: the name is matched as a whole word (see injection.js chanLine). */
     internal fun packForPage(lines: List<String>, chan: Boolean): org.json.JSONArray {
-        /* a JSONArray like the raw list, with a marker first: the field keeps the type every reader expects */
+        /* a JSONArray of canonical lines (see Kw.canonical), flagged by Config's "kwp": the field keeps the type every reader expects */
         val arr = org.json.JSONArray()
-        arr.put(PAGE_MARK)
         for (raw in lines) {
             val line = if (chan) "=" + raw.trim().trimStart('=', '^') else raw
             val kw = Kw(line)
