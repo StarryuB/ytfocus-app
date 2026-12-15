@@ -194,7 +194,17 @@ sleep 8; shot pre-home; dump_ui pre-home
 
 step "9. RECORD"
 CHROME_MAIN=com.android.chrome/com.google.android.apps.chrome.Main
-tab(){ adb shell input tap "$1" 1185; }   # the captured shell has three tabs: 130 Home, 360 Shorts, 598 You
+SIZE_LINE=$(adb shell wm size | tr -d '\r' | grep -m1 'x' | awk '{print $NF}')
+SW=$(echo "$SIZE_LINE" | cut -dx -f1); SH=$(echo "$SIZE_LINE" | cut -dx -f2)
+[ -n "${SW:-}" ] && [ -n "${SH:-}" ] || { SW=540; SH=960; }
+say "gesture grid: ${SW}x${SH}"
+open_home(){ adb shell am start -a android.intent.action.VIEW -d 'https://m.youtube.com/' -p $BROWSER >/dev/null 2>&1; }
+open_short(){ adb shell am start -a android.intent.action.VIEW -d "https://m.youtube.com/shorts/$1" -p $BROWSER >/dev/null 2>&1; }
+chrome_foreground(){ local f; f=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp'); say "focus: $f"; case "$f" in *com.android.chrome*) return 0;; *) say "ERROR: Chrome is not in front"; return 1;; esac; }
+changed(){ # $1 = md5 before; 0 when the screen changed
+  local after; after=$(adb exec-out screencap -p | md5sum | cut -d' ' -f1)
+  [ "$after" != "$1" ]
+}
 dismiss
 adb shell rm -f /sdcard/demo.mp4
 adb shell 'screenrecord --time-limit 175 --bit-rate 6000000 /sdcard/demo.mp4' > "$OUT/screenrecord.log" 2>&1 &
@@ -202,19 +212,18 @@ RECPID=$!
 sleep 5
 say "screenrecord started on $(adb shell wm size | tr -d '\r' | tail -1)"
 say "scene 1: filter OFF, Home, scrolled through"
-adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 4
-tab 130; sleep 7
+open_home; sleep 8; chrome_foreground || exit 1
 shot m-home-off-start
 adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
 adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
 adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
 shot m-home-off-end
 say "scene 2: filter OFF, Shorts A -> B -> C -> D"
-tab 360; sleep 8
+open_short A; sleep 9; chrome_foreground || exit 1
 shot m-shorts-off-start
-adb shell input swipe $((SW/2)) $((SH*88/100)) $((SW/2)) $((SH*25/100)) 800; sleep 6
-adb shell input swipe $((SW/2)) $((SH*88/100)) $((SW/2)) $((SH*25/100)) 800; sleep 6
-adb shell input swipe $((SW/2)) $((SH*88/100)) $((SW/2)) $((SH*25/100)) 800; sleep 6
+adb shell input swipe $((SW/2)) $((SH*83/100)) $((SW/2)) $((SH*31/100)) 800; sleep 6
+adb shell input swipe $((SW/2)) $((SH*83/100)) $((SW/2)) $((SH*31/100)) 800; sleep 6
+adb shell input swipe $((SW/2)) $((SH*83/100)) $((SW/2)) $((SH*31/100)) 800; sleep 6
 shot m-shorts-off-end
 say "scene 3: the app, filter off"
 adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 4
@@ -225,13 +234,13 @@ sleep 8
 shot m-app-on
 say "scene 5: filter ON, Home"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 3
-tab 130; sleep 9
+open_home; sleep 9; chrome_foreground || exit 1
 shot m-home-on-start
 adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
 adb shell input swipe $((SW/2)) $((SH*80/100)) $((SW/2)) $((SH*40/100)) 800; sleep 4
 shot m-home-on-end
 say "scene 6: filter ON, Shorts A -> one swipe -> D"
-tab 360; sleep 9
+open_short A; sleep 9; chrome_foreground || exit 1
 shot m-shorts-on-start
 swipe_up(){ # swipe until the screen changes (max 3 tries)
   local before after i
