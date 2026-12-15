@@ -228,28 +228,19 @@
     <string name="diag_last_block_note">trên %1$s · %2$s</string>
     <string name="diag_none">Chưa có</string>
     <string name="diag_export">Xuất log</string>
-    <string name="diag_saved">Đã lưu vào Downloads/%1$s</string>
+    <string name="diag_saved">Đã lưu: %1$s</string>
     <string name="diag_save_failed">Không lưu được log</string>
-    <string name="diag_privacy">File chỉ có số đếm, thời gian, loại trang và từ khoá đã chặn. Không có tiêu đề video, tên kênh, URL, mã video hay dữ liệu tài khoản.</string>
+    <string name="diag_privacy">File chỉ có số đếm, thời gian, loại trang và từ khoá đã chặn. Không có tiêu đề video, tên kênh, URL, mã video hay dữ liệu tài khoản. File nằm trong thư mục Downloads.</string>
     <string name="diag_page_home">Trang chủ</string>
     <string name="diag_page_search">Tìm kiếm</string>
     <string name="diag_page_feed">Bảng tin</string>
-    <string name="diag_page_watch">Video</string>
-    <string name="diag_page_shorts">Shorts</string>
+    <string name="diag_page_watch">Trang xem</string>
+    <string name="diag_page_shorts">Video ngắn</string>
     <string name="diag_page_channel">Kênh</string>
     <string name="diag_page_playlist">Danh sách phát</string>
     <string name="diag_page_other">Khác</string>
     <string name="diag_ago_now">vừa xong</string>
-    <plurals name="diag_ago_s">
-        <item quantity="one">%d giây trước</item>
-        <item quantity="other">%d giây trước</item>
-    </plurals>
-    <plurals name="diag_ago_min">
-        <item quantity="one">%d phút trước</item>
-        <item quantity="other">%d phút trước</item>
-    </plurals>
-    <plurals name="diag_ago_h">
-        <item quantity="one">%d giờ trước</item>
-        <item quantity="other">%d giờ trước</item>
-    </plurals>
+    <string name="diag_ago_s">%d giây trước</string>
+    <string name="diag_ago_min">%d phút trước</string>
+    <string name="diag_ago_h">%d giờ trước</string>
 </resources>

@@ -232,9 +232,9 @@
     <string name="diag_last_block_note">on %1$s · %2$s</string>
     <string name="diag_none">None yet</string>
     <string name="diag_export">Export log</string>
-    <string name="diag_saved">Saved to Downloads/%1$s</string>
+    <string name="diag_saved">Saved as %1$s</string>
     <string name="diag_save_failed">Could not save the log</string>
-    <string name="diag_privacy">The file holds counts, timings, page types and the matched keyword only. No video titles, channel names, URLs, video ids or account data.</string>
+    <string name="diag_privacy">The file holds counts, timings, page types and the matched keyword only. No video titles, channel names, URLs, video ids or account data. It is saved in Downloads.</string>
     <string name="diag_page_home">Home</string>
     <string name="diag_page_search">Search</string>
     <string name="diag_page_feed">Feed</string>
@@ -244,16 +244,7 @@
     <string name="diag_page_playlist">Playlist</string>
     <string name="diag_page_other">Other</string>
     <string name="diag_ago_now">just now</string>
-    <plurals name="diag_ago_s">
-        <item quantity="one">%d s ago</item>
-        <item quantity="other">%d s ago</item>
-    </plurals>
-    <plurals name="diag_ago_min">
-        <item quantity="one">%d min ago</item>
-        <item quantity="other">%d min ago</item>
-    </plurals>
-    <plurals name="diag_ago_h">
-        <item quantity="one">%d h ago</item>
-        <item quantity="other">%d h ago</item>
-    </plurals>
+    <string name="diag_ago_s">%d s ago</string>
+    <string name="diag_ago_min">%d min ago</string>
+    <string name="diag_ago_h">%d h ago</string>
 </resources>
