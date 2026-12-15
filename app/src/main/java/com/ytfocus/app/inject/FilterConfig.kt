@@ -77,10 +77,10 @@ data class Config(
         o.put("hideChannels", JsonFilter.packForPage(hideChannels, true))
         o.put("showKeywords", JsonFilter.packForPage(showKeywords, false))
         o.put("showChannels", JsonFilter.packForPage(showChannels, true))
-        /* the channel whitelist is a list of names, not keyword rules: each one travels already normalised by the same rule
-           the matcher uses (JsonFilter.whiteName), so the page never normalises the same list a second way */
+        /* the channel whitelist is a list of names, not keyword rules: it travels raw like the box holds it, and the page
+           normalises each name with the one rule the matcher uses (whiteName, the mirror of JsonFilter.whiteName) */
         o.put("whitelistOn", whitelistOn)
-        o.put("whitelist", JSONArray(whitelist.map { JsonFilter.whiteName(it) }.filter { it.isNotEmpty() }))
+        o.put("whitelist", JSONArray(whitelist))
         /* spliced into <script>: "<!--<script>" in a keyword puts the HTML parser in double-escaped state and swallows the page; "<" only occurs inside strings */
         return o.toString().replace("<", "\\u003c")
     }

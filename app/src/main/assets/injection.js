@@ -259,11 +259,11 @@
   var hideCh = packRules(CFG.hideChannels, true, CFG.kwp === 1), showKw = packRules(CFG.showKeywords, false, CFG.kwp === 1), showCh = packRules(CFG.showChannels, true, CFG.kwp === 1);
   /* the raw lines are not read again: only the packed rules are, so the config copy does not stay alive next to them */
   CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
-  /* Channel whitelist: the names arrive already normalised by the app (JsonFilter.whiteName: NFKC, case, runs of spaces,
-     the " - Topic" and "VEVO" suffixes), and a card's own channel goes through the same rule here. Empty list = no effect. */
+  /* Channel whitelist: one normalisation rule for both sides (NFKC, case, runs of spaces, the " - Topic" and "VEVO"
+     suffixes), applied to the names the box holds and to a card's own channel. Empty list = no effect. */
   var WHITE_SUFFIX = /(?:\s*[-\u2013\u2014]\s*topic|\s*vevo)$/;
   function whiteName(raw) { return norm(String(raw || '')).replace(WHITE_SUFFIX, '').trim(); }
-  var whiteList = arr(CFG.whitelist).filter(Boolean);
+  var whiteList = arr(CFG.whitelist).map(whiteName).filter(Boolean);
   var whiteOn = !!CFG.whitelistOn && whiteList.length > 0;
   var whiteSet = null;
   function onWhite(ch) { if (!whiteSet) { whiteSet = {}; for (var i = 0; i < whiteList.length; i++) whiteSet[whiteList[i]] = 1; } return whiteSet[ch] === 1; }
