@@ -1804,6 +1804,38 @@
    "kind": "css:always",
    "sel": ".ytf-inapt-hidden",
    "gate": null
+  },
+  {
+   "kind": "css:ytf-hide-shorts",
+   "sel": "ytd-guide-entry-renderer:has(a[href^=\"/shorts\"])"
+  },
+  {
+   "kind": "css:ytf-hide-shorts",
+   "sel": "ytd-mini-guide-entry-renderer:has(a[href^=\"/shorts\"])"
+  },
+  {
+   "kind": "css:ytf-hide-explore",
+   "sel": "ytd-guide-entry-renderer:has(a[href=\"/feed/explore\"])"
+  },
+  {
+   "kind": "css:ytf-hide-explore",
+   "sel": "ytd-mini-guide-entry-renderer:has(a[href=\"/feed/explore\"])"
+  },
+  {
+   "kind": "css:ytf-hide-explore",
+   "sel": "ytd-guide-entry-renderer:has(a[href^=\"/feed/trending\"])"
+  },
+  {
+   "kind": "css:ytf-hide-explore",
+   "sel": "ytd-mini-guide-entry-renderer:has(a[href^=\"/feed/trending\"])"
+  },
+  {
+   "kind": "css:ytf-hide-subscriptions",
+   "sel": "ytd-guide-entry-renderer:has(a[href^=\"/feed/subscriptions\"])"
+  },
+  {
+   "kind": "css:ytf-hide-subscriptions",
+   "sel": "ytd-mini-guide-entry-renderer:has(a[href^=\"/feed/subscriptions\"])"
   }
  ]
 }

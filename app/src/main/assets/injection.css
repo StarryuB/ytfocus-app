@@ -78,6 +78,8 @@ html.ytf-hide-shorts grid-shelf-view-model:has(a[href^="/shorts/"]):not(:has(a[h
 html.ytf-hide-shorts ytd-reel-shelf-renderer,
 html.ytf-hide-shorts ytd-rich-shelf-renderer[is-shorts],
 html.ytf-hide-shorts ytd-reel-item-renderer,
+html.ytf-hide-shorts ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+html.ytf-hide-shorts ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
 html.ytf-hide-shorts ytd-guide-entry-renderer:has(a[title="Shorts"]),
 html.ytf-hide-shorts ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
 html.ytf-hide-shorts yt-tab-shape[tab-title="Shorts"],
@@ -149,14 +151,24 @@ html.ytf-hide-inapt ytm-companion-slot, /* companion ad slot under the player: r
 html.ytf-hide-inapt ytd-ads-engagement-panel-content-renderer, /* the Ads panel on desktop watch, inside the section list below */
 html.ytf-hide-inapt ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"] { display: none !important; }
 
-/* ---- Explore / Trending (desktop guide) ---- */
+/* ---- Explore / Trending (desktop guide) ----
+   The endpoint, not the label: a[title="Explore"] is the English UI label, and a translated interface (vi: "Khám phá",
+   "Thịnh hành") never matches it, so the page was hidden and the menu entry stayed. The href does not change with the
+   interface language (real home-desktop capture 2026-12-14: mini-guide anchor href="/shorts/", "/feed/subscriptions").
+   The title variants stay as a second net for a page that renders only a title. */
+html.ytf-hide-explore ytd-guide-entry-renderer:has(a[href="/feed/explore"]),
+html.ytf-hide-explore ytd-mini-guide-entry-renderer:has(a[href="/feed/explore"]),
+html.ytf-hide-explore ytd-guide-entry-renderer:has(a[href^="/feed/trending"]),
+html.ytf-hide-explore ytd-mini-guide-entry-renderer:has(a[href^="/feed/trending"]),
 html.ytf-hide-explore ytd-guide-entry-renderer:has(a[title="Explore"]),
 html.ytf-hide-explore ytd-guide-entry-renderer:has(a[title="Trending"]),
 html.ytf-hide-explore ytd-mini-guide-entry-renderer:has(a[title="Explore"]),
 html.ytf-hide-explore ytd-browse[page-subtype="explore"],
 html.ytf-hide-explore ytd-browse[page-subtype="trending"] { display: none !important; }
 
-/* ---- Subscriptions ---- */
+/* ---- Subscriptions (same rule: endpoint first, English label second) ---- */
+html.ytf-hide-subscriptions ytd-guide-entry-renderer:has(a[href^="/feed/subscriptions"]),
+html.ytf-hide-subscriptions ytd-mini-guide-entry-renderer:has(a[href^="/feed/subscriptions"]),
 html.ytf-hide-subscriptions ytd-guide-entry-renderer:has(a[title="Subscriptions"]),
 html.ytf-hide-subscriptions ytd-mini-guide-entry-renderer:has(a[title="Subscriptions"]),
 html.ytf-hide-subscriptions ytd-browse[page-subtype="subscriptions"],

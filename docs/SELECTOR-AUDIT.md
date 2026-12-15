@@ -348,13 +348,13 @@ mobile = a fixture without "desktop" in its name. Rank = how visible the row is 
 | rank | toggle | selector | mobile | desktop only | verdict |
 |---|---|---|---|---|---|
 | 1 | hideHome | 9 | 0 | 3 | DESKTOP ONLY |
-| 2 | hideShorts | 13 | 5 | 5 | MOBILE PARTIAL |
+| 2 | hideShorts | 15 | 5 | 6 | MOBILE PARTIAL |
 | 3 | hideComments | 11 | 4 | 3 | MOBILE PARTIAL |
 | 4 | hideCommentAvatars | 4 | 2 | 2 | MOBILE PARTIAL |
 | 5 | hideRecommended | 2 | 1 | 1 | MOBILE PARTIAL |
 | 6 | hideInapt | 11 | 4 | 3 | MOBILE PARTIAL |
-| 7 | hideSubscriptions | 8 | 1 | 3 | MOBILE PARTIAL |
-| 8 | hideExplore | 7 | 0 | 2 | DESKTOP ONLY |
+| 7 | hideSubscriptions | 10 | 1 | 5 | MOBILE PARTIAL |
+| 8 | hideExplore | 11 | 0 | 2 | DESKTOP ONLY |
 | 9 | hideEndscreen | 12 | 0 | 9 | DESKTOP ONLY |
 | 10 | hideEndcards | 6 | 2 | 4 | MOBILE PARTIAL |
 | 11 | hidePlaylist | 3 | 2 | 1 | MOBILE PARTIAL |
@@ -382,5 +382,6 @@ mobile = a fixture without "desktop" in its name. Rank = how visible the row is 
 7. hideHeader, hideSidebar, hideNotifications: https://m.youtube.com/ after opening the menu/guide; https://m.youtube.com/feed/notifications
 8. hideChat, hideMerch, hideFundraiser: mobile watch of a live with chat/merch (live-nasa hits a bot check on the rig; another live URL is needed); https://m.youtube.com/@MKBHD/store
 <!-- mobile-evidence:end -->
+
 
 
