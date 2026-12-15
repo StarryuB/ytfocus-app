@@ -2113,3 +2113,64 @@
 {"url":"https://m.youtube.com/shorts/mGuxp5wBX4U","type":"shorts","skipped":"bot-check"}
 {"url":"https://m.youtube.com/shorts/KiY68C45EGw","type":"shorts","skipped":"error: Attempted to use detached Frame 'CE3378FCDC9FA5F0A2AFBB2043C5640A'."}
 {"url":"https://m.youtube.com/shorts/QWTVuT3qJ6k","type":"shorts","skipped":"error: Attempted to use detached Frame 'C732D1B96FA5B385F722E7D038909F41'."}
+{"url":"https://m.youtube.com/?hl=en&gl=US","type":"home","skipped":"no-cards"}
+{"file":"search/search-results-4c54b880.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=lofi%20beats&hl=en&gl=US","why":"search","title":"lofi beats - YouTube","bytes_html":31473,"bytes_gz":4630,"sha256":"eece598138f4cad8","ms":4155,"cards":4}
+{"file":"search/search-results-134becd0.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=study%20music&hl=en&gl=US&sp=EgIQAQ%3D%3D","why":"search-filtered","title":"study music - YouTube","bytes_html":28746,"bytes_gz":4024,"sha256":"704cbcab1f2cb136","ms":4127,"cards":4}
+{"url":"https://m.youtube.com/results?search_query=gaming%20highlights&hl=en&gl=US&sp=EgIQAw%3D%3D","type":"search","skipped":"no-cards"}
+{"file":"music/music-search-dee18a21.html.gz","type":"music","url":"https://music.youtube.com/search?q=lofi","why":"music-search","title":"YouTube Music","bytes_html":404421,"bytes_gz":24740,"sha256":"602549dfe4c40e7a","ms":6664,"cards":32}
+{"file":"music/music-search-62790ad0.html.gz","type":"music","url":"https://music.youtube.com/search?q=k-pop","why":"music-search","title":"YouTube Music","bytes_html":333028,"bytes_gz":19588,"sha256":"9d8e0433c300b73a","ms":7147,"cards":35}
+{"url":"https://m.youtube.com/watch?v=3is4F4ET_lI","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/?hl=vi&gl=VN","type":"home","skipped":"no-cards"}
+{"url":"https://m.youtube.com/results?search_query=minecraft%20let's%20play&hl=en&gl=US&sp=EgIQAg%3D%3D","type":"search","skipped":"no-cards"}
+{"file":"search/search-results-07018c94.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=cooking%20recipe&hl=en&gl=US&sp=CAI%253D","why":"search-filtered","title":"cooking recipe - YouTube","bytes_html":151226,"bytes_gz":10369,"sha256":"c292991c872467c9","ms":5213,"cards":31}
+{"file":"search/search-results-9a23b04d.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=street%20food&hl=en&gl=US&sp=EgJAAQ%253D%253D","why":"search-filtered","title":"street food - YouTube","bytes_html":30277,"bytes_gz":4205,"sha256":"6abe9c55b53f890f","ms":2887,"cards":4}
+{"file":"watch-comments/watch-comments-watch-322cd73d.html.gz","type":"watch-comments","url":"https://m.youtube.com/watch?v=LYoC3Imaa98","why":"comments","title":"Live YouTube Channel Promotion | 1000 SUBSCRIBERS 2 मिनट में ले जाओ ‪@TheYouTubeMentor‬ ‪@ManojDey‬ - YouTube","bytes_html":97373,"bytes_gz":10731,"sha256":"4d63fa580535eaaf","ms":24315,"cards":13}
+{"url":"https://m.youtube.com/?hl=ja&gl=JP","type":"home","skipped":"no-cards"}
+{"file":"search/search-results-6204b9a7.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=news%20today&hl=en&gl=US","why":"search","title":"news today - YouTube","bytes_html":29079,"bytes_gz":4124,"sha256":"4ac7fe30e89b6f9a","ms":2869,"cards":4}
+{"file":"search/search-results-7a2799eb.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=asmr&hl=en&gl=US&sp=EgIQAQ%3D%3D","why":"search-filtered","title":"asmr - YouTube","bytes_html":94112,"bytes_gz":7050,"sha256":"9a70db15fbe055d2","ms":3416,"cards":20}
+{"url":"https://m.youtube.com/results?search_query=vlog&hl=en&gl=US&sp=EgIQAw%3D%3D","type":"search","skipped":"no-cards"}
+{"url":"https://m.youtube.com/watch?v=9d3SeQviWkI","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/?hl=ko&gl=KR","type":"home","skipped":"no-cards"}
+{"url":"https://m.youtube.com/results?search_query=workout%20at%20home&hl=en&gl=US&sp=EgIQAg%3D%3D","type":"search","skipped":"no-cards"}
+{"file":"search/search-results-f9749915.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=football%20highlights&hl=en&gl=US&sp=CAI%253D","why":"search-filtered","title":"football highlights - YouTube","bytes_html":126477,"bytes_gz":9202,"sha256":"fe12283ff4deef36","ms":3727,"cards":27}
+{"file":"search/search-results-f1058369.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=tech%20review&hl=en&gl=US&sp=EgJAAQ%253D%253D","why":"search-filtered","title":"tech review - YouTube","bytes_html":31366,"bytes_gz":4824,"sha256":"5e9073a0260fb302","ms":3241,"cards":4}
+{"url":"https://m.youtube.com/watch?v=inmtIsvuLQ0","type":"watch-comments","skipped":"error: Attempted to use detached Frame 'EA8BBCBA48E7C33FD1D9FE879285D9C2'."}
+{"url":"https://m.youtube.com/?hl=es&gl=MX","type":"home","skipped":"no-cards"}
+{"file":"search/search-results-8e263b1c.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=iphone%2017%20review&hl=en&gl=US","why":"search","title":"iphone 17 review - YouTube","bytes_html":45934,"bytes_gz":6141,"sha256":"c8d3fa4aa86a9410","ms":3413,"cards":7}
+{"file":"search/search-results-b09f2dcf.html.gz","type":"search","url":"https://m.youtube.com/results?search_query=python%20tutorial&hl=en&gl=US&sp=EgIQAQ%3D%3D","why":"search-filtered","title":"python tutorial - YouTube","bytes_html":98292,"bytes_gz":7474,"sha256":"4031a2e47fd722ac","ms":3487,"cards":20}
+{"url":"https://m.youtube.com/watch?v=rFZHOHl-L8A","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=br3GIIQeefY","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=BpPEoZW5IiY","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=T_KrYLW4jw8","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=1iPWt1gvT_w","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=9gL4NeQZbyw","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=tyWpbq2e5aU","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=-if38ssDN7c","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=Fze6w1LbDmc","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=OvlCxLMJL04","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=kmrjyWATYkI","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=vYBeuTcFm5c","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=vjhREfKkkXw","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=sg9gfkUEtXU","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=A_UQrOIIOOA","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=KlpvLOEkhL4","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=ix9cRaBkVe0","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=YZkyL-f-YXY","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://m.youtube.com/watch?v=t8pPdKYpowI","type":"watch-comments","skipped":"error: Attempted to use detached Frame '624A61D49AA8F5E262C85D27BA046BB1'."}
+{"url":"https://m.youtube.com/watch?v=Sg4GMVMdOPo","type":"watch-comments","skipped":"error: Attempted to use detached Frame 'A6957CE97A425EF2BFBB05B3E7EE2613'."}
+{"url":"https://m.youtube.com/watch?v=K5KVEU3aaeQ","type":"watch-comments","skipped":"error: Attempted to use detached Frame 'F934533A484432AEE075CA6172B74D7D'."}
+{"url":"https://m.youtube.com/watch?v=q3AuP01daL4","type":"watch-comments","skipped":"error: Attempted to use detached Frame '3780F172476B2ADEBD2B69CA79D9CBFF'."}
+{"url":"https://m.youtube.com/watch?v=ScX2aBFyrVU","type":"watch-comments","skipped":"error: Attempted to use detached Frame 'ADE9E830657BE30A76E04B551E610218'."}
+{"url":"https://m.youtube.com/watch?v=N9SkmDDWqao","type":"watch-comments","skipped":"error: Attempted to use detached Frame '964EF6770AD78CC10A5CC49C1B35AEC8'."}
+{"url":"https://www.youtube.com/watch?v=3is4F4ET_lI","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://www.youtube.com/watch?v=LYoC3Imaa98","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://www.youtube.com/watch?v=9d3SeQviWkI","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://www.youtube.com/watch?v=inmtIsvuLQ0","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://www.youtube.com/watch?v=rFZHOHl-L8A","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://www.youtube.com/watch?v=5C_HPTJg5ek","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://www.youtube.com/watch?v=rQ_J9WH6CGk","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://www.youtube.com/watch?v=0y6RKiIk6cs","type":"watch-comments","skipped":"bot-check"}
+{"url":"https://www.youtube.com/watch?v=br3GIIQeefY","type":"watch-comments","skipped":"error: Attempted to use detached Frame '4D73C8F73A28CA999563159A92DBBC86'."}
+{"url":"https://www.youtube.com/watch?v=BpPEoZW5IiY","type":"watch-comments","skipped":"error: Attempted to use detached Frame 'BFAE669477601D9C347455FC9D92A4A4'."}
+{"url":"https://www.youtube.com/watch?v=meEXag1XCFw","type":"watch-comments","skipped":"error: Attempted to use detached Frame '3C7479B9C32F026AE9E25EE6BD7261B8'."}
+{"url":"https://www.youtube.com/watch?v=q9xD36NCtZ8","type":"watch-comments","skipped":"error: Attempted to use detached Frame 'B901A280CDDE30BAB6C554CF4D55B656'."}
