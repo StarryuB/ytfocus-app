@@ -159,6 +159,9 @@ class HttpStreamFuzz3Test {
         /* no 413 for a size, however big: the body streams on like a big Content-Length. This client vanishes after 3 bytes of a 2^51 chunk, so its flow ends quietly and the origin only saw the streamed start. */
         val o = relay(pool(), "POST /x HTTP/1.1\r\nHost: www.youtube.com\r\nTransfer-Encoding: chunked\r\n\r\n7fffffffffffff\r\nabc")
         assertFalse("size alone is never a 413, got '${o.status.take(60)}'", o.status.startsWith("HTTP/1.1 413"))
+        /* the origin counts the hit on its own thread, so wait for it instead of reading the counter the instant the client flow ends: under load the increment lands a few milliseconds later, and a fixed sleep would be the same race with a bigger number */
+        val deadline = System.currentTimeMillis() + 2_000
+        while (hits.get() < 1 && System.currentTimeMillis() < deadline) Thread.sleep(5)
         assertEquals("the origin saw the request start to stream", 1, hits.get())
     }
 
