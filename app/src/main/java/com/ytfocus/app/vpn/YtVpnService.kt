@@ -257,17 +257,14 @@ class YtVpnService : VpnService() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        /* The picker saved a new set: a running tun keeps the old allowed list until the gate rebuilds it, debounced and
-           rate-limited the same way as a browser installed or removed while the filter runs. With no tun there is
-           nothing to rebuild, and the refresh branch below ends that start instead of opening one. */
-        if (intent?.action == ACTION_BROWSERS_CHANGED) {
-            if (vpnInterface != null) { life("browsers changed"); checkBrowserChange() } else life("browsers changed, no tun")
-        }
         if (StartPolicy.kind(intent?.action) == StartPolicy.Kind.REFRESH) {
             /* Language changed while the filter runs: rebuild the foreground
                notification. attachBaseContext froze the locale at creation, so
-               plain getString would stay in the old language. */
+               plain getString would stay in the old language.
+               The picker saved a new browser set: a running tun keeps the old allowed list until the gate rebuilds it,
+               debounced and rate-limited the same way as a browser installed or removed while the filter runs. */
             if (vpnInterface != null) {
+                if (intent?.action == ACTION_BROWSERS_CHANGED) { life("browsers changed"); checkBrowserChange() }
                 val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
                 runCatching { nm.notify(1, buildRunningNotification(nm)) }   /* a throw in onStartCommand ends the process */
                 life("refresh notif")
