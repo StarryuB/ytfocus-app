@@ -131,7 +131,7 @@
     <string name="kw_opt_word">Match whole words</string>
     <string name="kw_opt_word_note">A line matches only as a whole word. Start a line with ~ to keep it a substring match.</string>
     <string name="kw_opt_regex">Regular expressions</string>
-    <string name="kw_opt_regex_note">Lines starting with re: are patterns, for example re:^top \d+.</string>
+    <string name="kw_opt_regex_note">Lines starting with re: are patterns, for example re:^top [0-9]+.</string>
     <string name="kw_opt_vi">Vietnamese i and y</string>
     <string name="kw_opt_vi_note">kỹ and kĩ match each other. Also makes English my and mi match.</string>
     <string name="kw_export">Export list</string>
