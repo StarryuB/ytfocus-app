@@ -104,7 +104,7 @@ object KeywordRule {
         for (raw in lines) {
             scopeOf(raw, viIy)?.let { scope = it; return@let }
             if (raw.trim().startsWith(SCOPE_PREFIX)) continue
-            if (channelOf(raw, viIy) != null) continue   /* a "ch:" line is a channel rule, not a keyword */
+            if (raw.trim().startsWith(CHANNEL_PREFIX)) continue   /* a "ch:" line is a channel rule (or an empty one), never a keyword */
             val kw = JsonFilter.Kw(raw, scope, defaultWord, allowRegex, viIy)
             if (!kw.enabled) continue
             if (kw.mode == 3) { if (regex >= MAX_REGEX_RULES) continue; regex++ }
