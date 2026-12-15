@@ -36,20 +36,23 @@ object KeywordIo {
     }
 
     /** At most [max] bytes of a file, or null when it is longer or cannot be read: the caller says the file is not a keyword list. */
-    fun readBounded(ins: java.io.InputStream, max: Int = MAX_IMPORT_BYTES): String? = try {
-        val buf = ByteArray(8192)
-        val out = java.io.ByteArrayOutputStream(minOf(max, 8192))
-        var total = 0
-        while (true) {
-            val n = ins.read(buf)
-            if (n < 0) break
-            total += n
-            if (total > max) return null
-            out.write(buf, 0, n)
+    fun readBounded(ins: java.io.InputStream, max: Int = MAX_IMPORT_BYTES): String? {
+        return try {
+            val buf = ByteArray(8192)
+            val out = java.io.ByteArrayOutputStream(minOf(max, 8192))
+            var total = 0
+            var tooBig = false
+            while (!tooBig) {
+                val n = ins.read(buf)
+                if (n < 0) break
+                total += n
+                if (total > max) { tooBig = true; break }
+                out.write(buf, 0, n)
+            }
+            if (tooBig) null else String(out.toByteArray(), Charsets.UTF_8)
+        } catch (_: Throwable) {
+            null
         }
-        String(out.toByteArray(), Charsets.UTF_8)
-    } catch (_: Throwable) {
-        null
     }
 
     /** True when the text is a JSON keyword file (its first non-blank character is "{"). */
