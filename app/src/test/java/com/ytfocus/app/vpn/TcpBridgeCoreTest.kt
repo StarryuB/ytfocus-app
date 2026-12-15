@@ -93,6 +93,15 @@ class TcpBridgeCoreTest {
     private inner class Receiver(val c: C) {
         val got = ByteArrayOutputStream(); @Volatile var fin = false; @Volatile var outOfOrder = 0
         @Volatile var lastAck = -1L; @Volatile var lastWin = 65535; @Volatile var rstSeen = false
+        /** ACK packets seen: one protocol round per probe, counted instead of timed. */
+        @Volatile var acks = 0
+        /** One protocol round: waits until an ACK moves the ack number or the window, at most [ms] as a guard against a
+            bridge that has gone silent. False means the round changed nothing, which is what the caller counts as a stall. */
+        fun awaitProgress(beforeAck: Long, beforeWin: Int, ms: Long = 100): Boolean {
+            val end = System.currentTimeMillis() + ms
+            while (System.currentTimeMillis() < end) { if (lastAck != beforeAck || lastWin != beforeWin) return true; Thread.sleep(1) }
+            return lastAck != beforeAck || lastWin != beforeWin
+        }
         /** (ack shl 16) | win of the newest ACK packet as ONE atomic: the sender's flow control must read the pair from the same packet. Two volatiles tear under load (a stale-high win with a fresh ack inflates the room by what the bridge queued in between), the client then sends past the advertised window, the bridge drops the extra segments like any stack and dup-acks them, and this client never retransmits: the lost bytes freeze inflight at a full window for ever. */
         val ackWin = java.util.concurrent.atomic.AtomicLong((-1L shl 16) or 65535L)
         private val t = thread(isDaemon = true) {
@@ -100,7 +109,7 @@ class TcpBridgeCoreTest {
                 val p = wire.q.poll(200, TimeUnit.MILLISECONDS) ?: if (stop) break else continue
                 if (p.dPort != c.cPort) continue
                 if (p.rst) { rstSeen = true; continue }
-                if (p.hasAck) { lastAck = p.ack; lastWin = p.win; ackWin.set((p.ack shl 16) or (p.win.toLong() and 0xFFFF)) }
+                if (p.hasAck) { lastAck = p.ack; lastWin = p.win; ackWin.set((p.ack shl 16) or (p.win.toLong() and 0xFFFF)); acks++ }
                 if (p.data.isNotEmpty() || p.fin) {
                     if (p.seq != c.rcvNxt) { outOfOrder++; continue }
                     synchronized(got) { got.write(p.data) }; total.addAndGet(p.data.size.toLong())
@@ -303,33 +312,68 @@ class TcpBridgeCoreTest {
 
     @Test fun fastClientAgainstSlowOriginIsHeldBackByTheAdvertisedWindow() {
         val total = 8 * 1024 * 1024
-        val srv = Srv { c, s -> val i = c.getInputStream(); val b = ByteArray(16384); while (true) { val r = i.read(b); if (r < 0) break; synchronized(s.got) { s.got.write(b, 0, r) }; Thread.sleep(5) }; s.eof.countDown() }
+        /* A slow origin, throttled by BYTES at ~3 MB/s (5 ms per 16 KB) rather than by read call. Loopback read sizes vary
+           with how the bridge forwards (one 1400-byte segment, or 16 KB coalesced), so a fixed sleep per read made the drain
+           up to ten times slower than the rate this case documents and left "origin got everything" measuring the read
+           granularity under load instead of the backpressure: 8 MB at 1400 bytes per 5 ms needs 30 s on its own. */
+        val srv = Srv { c, s ->
+            val i = c.getInputStream(); val b = ByteArray(16384); var n = 0L; val t0 = System.nanoTime()
+            while (true) {
+                val r = i.read(b); if (r < 0) break
+                synchronized(s.got) { s.got.write(b, 0, r) }
+                n += r
+                val ahead = n * 5_000_000L / 16384L - (System.nanoTime() - t0)
+                if (ahead > 0) Thread.sleep(ahead / 1_000_000L, (ahead % 1_000_000L).toInt())
+            }
+            s.eof.countDown()
+        }
         val c = C(40010, srv.port); c.syn()!!; val rx = c.autoAck(); rx.lastAck = c.sndNxt
         val blk = pattern(1400, 4); var sent = 0; val t0 = System.nanoTime()
-        /* half the rule deadline, both scaled by Slow: a window that never reopens fails here with its own message, not as a rule timeout */
-        val sendDeadline = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(60_000)
-        var shutSince = 0L
-        while (sent < total && System.currentTimeMillis() < sendDeadline) {
-            val inflight = (c.sndNxt - rx.lastAck) and M
-            val room = rx.lastWin - inflight
-            if (room >= 1) { val k = minOf(1400, total - sent, room.toInt()); c.data(blk.copyOf(k)); sent += k; shutSince = 0L }
-            else {
+        val seg = 1400
+        /* The verdict is protocol state, not the clock: a round either hands a new byte to the bridge or retransmits from
+           snd.una like a real stack, and the case fails when 400 rounds in a row accept no new byte. A slow machine only makes
+           the run longer (each round waits for the bridge's ACK, with a guard against a bridge gone silent), never red: a
+           window that reopens lets the next round send again, which resets the count. The loop ends only when the whole total
+           is handed over AND the bridge has acknowledged all of it: stopping at "handed over" leaves a dropped tail segment
+           unretransmitted, so the origin stays one window short for ever and the case reads as a bridge stall that never
+           happened. */
+        val staleLimit = 400
+        var stale = 0; var rounds = 0; var reopened = false
+        while (stale <= staleLimit) {
+            /* the ack and the window must come from the SAME packet: two volatile reads tear under load (a fresh ack with a
+               stale-high window inflates the room by whatever the bridge queued in between, and the client then overruns) */
+            val aw = rx.ackWin.get(); val lastAck = aw ushr 16; val lastWin = (aw and 0xFFFFL).toInt()
+            val inflight = (c.sndNxt - lastAck) and M
+            if (sent >= total && inflight == 0L) break
+            val room = lastWin - inflight
+            rounds++
+            val sentBefore = sent
+            if (room >= 1 && sent < total) {
+                val k = minOf(seg, total - sent, room.toInt()); c.data(blk.copyOf(k)); sent += k
+            } else {
                 /* A real stack does not sit on a shut window with bytes unacknowledged: after its retransmission timeout it
-                   repeats from snd.una (and later probes the window). The bridge may drop a segment that overran the window
-                   it had advertised, and those bytes are never acknowledged, so a client that sends each byte once waits for
+                   repeats from snd.una (and later probes the window). The bridge may drop a segment that overran the window it
+                   had advertised, and those bytes are never acknowledged, so a client that sends each byte once waits for
                    ever. The pattern repeats every segment, so repeating blk at snd.una is the same byte stream. */
-                val now = System.currentTimeMillis()
-                if (shutSince == 0L) shutSince = now
-                if (inflight > 0 && now - shutSince >= com.ytfocus.app.Slow.ms(200)) {
-                    c.data(blk.copyOf(minOf(1400L, inflight).toInt()), seq = rx.lastAck, advance = false)
-                    shutSince = now
+                val beforeAck = lastAck; val beforeWin = lastWin
+                if (inflight > 0) {
+                    /* retransmit from snd.una: these are the bytes the bridge dropped when they overran its window */
+                    c.data(blk.copyOf(minOf(seg.toLong(), inflight).toInt()), seq = lastAck, advance = false)
+                } else {
+                    /* nothing in flight: a zero-window probe carries ONE new byte, so snd.nxt moves with it (a probe at
+                       snd.una with an empty flight made the bridge ack one byte past sndNxt and wrapped in-flight to 2^32-1) */
+                    c.data(blk.copyOf(1)); sent += 1
                 }
-                Thread.sleep(1)
+                rx.awaitProgress(beforeAck, beforeWin)
+                if (rx.lastWin >= 2 * seg) reopened = true
             }
+            if (sent == sentBefore) stale++ else stale = 0
         }
         val sendS = (System.nanoTime() - t0) / 1e9
-        assertTrue("client sent everything before the deadline (window never reopened): sent=$sent of $total", sent >= total)
-        assertTrue("origin got everything", pollUntil(30_000) { srv.received().size >= total })
+        assertTrue("client sent everything: $staleLimit rounds in a row accepted no new byte ($rounds rounds total): sent=$sent of $total, lastWin=${rx.lastWin}, acks=${rx.acks}, rst=${rx.rstSeen}, peakQueued=${bridge.peakQueued.get()}, flows=${bridge.activeFlows}",
+            sent >= total)
+        assertTrue("a shut window must reopen: the client was never told ${2 * seg} bytes of room again after the first shut (lastWin=${rx.lastWin})", reopened)
+        assertTrue("origin got everything: origin received ${srv.received().size} of $total (peakQueued=${bridge.peakQueued.get()}, flows=${bridge.activeFlows})", pollUntil(30_000) { srv.received().size >= total })
         println("backpressure: peak bytes queued for a slow origin = ${bridge.peakQueued.get()} (8 MB upload, origin ~3 MB/s), client needed %.1f s".format(sendS))
         assertTrue("queue must stay near one window, was ${bridge.peakQueued.get()}", bridge.peakQueued.get() <= 128 * 1024)
         assertArrayEquals(blk, srv.received().copyOf(1400)); rx.close()
