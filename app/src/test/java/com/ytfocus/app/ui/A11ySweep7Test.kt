@@ -16,7 +16,9 @@ class A11ySweep7Test {
         assertTrue("Entry takes a role", sig.contains("role: Role = Role.Button"))
         assertTrue("Entry passes it to clickable", Regex("""clickable\(role = role""").containsMatchIn(a))
         val s = f("SettingsScreen.kt")
-        for (k in listOf("language_en", "language_vi")) assertTrue("$k row", Regex("""Entry\(stringResource\(R\.string\.$k\)[^\n]*role = Role\.RadioButton""").containsMatchIn(s))
+        /* one row per language in Languages.all: the row is named from the entry and carries the radio role */
+        assertTrue("a language row is drawn per registry entry", Regex("""Languages\.all\.forEachIndexed[\s\S]{0,400}role = Role\.RadioButton""").containsMatchIn(s))
+        assertTrue("the row is named from the entry", s.contains("Entry(stringResource(lang.labelRes)"))
         val t = f("TopicsUi.kt")
         for (k in listOf("topic_mode_show", "topic_mode_hide")) assertTrue("$k row", Regex("""Entry\(stringResource\(R\.string\.$k\), value = if[^\n]*\n?[^\n]*role = Role\.RadioButton""").containsMatchIn(t))
     }

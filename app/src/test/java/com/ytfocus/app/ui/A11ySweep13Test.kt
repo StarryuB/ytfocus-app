@@ -15,7 +15,8 @@ class A11ySweep13Test {
 
     @Test fun resetRowHasItsOwnCardAndNoNewWords() {
         val s = f("SettingsScreen.kt")
-        val between = s.substring(s.indexOf("R.string.language_vi)"), s.indexOf("Entry(stringResource(R.string.reset_filters)"))
+        /* the language rows are drawn once each from Languages.all, so the marker is the loop, not a language name */
+        val between = s.substring(s.indexOf("Languages.all.forEachIndexed"), s.indexOf("Entry(stringResource(R.string.reset_filters)"))
         assertTrue("a new Card opens between the language rows and Reset", Regex("""\}\s*\n\s*Card \{""").containsMatchIn(between) && !between.contains("RuleLine()\n            Entry(stringResource(R.string.reset"))
         assertEquals("one card for the Topics row, one for the language rows, one for Reset, plus the Undo card", 4, Regex("""\bCard(\(Modifier[^)]*\))? \{""").findAll(s).count())
         assertTrue("no Section/heading text added", !s.contains("Section("))

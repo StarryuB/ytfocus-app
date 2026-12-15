@@ -34,6 +34,6 @@ class StringsParityTest {
     @Test fun viIsActuallyTranslated() {
         val same = en.filter { (k, v) -> vi[k] == v && k != "app_name" && v.any { it.isLetter() } }.keys
         // Allowed to match: brand/technical words only
-        assertTrue("untranslated: $same", same.all { it in setOf("language_en", "language_vi", "topic_counts") } || same.isEmpty())
+        assertTrue("untranslated: $same", same.all { it in setOf("topic_counts") || it.startsWith("language_") } || same.isEmpty())
     }
 }

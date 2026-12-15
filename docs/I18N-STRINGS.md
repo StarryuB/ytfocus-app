@@ -20,7 +20,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | alert_lockdown_text | YTFocus cannot start, and Android blocks connections without VPN. Tap to open VPN settings and turn the block off. | YTFocus không bật được và Android chặn kết nối khi không có VPN. Chạm để mở cài đặt VPN và tắt mục chặn. | YTFocus no puede iniciarse y Android bloquea las conexiones sin VPN. Toca para abrir los ajustes de VPN y desactivar el bloqueo. | 114 / 104 / 128 |
 | alert_lockdown_title | Network is blocked | Mạng bị chặn | La red está bloqueada | 18 / 12 / 21 |
 | alert_noalarm_text | YTFocus could not set its restart timer, so it cannot bring the filter back by itself. Open the app and check that the filter is on. | YTFocus không đặt được hẹn giờ khởi động lại nên không tự bật lại bộ lọc được. Hãy mở ứng dụng để xem bộ lọc có đang bật không. | YTFocus no pudo programar su temporizador de reinicio, así que no puede reactivar el filtro por sí solo. Abre la aplicación y comprueba que el filtro esté activado. | 132 / 127 / 164 |
-| alert_noalarm_title | Auto-restart is off | Không tự bật lại | El reinicio automático está desactivado | 19 / 16 / 39 |
+| alert_noalarm_title | Auto-restart is off | Không tự bật lại | Reinicio automático desactivado | 19 / 16 / 31 |
 | alert_stopped_text | The VPN stopped, so YouTube is no longer filtered. Tap to turn it back on. | VPN đã dừng nên YouTube không còn được lọc. Chạm để bật lại. | La VPN se detuvo, así que YouTube ya no se filtra. Toca para volver a activarla. | 74 / 60 / 80 |
 | alert_stopped_title | YTFocus filter stopped | Bộ lọc đã dừng | El filtro de YTFocus se detuvo | 22 / 14 / 30 |
 | always_on_off | Off | Đang tắt | Desactivada | 3 / 8 / 11 |
@@ -142,7 +142,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | stop_in_vpn_settings | Turn off in VPN settings | Tắt trong cài đặt VPN | Desactivar en los ajustes de VPN | 24 / 21 / 32 |
 | stop_vpn | Stop | Dừng | Detener | 4 / 4 / 7 |
 | t_disableAnnotations | Disable annotations | Tắt chú thích | Desactivar las anotaciones | 19 / 13 / 26 |
-| t_disableAutoplay | Disable autoplay | Tắt tự động phát | Desactivar la reproducción automática | 16 / 16 / 37 |
+| t_disableAutoplay | Disable autoplay | Tắt tự động phát | Desactivar auto-reproducción | 16 / 16 / 28 |
 | t_filterComments | Filter keywords in comments | Lọc từ khóa trong bình luận | Filtrar palabras clave en los comentarios | 27 / 27 / 41 |
 | t_hideActionBar | Hide like and share buttons | Ẩn nút thích và chia sẻ | Ocultar los botones Me gusta y Compartir | 27 / 23 / 40 |
 | t_hideChannelBar | Hide channel and Subscribe | Ẩn tên kênh và nút Đăng ký | Ocultar el canal y Suscribirse | 26 / 26 / 30 |
@@ -162,12 +162,12 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | t_hideMixes | Hide Mixes | Ẩn Mix | Ocultar las listas Mix | 10 / 6 / 22 |
 | t_hideMoreFromYouTube | Hide More from YouTube | Ẩn mục “Thêm từ YouTube” | Ocultar Más de YouTube | 22 / 24 / 22 |
 | t_hideNotifications | Hide notifications | Ẩn thông báo | Ocultar las notificaciones | 18 / 12 / 26 |
-| t_hidePlaylist | Hide playlists | Ẩn danh sách phát | Ocultar las listas de reproducción | 14 / 17 / 34 |
+| t_hidePlaylist | Hide playlists | Ẩn danh sách phát | Ocultar listas de vídeos | 14 / 17 / 24 |
 | t_hideRecommended | Hide recommended videos | Ẩn video gợi ý | Ocultar los vídeos recomendados | 23 / 14 / 31 |
 | t_hideShorts | Hide Shorts | Ẩn Shorts | Ocultar Shorts | 11 / 9 / 14 |
 | t_hideSidebar | Hide video sidebar | Ẩn thanh bên video | Ocultar la barra lateral del vídeo | 18 / 18 / 34 |
 | t_hideSubscriptions | Hide Subscriptions page | Ẩn trang Kênh đăng ký | Ocultar la página Suscripciones | 23 / 21 / 31 |
-| t_hideVideoInfo | Hide video info | Ẩn thông tin video | Ocultar la información del vídeo | 15 / 18 / 32 |
+| t_hideVideoInfo | Hide video info | Ẩn thông tin video | Ocultar información del vídeo | 15 / 18 / 29 |
 | t_ignored_reason | Ignored: Open Subscriptions as Home is on | Bỏ qua vì “Mở Kênh đăng ký làm Trang chủ” đang bật | Se ignora: Abrir Suscripciones como inicio está activado | 41 / 50 / 56 |
 | t_redirectHomeToSubs | Open Subscriptions as Home | Mở Kênh đăng ký làm Trang chủ | Abrir Suscripciones como inicio | 26 / 29 / 31 |
 | t_redirectNote | Hide Subscriptions page is off while this is on. | Ẩn trang Kênh đăng ký bị tắt khi mục này bật. | Ocultar la página Suscripciones está desactivado mientras esto esté activado. | 48 / 45 / 77 |
@@ -191,7 +191,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | topic_on_disabled | Empty, add a keyword to turn on | Trống, thêm từ khóa để bật | Vacío, añade una palabra clave para activarlo | 31 / 26 / 45 |
 | topic_on_named | Turn on topic %1$s | Bật chủ đề %1$s | Activar el tema %1$s | 18 / 15 / 20 |
 | topic_syntax_hint | Prefix = for a whole word, ^ for starts with. Add a space then !word to skip titles containing that text, or a space then !=word to skip only the whole word, e.g. =game !nba. Matching ignores case and accents, so !mua also skips "mưa". Hidden zero-width characters are removed from titles, so a phrase with a space will not match a title where that space is a zero-width character. | Đặt = trước để khớp nguyên từ, ^ để khớp đầu tiêu đề hoặc tên kênh. Thêm một dấu cách rồi !từ để bỏ qua tiêu đề chứa đoạn chữ đó, hoặc dấu cách rồi !=từ để chỉ bỏ qua khi là nguyên từ, ví dụ =game !nba. Khớp không phân biệt hoa thường và dấu, nên !mua cũng bỏ qua “mưa”. Ký tự ẩn có độ rộng bằng 0 bị xóa khỏi tiêu đề, nên cụm có dấu cách sẽ không khớp nếu tiêu đề dùng ký tự ẩn thay dấu cách. | Pon = delante para una palabra completa y ^ para empezar por. Añade un espacio y luego !palabra para saltar los títulos que contengan ese texto, o un espacio y luego !=palabra para saltar solo la palabra completa, por ejemplo =game !nba. La coincidencia ignora mayúsculas y acentos, así que !mua también salta "mưa". Los caracteres invisibles de ancho cero se quitan de los títulos, así que una frase con un espacio no coincidirá con un título donde ese espacio sea un carácter de ancho cero. | 381 / 393 / 492 |
-| topic_syntax_title | Keyword syntax | Cú pháp từ khóa | Sintaxis de las palabras clave | 14 / 15 / 30 |
+| topic_syntax_title | Keyword syntax | Cú pháp từ khóa | Sintaxis de palabras clave | 14 / 15 / 26 |
 | topic_undo | Undo | Hoàn tác | Deshacer | 4 / 8 / 8 |
 | topics_add | Add topic | Thêm chủ đề | Añadir tema | 9 / 11 / 11 |
 | topics_only | Only: %1$d | Chỉ %1$d | Solo: %1$d | 10 / 8 / 10 |

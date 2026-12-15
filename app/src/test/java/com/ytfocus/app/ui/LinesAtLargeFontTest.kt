@@ -159,7 +159,7 @@ class LinesAtLargeFontTest {
     /** Entry values are the only Labels with a real cap (lines = 2, widthIn max 140 dp, HexAtoms.Entry); Home appends "  ›" to each. They must fit 2 lines at 1.3 and 2.0. */
     @Test fun entryValuesFitTwoLinesIn140dp() {
         val bad = mutableListOf<String>()
-        for ((lang, d) in strings) for (k in listOf("topics_only", "always_on_on", "always_on_off", "language_en", "language_vi")) {
+        for ((lang, d) in strings) for (k in listOf("topics_only", "always_on_on", "always_on_off") + com.ytfocus.app.Languages.tags.map { "language_" + it }) {
             val t = (d[k] ?: continue) + "  \u203A"
             for (sc in listOf(1.3f, 2.0f)) { val n = lines(t, HexTokens.ValueSp.toFloat(), sc, 140f); if (n > 2) bad += "$k ($lang) at $sc: $n lines (max 2)" }
         }

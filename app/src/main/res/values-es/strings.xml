@@ -34,9 +34,9 @@
     <string name="t_hideEndcards">Ocultar las tarjetas finales</string>
     <string name="t_hideMixes">Ocultar las listas Mix</string>
     <string name="t_hideMerch">Ocultar productos, entradas y ofertas</string>
-    <string name="t_hidePlaylist">Ocultar las listas de reproducción</string>
+    <string name="t_hidePlaylist">Ocultar listas de vídeos</string>
     <string name="t_hideFundraiser">Ocultar las colectas</string>
-    <string name="t_hideVideoInfo">Ocultar la información del vídeo</string>
+    <string name="t_hideVideoInfo">Ocultar información del vídeo</string>
     <string name="t_hideHeader">Ocultar la barra superior</string>
     <string name="t_hideNotifications">Ocultar las notificaciones</string>
     <string name="t_hideInapt">Ocultar los resultados no relacionados</string>
@@ -51,7 +51,7 @@
     <string name="t_hideDescription">Ocultar la descripción del vídeo</string>
     <string name="t_hideCommentAvatars">Ocultar las fotos de perfil de los comentarios</string>
     <string name="t_redirectHomeToSubs">Abrir Suscripciones como inicio</string>
-    <string name="t_disableAutoplay">Desactivar la reproducción automática</string>
+    <string name="t_disableAutoplay">Desactivar auto-reproducción</string>
     <string name="t_disableAnnotations">Desactivar las anotaciones</string>
     <string name="t_filterComments">Filtrar palabras clave en los comentarios</string>
     <string name="t_showOnChannels">Mostrar solo en las páginas de canal</string>
@@ -63,7 +63,7 @@
     <string name="cert_install_settings">Instalar el certificado en Ajustes</string>
     <string name="alert_stopped_title">El filtro de YTFocus se detuvo</string>
     <string name="alert_stopped_text">La VPN se detuvo, así que YouTube ya no se filtra. Toca para volver a activarla.</string>
-    <string name="alert_noalarm_title">El reinicio automático está desactivado</string>
+    <string name="alert_noalarm_title">Reinicio automático desactivado</string>
     <string name="alert_noalarm_text">YTFocus no pudo programar su temporizador de reinicio, así que no puede reactivar el filtro por sí solo. Abre la aplicación y comprueba que el filtro esté activado.</string>
     <string name="setup_cert">Certificado</string>
     <string name="setup_allow">Permitir</string>
@@ -94,7 +94,7 @@
     <string name="topic_channels">Canales</string>
     <string name="topic_syntax_hint">Pon = delante para una palabra completa y ^ para empezar por. Añade un espacio y luego !palabra para saltar los títulos que contengan ese texto, o un espacio y luego !=palabra para saltar solo la palabra completa, por ejemplo =game !nba. La coincidencia ignora mayúsculas y acentos, así que !mua también salta \"mưa\". Los caracteres invisibles de ancho cero se quitan de los títulos, así que una frase con un espacio no coincidirá con un título donde ese espacio sea un carácter de ancho cero.</string>
     <string name="topic_hint">Solo mostrar conserva los vídeos que coincidan con algún tema.</string>
-    <string name="topic_syntax_title">Sintaxis de las palabras clave</string>
+    <string name="topic_syntax_title">Sintaxis de palabras clave</string>
     <string name="topic_on">Activado</string>
     <string name="topic_off">Desactivado</string>
     <string name="topic_empty">Vacío</string>
