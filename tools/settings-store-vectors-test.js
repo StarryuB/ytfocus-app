@@ -3,7 +3,9 @@
 const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/injection.js'), 'utf8');
 const V = JSON.parse(fs.readFileSync(path.join(__dirname, '../tests/fixtures/settings-store-vectors.json'), 'utf8'));
-const known = new Set([...Object.keys(V.toggles), 'keywords', 'hideChannels', 'showKeywords', 'showChannels']);
+/* the four lists also travel parsed (JsonFilter.packForPage), so the page reads <list>Parsed next to the raw list */
+const known = new Set([...Object.keys(V.toggles), 'keywords', 'hideChannels', 'showKeywords', 'showChannels',
+  'keywordsParsed', 'hideChannelsParsed', 'showKeywordsParsed', 'showChannelsParsed']);
 const used = new Set(); for (const m of src.matchAll(/\bCFG\.([A-Za-z0-9_]+)/g)) used.add(m[1]);
 let fail = 0;
 if (used.size === 0) { fail++; console.log('FAIL injection.js reads no CFG.* names (file empty or unreadable: the known-name check below passes vacuously)'); }
