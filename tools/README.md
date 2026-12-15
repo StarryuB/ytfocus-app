@@ -146,7 +146,6 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/home-state-matrix-test.js` | home-state-matrix: one start-error line on Home and Status. Holes found by reading Home/Status on the state matrix (see Kotlin StateMatrixTest): | node, gradle | no runner lists it |
 | `tools/home-status-honest-test.js` | home-status-honest: while the filter runs and a Wi-Fi proxy was detected (YouTube not filtered), the status line is the existing "On, nothing filtered yet" (ON_IDLE), not "Filter is on". Source-text t | node, gradle | no runner lists it |
 | `tools/ime-vi-vectors-test.js` | JS side of tests/fixtures/ime-vi-vectors.json ("match" section). Kotlin: ImeViVectorsTest reads the same file. Run: node tools/ime-vi-vectors-test.js | node | no runner lists it |
-| `tools/icon/make-demo.py` | Build docs/screenshots/overview.png: the two English screens, framed, on a neutral background. | python3 | no runner lists it |
 | `tools/icon/make-icon.py` | YTFocus launcher icon: one geometry definition -> Android vector drawables + PNG densities. | python3 | no runner lists it |
 | `tools/inapt-header-test.js` | hideInaptShelves reads the shelf header only: a card of a renderer INAPT_ITEM does not list (yt-lockup-view-model, ytd-radio-renderer, | node + jsdom | no runner lists it |
 | `tools/inapt-shelves-real-test.js` | inapt-shelves-real: hideInaptShelves on the REAL mobile search captures, by running the shipped injection.js in jsdom (Kotlin not run). | node + jsdom | no runner lists it |
