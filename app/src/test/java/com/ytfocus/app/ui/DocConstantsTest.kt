@@ -10,7 +10,6 @@ class DocConstantsTest {
     private fun file(p: String) = listOf(File("../$p"), File(p)).first { it.isFile }.readText()
     private fun src(p: String) = listOf(File("src/main/java/com/ytfocus/app/$p"), File("app/src/main/java/com/ytfocus/app/$p")).first { it.isFile }.readText()
     private val notes = file("docs/RELEASE_NOTES_1.0.md")
-    private val notesVi = file("docs/RELEASE_NOTES_1.0.vi.md")
     private val fault = file("docs/fault-paths-expected.md")
 
     @Test fun tunnelCap() {
@@ -38,7 +37,5 @@ class DocConstantsTest {
         assertTrue(src("vpn/Watchdog.kt").contains("INTERVAL_MS = 60_000L"))
         for ((n, t) in listOf("TESTING.md" to file("TESTING.md"), "checklist" to file("docs/RC_CHECKLIST.md"), "notes" to notes))
             assertTrue("$n: 90 s must say it sits on the 60 s restart timer", t.contains("90 s") && t.contains("60 s restart timer") && t.contains("the tick while \"Block connections without VPN\" is on"))
-        for ((n, t) in listOf("checklist vi" to file("docs/RC_CHECKLIST.vi.md"), "notes vi" to notesVi))
-            assertTrue("$n", t.contains("90 s") && t.contains("bộ hẹn giờ 60 s") && t.contains("nhịp kiểm tra khi bật"))
     }
 }

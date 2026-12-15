@@ -48,7 +48,7 @@ While the filter is off, the evidence rows (3, 4, 12 to 15) are empty by rule (`
 
 The red test failed on the old source on 5 checks and passes on the fixed source.
 
-## Open decisions for the owner (no string added, also listed in docs/vi-proposals.md section P)
+## Open decisions for the owner (no string added)
 
 - Show the QUIC count as a row, or leave it internal.
 - Say "attempts" in the Secure DNS row, or count the refused DoH names too.

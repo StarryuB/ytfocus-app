@@ -24,7 +24,7 @@ Rules: never print an env var holding a password; never commit either private ke
 - [ ] Every lane merged for [VER] has its RED commit and fix commit listed. Lanes not compiled (for example json-coverage while it is uncompiled) are left out.
 - [ ] 48 h stability run on the rig finished with: crashes 0, unplanned restarts 0, open P1 bugs 0 (times recorded).
 - [ ] TESTING.md "Not verified" list matches the README Limits section and `docs/toggle-status.md`.
-- [ ] No [bracket] left in docs/GUIDE.md, docs/GUIDE.vi.md, docs/RELEASE_NOTES_[VER].md and its .vi.md (docs/RELEASE_NOTES_1.39.md and .vi.md exist for 1.39; for a newer version write both during section 1).
+- [ ] No [bracket] left in docs/GUIDE.md, docs/RELEASE_NOTES_[VER].md (docs/RELEASE_NOTES_1.39.md exists for 1.39; for a newer version write it during section 1).
 
 ## 1. Version
 1. In `app/build.gradle.kts` set `versionName = "[VER]"` and raise `versionCode` above every APK ever shipped (read the current value from `app/build.gradle.kts`: 49 on 2026-12-08). Android will not install a lower versionCode over a higher one.

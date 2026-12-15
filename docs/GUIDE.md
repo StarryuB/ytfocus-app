@@ -113,7 +113,7 @@ A short list of known limits: [KNOWN_LIMITS.md](KNOWN_LIMITS.md).
 
 **Pages that load without the filter.** If a YouTube page cannot be rewritten (an unsupported compression such as br or zstd, a damaged body, an HTML page over 6 MiB or a JSON answer over 4 MiB, a used-up memory budget, or page data the filter cannot change) it loads unchanged. Home's "Status" page counts these: "Pages shown without filtering: N" for whole pages, "Filtering skipped: N response(s)" for the JSON answers YouTube sends while you browse. Only top-level pages are counted, not sub-requests. This should be rare, since the proxy asks YouTube for gzip or uncompressed pages.
 
-**Dark theme.** Not checked on the current version. The last dark-theme screenshots are from an older version, and no screenshot log covers the Vietnamese screens at font scales 1.3 and 2.0. The setup wizard was walked through in English and Vietnamese on the emulator. Layout tests for these screens exist in the code (ScreensFs2*Test) but have not been run yet.
+**Dark theme.** Not checked on the current version. The last dark-theme screenshots are from an older version, and no screenshot log covers the translated screens at font scales 1.3 and 2.0. The setup wizard was walked through in both languages on the emulator. Layout tests for these screens exist in the code (ScreensFs2*Test) but have not been run yet.
 
 **Restricted battery.** If you set Android's battery use for YTFocus to Restricted, the system can stop the filter and block the watchdog's restart. Home shows a note with an action to allow unrestricted battery use.
 

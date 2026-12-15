@@ -6,7 +6,7 @@ Roles: one person builds and signs the APK. The filter-list owner holds the filt
 
 ## 1. Freeze
 - [ ] One commit on main is the release candidate. Record `git rev-parse HEAD`: that SHA is what every later step refers to.
-- [ ] `git status --short` is empty on the build machine. No [bracket] is left in docs/GUIDE.md, docs/GUIDE.vi.md, docs/RELEASE_NOTES_1.0.md (`grep -n '\[' ` on each and read the hits).
+- [ ] `git status --short` is empty on the build machine. No [bracket] is left in docs/GUIDE.md, docs/RELEASE_NOTES_1.0.md (`grep -n '\[' ` on each and read the hits).
 
 ## 2. Tests (one gradle at a time, at least 3.8 GB free RAM)
 - [ ] `bash tools/run-full-tests.sh`. Expect `BUILD SUCCESSFUL`, then a `JVM <tests> 0 0` line, then `FULLDONE`. It uses `--rerun-tasks --no-build-cache` on purpose.

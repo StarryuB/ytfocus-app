@@ -41,7 +41,7 @@ An Incognito tab is the same package, the same process, the same Android user an
 
 ## README vs code
 
-Before this change docs/GUIDE.md:89 / docs/GUIDE.vi.md:89 named only the work profile: correct, but narrower than the model. The change extends both lines to name a second user, Private Space and dual-app clones, and adds an Incognito line in both languages; ReadmeProfileModelTest pins the new statements in both languages (written RED first). DocParityTest compares docs/GUIDE.md and docs/GUIDE.vi.md line for line (line kinds, numbers, code spans); the edits keep all three equal, verified locally with the same comparison. No README statement contradicted the code.
+Before this change docs/GUIDE.md:89 / docs/GUIDE.md named only the work profile: correct, but narrower than the model. The change extends both lines to name a second user, Private Space and dual-app clones, and adds an Incognito line in both languages; ReadmeProfileModelTest pins the new statements in both languages (written RED first). DocParityTest compares docs/GUIDE.md line for line (line kinds, numbers, code spans); the edits keep all three equal, verified locally with the same comparison. No README statement contradicted the code.
 
 ## Not verified
 

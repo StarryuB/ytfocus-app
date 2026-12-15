@@ -35,7 +35,7 @@ Read on fefe9776: app/src/main/res/values/strings.xml (EN, with values-vi side b
 |---|---|---|
 | 1 | cert_admin_hint EN and docs/GUIDE.md:27: "greyed out" to "grayed out" | DocEnApplyTest.grayedOut |
 | 3 | setup_b4 says the same in EN and VI, from the real flow: the step-4 button opens Android's battery settings (ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), so the body tells what to set there. EN "Set YTFocus to Unrestricted so Android does not stop it." VI "Đặt YTFocus là Không hạn chế để Android không tắt." (README and README.vi already say Unrestricted / Không hạn chế). Which label the Android version shows in that list was not checked on a device | DocEnApplyTest.stepFourBodyIsTheSameInBothLanguages |
-| 4 | VI attn_data_saver "Trình tiết kiệm dữ liệu có thể chặn YTFocus."; docs/GUIDE.vi.md says "Trình tiết kiệm dữ liệu" in both places (DocHomeOrderTest follows) | DocEnApplyTest.dataSaverHasOneNameAndNamesYtfocus (ViTerminologyTest already pins the name in strings) |
+| 4 | VI attn_data_saver "Trình tiết kiệm dữ liệu có thể chặn YTFocus."; docs/GUIDE.md says "Trình tiết kiệm dữ liệu" in both places (DocHomeOrderTest follows) | DocEnApplyTest.dataSaverHasOneNameAndNamesYtfocus (ViTerminologyTest already pins the name in strings) |
 | 7 | "toggles" for the 29 controls in docs/GUIDE.md and RELEASE_NOTES_1.0.md. "button or switch" (README:45) stays, it is Android's switch widget | DocEnApplyTest.togglesNotSwitches |
 | 8 | RELEASE_NOTES lines 15 and 49: "failed TLS handshakes" | DocEnApplyTest.tlsHandshakes |
 

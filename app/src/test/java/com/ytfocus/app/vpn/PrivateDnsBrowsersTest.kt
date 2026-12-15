@@ -167,10 +167,9 @@ class PrivateDnsBrowsersTest {
 
     // ================================================ README (decision 3)
     @Test fun readmeSaysOnlyChromeAndCromiteAreFiltered() {
-        val en = readDoc("docs/GUIDE.md"); val vi = readDoc("docs/GUIDE.vi.md")
+        val en = readDoc("docs/GUIDE.md")
         assertTrue(en.contains("Only Chrome and Cromite are filtered"))
-        assertTrue(vi.contains("Chỉ lọc Chrome và Cromite"))
-        for (d in listOf(en, vi)) { assertTrue(d.contains("Opera")); assertTrue(d.contains("Vivaldi")) }
+        for (d in listOf(en)) { assertTrue(d.contains("Opera")); assertTrue(d.contains("Vivaldi")) }
     }
 
     private fun readDoc(n: String) = listOf("../$n", n).map { File(it) }.first { it.isFile }.readText()

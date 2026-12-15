@@ -15,7 +15,7 @@ Outdated, not fixed (an image): docs/screenshots/dark-topics-en.jpg shows preset
 
 ## Too-broad plain keywords (proposals only, changing a preset is the owner's decision)
 
-Measured with the engine (vi-keyword-model.cjs, titles invented to show the mechanism; the corpus numbers for `on thi` are in docs/vi-proposals.md G):
+Measured with the engine (vi-keyword-model.cjs, titles invented to show the mechanism; the corpus numbers for `on thi` are):
 - study `on thi` (substring): "Con thien nga" (c-on thi-en), "Don thieu nhi", "Ton thi nhan" all HIT. Proposal `=on thi` (already in G).
 - study `de thi`: "Made things worse" HIT (ma-de thi-ngs). Proposal `=de thi`.
 - study `mon sinh`: "Mon sinh nhat vui" HIT. Proposal `=mon sinh`.

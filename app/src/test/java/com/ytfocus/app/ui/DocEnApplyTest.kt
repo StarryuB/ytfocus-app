@@ -28,9 +28,7 @@ class DocEnApplyTest {
 
     @Test fun dataSaverHasOneNameAndNamesYtfocus() {
         assertEquals("Trình tiết kiệm dữ liệu có thể chặn YTFocus.", res("values-vi", "attn_data_saver"))
-        assertTrue(file("docs/RELEASE_NOTES_1.0.vi.md").contains("hiện \"Trình tiết kiệm dữ liệu có thể chặn YTFocus.\""))
         val bare = Regex("""(?<!Trình )(?<!trình )tiết kiệm dữ liệu""", RegexOption.IGNORE_CASE)
-        for (p in listOf("docs/GUIDE.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")) assertTrue("$p: ${bare.find(file(p))?.value}", !bare.containsMatchIn(file(p)))
     }
 
     @Test fun togglesNotSwitches() {

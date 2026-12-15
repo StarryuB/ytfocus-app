@@ -44,7 +44,7 @@ Base: 6fa85f7a (z20: 8ecffcd3) (contains z18 fefe9776). Nothing here was seen on
 ## 3. Where we name a system label (file:key)
 
 - values/strings.xml and values-vi: setup_b4, setup_cert_steps, setup_cert_steps_14, ca_steps_honor, cert_admin_hint, cert_install_failed, cert_remove, always_on_title, home_private_dns_strict, status_doh_hint, attn_battery, attn_data_saver.
-- docs/GUIDE.md lines 23 to 35, 75, 78 to 79, 111; docs/GUIDE.vi.md the same sections.
+- docs/GUIDE.md lines 23 to 35, 75, 78 to 79, 111; docs/GUIDE.md the same sections.
 - docs: TESTED-LOG.md 58, 108, 132 to 148, 157; device-checks.md 24, 58, 269 to 271; rig-automation-notes.md 14 to 17; RELEASE_NOTES_1.0.md 41, 42, 52 and the .vi file; BROWSERS.md 23.
 - Tests that pin these names: CaPathsTest, CaInstallFlowModelTest (lines 189 to 190), ViTerminologyTest, DocViStringsTest, DocTermsTest, DocViUiQuotesTest, DocEnApplyTest, DocViApplyTest, DocHomeOrderTest.
 
@@ -57,7 +57,7 @@ D2. setup_cert_steps_14, docs/GUIDE.md:25, TESTED-LOG:132: "Security & privacy >
 
 D3. VI "Cài đặt bảo mật khác" vs AOSP "Chế độ cài đặt bảo mật khác" (security_advanced_settings). If D2 moves to the Pixel label, the VI would be "Các chế độ khác về bảo mật và quyền riêng tư".
 
-D4. VI "Thông tin xác thực của người dùng" (cert_remove, docs/GUIDE.vi.md) vs AOSP "Thông tin xác thực người dùng". One word ("của") differs.
+D4. VI "Thông tin xác thực của người dùng" (cert_remove) vs AOSP "Thông tin xác thực người dùng". One word ("của") differs.
 
 D5. VI "Chặn các đường kết nối không qua VPN" vs AOSP "Chặn các đường kết nối không qua VPN". This name is a recorded the owner term (DocTermsTest, DocViStringsTest pin it), so a change needs his decision; the user searches for the system label in Android's VPN settings.
 
@@ -96,12 +96,12 @@ Pending the owner. D1 and D2 are the two with a real effect; the rest are wordin
 | Item | What changed | Pin (LabelApplyTest unless noted) |
 |---|---|---|
 | D1 | SetupScreen onBattery opens the app info page first (ACTION_APPLICATION_DETAILS_SETTINGS with package:<this app>, the same intent the Home note uses); only if that fails it opens the Battery optimization list (ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS); skippedBattery is set only when both fail. setup_b4 text is unchanged ("Unrestricted"). README step 4 (EN, VI) says where the button goes and the fallback label. | stepFourOpensAppInfoFirstAndTheBatteryListAsFallback; DocEnApplyTest keeps the fallback action in the source |
-| D2 | setup_cert_steps_14 EN: "More security & privacy (or More security settings)". VI: "Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác)". docs/GUIDE.md and docs/GUIDE.vi.md path lines the same. | androidFourteenStepsNameBothMenus; CaPathsTest changed in the same commit (the old "not the unsourced label" assert is gone, order is Pixel label then Samsung/13 label) |
-| D3 | VI "Cài đặt bảo mật khác" became AOSP "Chế độ cài đặt bảo mật khác" (strings and docs/GUIDE.vi.md). | vietnameseUsesAndroidsOwnLabels |
-| D4 | VI cert_remove and docs/GUIDE.vi.md: "Thông tin xác thực người dùng". | vietnameseUsesAndroidsOwnLabels |
+| D2 | setup_cert_steps_14 EN: "More security & privacy (or More security settings)". VI: "Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác)". docs/GUIDE.md path lines the same. | androidFourteenStepsNameBothMenus; CaPathsTest changed in the same commit (the old "not the unsourced label" assert is gone, order is Pixel label then Samsung/13 label) |
+| D3 | VI "Cài đặt bảo mật khác" became AOSP "Chế độ cài đặt bảo mật khác" (strings). | vietnameseUsesAndroidsOwnLabels |
+| D4 | VI cert_remove: "Thông tin xác thực người dùng". | vietnameseUsesAndroidsOwnLabels |
 | D5 | "Chặn các đường kết nối không qua VPN" kept (agreed term). | blockConnectionsTermStays |
 | D6 | cert_install_failed EN: adds `On Samsung, search for "Install from device storage".` VI: `Trên Samsung, tìm “Install from device storage”.` The VI keeps the English label because no Vietnamese Samsung label was found; on a Vietnamese Samsung the user will not find that exact text. | installFailedMentionsSamsungLabel; ViTerminologyTest (still has "search"/"tìm") |
-| D7 | docs/GUIDE.md and docs/GUIDE.vi.md Data Saver paragraph names "Unrestricted data usage" ("Unrestricted mobile data usage" on Android 15) for Pixel and "Allowed to use data while Data saver is on" / "Allow app while Data saver on" for Samsung; marked not tested on a phone. attn_data_saver string unchanged. | readmeNamesTheRealDataSaverAndBatteryLabels |
+| D7 | docs/GUIDE.md Data Saver paragraph names "Unrestricted data usage" ("Unrestricted mobile data usage" on Android 15) for Pixel and "Allowed to use data while Data saver is on" / "Allow app while Data saver on" for Samsung; marked not tested on a phone. attn_data_saver string unchanged. | readmeNamesTheRealDataSaverAndBatteryLabels |
 | D8, D9 | Not changed. "Certificate authority" (setup_cert_steps, ca_steps_honor, README:29) has no source; Private DNS mode names unverified. Kept as weak sources. | none |
 
 Length (Pillow model, Inter 13sp, not a device): setup_cert_steps_14 EN 19 lines and VI 20 lines at 256dp and 2.0 (EN 10, VI 11 at 1.0); cert_install_failed EN 8 and VI 7 lines at 256dp and 2.0. Both Labels use lines = Int.MAX_VALUE, so they wrap and are not cut; no test caps them. Whether the setup page scrolls at that size was not checked.

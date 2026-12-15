@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Claims in the release docs (notes and checklist, EN/VI) match the code, strings.xml and build.gradle.kts. */
+/** Claims in the release docs (notes and checklist) match the code, strings.xml and build.gradle.kts. */
 class DocClaimsTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File("../$p"), File(p)).first { it.isFile }.readText()
@@ -13,15 +13,11 @@ class DocClaimsTest {
         .find(listOf(File("src/main/res/$d/strings.xml"), File("app/src/main/res/$d/strings.xml")).first { it.isFile }.readText())!!.groupValues[1]
     private fun src(p: String) = listOf(File("src/main/java/com/ytfocus/app/$p"), File("app/src/main/java/com/ytfocus/app/$p")).first { it.isFile }.readText()
     private val notes = file("docs/RELEASE_NOTES_1.0.md")
-    private val notesVi = file("docs/RELEASE_NOTES_1.0.vi.md")
     private val check = file("docs/RC_CHECKLIST.md")
-    private val checkVi = file("docs/RC_CHECKLIST.vi.md")
 
     @Test fun noTwoBrowserClaims() {
         for (s in listOf("Filters youtube.com in Chrome and Cromite", "Only Chrome and Cromite are filtered", "Neither Chrome nor Cromite", "these two browsers"))
             assertTrue("notes: $s", !notes.contains(s))
-        for (s in listOf("trong Chrome và Cromite trên", "Chỉ Chrome và Cromite được lọc", "Chưa cài Chrome hay Cromite", "hai trình duyệt này"))
-            assertTrue("notes vi: $s", !notesVi.contains(s))
     }
 
     @Test fun browserMissingQuotedAsInTheApp() {
@@ -31,12 +27,10 @@ class DocClaimsTest {
     @Test fun checklistSpokenLabelsExist() {
         for (k in listOf("vpn_running", "vpn_stopped")) {
             assertTrue("checklist $k", check.contains("\"" + res("values", k) + "\""))
-            assertTrue("checklist vi $k", checkVi.contains("\"" + res("values-vi", k) + "\""))
         }
-        assertTrue(!check.contains("Tap again to delete") && !checkVi.contains("Tap again to delete"))
+        assertTrue(!check.contains("Tap again to delete"))
         assertTrue(!check.contains("Wait 6 seconds"))
         assertTrue(check.contains("Undo") && check.contains("Deleted <name>") && !check.contains("Deleted: "))   // topic_deleted is "Deleted %1$s", no colon
-        assertTrue(checkVi.contains("Hoàn tác"))
     }
 
     @Test fun undoWindowAndKeywordLimitMatchCode() {

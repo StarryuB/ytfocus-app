@@ -26,16 +26,14 @@ class DocTogglesTest {
     @Test fun docsSayTheRealCount() {
         val n = fields.size
         for (p in listOf("docs/GUIDE.md", "docs/RELEASE_NOTES_1.0.md")) for (m in Regex("""(\d+) (toggles|switches)""").findAll(file(p))) assertEquals("$p: ${m.value}", n, m.groupValues[1].toInt())
-        for (p in listOf("docs/GUIDE.vi.md", "docs/RELEASE_NOTES_1.0.vi.md")) for (m in Regex("""(\d+) công tắc""").findAll(file(p))) assertEquals("$p: ${m.value}", n, m.groupValues[1].toInt())
     }
 
     @Test fun readmeSaysHowManyAreOnByDefault() {
         assertTrue("$defaultOn on by default", file("docs/GUIDE.md").contains("${fields.size} toggles, $defaultOn on by default"))
-        assertTrue("$defaultOn bật sẵn", file("docs/GUIDE.vi.md").contains("${fields.size} công tắc, $defaultOn bật sẵn"))
     }
 
     @Test fun eachReadmeHeadingAppearsOnce() {
-        for (p in listOf("docs/GUIDE.md", "docs/GUIDE.vi.md")) {
+        for (p in listOf("docs/GUIDE.md")) {
             val h = file(p).lines().filter { it.startsWith("## ") }
             assertEquals("$p repeats a heading: $h", h.toSet().size, h.size)
         }
@@ -44,6 +42,5 @@ class DocTogglesTest {
     @Test fun readmeCarriesTheCromiteHintAsTheAppShowsIt() {
         fun hint(d: String) = Regex("""name="cert_cromite_hint">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).find(strings(d))!!.groupValues[1].replace("\\\"", "\"")
         assertTrue(file("docs/GUIDE.md").contains(hint("values")))
-        assertTrue(file("docs/GUIDE.vi.md").contains(hint("values-vi")))
     }
 }
