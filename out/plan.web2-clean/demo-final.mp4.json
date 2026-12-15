@@ -1,0 +1,213 @@
+{
+  "raws": [
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_off.webm",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_on.webm",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_off.webm",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_on.webm",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/demo.mp4",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/01.mp4",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/02.mp4",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/03.mp4",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/04.mp4",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/05.mp4",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/06.mp4",
+    "/home/runner/work/ytfocus-app/ytfocus-app/raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/08.mp4"
+  ],
+  "raw_info": [
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 11.84,
+      "size": 4206684
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 11.84,
+      "size": 3318237
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 16.08,
+      "size": 4570355
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 21.52,
+      "size": 5008112
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 52.36,
+      "size": 303429
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 7.92,
+      "size": 107442
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 12.56,
+      "size": 29484
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 2.0,
+      "size": 21118
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 2.0,
+      "size": 21310
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 7.84,
+      "size": 60899
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 16.04,
+      "size": 35586
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "fps": 25.0,
+      "duration": 2.0,
+      "size": 21305
+    }
+  ],
+  "content_problems": [
+    "03-shorts-off should end on 'Golden retriever tries ice cream for the first time' but reads: '3 AS +4 2 —\\nae “> , G8 ,\\n\\ni >\\nSs\\nfl Viet. = a\\n2 > a y te O P\\nte BR BER\\n\\na “ee'",
+    "07-shorts-on should start on 'Cat refuses to move from the keyboard' but reads: 'Gv yf ( } a\\n?\\nPOV:lyoulworkifrom, home\\nand|yourcatjis}the, boss\\nN\\n\" J } } i : ay\\n== tere\\n“e\\nj 17\\nat »\\n\\\\ 4 ¢ - ;\\ni f LAE if |\\nty a\\n© evaineets ‘Subscri'",
+    "07-shorts-on should end on 'Golden retriever tries ice cream for the first time' but reads: \"3 AS 4 s —.\\ne3 “s A, G8 ,\\nVoge) ' ¥\\n|\\na rs\\nr Wit. = a\\n= oes a “y te 7. P\\nSe BD BER >\\na 23\""
+  ],
+  "out": "/home/runner/work/ytfocus-app/ytfocus-app/out/plan.web2-clean/demo-final.mp4",
+  "out_info": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30.0,
+    "duration": 69.766667,
+    "size": 12593382
+  },
+  "encode": {
+    "attempts": 1,
+    "bytes": 12593382,
+    "kbps": 1616.0,
+    "duration": 69.766667
+  },
+  "markers": {},
+  "budget_mb": 14.0,
+  "scenes": [
+    {
+      "name": "01-app-off",
+      "kind": "still",
+      "image": "demo-mirror/appshots/m-app-off.png",
+      "duration": 2.0,
+      "label": "app: Filter is off",
+      "segment": "/tmp/edit-rghmprmk/seg-00.mp4",
+      "final_start": 0.0,
+      "final_end": 2.0
+    },
+    {
+      "name": "02-home-off",
+      "kind": "clip_file",
+      "clip": "home_off.webm",
+      "clip_path": "raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_off.webm",
+      "clip_time": 0.0,
+      "duration": 11.84,
+      "label": "Home, filter off: 8 videos, slow scroll",
+      "segment": "/tmp/edit-rghmprmk/seg-01.mp4",
+      "final_start": 2.0,
+      "final_end": 13.84
+    },
+    {
+      "name": "03-shorts-off",
+      "kind": "clip_file",
+      "clip": "shorts_off.webm",
+      "clip_path": "raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_off.webm",
+      "clip_time": 0.0,
+      "duration": 16.08,
+      "label": "Shorts off: A -> B -> C -> D, no cuts",
+      "segment": "/tmp/edit-rghmprmk/seg-02.mp4",
+      "final_start": 13.84,
+      "final_end": 29.92
+    },
+    {
+      "name": "04-app-on",
+      "kind": "still",
+      "image": "demo-mirror/appshots/m-app-on.png",
+      "duration": 2.0,
+      "label": "app: Filter is on",
+      "segment": "/tmp/edit-rghmprmk/seg-03.mp4",
+      "final_start": 29.92,
+      "final_end": 31.92
+    },
+    {
+      "name": "06-home-on",
+      "kind": "clip_file",
+      "clip": "home_on.webm",
+      "clip_path": "raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_on.webm",
+      "clip_time": 0.0,
+      "duration": 11.84,
+      "label": "Home, filter on: 5 videos, the rest moved up",
+      "segment": "/tmp/edit-rghmprmk/seg-04.mp4",
+      "final_start": 31.92,
+      "final_end": 43.76
+    },
+    {
+      "name": "07-shorts-on",
+      "kind": "clip_file",
+      "clip": "shorts_on.webm",
+      "clip_path": "raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_on.webm",
+      "clip_time": 0.0,
+      "duration": 21.52,
+      "label": "Shorts on: one swipe A -> D",
+      "segment": "/tmp/edit-rghmprmk/seg-05.mp4",
+      "final_start": 43.76,
+      "final_end": 65.28
+    },
+    {
+      "name": "08-app-keyword",
+      "kind": "still",
+      "image": "demo-mirror/appshots/m-app-final-start.png",
+      "duration": 2.0,
+      "label": "app: the keyword list (Minecraft)",
+      "segment": "/tmp/edit-rghmprmk/seg-06.mp4",
+      "final_start": 65.28,
+      "final_end": 67.28
+    },
+    {
+      "name": "09-app-final",
+      "kind": "still",
+      "image": "demo-mirror/appshots/m-app-final-end.png",
+      "duration": 2.5,
+      "label": "app: Block by keyword 1 + Filter is on",
+      "segment": "/tmp/edit-rghmprmk/seg-07.mp4",
+      "final_start": 67.28,
+      "final_end": 69.78
+    }
+  ]
+}

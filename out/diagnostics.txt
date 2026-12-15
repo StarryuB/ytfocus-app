@@ -1,6 +1,6 @@
 run_id: 49460231238
 artifact: demo-web-49460231238
-workflow run: 49461202571
+workflow run: 49461481114
 --- raw files
 raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_off.webm
 raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_on.webm
@@ -33,24 +33,128 @@ height=1280
 avg_frame_rate=25/1
 duration=52.360000
 size=303429
-== raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/05.mp4
-width=720
-height=1280
-avg_frame_rate=25/1
-duration=7.840000
-size=60899
-== raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/04.mp4
+== raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/07.mp4
 width=720
 height=1280
 avg_frame_rate=25/1
 duration=2.000000
-size=21310
+size=11921
+== raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/02.mp4
+width=720
+height=1280
+avg_frame_rate=25/1
+duration=12.560000
+size=29484
 --- dry run
-usage: edit.py [-h] --raw RAW --shots SHOTS --plan PLAN --out OUT
-               [--budget-mb BUDGET_MB] [--work WORK] [--fps FPS] [--size SIZE]
-               [--strict-content] [--no-marker-ocr] [--dry-run]
-edit.py: error: the following arguments are required: --out
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_off.webm 720x1280 25.00fps 11.8s 4.2MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_on.webm 720x1280 25.00fps 11.8s 3.3MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_off.webm 720x1280 25.00fps 16.1s 4.6MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_on.webm 720x1280 25.00fps 21.5s 5.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/demo.mp4 720x1280 25.00fps 52.4s 0.3MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/01.mp4 720x1280 25.00fps 7.9s 0.1MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/02.mp4 720x1280 25.00fps 12.6s 0.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/03.mp4 720x1280 25.00fps 2.0s 0.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/04.mp4 720x1280 25.00fps 2.0s 0.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/05.mp4 720x1280 25.00fps 7.8s 0.1MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/06.mp4 720x1280 25.00fps 16.0s 0.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/08.mp4 720x1280 25.00fps 2.0s 0.0MB
+decoded 1312 match frames (164.0s) from 12 clips
+  scene 01-app-off             still demo-mirror/appshots/m-app-off.png hold  2.0s  app: Filter is off
+  scene 02-home-off            clip  home_off.webm                 0.00->11.84 (11.84s)  Home, filter off: 8 videos, slow scroll
+  scene 03-shorts-off          clip  shorts_off.webm               0.00->16.08 (16.08s)  Shorts off: A -> B -> C -> D, no cuts
+  scene 04-app-on              still demo-mirror/appshots/m-app-on.png hold  2.0s  app: Filter is on
+  scene 06-home-on             clip  home_on.webm                  0.00->11.84 (11.84s)  Home, filter on: 5 videos, the rest moved up
+  scene 07-shorts-on           clip  shorts_on.webm                0.00->21.52 (21.52s)  Shorts on: one swipe A -> D
+  scene 08-app-keyword         still demo-mirror/appshots/m-app-final-start.png hold  2.0s  app: the keyword list (Minecraft)
+  scene 09-app-final           still demo-mirror/appshots/m-app-final-end.png hold  2.5s  app: Block by keyword 1 + Filter is on
+  check 01-app-off         shows 'Filter is off' -> yes
+  check 02-home-off        shows 'I Survived 100 Days in Minecraft Hardc' -> yes
+  check 03-shorts-off      starts with 'Cat refuses to move from the key' -> yes
+  check 03-shorts-off      ends with 'Golden retriever tries ice cream' -> NO
+  check 04-app-on          shows 'Filter is on' -> yes
+  check 06-home-on         hides 'I Survived 100 Days in Minecraft Hardc' -> ok
+  check 06-home-on         hides 'Minecraft But Every Block Is Lava' -> ok
+  check 06-home-on         hides 'Building a Minecraft Castle in Surviva' -> ok
+  check 07-shorts-on       hides 'Minecraft parkour but the floor is lav' -> ok
+  check 07-shorts-on       hides 'I built a Minecraft house in 60 second' -> ok
+  check 07-shorts-on       starts with 'Cat refuses to move from the key' -> NO
+  check 07-shorts-on       ends with 'Golden retriever tries ice cream' -> NO
+  check 08-app-keyword     shows 'Block by keyword' -> yes
+  check 08-app-keyword     shows 'Minecraft' -> yes
+  check 09-app-final       shows 'Filter is on' -> yes
+  check 09-app-final       shows 'Block by keyword' -> yes
+  CONTENT CHECK FAILED (not fatal; the report carries it):
+   - 03-shorts-off should end on 'Golden retriever tries ice cream for the first time' but reads: '3 AS +4 2 —\nae “> , G8 ,\n\ni >\nSs\nfl Viet. = a\n2 > a y te O P\nte BR BER\n\na “ee'
+   - 07-shorts-on should start on 'Cat refuses to move from the keyboard' but reads: 'Gv yf ( } a\n?\nPOV:lyoulworkifrom, home\nand|yourcatjis}the, boss\nN\n" J } } i : ay\n== tere\n“e\nj 17\nat »\n\\ 4 ¢ - ;\ni f LAE if |\nty a\n© evaineets ‘Subscri'
+   - 07-shorts-on should end on 'Golden retriever tries ice cream for the first time' but reads: "3 AS 4 s —.\ne3 “s A, G8 ,\nVoge) ' ¥\n|\na rs\nr Wit. = a\n= oes a “y te 7. P\nSe BD BER >\na 23"
+dry run: markers resolved, nothing cut
 --- cut
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_off.webm 720x1280 25.00fps 11.8s 4.2MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/home_on.webm 720x1280 25.00fps 11.8s 3.3MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_off.webm 720x1280 25.00fps 16.1s 4.6MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/clips/shorts_on.webm 720x1280 25.00fps 21.5s 5.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/demo.mp4 720x1280 25.00fps 52.4s 0.3MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/01.mp4 720x1280 25.00fps 7.9s 0.1MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/02.mp4 720x1280 25.00fps 12.6s 0.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/03.mp4 720x1280 25.00fps 2.0s 0.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/04.mp4 720x1280 25.00fps 2.0s 0.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/05.mp4 720x1280 25.00fps 7.8s 0.1MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/06.mp4 720x1280 25.00fps 16.0s 0.0MB
+raw: raw/home/runner/work/ytfocus-app/ytfocus-app/out/parts/08.mp4 720x1280 25.00fps 2.0s 0.0MB
+decoded 1312 match frames (164.0s) from 12 clips
+  scene 01-app-off             still demo-mirror/appshots/m-app-off.png hold  2.0s  app: Filter is off
+  scene 02-home-off            clip  home_off.webm                 0.00->11.84 (11.84s)  Home, filter off: 8 videos, slow scroll
+  scene 03-shorts-off          clip  shorts_off.webm               0.00->16.08 (16.08s)  Shorts off: A -> B -> C -> D, no cuts
+  scene 04-app-on              still demo-mirror/appshots/m-app-on.png hold  2.0s  app: Filter is on
+  scene 06-home-on             clip  home_on.webm                  0.00->11.84 (11.84s)  Home, filter on: 5 videos, the rest moved up
+  scene 07-shorts-on           clip  shorts_on.webm                0.00->21.52 (21.52s)  Shorts on: one swipe A -> D
+  scene 08-app-keyword         still demo-mirror/appshots/m-app-final-start.png hold  2.0s  app: the keyword list (Minecraft)
+  scene 09-app-final           still demo-mirror/appshots/m-app-final-end.png hold  2.5s  app: Block by keyword 1 + Filter is on
+  check 01-app-off         shows 'Filter is off' -> yes
+  check 02-home-off        shows 'I Survived 100 Days in Minecraft Hardc' -> yes
+  check 03-shorts-off      starts with 'Cat refuses to move from the key' -> yes
+  check 03-shorts-off      ends with 'Golden retriever tries ice cream' -> NO
+  check 04-app-on          shows 'Filter is on' -> yes
+  check 06-home-on         hides 'I Survived 100 Days in Minecraft Hardc' -> ok
+  check 06-home-on         hides 'Minecraft But Every Block Is Lava' -> ok
+  check 06-home-on         hides 'Building a Minecraft Castle in Surviva' -> ok
+  check 07-shorts-on       hides 'Minecraft parkour but the floor is lav' -> ok
+  check 07-shorts-on       hides 'I built a Minecraft house in 60 second' -> ok
+  check 07-shorts-on       starts with 'Cat refuses to move from the key' -> NO
+  check 07-shorts-on       ends with 'Golden retriever tries ice cream' -> NO
+  check 08-app-keyword     shows 'Block by keyword' -> yes
+  check 08-app-keyword     shows 'Minecraft' -> yes
+  check 09-app-final       shows 'Filter is on' -> yes
+  check 09-app-final       shows 'Block by keyword' -> yes
+  CONTENT CHECK FAILED (not fatal; the report carries it):
+   - 03-shorts-off should end on 'Golden retriever tries ice cream for the first time' but reads: '3 AS +4 2 —\nae “> , G8 ,\n\ni >\nSs\nfl Viet. = a\n2 > a y te O P\nte BR BER\n\na “ee'
+   - 07-shorts-on should start on 'Cat refuses to move from the keyboard' but reads: 'Gv yf ( } a\n?\nPOV:lyoulworkifrom, home\nand|yourcatjis}the, boss\nN\n" J } } i : ay\n== tere\n“e\nj 17\nat »\n\\ 4 ¢ - ;\ni f LAE if |\nty a\n© evaineets ‘Subscri'
+   - 07-shorts-on should end on 'Golden retriever tries ice cream for the first time' but reads: "3 AS 4 s —.\ne3 “s A, G8 ,\nVoge) ' ¥\n|\na rs\nr Wit. = a\n= oes a “y te 7. P\nSe BD BER >\na 23"
+joined 8 scenes -> 69.77s
+final: out/plan.web2-clean/demo-final.mp4 720x1280 69.77s 12.59MB @ 1616.0kbps (attempt 1)
+timeline -> out/plan.web2-clean/demo-final.mp4.json
 --- qa
+qa: out/plan.web2-clean/demo-final.mp4 720x1280 69.77s 12.59MB frames=2093 real_fps=30.0
+defects: 2
+   43.50- 44.00  blur(lapvar<760)
+   47.60- 47.73  black
+  scene 01-app-off         0.00-  2.00 lapvar=2421.4 repeat_corr=None flags=0
+  scene 02-home-off        2.00- 13.84 lapvar=3130.7 repeat_corr=None flags=0
+  scene 03-shorts-off     13.84- 29.92 lapvar=1026.2 repeat_corr=None flags=0
+  scene 04-app-on         29.92- 31.92 lapvar=2454.2 repeat_corr=None flags=0
+  scene 06-home-on        31.92- 43.76 lapvar=2172.2 repeat_corr=None flags=1
+  scene 07-shorts-on      43.76- 65.28 lapvar=1025.3 repeat_corr=None flags=2
+  scene 08-app-keyword    65.28- 67.28 lapvar=1319.5 repeat_corr=None flags=0
+  scene 09-app-final      67.28- 69.78 lapvar=2460.2 repeat_corr=None flags=0
+notes: 17 (static stretches >= 1.5s)
+sheet -> out/plan.web2-clean/demo-final.flags.png
+sheet -> out/plan.web2-clean/demo-final.scenes.png
+wrote out/plan.web2-clean/home-compare.png (1476x1360) from 02-home-off@2.00s and 06-home-on@31.92s
 --- titles
 --- final
+== out/plan.web2-clean/demo-final.mp4
+width=720
+height=1280
+nb_read_frames=2093
+duration=69.766667
+size=12593382

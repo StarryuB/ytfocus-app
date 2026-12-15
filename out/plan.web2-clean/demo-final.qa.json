@@ -1,0 +1,221 @@
+{
+  "video": "/home/runner/work/ytfocus-app/ytfocus-app/out/plan.web2-clean/demo-final.mp4",
+  "info": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30.0,
+    "duration": 69.766667,
+    "size": 12593382,
+    "nb_frames": 2093,
+    "real_fps": 30.0
+  },
+  "median_lapvar": 2172.2,
+  "blur_threshold": 760.3,
+  "flags": [
+    {
+      "start": 43.5,
+      "end": 44.0,
+      "reason": "blur(lapvar<760)"
+    },
+    {
+      "start": 47.6,
+      "end": 47.73,
+      "reason": "black"
+    }
+  ],
+  "notes": [
+    {
+      "start": 11.87,
+      "end": 13.83,
+      "note": "static screen"
+    },
+    {
+      "start": 15.83,
+      "end": 17.37,
+      "note": "static screen"
+    },
+    {
+      "start": 26.0,
+      "end": 28.0,
+      "note": "static screen"
+    },
+    {
+      "start": 28.0,
+      "end": 29.9,
+      "note": "static screen"
+    },
+    {
+      "start": 37.07,
+      "end": 38.77,
+      "note": "static screen"
+    },
+    {
+      "start": 38.77,
+      "end": 40.77,
+      "note": "static screen"
+    },
+    {
+      "start": 40.77,
+      "end": 42.77,
+      "note": "static screen"
+    },
+    {
+      "start": 45.77,
+      "end": 47.6,
+      "note": "static screen"
+    },
+    {
+      "start": 47.9,
+      "end": 49.6,
+      "note": "static screen"
+    },
+    {
+      "start": 49.6,
+      "end": 51.6,
+      "note": "static screen"
+    },
+    {
+      "start": 51.6,
+      "end": 53.6,
+      "note": "static screen"
+    },
+    {
+      "start": 53.6,
+      "end": 55.6,
+      "note": "static screen"
+    },
+    {
+      "start": 55.6,
+      "end": 57.6,
+      "note": "static screen"
+    },
+    {
+      "start": 57.6,
+      "end": 59.6,
+      "note": "static screen"
+    },
+    {
+      "start": 59.6,
+      "end": 61.6,
+      "note": "static screen"
+    },
+    {
+      "start": 61.6,
+      "end": 63.6,
+      "note": "static screen"
+    },
+    {
+      "start": 63.6,
+      "end": 65.27,
+      "note": "static screen"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "01-app-off",
+      "kind": "still",
+      "label": "app: Filter is off",
+      "start": 0.0,
+      "end": 2.0,
+      "duration": 2.0,
+      "lapvar_median": 2421.4,
+      "corr_with_previous": null,
+      "flags": []
+    },
+    {
+      "name": "02-home-off",
+      "kind": "clip_file",
+      "label": "Home, filter off: 8 videos, slow scroll",
+      "start": 2.0,
+      "end": 13.84,
+      "duration": 11.84,
+      "lapvar_median": 3130.7,
+      "corr_with_previous": null,
+      "flags": []
+    },
+    {
+      "name": "03-shorts-off",
+      "kind": "clip_file",
+      "label": "Shorts off: A -> B -> C -> D, no cuts",
+      "start": 13.84,
+      "end": 29.92,
+      "duration": 16.08,
+      "lapvar_median": 1026.2,
+      "corr_with_previous": null,
+      "flags": []
+    },
+    {
+      "name": "04-app-on",
+      "kind": "still",
+      "label": "app: Filter is on",
+      "start": 29.92,
+      "end": 31.92,
+      "duration": 2.0,
+      "lapvar_median": 2454.2,
+      "corr_with_previous": null,
+      "flags": []
+    },
+    {
+      "name": "06-home-on",
+      "kind": "clip_file",
+      "label": "Home, filter on: 5 videos, the rest moved up",
+      "start": 31.92,
+      "end": 43.76,
+      "duration": 11.84,
+      "lapvar_median": 2172.2,
+      "corr_with_previous": null,
+      "flags": [
+        {
+          "start": 43.5,
+          "end": 44.0,
+          "reason": "blur(lapvar<760)"
+        }
+      ]
+    },
+    {
+      "name": "07-shorts-on",
+      "kind": "clip_file",
+      "label": "Shorts on: one swipe A -> D",
+      "start": 43.76,
+      "end": 65.28,
+      "duration": 21.52,
+      "lapvar_median": 1025.3,
+      "corr_with_previous": null,
+      "flags": [
+        {
+          "start": 43.5,
+          "end": 44.0,
+          "reason": "blur(lapvar<760)"
+        },
+        {
+          "start": 47.6,
+          "end": 47.73,
+          "reason": "black"
+        }
+      ]
+    },
+    {
+      "name": "08-app-keyword",
+      "kind": "still",
+      "label": "app: the keyword list (Minecraft)",
+      "start": 65.28,
+      "end": 67.28,
+      "duration": 2.0,
+      "lapvar_median": 1319.5,
+      "corr_with_previous": null,
+      "flags": []
+    },
+    {
+      "name": "09-app-final",
+      "kind": "still",
+      "label": "app: Block by keyword 1 + Filter is on",
+      "start": 67.28,
+      "end": 69.78,
+      "duration": 2.5,
+      "lapvar_median": 2460.2,
+      "corr_with_previous": null,
+      "flags": []
+    }
+  ],
+  "ok": false
+}
