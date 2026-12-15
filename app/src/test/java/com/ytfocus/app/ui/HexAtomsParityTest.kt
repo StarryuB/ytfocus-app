@@ -27,7 +27,7 @@ class HexAtomsParityTest {
         assertTrue(entry.contains("role: Role = Role.Button"))
         assertTrue(entry.contains("Modifier.spaceActivates(action).clickable(role = role, onClick = action)"))
         assertTrue(entry.contains("entrySelected(role, value)"))
-        assertTrue(entry.contains("heightIn(min = 48.dp)"))
+        assertTrue(entry.contains("heightIn(min = HexTokens.RowMinDp.dp)"))
         assertTrue("glyph value is not read, spoken text is", entry.contains("clearAndSetSemantics") && entry.contains("val spoken = state ?: value.filter { it.isLetterOrDigit() || it == ' ' }.trim()"))
     }
 
@@ -37,7 +37,7 @@ class HexAtomsParityTest {
         assertTrue(toggle.contains("toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = change)"))
         assertTrue(toggle.contains("alpha(if (enabled) 1f else 0.5f)"))
         assertTrue(toggle.contains("stateDescription = disabledReason") && toggle.contains("contentDescription = label"))
-        assertTrue(toggle.contains("heightIn(min = 48.dp)"))
+        assertTrue(toggle.contains("heightIn(min = HexTokens.ToggleMinDp.dp)"))
         assertTrue(toggle.contains("RowTitle(title, note)"))
     }
 

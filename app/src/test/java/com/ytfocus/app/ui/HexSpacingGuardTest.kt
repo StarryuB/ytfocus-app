@@ -13,14 +13,26 @@ class HexSpacingGuardTest {
     @Test fun pageRhythm() {
         val t = src("Page.kt")
         assertTrue(t.contains("widthIn(max = 520.dp)"))
-        assertTrue(t.contains(".padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp)"))
-        assertTrue(t.contains("verticalArrangement = Arrangement.spacedBy(12.dp)"))
+        /* Hex's own rhythm (HexSettings.kt lines 155-156): 20 dp sides, 12 dp top, 24 dp bottom, 16 dp between blocks */
+        val tok = src("HexTokens.kt")
+        assertTrue(tok.contains("PageMarginDp = 20"))
+        assertTrue(tok.contains("PageTopDp = 12"))
+        assertTrue(tok.contains("PageBottomDp = 24"))
+        assertTrue(tok.contains("BlockGapDp = 16"))
+        assertTrue(t.contains(".padding(horizontal = HexTokens.PageMarginDp.dp).padding(top = HexTokens.PageTopDp.dp, bottom = HexTokens.PageBottomDp.dp)"))
+        assertTrue(t.contains("verticalArrangement = Arrangement.spacedBy(HexTokens.BlockGapDp.dp)"))
         assertTrue(t.contains("Arrangement.spacedBy(8.dp)"))
     }
 
     @Test fun rowsAndToggle() {
         val t = src("HexAtoms.kt")
-        assertTrue(t.contains("heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp)"))
+        /* a row is 52 dp and a row with a switch 56 dp (HexSettings.kt lines 441 and 449), 10 dp of vertical padding */
+        val tok = src("HexTokens.kt")
+        assertTrue(tok.contains("RowMinDp = 52"))
+        assertTrue(tok.contains("ToggleMinDp = 56"))
+        assertTrue(tok.contains("RowPadDp = 10"))
+        assertTrue(t.contains("heightIn(min = HexTokens.RowMinDp.dp).padding(horizontal = 16.dp, vertical = HexTokens.RowPadDp.dp)"))
+        assertTrue(t.contains("heightIn(min = HexTokens.ToggleMinDp.dp).padding(horizontal = 16.dp, vertical = HexTokens.RowPadDp.dp)"))
         assertTrue(t.contains("Arrangement.spacedBy(10.dp)"))
         assertTrue(t.contains("Modifier.size(38.dp, 23.dp)"))
         assertTrue(t.contains("padding(start = 16.dp).height(1.dp)"))

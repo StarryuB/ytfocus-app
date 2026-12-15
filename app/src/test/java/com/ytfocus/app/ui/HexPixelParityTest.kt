@@ -86,25 +86,6 @@ class HexPixelParityTest {
 
         val SCREENS = listOf("home", "status", "blocks", "keywords", "topics", "cert", "settings", "setup")
 
-        /**
-         * The gap between this tree and Hex, measured on the 1.0 launch build (37f508a) with this same harness.
-         * That build replaced the tree and does not carry Hex's page rhythm or Hex's type sizes: 16 dp page margins
-         * where Hex has 20, 12 dp between blocks where Hex has 16, 49 dp rows where Hex has 53, a 22 sp page title
-         * where Hex has 26, and a 15 sp row label where Hex has 16. Everything else already matches Hex exactly
-         * (the palette, the card corner, the 14 sp status line, the 16 sp button label, the ink weights).
-         *
-         * These numbers are a ratchet, not a tolerance: a row in this table may not get further from Hex, and a
-         * change that closes part of the gap must lower the number here in the same commit. Rows not in the table
-         * are held to Hex's own tolerance.
-         */
-        val GAP = mapOf(
-            "side margin" to 4.19,
-            "card width" to 7.62,
-            "row pitch" to 4.19,
-            "block gap" to 3.81,
-            "title size" to 4.05,
-            "row label size" to 1.11
-        )
     }
 
     @Test
@@ -148,10 +129,8 @@ class HexPixelParityTest {
         report.appendLine("| probe | metric | Hex | ours | delta | tol | |")
         report.appendLine("|---|---|---|---|---|---|---|")
         for (row in HexPixel.typeRows(hex, probe, HEX_SP)) {
-            val gap = GAP[row.metric]
-            val pass = if (gap != null) kotlin.math.abs(row.delta) <= gap + row.tol else row.pass
-            if (!pass) failures += "probe ${row.metric}: Hex ${fmt(row.hex)} ${row.unit}, ours ${fmt(row.ours)} ${row.unit} (delta ${fmt(row.delta)}, tol ${fmt(row.tol)}${if (gap != null) ", gap floor ${fmt(gap)}" else ""})"
-            report.appendLine("| probe | ${row.metric} | ${fmt(row.hex)} | ${fmt(row.ours)} | ${fmt(row.delta)} | ±${fmt(row.tol)} ${row.unit} | ${if (pass) "ok" else "**MISS**"}${if (gap != null) " (gap)" else ""} |")
+            if (!row.pass) failures += "probe ${row.metric}: Hex ${fmt(row.hex)} ${row.unit}, ours ${fmt(row.ours)} ${row.unit} (delta ${fmt(row.delta)}, tol ${fmt(row.tol)})"
+            report.appendLine("| probe | ${row.metric} | ${fmt(row.hex)} | ${fmt(row.ours)} | ${fmt(row.delta)} | ±${fmt(row.tol)} ${row.unit} | ${if (row.pass) "ok" else "**MISS**"} |")
         }
         report.appendLine()
         report.appendLine("Ink width of the same words, reference / probe: title ${hex.titleW}/${probe.titleW} px, row label ${hex.rowW}/${probe.rowW} px, status ${hex.statusW}/${probe.statusW} px, button label ${hex.buttonW}/${probe.buttonW} px.")
@@ -160,7 +139,7 @@ class HexPixelParityTest {
         report.appendLine()
         report.appendLine("## Geometry and colour, every screen")
         report.appendLine()
-        report.appendLine("Rows marked (gap) are the distance between this tree and Hex, measured at the 1.0 launch build and held as a ratchet: they may not grow, and closing one lowers the number in the test. Every other row is held to Hex's own tolerance.")
+        report.appendLine("Rows marked (n/a) are a surface this screen does not draw: reported, not asserted.")
         report.appendLine()
         report.appendLine("| screen | metric | Hex | ours | delta | tol | |")
         report.appendLine("|---|---|---|---|---|---|---|")
@@ -183,22 +162,22 @@ class HexPixelParityTest {
                    is a 1 dp rule inside one card, and "button height" only means anything where the screen draws a
                    primary button (Home). Asserting those there would pin a coincidence, not a design number. */
                 val hasCard = ours.cards.isNotEmpty() && ours.cards.first().h > 40 * ours.density
+                /* Every screen is held to the invariants the frame establishes wherever the surface exists: the
+                   20 dp page margin, the card width that follows from it, the 14 dp card corner, and the row pitch of
+                   a row card. Two rows stay out on the screens other than Home because the screen does not carry the
+                   surface: "block gap" reads the space between the first two card bands, which is a note line on
+                   Keywords and a 1 dp rule inside one card on Blocks, and "button height" only means something where
+                   the screen draws a primary button. "row pitch" joins them: on Blocks and Topics the first card's
+                   rows carry a note under the title, so their pitch is taller than a plain row by the content of the
+                   row, not by a spacing decision. Home is where the frame has plain rows, so Home is where the pitch
+                   is asserted; elsewhere it is reported as n/a. */
                 val measured = when (row.metric) {
                     "side margin", "card width", "card radius" -> hasCard
-                    "row pitch" -> hasCard && ours.rowPitchPx.isNotEmpty() && ours.rowPitchPx.first() in 45..62
-                    /* "block gap" reads the space between the first two card bands, which is a note line on
-                       Keywords and a 1 dp rule inside one card on Blocks, and "button height" only means something
-                       where a screen draws a primary button: both are Home's alone. */
                     else -> name == "home"
                 }
-                val gap = GAP[row.metric]
-                val pass = when {
-                    !measured -> true
-                    gap != null -> kotlin.math.abs(row.delta) <= gap + row.tol
-                    else -> row.pass
-                }
-                if (!pass) failures += "${c.tag} ${row.metric}: Hex ${fmt(row.hex)} ${row.unit}, ours ${fmt(row.ours)} ${row.unit} (delta ${fmt(row.delta)}, tol ${fmt(row.tol)}${if (gap != null) ", gap floor ${fmt(gap)}" else ""})"
-                report.appendLine("| ${c.tag} | ${row.metric} | ${fmt(row.hex)} | ${fmt(row.ours)} | ${fmt(row.delta)} | ±${fmt(row.tol)} ${row.unit} | ${if (pass) "ok" else "**MISS**"}${if (!measured) " (n/a)" else if (gap != null) " (gap)" else ""} |")
+                val pass = !measured || row.pass
+                if (!pass) failures += "${c.tag} ${row.metric}: Hex ${fmt(row.hex)} ${row.unit}, ours ${fmt(row.ours)} ${row.unit} (delta ${fmt(row.delta)}, tol ${fmt(row.tol)})"
+                report.appendLine("| ${c.tag} | ${row.metric} | ${fmt(row.hex)} | ${fmt(row.ours)} | ${fmt(row.delta)} | ±${fmt(row.tol)} ${row.unit} | ${if (pass) "ok" else "**MISS**"}${if (!measured) " (n/a)" else ""} |")
             }
 
             // palette: light against the frame's own pixels, dark against Hex's night values. A page that has no

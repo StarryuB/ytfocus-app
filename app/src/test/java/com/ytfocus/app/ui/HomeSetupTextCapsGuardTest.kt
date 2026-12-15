@@ -35,7 +35,9 @@ class HomeSetupTextCapsGuardTest {
 
     @Test fun targetsKeepTheirMinimumHeight() {
         val atoms = ui("HexAtoms.kt")
-        assertTrue(com.ytfocus.app.SrcPin.count(atoms, "heightIn(min=48.dp)") >= 3)   /* Entry, Toggle, Action */
+        assertTrue(com.ytfocus.app.SrcPin.count(atoms, "heightIn(min=HexTokens.RowMinDp.dp)") >= 1)   /* Entry, 52 dp */
+        assertTrue(com.ytfocus.app.SrcPin.count(atoms, "heightIn(min=HexTokens.ToggleMinDp.dp)") >= 1)   /* Toggle, 56 dp */
+        assertTrue(com.ytfocus.app.SrcPin.count(atoms, "heightIn(min=48.dp)") >= 1)   /* Action, 48 dp */
         assertTrue(com.ytfocus.app.SrcPin.flatOf("src/main/java/com/ytfocus/app/ui/HexTokens.kt").contains("ButtonMinDp=52"))
         assertTrue("BigButton height uses the token", com.ytfocus.app.SrcPin.count(atoms, "heightIn(min=HexTokens.ButtonMinDp.dp)") >= 1)
         assertTrue(ui("Page.kt").contains("Box(Modifier.size(48.dp)"))

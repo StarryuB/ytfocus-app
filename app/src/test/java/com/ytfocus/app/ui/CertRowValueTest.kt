@@ -126,9 +126,10 @@ class CertRowValueTest {
             val lines = measurer.measure(want, TextStyle(fontSize = 15.sp), constraints = Constraints(maxWidth = (w * px).toInt().coerceAtLeast(1))).lineCount
             table.append("$tag: \"$want\" node=${w.toInt()}dp rowH=$rowH can=$lines dong\n")
             if (lines > 2) failures += "$tag: gia tri \"$want\" can $lines dong trong ${w.toInt()}dp (> 2 -> bi cat)"
-            /* fs 1.0 row height must stay 48 dp: a text value that grows the row by more than 1 dp is a layout change */
-            if (c.scale == 1.0f && rowH != null && rowH > 49) failures += "$tag: hang cao $rowH dp o fs 1.0 (> 49)"
-            /* 49 dp on the attention row is the old height too (measured on 23720bb6): the words did not grow any row */
+            /* A row is 52 dp at fs 1.0 (HexTokens.RowMinDp) and the attention row carries a second line, which takes
+               it to 55; the cap is the row token's own maximum, 56 dp (HexTokens.ToggleMinDp), so any further growth
+               of a row by a value's words is red. */
+            if (c.scale == 1.0f && rowH != null && rowH > 56) failures += "$tag: hang cao $rowH dp o fs 1.0 (> 56)"
             if (c.scale == 1.0f && rowH != null) table.append("$tag: rowH=$rowH dp (truoc khi sua: 48/48/49)\n")
         }
         File(out, "cert-row.txt").writeText(table.toString())
