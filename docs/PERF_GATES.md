@@ -31,6 +31,14 @@ All numbers are for jsdom under Node on the build box, not a phone. A time gate 
 | `tools/anyof-perf-test.js` (20000 keywords, 6 MiB page) | time | budgets scaled by the plain-loop speed measured in the run | quadratic growth on long texts, a slow index build | small slowdowns |
 | JVM tests using `Slow.ms` / `Slow.sec` | time | fixed base limit x slow factor | a hang or an unbounded wait | a slow but finite path. Not run while gradle is paused |
 
+## A gate that fails on a one-core box, not in the code
+
+`sweep-budget-test.js` case `hideShorts=true` (cold sweep of 500 cards, median under 60 ms x calib) fails on a 1 vCPU
+machine with the **unmodified** script: baseline ratio 2.02 against a limit of 1.70, and 2.11 for the bucket-index
+branch on the same box, while `hideShorts=false` sits at 1.62-1.68. The same branch passes both cases on the 4 vCPU box
+(ratios 1.41 and 1.58). Do not widen the limit and do not edit the test: run that case on a box with more than one
+core, and read the counter line (`chars`, `verif`) instead, which is machine independent.
+
 ## Updating a counter bound
 
 A counter bound moves only when the code legitimately scans more. Run the test with `DUMP=1` (it prints `WORK "<case>": [chars,verif]`), check the change is intended, and rewrite the JSON. Chars get 25% slack. Verifications get none. Do not widen a bound to make a run pass.

@@ -47,21 +47,40 @@ An earlier probe that reported "0.78 MB if the list is kept as strings" was meas
 silently switching the automaton off: an array of strings has no `.text`, so `anyOf` threw and no trie was built. The
 number was right for the strings and wrong as a statement about the list.
 
-## What was tried: packing the rules
+## What was done
 
-The rules are now packed (`packRules` in `injection.js`): the phrases stay strings and the mode and the exclusions go
-into typed arrays, with `anyOf` reading either shape. Behaviour is identical (all gates and the new differential test
-below), and it saves **0.23 MB at the cap** (4.68 MB before, 4.45 MB after, median of five runs of
-`tools/keyword-index-heap-bench.js` at 2 000 lines) and 1.2 MB at 10 000. That is 5%, not the 4x the strings-only
-figure suggested, because the objects were never the cost.
+Two changes, in this order, both measured with `tools/keyword-index-heap-bench.js` on the same 4 vCPU box, 200 cards,
+five runs per size, min and max reported because the spread is tiny:
 
-## The change that would actually fix it
+| lines | before (`e599138`) | rules packed | **bucket index (`e4a2f4b`)** |
+| --- | --- | --- | --- |
+| 20 | 0.85 MB | 0.85 MB | 0.82 MB (min 0.82, max 0.83) |
+| 2 000 | 4.68 MB | 4.45 MB | **1.05 MB** (min 1.05, max 1.05) |
+| 10 000 | 20.38 MB | 19.20 MB | **1.73 MB** (min 1.71, max 1.73) |
 
-Replace the trie with something that does not need one node object per character. The cheapest shape for a list this
-size is a bucket index on the first characters of each phrase (a `Uint32Array` of bucket starts over the sorted
-phrases, then a linear scan inside the bucket): a few hundred KB for any list size instead of 3.3 MB at the cap, and
-for 2 000 lines the average bucket holds one or two phrases, so the scan is a handful of `indexOf` calls per text.
-It has to keep the memo, the counter hooks and the same verdicts; the same gates below are the proof.
+1. **The rules are packed** (`packRules`): the phrases stay strings and the mode and the exclusions go into typed
+   arrays, and `anyOf` reads either shape. That alone saved 0.23 MB at the cap, because the objects were never the
+   cost.
+2. **The trie is replaced by a bucket index**: the phrases are sorted by their first two code units and each text
+   position costs one binary search plus a scan of that one bucket. One-character phrases are kept aside. That is
+   where the memory went: 3.3 MB of trie nodes at the cap became 16 KB of index. The raw `CFG.keywords` and the other
+   three lists are dropped once packed, since nothing reads them afterwards (the Shorts check now asks the packed
+   list).
+
+**The 1 MB target at the cap was not met: 1.05 MB.** What is left is the phrase strings themselves, about 0.23 MB from
+20 lines to 2 000 (2 000 normalised strings), not the index, which is 16 KB. Getting under 1 MB would mean storing the
+phrases in one large string with offsets instead of 2 000 separate strings; that was deliberately not done, because it
+adds a layer of indirection to the hottest loop for 50 KB.
+
+At 10 000 lines the change is 20.38 MB to 1.73 MB, so the headroom above the product cap is no longer a cliff.
+
+## Two bugs the bucket index hit, for whoever touches it next
+
+- `(c << 16) | c2` is **signed** in JavaScript: any code unit above 0x7FFF makes the key negative, and comparing it
+  with the values of a `Uint32Array` orders them wrongly. CJK and Hangul keywords silently stopped matching (44 cases
+  in `tools/blocker-fuzz-test.js`). The key must be `>>> 0` on both the build and the lookup side.
+- A one-character phrase in `^` mode must still be checked against position 0 of the text. The first version of the
+  separate one-character path only checked the word boundary, so `^x` matched anywhere (20 more fuzz cases).
 
 ## How to prove nothing changed
 
