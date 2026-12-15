@@ -29,15 +29,11 @@ jobs:
       - name: Mirror server (plain HTTP, injected pages)
         run: |
           set -eux
-          mkdir -p demo-mirror/serve
-          ln -sfn "$PWD/demo-mirror/site" demo-mirror/serve/site
-          ln -sfn "$PWD/demo-mirror/injected/off" demo-mirror/serve/off
-          ln -sfn "$PWD/demo-mirror/injected/on" demo-mirror/serve/on
-          ln -sfn "$PWD/demo-mirror/site/thumbs" demo-mirror/serve/thumbs
-          cd demo-mirror/serve && nohup python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          nohup python3 demo-mirror/serve.py 8080 > /tmp/http.log 2>&1 &
           sleep 2
           curl -s -o /dev/null -w 'off=%{http_code} ' http://127.0.0.1:8080/off/home.html
-          curl -s -o /dev/null -w 'on=%{http_code}\n' http://127.0.0.1:8080/on/home.html
+          curl -s -o /dev/null -w 'on=%{http_code} ' http://127.0.0.1:8080/on/home.html
+          curl -s -o /dev/null -w 'shorts=%{http_code}\n' -e http://127.0.0.1:8080/on/shorts_A.html http://127.0.0.1:8080/shorts/B
       - name: Record
         run: |
           set -eux
