@@ -8,6 +8,22 @@ android {
     packaging {
         resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
         resources.pickFirsts += "META-INF/LICENSE.md"
+        /* Files the app never reads, kept in the APK because a library shipped them:
+           .version and LICENSE.txt files - androidx build stamps and licence copies; attribution lives
+           in assets/licenses/third-party.txt, which stays. versions/ - multi-release jar manifests.
+           The kotlin/ metadata directory and DebugProbesKt.bin - Kotlin reflection metadata; the app
+           has no kotlin-reflect. CertPathReviewerMessages.properties - BouncyCastle's debug text for a
+           cert-path validator the app does not use (it builds certificates, it does not validate
+           chains). META-INF/services is deliberately NOT excluded: it holds R8-renamed ServiceLoader
+           entries. */
+        resources.excludes += "META-INF/*.version"
+        resources.excludes += "META-INF/androidx/**"
+        resources.excludes += "META-INF/LICENSE.md"
+        resources.excludes += "META-INF/versions/**"
+        resources.excludes += "kotlin/**"
+        resources.excludes += "DebugProbesKt.bin"
+        resources.excludes += "kotlin-tooling-metadata.json"
+        resources.excludes += "org/bouncycastle/**/CertPathReviewerMessages*.properties"
     }
     namespace = "com.ytfocus.app"
     compileSdk = 36
