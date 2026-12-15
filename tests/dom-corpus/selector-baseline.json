@@ -554,6 +554,28 @@
    }
   },
   {
+   "kind": "selectors.comments",
+   "sel": "comments-entry-point-teaser-view-model",
+   "hits": {
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1
+   }
+  },
+  {
+   "kind": "selectors.comments",
+   "sel": "yt-comment-teaser-carousel-item-view-model",
+   "hits": {
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1
+   }
+  },
+  {
    "kind": "css:ytf-hide-sidebar",
    "sel": "ytm-single-column-watch-next-results-renderer",
    "gate": "ytf-hide-sidebar",
@@ -716,6 +738,13 @@
     "watch/watch-watch-5623476e.html.gz": 1,
     "watch/watch-watch-21100e1a.html.gz": 1,
     "watch/watch-watch-c1671e1e.html.gz": 1
+   }
+  },
+  {
+   "kind": "selectors.comments",
+   "sel": "yt-comment-input-box-carousel-item-view-model",
+   "hits": {
+    "watch/watch-watch-bb1b6bce.html.gz": 1
    }
   },
   {
@@ -1140,6 +1169,10 @@
   {
    "kind": "selectors.comments",
    "sel": "ytd-comment-view-model"
+  },
+  {
+   "kind": "selectors.comments",
+   "sel": "yt-comments-entry-point-message-view-model"
   },
   {
    "kind": "selectors.autonav",
