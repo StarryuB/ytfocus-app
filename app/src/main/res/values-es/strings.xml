@@ -217,4 +217,8 @@
     <string name="filters_updated">Se actualizó la lista de filtros</string>
     <string name="filters_title">Lista de filtros</string>
     <string name="home_cert_expired">El certificado caducó.</string>
+    <string name="setup_skip_cert">Saltar por ahora (YouTube no se filtrará)</string>
+    <string name="setup_skip_cert_note">Puedes instalar el certificado más tarde en Ajustes.</string>
+    <string name="setup_browser_restart_note">Luego cierra y vuelve a abrir el navegador una vez, o su primera página no se filtrará.</string>
+    <string name="setup_skip_battery_note">Si lo omites: Android puede pausar el filtro cuando la pantalla esté apagada.</string>
 </resources>

@@ -5,7 +5,7 @@ Every string the app shows or speaks, in every language it ships. Generated from
 this file is out of date, so it is never edited by hand.
 
 Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Languages.kt`): `en`, `vi`, `es`.
-191 rows. A plural row is the longest of its quantities, which is the worst case for a column.
+195 rows. A plural row is the longest of its quantities, which is the worst case for a column.
 
 | key | en | vi | es | chars en / vi / es |
 |---|---|---|---|---|
@@ -111,12 +111,16 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | setup_b3 | Android asks once. Tap OK. | Android hỏi một lần. Chạm OK. | Android lo pregunta una vez. Toca Aceptar. | 26 / 29 / 42 |
 | setup_b4 | Set YTFocus to Unrestricted so Android does not stop it. | Đặt YTFocus là Không hạn chế để Android không tự tắt. | Configura YTFocus como Sin restricciones para que Android no la detenga. | 56 / 53 / 72 |
 | setup_b5 | Open YouTube in Chrome or Cromite. | Mở YouTube trong Chrome hoặc Cromite. | Abre YouTube en Chrome o Cromite. | 34 / 37 / 33 |
+| setup_browser_restart_note | Then close and reopen the browser once, or its first page is not filtered. | Sau đó đóng và mở lại trình duyệt một lần, nếu không trang đầu tiên sẽ không được lọc. | Luego cierra y vuelve a abrir el navegador una vez, o su primera página no se filtrará. | 74 / 86 / 87 |
 | setup_cert | Certificate | Chứng chỉ | Certificado | 11 / 9 / 11 |
 | setup_cert_steps | 1. Encryption & credentials\n2. Install a certificate, CA certificate\n3. Install anyway, %1$s (in Downloads)\nAsked for a screen lock? Set one first. No "CA certificate"? Pick the CA or Certificate authority type. | 1. Mã hóa và thông tin xác thực\n2. Cài đặt chứng chỉ, Chứng chỉ CA\n3. Vẫn cài đặt, %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA. | 1. Cifrado y credenciales\n2. Instalar un certificado, Certificado de CA\n3. Instalar de todos modos, %1$s (en Descargas)\n¿Te pide un bloqueo de pantalla? Configúralo primero. ¿No ves "Certificado de CA"? Elige el tipo CA o Autoridad de certificación. | 214 / 202 / 252 |
 | setup_cert_steps_14 | 1. Settings, Security & privacy\n2. More security & privacy (or More security settings), Encryption & credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No "CA certificate"? Pick the CA or Certificate authority type. | 1. Cài đặt, Bảo mật và quyền riêng tư\n2. Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác), Mã hóa và thông tin xác thực, Cài đặt chứng chỉ\n3. Chứng chỉ CA, Vẫn cài đặt\n4. %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA. | 1. Ajustes, Seguridad y privacidad\n2. Más seguridad y privacidad (o Más ajustes de seguridad), Cifrado y credenciales, Instalar un certificado\n3. Certificado de CA, Instalar de todos modos\n4. %1$s (en Descargas)\n¿Te pide un bloqueo de pantalla? Configúralo primero. ¿No ves "Certificado de CA"? Elige el tipo CA o Autoridad de certificación. | 300 / 322 / 345 |
 | setup_finish | Done | Xong | Listo | 4 / 4 / 5 |
 | setup_open_settings | Open settings | Mở cài đặt | Abrir Ajustes | 13 / 10 / 13 |
 | setup_skip | Not now | Để sau | Ahora no | 7 / 6 / 8 |
+| setup_skip_battery_note | Skipping this: Android may pause the filter when the screen is off. | Bỏ qua bước này: Android có thể tạm dừng bộ lọc khi màn hình tắt. | Si lo omites: Android puede pausar el filtro cuando la pantalla esté apagada. | 67 / 65 / 77 |
+| setup_skip_cert | Skip for now (YouTube won't be filtered) | Bỏ qua (YouTube sẽ không được lọc) | Saltar por ahora (YouTube no se filtrará) | 40 / 34 / 41 |
+| setup_skip_cert_note | You can install the certificate later in Settings. | Có thể cài chứng chỉ sau trong Cài đặt. | Puedes instalar el certificado más tarde en Ajustes. | 50 / 39 / 52 |
 | setup_start | Turn on | Bật | Activar | 7 / 3 / 7 |
 | setup_step_of | Step %1$d of %2$d | Bước %1$d trong %2$d | Paso %1$d de %2$d | 17 / 20 / 17 |
 | setup_t1 | Allow notifications | Cho phép thông báo | Permitir notificaciones | 19 / 18 / 23 |
