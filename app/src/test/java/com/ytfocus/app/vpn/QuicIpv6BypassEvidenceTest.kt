@@ -216,10 +216,10 @@ class QuicIpv6BypassEvidenceTest {
         val flag = MemoryFlag()
         var shows = 0
         var clears = 0
-        WatchdogRestart.ipv6Notice(dualStack = false, flag, { shows++ }, { clears++ })
-        WatchdogRestart.ipv6Notice(dualStack = false, flag, { shows++ }, { clears++ })
+        WatchdogRestart.ipv6Notice(false, flag, { shows++ }, { clears++ })
+        WatchdogRestart.ipv6Notice(false, flag, { shows++ }, { clears++ })
         assertEquals("one notice per episode, not one per tick", 1, shows)
-        WatchdogRestart.ipv6Notice(dualStack = true, flag, { shows++ }, { clears++ })
+        WatchdogRestart.ipv6Notice(true, flag, { shows++ }, { clears++ })
         assertEquals("cleared when IPv4 is back", 1, clears)
         assertFalse("the next episode announces again", flag.shown)
         row("IPv6-only network, what the user sees", "announced once", "WatchdogRestart.ipv6Notice: show once per episode, clear when the tun is dual-stack again")
