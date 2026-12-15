@@ -1,6 +1,6 @@
 # Browsers: what YTFocus filters and what is known (sources only)
 
-Code: only the packages in `Browsers.ALLOWED` (Chrome stable, Beta, Dev, Canary, Cromite) go through the VPN (vpn/Browsers.kt, AndroidManifest queries). Every other browser bypasses the VPN and is not filtered.
+Code: the 13 packages in `Browsers.CATALOG` (Chrome stable, Beta, Dev, Canary, Cromite, Brave, Edge, Vivaldi, Samsung Internet, Opera, Firefox stable, Beta, Nightly) are the ones the picker offers, and only the ones the user turns on go through the VPN (vpn/Browsers.kt, AndroidManifest queries). Every other browser bypasses the VPN and is not filtered.
 
 | Browser | In YTFocus list | Trusts user CA | Secure DNS / ECH / QUIC | Sources |
 |---|---|---|---|---|

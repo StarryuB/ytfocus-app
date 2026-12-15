@@ -14,7 +14,7 @@ const home=rd('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt'),sett=rd('app
 const a=home.indexOf('PageScaffold("YTFocus")'),b=home.indexOf('\nfun BlocksPage');
 const body=home.slice(a,b);
 const homeRows=[...body.matchAll(/^\s*Entry\(stringResource\(R\.string\.(\w+)\)/gm)].map(m=>m[1]);
-const want=['status_title','section_blocks','keywords_title','topics_title','setup_cert','always_on_title','language'];
+const want=['status_title','section_blocks','keywords_title','topics_title','browsers_title','setup_cert','always_on_title','language'];
 ck('Home rows in code order: '+homeRows.join(', '),JSON.stringify(homeRows)===JSON.stringify(want));
 // 2. Language page rows in code order
 const langRows=[...sett.matchAll(/Entry\(stringResource\(R\.string\.(\w+)\)/g)].map(m=>m[1]).filter(k=>k!=='filters_reset_done');
