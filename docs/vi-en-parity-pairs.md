@@ -185,17 +185,48 @@ Tạo bởi `python3 tools/vi-en-parity.py --pairs`. Cột “Kết luận” l�
 | 179 | filters_updated | Filter list was updated | Đã cập nhật danh sách lọc | khớp |
 | 180 | filters_title | Filter list | Danh sách lọc | khớp |
 | 181 | home_cert_expired | Certificate expired. | Chứng chỉ đã hết hạn. | khớp |
-| 182 | topic_n_keywords#one | %d keyword | %d từ khóa | khớp |
-| 183 | topic_n_keywords#other | %d keywords | %d từ khóa | khớp |
-| 184 | topic_n_channels#one | %d channel | %d kênh | khớp |
-| 185 | topic_n_channels#other | %d channels | %d kênh | khớp |
-| 186 | home_cert_expiring#other | The certificate expires in %1$d days. Then a new one is made and you need to install it again. | Chứng chỉ hết hạn sau %1$d ngày. Khi đó YTFocus tạo chứng chỉ mới và bạn cần cài lại. | khớp (khác cách nói: VI thêm YTFocus; điều kiện có ở một bên: EN không, VI có) |
-| 187 | attn_cert_expiring#other | Expires in %d days. | Hết hạn sau %d ngày. | khớp |
-| 188 | status_n_more#other | %d more | thêm %d | khớp |
-| 189 | home_pages_filtered#one | Filtered %1$d page since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | khớp |
-| 190 | home_pages_filtered#other | Filtered %1$d pages since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | khớp |
-| 191 | minutes_ago#one | %d minute ago | %d phút trước | khớp |
-| 192 | minutes_ago#other | %d minutes ago | %d phút trước | khớp |
-| 193 | status_json_skipped#one | Filtering skipped: %1$d response | Phản hồi chưa được lọc: %1$d | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 194 | status_json_skipped#other | Filtering skipped: %1$d responses | Phản hồi chưa được lọc: %1$d | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
-| 195 | status_ech#other | %d connections used ECH and were not filtered. | %d kết nối dùng ECH nên không được lọc. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |
+| 182 | diag_title | Diagnostics | Chẩn đoán | khớp |
+| 183 | diag_filter | Filter | Bộ lọc | khớp |
+| 184 | diag_running | Running | Đang chạy | khớp |
+| 185 | diag_stopped | Stopped | Đã dừng | khớp |
+| 186 | diag_pages | Pages filtered | Số trang đã lọc | khớp |
+| 187 | diag_hidden | Cards hidden | Số thẻ đã ẩn | khớp |
+| 188 | diag_hidden_note | keyword %1$d, rules %2$d | từ khóa %1$d, quy tắc %2$d | khớp |
+| 189 | diag_current | Current page | Trang hiện tại | khớp |
+| 190 | diag_current_note | %1$d hidden | ẩn %1$d | khớp |
+| 191 | diag_recent | Recent pages | Các trang gần đây | khớp |
+| 192 | diag_sweeps | Scans | Số lần quét | khớp |
+| 193 | diag_sweeps_note | last %1$d ms, average %2$d ms, max %3$d ms | lần cuối %1$d ms, trung bình %2$d ms, cao nhất %3$d ms | khớp |
+| 194 | diag_last_block | Last blocked | Video bị chặn gần nhất | khớp |
+| 195 | diag_last_block_note | on %1$s, %2$s | trên %1$s, %2$s | khớp |
+| 196 | diag_none | None yet | Chưa có | khớp |
+| 197 | diag_export | Export log | Xuất log | khớp |
+| 198 | diag_saved | Saved as %1$s | Đã lưu: %1$s | khớp |
+| 199 | diag_save_failed | Could not save the log | Không lưu được log | khớp |
+| 200 | diag_privacy | The file holds counts, timings, page types and the matched keyword only. No video titles, channel names, URLs, video ids or account data. It is saved in Downloads. | File chỉ có số đếm, thời gian, loại trang và từ khóa đã chặn. Không có tiêu đề video, tên kênh, URL, mã video hay dữ liệu tài khoản. File nằm trong thư mục Tải xuống. | khớp |
+| 201 | diag_page_home | Home | Trang chủ | khớp |
+| 202 | diag_page_search | Search | Tìm kiếm | khớp |
+| 203 | diag_page_feed | Feed | Bảng tin | khớp |
+| 204 | diag_page_watch | Video | Trang xem | khớp |
+| 205 | diag_page_shorts | Shorts | Video ngắn | khớp (khác cách nói: VI bỏ Shorts) |
+| 206 | diag_page_channel | Channel | Kênh | khớp |
+| 207 | diag_page_playlist | Playlist | Danh sách phát | khớp |
+| 208 | diag_page_other | Other | Khác | khớp |
+| 209 | diag_ago_now | just now | vừa xong | khớp |
+| 210 | diag_ago_s | %1$d s ago | %1$d giây trước | khớp |
+| 211 | diag_ago_min | %1$d min ago | %1$d phút trước | khớp |
+| 212 | diag_ago_h | %1$d h ago | %1$d giờ trước | khớp |
+| 213 | topic_n_keywords#one | %d keyword | %d từ khóa | khớp |
+| 214 | topic_n_keywords#other | %d keywords | %d từ khóa | khớp |
+| 215 | topic_n_channels#one | %d channel | %d kênh | khớp |
+| 216 | topic_n_channels#other | %d channels | %d kênh | khớp |
+| 217 | home_cert_expiring#other | The certificate expires in %1$d days. Then a new one is made and you need to install it again. | Chứng chỉ hết hạn sau %1$d ngày. Khi đó YTFocus tạo chứng chỉ mới và bạn cần cài lại. | khớp (khác cách nói: VI thêm YTFocus; điều kiện có ở một bên: EN không, VI có) |
+| 218 | attn_cert_expiring#other | Expires in %d days. | Hết hạn sau %d ngày. | khớp |
+| 219 | status_n_more#other | %d more | thêm %d | khớp |
+| 220 | home_pages_filtered#one | Filtered %1$d page since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | khớp |
+| 221 | home_pages_filtered#other | Filtered %1$d pages since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | khớp |
+| 222 | minutes_ago#one | %d minute ago | %d phút trước | khớp |
+| 223 | minutes_ago#other | %d minutes ago | %d phút trước | khớp |
+| 224 | status_json_skipped#one | Filtering skipped: %1$d response | Phản hồi chưa được lọc: %1$d | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 225 | status_json_skipped#other | Filtering skipped: %1$d responses | Phản hồi chưa được lọc: %1$d | khớp (khác cách nói: phủ định có ở một bên: EN không, VI có) |
+| 226 | status_ech#other | %d connections used ECH and were not filtered. | %d kết nối dùng ECH nên không được lọc. | khớp (khác cách nói: điều kiện có ở một bên: EN không, VI có) |

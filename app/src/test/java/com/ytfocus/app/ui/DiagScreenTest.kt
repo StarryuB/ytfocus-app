@@ -51,7 +51,7 @@ class DiagScreenTest {
         assertTrue(shown(s(R.string.diag_sweeps_note, 6, 5, 14)))
         assertTrue(shown("asmr"))
         /* the age is read against the screen's own clock, so a few ms of test time can move it: pin the page and the shape, not the seconds */
-        assertTrue(shown(s(R.string.diag_page_search) + " \u00b7 "))
+        assertTrue(shown(s(R.string.diag_page_search) + ", "))
         assertTrue(shown(s(R.string.diag_ago_now)) || shown("s ago"))
     }
 

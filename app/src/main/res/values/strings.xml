@@ -222,14 +222,14 @@
     <string name="diag_stopped">Stopped</string>
     <string name="diag_pages">Pages filtered</string>
     <string name="diag_hidden">Cards hidden</string>
-    <string name="diag_hidden_note">keyword %1$d · rules %2$d</string>
+    <string name="diag_hidden_note">keyword %1$d, rules %2$d</string>
     <string name="diag_current">Current page</string>
     <string name="diag_current_note">%1$d hidden</string>
     <string name="diag_recent">Recent pages</string>
     <string name="diag_sweeps">Scans</string>
-    <string name="diag_sweeps_note">last %1$d ms · average %2$d ms · max %3$d ms</string>
+    <string name="diag_sweeps_note">last %1$d ms, average %2$d ms, max %3$d ms</string>
     <string name="diag_last_block">Last blocked</string>
-    <string name="diag_last_block_note">on %1$s · %2$s</string>
+    <string name="diag_last_block_note">on %1$s, %2$s</string>
     <string name="diag_none">None yet</string>
     <string name="diag_export">Export log</string>
     <string name="diag_saved">Saved as %1$s</string>
@@ -244,7 +244,7 @@
     <string name="diag_page_playlist">Playlist</string>
     <string name="diag_page_other">Other</string>
     <string name="diag_ago_now">just now</string>
-    <string name="diag_ago_s">%d s ago</string>
-    <string name="diag_ago_min">%d min ago</string>
-    <string name="diag_ago_h">%d h ago</string>
+    <string name="diag_ago_s">%1$d s ago</string>
+    <string name="diag_ago_min">%1$d min ago</string>
+    <string name="diag_ago_h">%1$d h ago</string>
 </resources>

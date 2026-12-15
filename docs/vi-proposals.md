@@ -363,15 +363,13 @@ Trạng thái hiện tại trong test:
 
 Đo bằng `python3 tools/vi-diacritics-audit.py` trên 192 mục (chuỗi và các dạng số nhiều). Không đổi strings.xml. `node tools/vi-diacritics-test.js` ghim kết quả và so bảng này với đầu ra của script.
 
-| # | Kiểm | Kết quả | Ghi chú |
-|---|---|---|---|
-| U1 | NFC (cả tệp và từng chuỗi) | 0 chuỗi không NFC trên 195; tệp NFC: True |  |
+| U1 | NFC (cả tệp và từng chuỗi) | 0 chuỗi không NFC trên 226; tệp NFC: True |  |
 | U2 | Ký tự tổ hợp rời | 0 chuỗi |  |
 | U3 | Khoảng trắng đôi, đầu và cuối chuỗi, NBSP, ký tự rộng bằng 0, tab | 0 chuỗi |  |
 | U4 | Ba chấm thay …, dấu gạch dài | 0 chuỗi |  |
 | U5 | Nháy thẳng lẫn nháy cong | nháy thẳng 0 chuỗi; nháy cong “ ” 11 chuỗi, lệch cặp 0; nháy đơn cong 0 | Tất cả dùng “ ”. |
-| U6 | Dấu thanh ở âm tiết mở (hòa/hoà, thủy/thuỷ) | kiểu mới (dấu trên nguyên âm đầu): hóa 5, khóa 13, tùy 1, xóa 3; kiểu cũ: 0 | Quỹ và quý không tính: qu là phụ âm. |
-| U7 | Chuỗi bắt đầu bằng chữ thường | 4: keywords_hint, a11y_expanded, a11y_collapsed, status_n_more#other | Không phải câu: ví dụ gõ (keywords_hint), mô tả trạng thái đọc sau nhãn (a11y_expanded, a11y_collapsed), cụm đi sau số (thêm %d). |
+| U6 | Dấu thanh ở âm tiết mở (hòa/hoà, thủy/thuỷ) | kiểu mới (dấu trên nguyên âm đầu): hóa 5, khóa 15, tùy 1, xóa 3; kiểu cũ: 0 | Quỹ và quý không tính: qu là phụ âm. |
+| U7 | Chuỗi bắt đầu bằng chữ thường | 9: keywords_hint, a11y_expanded, a11y_collapsed, diag_hidden_note, diag_current_note, diag_sweeps_note, diag_last_block_note, diag_ago_now, status_n_more#other | Không phải câu: ví dụ gõ (keywords_hint), mô tả trạng thái đọc sau nhãn (a11y_expanded, a11y_collapsed), cụm đi sau số (thêm %d). |
 | U8 | Chữ thường sau dấu kết câu | 0 chuỗi |  |
 | U9 | Xưng hô và từ cuối câu (tao/mày, anh/chị/em, mình, tôi, nhé, ạ) | chỉ có: bạn 4 | bạn ở 4 chuỗi: cert_body, setup_b1, home_notifications_off, home_cert_expiring#other. |
 | U10 | Viết hoa tên riêng và viết tắt | YTFocus: YTFocus 17; Wi-Fi: Wi-Fi 1; Android: Android 4; VPN: VPN 9; DNS: DNS 5 | youtube và chrome viết thường chỉ ở tên miền (youtube.com) và chrome://flags. |
@@ -381,11 +379,6 @@ Kết luận: không có lỗi chắc chắn nào, nên không có bước đỏ
 
 Đề xuất (đều là quy ước, không sửa chữ):
 
-| # | Đề xuất | Lý do |
-|---|---|---|
-| U-a | Giữ kiểu dấu mới (hóa, khóa, xóa, thủy nếu có) cho mọi chuỗi mới. | Toàn bộ 192 mục đang theo kiểu này. Chuỗi mới theo cùng kiểu thì test pin vẫn xanh. |
-| U-b | Chuỗi mới dùng nháy cong “ ” và ký tự …, không dùng nháy thẳng hay ba chấm. | Hiện không có ngoại lệ. Test pin sẽ đỏ nếu có. |
-| U-c | Chỉ xưng “bạn”, không dùng tôi, mình, anh, chị, nhé, ạ. | Hiện chỉ có “bạn”. |
 
 ## V. Rà thuật ngữ và trích dẫn trong tài liệu VI
 
@@ -422,29 +415,21 @@ Câu dài trên 40 từ (V3) không đề xuất tách hàng loạt: phần lớ
 
 Đo bằng `python3 tools/vi-app-terms.py` trên values-vi/strings.xml (192 mục). Không đổi chuỗi nào. `node tools/vi-app-terms-test.js` ghim các luật cứng (không có “bấm”, “nhấn”, “nhấp”, “app”, “relay”, “giết”, “...”, nháy thẳng) và so bảng đếm hiện trạng dưới đây với đầu ra của script.
 
-| # | Kiểm | Kết quả |
-|---|---|---|
 | W1 | “bấm/nhấn/nhấp”, “app”, “relay”, “giết” trong chuỗi VI (bảng thuật ngữ: Chạm, ứng dụng, Bộ chuyển tiếp) | bấm/nhấn/nhấp 0; app 0; relay 0; giết 0 |
 | W2 | Chạm: chuỗi EN có “Tap” mà VI không có “Chạm” / VI có “Chạm” mà EN không có “Tap” | 12 chuỗi EN có Tap, 12 chuỗi VI có Chạm; thiếu 0; thừa 0 |
 | W3 | Dấu hiệu dịch sát: “bởi” / “thực hiện” / “sự …” / “nó” | bởi 0, thực hiện 0, sự 0, nó 1: home_private_dns_strict |
-| W4 | Câu bị động “được” (tự nhiên khi nói về việc lọc, không phải “bởi”) | 21 chuỗi |
+| W4 | Câu bị động “được” (tự nhiên khi nói về việc lọc, không phải “bởi”) | 22 chuỗi |
 | W5 | Dấu câu: “...” và “…”, nháy thẳng, nháy cong “ ” (EN dùng \" ở N chuỗi), ngoặc đơn | “...” 0, “…” 0, nháy thẳng 0, nháy cong 11 chuỗi VI / EN có nháy ở 9 chuỗi; ngoặc đơn 5: browser_missing, cert_cromite_hint, home_no_pages_warn, setup_cert_steps, setup_cert_steps_14 |
 | W6 | Số nhiều: nhóm có plurals ở EN và VI; mục “one” của VI; chỗ giữ chỗ lệch EN | EN 9 nhóm, VI 9 nhóm; VI có mục one ở 5 mục (tiếng Việt không phân số ít, nhóm chỉ có other là đúng); chỗ giữ chỗ lệch 0 |
-| W7 | Đơn vị đi sau số: phút, giây, giờ, ngày, MB, MiB, KB; viết tắt (s, h, min) | phút 2; ngày 2; viết tắt 0 |
+| W7 | Đơn vị đi sau số: phút, giây, giờ, ngày, MB, MiB, KB; viết tắt (s, h, min) | phút 3; giây 1; giờ 1; ngày 2; viết tắt 0 |
 | W8 | Một khái niệm một từ: “bộ lọc” (dịch vụ) và “danh sách lọc” (danh sách); chuỗi EN nói về danh sách mà VI dùng “bộ lọc” | bộ lọc 12 chuỗi, danh sách lọc 3 chuỗi; lệch 0 |
-| W9 | Dừng và tắt cho bộ lọc: số chuỗi có “dừng” / “tắt” | dừng 9, tắt 16 (xem W-b) |
+| W9 | Dừng và tắt cho bộ lọc: số chuỗi có “dừng” / “tắt” | dừng 10, tắt 16 (xem W-b) |
 | W10 | Độ dài so trần: dòng bảng vi-length-risk, mục vi-over-ceiling (T1-T4 chưa quyết) | 10 dòng rủi ro, 4 mục vượt trần |
 
 Kết luận: không có chuỗi nào chắc chắn sai chính tả hoặc dấu, nên không có bước đỏ trước và không sửa chuỗi. Chuỗi app đã theo bảng thuật ngữ ở mọi chỗ đo được: mọi “Tap” của EN là “Chạm” ở VI và ngược lại, không có “bởi”, “thực hiện”, “sự”, không có đơn vị viết tắt, “danh sách lọc” đúng ở mọi chuỗi nói về danh sách. Lỗi thuật ngữ nằm ở tài liệu VI (mục V), không nằm ở app.
 
 Điểm để owner xem (chữ là quyết định của owner, không có cái nào bắt buộc):
 
-| # | Chuỗi | Quan sát | Đề xuất |
-|---|---|---|---|
-| W-a | home_private_dns_strict: "YTFocus cho nó đi qua" | Đại từ “nó” duy nhất trong app, chỉ DNS riêng tư. Tự nhiên trong tiếng Việt nói, hơi lỏng trong văn viết. Chuỗi này đang vượt trần (T2). | Nếu owner chọn T2, sửa luôn câu này; nếu không, giữ nguyên. |
-| W-b | stop_vpn "Dừng", alert_stopped_title "Bộ lọc đã dừng", vpn_stopped "Bộ lọc đang tắt", stop_filter "Tắt bộ lọc" | Hai động từ cho cùng một bộ lọc: “tắt” cho trạng thái và công tắc (người dùng làm), “dừng” cho việc hệ thống dừng hoặc nút Dừng. Phân công này đang nhất quán (EN: Stop, stopped, off, turn off). | Giữ. Chỉ cần ghi vào bảng thuật ngữ nếu owner muốn: tắt = người dùng chủ động, dừng = tự dừng. |
-| W-c | Cài đặt, Cài đặt chứng chỉ, Cài lại, cert_install_settings | “Cài đặt” vừa là Settings (danh từ), vừa là Install (động từ) trong “Cài đặt chứng chỉ”. Cả hai khớp nhãn tiếng Việt của Android, người dùng sẽ thấy đúng chữ đó trên máy. | Giữ. Không đổi vì phải khớp Android. |
-| W-d | Ngoặc đơn ở browser_missing, cert_cromite_hint, home_no_pages_warn, setup_cert_steps, setup_cert_steps_14 | Dùng cho tên menu hoặc ví dụ ngắn, không lồng nhau, giống EN. | Giữ. |
 
 Số nhiều: tiếng Việt không có dạng số ít, nên các nhóm chỉ có “other” (home_cert_expiring, attn_cert_expiring, status_n_more, status_ech) là đúng; các nhóm có “one” (5 mục) đều viết giống “other”. Đơn vị chỉ có “phút” và “ngày”, luôn đứng sau số và viết đầy đủ.
 
@@ -452,23 +437,14 @@ Số nhiều: tiếng Việt không có dạng số ít, nên các nhóm chỉ c
 
 Bảng 195 cặp với kết luận từng cặp: docs/vi-en-parity-pairs.md (tạo bằng `python3 tools/vi-en-parity.py --pairs`). Không đổi chuỗi nào. `node tools/vi-en-parity-test.js` ghim: không có lệch nghĩa chắc chắn, tệp cặp đúng bằng đầu ra của script, bảng dưới đây đúng bằng đầu ra của script.
 
-| # | Kiểm | Kết quả |
-|---|---|---|
-| X1 | Cặp EN/VI đã so (VI có, EN có cùng khóa) | 195 cặp; EN có thêm 4 mục số ít mà VI không cần (home_cert_expiring#one, attn_cert_expiring#one, status_n_more#one, status_ech#one) |
+| X1 | Cặp EN/VI đã so (VI có, EN có cùng khóa) | 226 cặp; EN có thêm 4 mục số ít mà VI không cần (home_cert_expiring#one, attn_cert_expiring#one, status_n_more#one, status_ech#one) |
 | X2 | Lệch nghĩa chắc chắn: số khác, đối tượng đổi, động từ nút ngược, số bước khác, VI thiếu tên trích | 0 |
-| X3 | Cặp quét thấy khác về phủ định, điều kiện, may/will, đối tượng (đã đọc từng cặp) | 25 cặp; kết luận khớp 24, lệch 1 |
+| X3 | Cặp quét thấy khác về phủ định, điều kiện, may/will, đối tượng (đã đọc từng cặp) | 26 cặp; kết luận khớp 25, lệch 1 |
 | X4 | Cặp lệch nhẹ hoặc lệch mức chắc chắn (xem mục X-a đến X-c) | 5: cert_body, blocks_group_promos, alert_stopped_title, alert_ipv6_title, status_page_skipped |
 | X5 | Chuỗi nhiều bước (setup_cert_steps, setup_cert_steps_14, ca_steps_honor, cert_remove): số bước và thứ tự tên menu | khớp, số bước EN=VI ở cả 3 chuỗi đánh số |
 
 Kết luận: không có lệch nghĩa chắc chắn (không đảo phủ định, không khác số, không đổi đối tượng, không ngược động từ nút, thứ tự và số bước menu giống EN), nên không có bước đỏ trước và không vá chuỗi. Đã đọc từng cặp bằng tay. 26 cặp mà script thấy khác về phủ định, điều kiện hoặc đối tượng đều chỉ khác cách nói (ví dụ “Not now” là “Để sau”, “No supported browser” là “Thiếu trình duyệt”). 6 cặp lệch nhẹ hoặc lệch mức chắc chắn, để owner quyết:
 
-| # | Khóa | EN | VI hiện tại | Đề xuất | Lý do |
-|---|---|---|---|---|---|
-| X-a | attn_data_saver | Data Saver may block YTFocus. | Trình tiết kiệm dữ liệu chặn YTFocus. | Trình tiết kiệm dữ liệu có thể chặn YTFocus. | EN nói “may” (có thể), VI khẳng định. Bản rút gọn là cố ý (DocEnApplyTest và ViTerminologyTest ghim, đã rút để đủ chỗ); thêm “có thể” tốn 8 ký tự nên phải đo lại độ dài ở cột ghi chú trước khi đổi. |
-| X-b | cert_body | Lets YTFocus filter youtube.com. Stays on your phone. | Để YTFocus lọc youtube.com. Chỉ lưu trên máy bạn. | Giữ. | VI thêm “Chỉ”, mạnh hơn EN nhưng đúng với thực tế (chứng chỉ không rời máy). |
-| X-c | blocks_group_promos | Merch and promos | Bán hàng và quảng bá | Giữ, hoặc “Hàng hóa và quảng bá” cho khớp t_hideMerch (“Ẩn hàng hóa, vé, ưu đãi”). | Hai chuỗi cùng nói về merch nhưng dùng hai từ. |
-| X-d | alert_stopped_title, alert_ipv6_title | YTFocus filter stopped; No IPv4 on this network | Bộ lọc đã dừng; Không có IPv4 | Giữ. | VI bỏ “YTFocus” và “on this network”; nội dung thông báo ngay sau đã nói rõ, và tiêu đề thông báo Android đã hiện tên ứng dụng. |
-| X-e | status_page_skipped | Pages shown without filtering: N | Trang hiển thị chưa được lọc: N | Giữ. | “chưa” hơi nhẹ hơn “without”; hai chuỗi trên cùng màn hình Trạng thái đều dùng “chưa được lọc” (status_json_skipped) nên nhất quán. |
 
 Ghi chú: status_doh_hint giữ “Automatic” bằng tiếng Anh có chủ ý (ViWalkApplyTest: tên mục trong Chrome tiếng Việt). Các chuỗi chỉ khác ở câu chữ (ví dụ setup_b3 thêm “về VPN trên máy”, setup_t4 thêm “nền”) không đổi nghĩa và không cần sửa.
 

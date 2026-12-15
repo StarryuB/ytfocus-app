@@ -346,10 +346,8 @@
   var blockedKw = null;   /* the keyword of the last true cardBlocked call; a channel rule sets it to '' */
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
-    blockedKw = null;
-    if (title && anyOf(kws, title)) { blockedKw = anyOf.last || ''; return true; }
-    if (channel && anyOf(kws, channel)) { blockedKw = anyOf.last || ''; return true; }
-    if (channel && anyOf(hideCh, channel)) return true;
+    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel))) { blockedKw = anyOf.last || ''; return true; }
+    if (channel && anyOf(hideCh, channel)) { blockedKw = ''; return true; }
     if ((showKw.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
       return true;

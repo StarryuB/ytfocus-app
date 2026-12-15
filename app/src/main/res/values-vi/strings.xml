@@ -218,19 +218,19 @@
     <string name="diag_stopped">Đã dừng</string>
     <string name="diag_pages">Số trang đã lọc</string>
     <string name="diag_hidden">Số thẻ đã ẩn</string>
-    <string name="diag_hidden_note">từ khoá %1$d · quy tắc %2$d</string>
+    <string name="diag_hidden_note">từ khóa %1$d, quy tắc %2$d</string>
     <string name="diag_current">Trang hiện tại</string>
     <string name="diag_current_note">ẩn %1$d</string>
     <string name="diag_recent">Các trang gần đây</string>
     <string name="diag_sweeps">Số lần quét</string>
-    <string name="diag_sweeps_note">lần cuối %1$d ms · trung bình %2$d ms · cao nhất %3$d ms</string>
+    <string name="diag_sweeps_note">lần cuối %1$d ms, trung bình %2$d ms, cao nhất %3$d ms</string>
     <string name="diag_last_block">Video bị chặn gần nhất</string>
-    <string name="diag_last_block_note">trên %1$s · %2$s</string>
+    <string name="diag_last_block_note">trên %1$s, %2$s</string>
     <string name="diag_none">Chưa có</string>
     <string name="diag_export">Xuất log</string>
     <string name="diag_saved">Đã lưu: %1$s</string>
     <string name="diag_save_failed">Không lưu được log</string>
-    <string name="diag_privacy">File chỉ có số đếm, thời gian, loại trang và từ khoá đã chặn. Không có tiêu đề video, tên kênh, URL, mã video hay dữ liệu tài khoản. File nằm trong thư mục Downloads.</string>
+    <string name="diag_privacy">File chỉ có số đếm, thời gian, loại trang và từ khóa đã chặn. Không có tiêu đề video, tên kênh, URL, mã video hay dữ liệu tài khoản. File nằm trong thư mục Tải xuống.</string>
     <string name="diag_page_home">Trang chủ</string>
     <string name="diag_page_search">Tìm kiếm</string>
     <string name="diag_page_feed">Bảng tin</string>
@@ -240,7 +240,7 @@
     <string name="diag_page_playlist">Danh sách phát</string>
     <string name="diag_page_other">Khác</string>
     <string name="diag_ago_now">vừa xong</string>
-    <string name="diag_ago_s">%d giây trước</string>
-    <string name="diag_ago_min">%d phút trước</string>
-    <string name="diag_ago_h">%d giờ trước</string>
+    <string name="diag_ago_s">%1$d giây trước</string>
+    <string name="diag_ago_min">%1$d phút trước</string>
+    <string name="diag_ago_h">%1$d giờ trước</string>
 </resources>

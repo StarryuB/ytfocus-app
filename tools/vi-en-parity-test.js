@@ -5,7 +5,7 @@ let fail=0;const ok=(c,m)=>{if(!c){console.log('FAIL',m);fail++}};
 const py=a=>spawnSync('python3',['tools/vi-en-parity.py',a],{maxBuffer:1<<26});
 const w=py('--wrong');ok(w.status===0,'meaning breaks:\n'+w.stdout);
 const pairs=py('--pairs').stdout.toString();ok(fs.readFileSync('docs/vi-en-parity-pairs.md','utf8')===pairs,'docs/vi-en-parity-pairs.md is not the script output');
-ok((pairs.match(/^\| \d+ \|/gm)||[]).length===195,'195 pairs');
+ok((pairs.match(/^\| \d+ \|/gm)||[]).length===226,'226 pairs');
 const doc=fs.readFileSync('docs/vi-proposals.md','utf8'),i=doc.indexOf('## X.');ok(i>=0,'section X exists');
 if(i>=0)py('--table').stdout.toString().trim().split('\n').forEach(l=>ok(doc.slice(i).includes(l),'doc row: '+l.slice(0,50)));
 console.log(fail?'RED '+fail:'green: vi-en-parity pin');process.exit(fail?1:0);

@@ -8,7 +8,7 @@ const pg=rd('Page.kt');
 const scaffold=pg.slice(pg.indexOf('fun PageScaffold'),pg.indexOf('/** Muted 14 sp caption'));
 // titles
 const calls=[];for(const f of files)for(const m of rd(f).matchAll(/PageScaffold\(([^\n]*?)(?:, (?:back|leave))?\)\s*\{/g))if(!/^title:/.test(m[1]))calls.push({f,t:m[1]});
-ck('PageScaffold call sites: '+calls.length+' (12)',calls.length===12);
+ck('PageScaffold call sites: '+calls.length+' (13, Diagnostics added one)',calls.length===13);
 const strs=['values','values-vi'].map(d=>fs.readFileSync(path.join(res,d,'strings.xml'),'utf8'));
 const keys=new Set();for(const c of calls){const m=/R\.string\.(\w+)/.exec(c.t);if(m)keys.add(m[1]);}
 for(const k of ['setup_t1','setup_t2','setup_t3','setup_t4','setup_t5'])keys.add(k);

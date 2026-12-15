@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.ytfocus.app.L10n
 import com.ytfocus.app.R
 import com.ytfocus.app.diag.DiagLog
@@ -55,7 +54,7 @@ fun DiagScreen(
         while (true) {
             now = System.currentTimeMillis()
             snap = DiagStats.snapshot(now)
-            kotlinx.coroutines.delay(1_000)
+            kotlinx.coroutines.delay(5_000L)
         }
     }
     val env = envOverride ?: remember(running) { diagEnv(ctx, running) }
@@ -78,7 +77,7 @@ fun DiagScreen(
                 note = snap.current?.let { stringResource(R.string.diag_current_note, it.hidden) })
             RuleLine()
             val recentText = if (snap.recent.isEmpty()) stringResource(R.string.diag_none)
-                else snap.recent.map { pageName(it.page) + " " + it.hidden }.joinToString(" · ")
+                else snap.recent.map { pageName(it.page) + " " + it.hidden }.joinToString(", ")
             Entry(stringResource(R.string.diag_recent), value = recentText, state = recentText)
             RuleLine()
             val sweeps = snap.sweeps.toString()
