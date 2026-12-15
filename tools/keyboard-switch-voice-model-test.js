@@ -6,7 +6,7 @@ const str=(x,k)=>{const m=x.match(new RegExp('<string name="'+k+'">([^<]*)</stri
 const fn=(s,name)=>{const a=s.search(new RegExp('\\n(internal |private )?fun '+name+'\\('));if(a<0)return '';const m=s.slice(a+5).search(/\n(@Composable\n)?(internal |private )?fun /);return s.slice(a,m<0?s.length:a+5+m);};
 const tok=t=>[...t.matchAll(/\b(BigButton|Entry|Toggle|Action|BasicTextField|Field|AttentionRow)\((?:stringResource\(\s*R\.string\.(\w+)|if \(([^)]*)\)|[a-zA-Z.]+\(?)?/g)].map(m=>m[1]+(m[2]?':'+m[2]:'')).join(' ');
 const ORDER={
- HomeScreen:['HomeScreen.kt','BigButton Action:retry_action Action:cert_reinstall Action:always_on_title Action:browser_get AttentionRow Entry:status_title Entry:section_blocks Entry:keywords_title Entry:topics_title Entry:browsers_title Entry:setup_cert Entry:always_on_title Entry:language'],
+ HomeScreen:['HomeScreen.kt','BigButton Action:retry_action Action:cert_reinstall Action:always_on_title Action:browser_get AttentionRow Entry:status_title Entry:section_blocks Entry:keywords_title Entry:whitelist_title Entry:topics_title Entry:browsers_title Entry:setup_cert Entry:always_on_title Entry:language'],
  BlocksPage:['HomeScreen.kt','Toggle'],
  KeywordsPage:['HomeScreen.kt','BasicTextField Entry:topic_syntax_title'],
  StatusPage:['HomeScreen.kt','Entry:setup_cert AttentionRow'],
@@ -32,12 +32,12 @@ function scan(m){const v=[];const all=Object.entries(m.src);
  const hs=m.src['HomeScreen.kt'];if(!/label = if \(note != null\) "\$title\. \$note" else title\)/.test(hs)) v.push('Block toggles: the spoken name is no longer visible title plus note');
  const cd=[];for(const [f,s] of all)s.split('\n').forEach((l,i)=>{if(/contentDescription\s*=|Image\((?!painterResource\([^)]*\), null)/.test(l)&&!/import/.test(l))cd.push(f+':'+(i+1));});
  const lab=[];for(const [f,s] of all)for(const x of s.matchAll(/\blabel = ([^\n]*)/g))lab.push(f+': '+x[1].slice(0,50));
- if(lab.length!==2) v.push('spoken names set with label =: '+lab.length+' (expected the 2 switches above; each new one needs a label-in-name check)');
+ if(lab.length!==3) v.push('spoken names set with label =: '+lab.length+' (expected the 3 switches above; each new one needs a label-in-name check)');
  if(cd.filter(x=>!/^(HexAtoms|Page)\.kt/.test(x)).length) v.push('contentDescription or Image outside HexAtoms and Page: '+cd.join(','));
  if(!/Image\(painterResource\(R\.drawable\.ic_back\), stringResource\(R\.string\.back_label\)/.test(m.src['Page.kt'])) v.push('back icon has no spoken name');
  // 5 text boxes: Tab and Esc keys on all; none has a name of its own (a heading before it names it for a swipe, not for Voice Access)
  const tf=[];for(const [f,s] of all)for(const x of s.matchAll(/BasicTextField\(/g)){const seg=s.slice(x.index,x.index+1900);const end=seg.search(/\n\s*\)\s*\n|\n\}\n/);tf.push([f,end<0?seg:seg.slice(0,end)]);}
- if(tf.length!==2) v.push('text boxes: '+tf.length+' (expected 2 call sites: Field and the keywords page)');
+ if(tf.length!==3) v.push('text boxes: '+tf.length+' (expected 3 call sites: Field, the keywords page and the channel whitelist page)');
  for(const [f,t] of tf){if(!/fieldKeys\(/.test(t))v.push(f+': a text box without Tab and Esc keys');if(/semantics|contentDescription|testTag/.test(t.replace(/testTag\([^)]*\)/g,'')))v.push(f+': a text box now has its own semantics: update the table in docs/A11Y.md');}
  if(!/private fun Field\(label: String/.test(m.src['TopicsUi.kt'])) v.push('Field signature changed');
  return v;}

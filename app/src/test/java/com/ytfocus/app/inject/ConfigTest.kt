@@ -7,7 +7,7 @@ import org.junit.Test
 class ConfigTest {
     @get:org.junit.Rule val isolatedFilterState = com.ytfocus.app.proxy.IsolatedFilterState()
     @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
-    @Test fun toggleCountIsTwentyNine() { assertEquals(29, Config.TOGGLE_FIELDS.size) }
+    @Test fun toggleCountIsThirty() { assertEquals(30, Config.TOGGLE_FIELDS.size) }
     @Test fun everyToggleSerialized() {
         val o = JSONObject(Config().toJson())
         for (f in Config.TOGGLE_FIELDS) assertTrue("missing $f", o.has(f))
