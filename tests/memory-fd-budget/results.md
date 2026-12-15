@@ -57,14 +57,14 @@ still hold at most the budget, so the worst case does not grow with N.
 
 | Component | 256 MiB heap | 128 MiB | 96 MiB | Source |
 |---|---|---|---|---|
-| BodyBudget (all bodies being rewritten) | 40 MiB | 25.6 | 19.2 | Http1.kt:1304-1318 |
-| TailBudget (streamed tails) | 16 MiB | 8 | 6 | Http1.kt:1291-1302 |
+| BodyBudget (all bodies being rewritten) | 40 MiB | 25.6 | 19.2 | Http1.kt:1339-1353 |
+| TailBudget (streamed tails) | 16 MiB | 8 | 6 | Http1.kt:1326-1337 |
 | tunnel copy buffers, 64 KiB per tunnel | 8 MiB | 4 | 2 | Tunnel.kt:36 |
 | flow receive queues, upWindow x flows | 16.0 MiB | 2.0 | 0.75 | TcpBridge.kt:69,70 |
 | UDP reader buffers + DNS/misc | about 2 MiB | 2 | 2 | YtVpnService.kt:744 |
 | **worst total** | **82 MiB (32%)** | **42 (33%)** | **30 (31%)** | |
 
-Rewrite caps also shrink with the heap (Http1.kt:1280-1288, room = 40% of heap minus the
+Rewrite caps also shrink with the heap (Http1.kt:1315-1323, room = 40% of heap minus the
 tail budget, a third below 128 MiB): 6 MiB HTML / 4 MiB JSON at 256 MiB, 3.91 / 2.71 at
 128 (the 2/5 branch: 128 is not < 128), 1.78 / 1.23 at 96. A page over the cap is
 streamed untouched and counted as skipped, never buffered (Http1.kt:238,239).
@@ -78,8 +78,8 @@ streamed untouched and counted as skipped, never buffered (Http1.kt:238,239).
 | ytf-tcp pool busy (rejected) or no thread (pthread_create OOM) | RST, tun loop kept | TcpBridge.kt:202-210, SlowGuards.kt:24 |
 | proxy handler pool full | client socket closed, counted | ProxyServer.kt:152-156, SlowGuards.kt:58-60 |
 | tunnels > 128 or MITM > 64 | client closed at once | TunnelLimiter.kt (guardedTunnel) |
-| BodyBudget exhausted | 3 x 50 ms wait, then body streams unrewritten, skips++ | Http1.kt:1337-1347 |
-| TailBudget exhausted | tail streams unrewritten | Http1.kt:1291+ |
+| BodyBudget exhausted | 3 x 50 ms wait, then body streams unrewritten, skips++ | Http1.kt:1372-1382 |
+| TailBudget exhausted | tail streams unrewritten | Http1.kt:1326+ |
 | body > 64 MiB (MAX_BODY) | IOException, refused: never an OOM by design | Http1.kt:221,333 |
 | DNS queue full (32 waiting, 8 running) | SERVFAIL to the client | YtVpnService.kt:605-608 |
 | UDP NAT full (64) or non-YouTube UDP443 | rate-limited ICMP unreachable | YtVpnService.kt:582-584 |

@@ -13,16 +13,16 @@ What the HTTP/1 relay does with every informational answer in both directions, w
 
 | Case | Behavior | Where | Pinned by |
 | --- | --- | --- | --- |
-| 100 / 102 / 103 ahead of the final answer | read and discarded in one loop; a 103's Link preload hints are not forwarded (a hint only, never correctness) | Http1.kt:1105 (relayImpl interim loop) | RelayLimitsTest.interimAnswersFrom100To103AreSwallowedAndOneFinalAnswerIsSent, HttpStreamFuzz2Test |
-| chain of several 1xx then 200 | the same loop; the browser gets exactly one final answer | Http1.kt:1106 (relayImpl) | RelayLimitsTest.interimAnswersFrom100To103AreSwallowedAndOneFinalAnswerIsSent, fuzz: Http1ResponseKeepAliveFuzzTest, Http1SeedFuzzTest |
-| 101 Switching Protocols from the origin | never swallowed and never relayed: the loop throws and the browser gets a clean 502 | Http1.kt:1107 (relayImpl) | RelayFuzzTest.anUnsolicited101IsNotSwallowedAsInformational, RelayLimitsTest.originSwitchingProtocols101IsAnswered502NotRelayed |
-| an interim's Content-Length | shapes nothing: the final answer is framed by its own head | Http1.kt:1106 (relayImpl) | RelayLimitsTest.anInterimAnswersContentLengthDoesNotShapeTheFinalAnswer |
+| 100 / 102 / 103 ahead of the final answer | read and discarded in one loop; a 103's Link preload hints are not forwarded (a hint only, never correctness) | Http1.kt:1140 (relayImpl interim loop) | RelayLimitsTest.interimAnswersFrom100To103AreSwallowedAndOneFinalAnswerIsSent, HttpStreamFuzz2Test |
+| chain of several 1xx then 200 | the same loop; the browser gets exactly one final answer | Http1.kt:1141 (relayImpl) | RelayLimitsTest.interimAnswersFrom100To103AreSwallowedAndOneFinalAnswerIsSent, fuzz: Http1ResponseKeepAliveFuzzTest, Http1SeedFuzzTest |
+| 101 Switching Protocols from the origin | never swallowed and never relayed: the loop throws and the browser gets a clean 502 | Http1.kt:1142 (relayImpl) | RelayFuzzTest.anUnsolicited101IsNotSwallowedAsInformational, RelayLimitsTest.originSwitchingProtocols101IsAnswered502NotRelayed |
+| an interim's Content-Length | shapes nothing: the final answer is framed by its own head | Http1.kt:1141 (relayImpl) | RelayLimitsTest.anInterimAnswersContentLengthDoesNotShapeTheFinalAnswer |
 | a non-101 answer carrying an Upgrade header | the header means nothing without a 101 and is dropped hop-by-hop | Http1.kt:58 (clientResponseHeaders) | RelayLimitsTest.non101AnswerWithAnUpgradeHeaderDropsIt |
 | 1xx and a body | 1xx have no body by definition; noBody in responseFraming | Http1.kt:200 (responseFraming) | Http1ResponseModelTest, Http1ResponseKeepAliveFuzzTest |
 
 ## The interim cap
 
-At most 8 interim answers per response; the 9th fails the exchange with a clean 502, inside the head total deadline, never a hang (Http1.kt:1107 (relayImpl)). Real chains are 1 to 3 (a 100, plus one or two 103 Early Hints), so 8 is generous headroom, and an origin that floods interims is cut like any other misbehavior. Pinned by RelayLimitsTest (nine 103s are a 502, not a hang) and by HttpStreamFuzz2Test (an interim flood stays well-formed).
+At most 8 interim answers per response; the 9th fails the exchange with a clean 502, inside the head total deadline, never a hang (Http1.kt:1142 (relayImpl)). Real chains are 1 to 3 (a 100, plus one or two 103 Early Hints), so 8 is generous headroom, and an origin that floods interims is cut like any other misbehavior. Pinned by RelayLimitsTest (nine 103s are a 502, not a hang) and by HttpStreamFuzz2Test (an interim flood stays well-formed).
 
 ## Adjacent: an early final answer during a streamed upload
 

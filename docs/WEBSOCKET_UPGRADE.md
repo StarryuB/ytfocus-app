@@ -16,7 +16,7 @@ The relay is a buffered HTTP/1.1 path and cannot relay a protocol switch, so it 
   live_chat-named ws URL: 501 + Connection: close + origin never contacted),
   WsUpgradeTimeoutTest.kt:101 (Connection-token-only upgrade).
 - The reverse direction is just as strict: an origin that answers 101 uninvited gets the
-  connection cut and the client a clean 502 (`Http1.kt:1107`; RelayLimitsTest.kt:1525,
+  connection cut and the client a clean 502 (`Http1.kt:1142`; RelayLimitsTest.kt:1525,
   RelayFuzzTest unsolicited-101 pin). See INTERIM_1XX.md for the full 1xx table.
 
 A browser WebSocket constructor that meets the 501 fails fast - the same failure shape as any

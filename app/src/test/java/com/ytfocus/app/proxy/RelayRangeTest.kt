@@ -145,7 +145,7 @@ class RelayRangeTest {
         val out = relay(pool(), req("GET /videoplayback?id=7 HTTP/1.1", "Range: bytes=1000-", "Sec-Fetch-Dest: video"))
         assertEquals("bytes", hdrOf(out, "Accept-Ranges"))
     }
-    /** [guard] If-Range/Range are dropped only on a rewritable document GET (Http1.kt:1036-1046). A media request is
+    /** [guard] If-Range/Range are dropped only on a rewritable document GET (Http1.kt:1071-1081). A media request is
      *  never rewritten, so both validators pass through and the origin decides between 206 and 200 (RFC 9110 13.1.5). */
     @Test fun ifRangeAndRangeOnAMediaRequestReachTheOrigin() {
         val body = media(10_000); partial(null, "video/mp4", body)

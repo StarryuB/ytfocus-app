@@ -204,6 +204,10 @@
         <item quantity="one">Filtering skipped: %1$d response</item>
         <item quantity="other">Filtering skipped: %1$d responses</item>
     </plurals>
+    <plurals name="status_selectors_stale">
+        <item quantity="one">%1$d selector no longer matches</item>
+        <item quantity="other">%1$d selectors no longer match</item>
+    </plurals>
     <string name="a11y_expanded">expanded</string>
     <string name="a11y_collapsed">collapsed</string>
     <string name="vpn_try_again">Try again</string>

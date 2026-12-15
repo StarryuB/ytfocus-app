@@ -987,6 +987,41 @@ object Http1 {
         val spilled = chunkSpill[0]
         if (spilled != null) setReadTimeout(limits.uploadIdleMs.toInt())
 
+        /* the page script audited the downloaded filter list (how many of its selectors matched nothing): answered here, never upstream */
+        if (reqLine.substringAfter(' ').startsWith("/__ytf_selaudit")) {
+            if (com.ytfocus.app.inject.InjectEvidence.canaryAccepted(method, header(reqHeaders, "referer"), FilterConfig::isTarget)) {
+                val q = reqLine.substringAfter('?', "")
+                val total = q.substringAfter("t=", "").substringBefore('&').toIntOrNull()
+                val page = q.substringAfter("pg=", "").substringBefore('&')
+                val mask = q.substringAfter("m=", "").substringBefore('&')
+                val bytes = try { if (mask.isEmpty()) ByteArray(0) else java.util.Base64.getDecoder().decode(mask) } catch (_: IllegalArgumentException) { null }
+                if (total != null && bytes != null && bytes.size <= 2_000) {
+                    val now = System.currentTimeMillis()
+                    com.ytfocus.app.inject.SelectorHealth.FilterListAudit.report(page, total, bytes, now)
+                    com.ytfocus.app.inject.InjectEvidence.tracker.selectorAudit(
+                        com.ytfocus.app.inject.SelectorHealth.FilterListAudit.staleNow(now),
+                        com.ytfocus.app.inject.SelectorHealth.FilterListAudit.baseline(page), now
+                    )
+                }
+            }
+            val keepAfterAudit = clientKeepAlive && !streamReq && spilled == null
+            clientOut.write("HTTP/1.1 204 No Content\r\nConnection: ${if (keepAfterAudit) "keep-alive" else "close"}\r\n\r\n".toByteArray(StandardCharsets.US_ASCII)); clientOut.flush()
+            return keepAfterAudit
+        }
+        /* the page script reports what each selector group matched (a group at 0 is a YouTube rename): answered here, never sent upstream */
+        if (reqLine.substringAfter(' ').startsWith("/__ytf_health")) {
+            if (com.ytfocus.app.inject.InjectEvidence.canaryAccepted(method, header(reqHeaders, "referer"), FilterConfig::isTarget)) {
+                val rep = com.ytfocus.app.inject.SelectorHealth.parse(reqLine.substringAfter(' '))
+                if (rep != null) {
+                    val now = System.currentTimeMillis()
+                    com.ytfocus.app.inject.InjectEvidence.tracker.healthReported(rep.group, rep.primary, rep.chosen, now)
+                    if (reqBody.isNotEmpty()) com.ytfocus.app.inject.SelectorHealth.record(rep, reqBody, now)   /* the sample, when the page sent one */
+                }
+            }
+            val keepAfterHealth = clientKeepAlive && !streamReq && spilled == null
+            clientOut.write("HTTP/1.1 204 No Content\r\nConnection: ${if (keepAfterHealth) "keep-alive" else "close"}\r\n\r\n".toByteArray(StandardCharsets.US_ASCII)); clientOut.flush()
+            return keepAfterHealth
+        }
         /* the page script reports that its selectors matched nothing (YouTube markup changed): answered here, never sent upstream */
         if (reqLine.substringAfter(' ').startsWith("/__ytf_canary")) {
             if (com.ytfocus.app.inject.InjectEvidence.canaryAccepted(method, header(reqHeaders, "referer"), FilterConfig::isTarget))
