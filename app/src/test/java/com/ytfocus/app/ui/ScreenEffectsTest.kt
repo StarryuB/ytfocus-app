@@ -24,7 +24,8 @@ class ScreenEffectsTest {
     @Test fun certificatePageReadsAgainOnResumeAndAfterTheInstaller() {
         val s = ui("CertScreen.kt")
         assertTrue(s.contains("DisposableEffect(owner)") && s.contains("Lifecycle.Event.ON_RESUME)tick++"))
-        assertTrue(s.contains("rememberLauncherForActivityResult(StartActivityForResult()){tick++}"))
+        /* the installer is opened with startActivity (no result): ON_RESUME is what re-reads when the user comes back */
+        assertTrue(!s.contains("rememberLauncherForActivityResult"))
         assertTrue(s.contains("produceState<Boolean?>(installedOverride,tick)"))
         assertTrue(s.contains("produceState<Int?>(daysOverride,tick)"))
     }
