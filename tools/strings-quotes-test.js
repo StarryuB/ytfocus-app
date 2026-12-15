@@ -55,10 +55,9 @@ async function main() {
         lines[c.n] = nl; r.n++; jobs.push({ row: r, file: c.f, content: lines.join('\n') }); } };
     Object.entries(MUT).forEach(([k, f]) => tryMut(k, f, false)); Object.entries(STYLE).forEach(([k, f]) => tryMut(k, f, true)); }
   // app paths "Home > A > B": every step after Home is an app string; damage one step at a time
-  const STEPS = { vi: ['docs/GUIDE.vi.md', ' > ', ['Cài chứng chỉ', 'Chứng chỉ', 'Chủ đề', 'Ẩn thành phần trang', 'Chặn theo từ khóa', 'Đặt lại danh sách lọc', 'Trạng thái']],
-                  en: ['docs/GUIDE.md', ' > ', ['Install certificate', 'Certificate', 'Topics', 'Hide page elements', 'Block by keyword', 'Reset filter list', 'Status']] };
   const BM = { 'path step case': x => x[0].toLowerCase() + x.slice(1), 'path step wrong letter': x => x.slice(0, 1) + 'x' + x.slice(2), 'path step extra letter': x => x + 's',
                'path step drop accent': x => { const d = [...x].findIndex(c => nfd(c)[0] !== c); return d < 0 ? null : x.slice(0, d) + nfd(x[d])[0] + x.slice(d + 1); }, 'path step wrong name': x => 'Cài đặt' };
+  const STEPS = { en: ['docs/GUIDE.md', ' > ', ['Install certificate', 'Certificate', 'Topics', 'Hide page elements', 'Block by keyword', 'Reset filter list', 'Status']] };
   for (const lang of ['en']) { const [f, , steps] = STEPS[lang]; const orig = rd(f);
     for (const [name, fn] of Object.entries(BM)) { const r = rowFor(lang, name);
       for (const st of steps) { const m = fn(st); if (m === null || m === st) continue;

@@ -16,13 +16,13 @@ ROWS = [
 ]
 def wrong():
     bad = []
-    for f in ("docs/RELEASE_NOTES_1.39.md", "docs/RELEASE_NOTES_1.39.vi.md"):
+    for f in ("docs/RELEASE_NOTES_1.39.md",):
         l = rd(f).split("\n")[37]
-        if "explains what a VPN" in l or "giải thích VPN là gì" in l: bad.append(f + ":38 VPN overclaim")
+        if "explains what a VPN" in l: bad.append(f + ":38 VPN overclaim")
     sx = rd("app/src/main/res/values/strings.xml")
     m = re.search(r'name="setup_b3"[^>]*>([^<]*)<', sx)
     if not m or "VPN" in m.group(1): bad.append("setup_b3 EN changed: re-check 1.39:38")
-    for f, key in (("docs/RELEASE_NOTES_1.0.md", "for one host"), ("docs/RELEASE_NOTES_1.0.vi.md", "cho một máy chủ")):
+    for f, key in (("docs/RELEASE_NOTES_1.0.md", "for one host"),):
         for n in (15, 49):
             l = rd(f).split("\n")[n - 1]
             if "3 " in l and "TLS" in l and key not in l: bad.append("%s:%d lacks per-host/escalation" % (f, n))

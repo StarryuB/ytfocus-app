@@ -11,7 +11,7 @@ for(const f of walk(path.join(root,'app/src')).concat(walk(path.join(root,'tools
 const lineCount=p=>fs.readFileSync(path.join(root,p),'utf8').split('\n').length;
 const exists=p=>fs.existsSync(path.join(root,p));
 const ROOTS='app|docs|tools|filters|tests|gradle';
-const TOPDOCS=['docs/GUIDE.md','docs/GUIDE.vi.md','TESTING.md','STATUS.md','RELEASING.md','COMPARISON.md'];
+const TOPDOCS=['docs/GUIDE.md','TESTING.md','STATUS.md','RELEASING.md','COMPARISON.md'];
 // returns a list of problems for one document text; docRel is its repo path
 function check(docRel,text,allow){
   const bad=[];const dir=path.posix.dirname(docRel);

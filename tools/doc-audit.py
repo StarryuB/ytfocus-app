@@ -2,7 +2,9 @@
 """EN/VI line-by-line audit of user docs: numbers, code spans, quoted names, negation, hedges, objects.  --flags prints flagged pairs; --wrong exits 1 for certain breaks (numbers/code spans/quotes/line kinds)."""
 import re,sys,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent
-PAIRS=[("docs/GUIDE.md","docs/GUIDE.vi.md"),("docs/KNOWN_LIMITS.md","docs/KNOWN_LIMITS.vi.md"),("docs/RELEASE_NOTES_1.0.md","docs/RELEASE_NOTES_1.0.vi.md"),("docs/RC_CHECKLIST.md","docs/RC_CHECKLIST.vi.md")]
+# The Vietnamese documents were removed from the repo, so there is no pair left to compare. The list stays
+# so the audit comes back the day a second language returns; an empty list is printed, never passed over.
+PAIRS=[]
 DROP_VI={"docs/KNOWN_LIMITS.vi.md":["Các phần kỹ thuật phía sau"]}  # extra VI intro line (reported separately), found by its start so lines added above do not move it
 CUT={"docs/KNOWN_LIMITS.md":"## Measured on real captures","docs/KNOWN_LIMITS.vi.md":"## Measured on real captures"}  # the technical tail is EN-only notes (the VI intro line says so); only the user-facing limits above it are paired
 def L(p):
@@ -51,6 +53,7 @@ def audit(a,b):
     return out
 if __name__=="__main__":
     bad=0
+    if not PAIRS: print("doc-audit: no EN/VI pair left (the Vietnamese documents were removed): nothing to compare")
     for en,vi in PAIRS:
         a,b=L(en),L(vi)
         print(f"## {en} ({len(a)}) / {vi} ({len(b)})") if "--table" not in sys.argv else None
