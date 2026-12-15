@@ -95,6 +95,7 @@ lines.push('');
 lines.push('- Signed-in pages: every capture is anonymous, so a signed-in home feed, the account menu and a personalised watch page are not covered.');
 lines.push('- Player internals: a datacenter IP gets YouTube\'s bot check on watch pages, so the player is a shell there. Player-only selectors are exercised by the existing fixtures, not by this corpus.');
 lines.push('- A browser engine: the checks run in jsdom, which is not Chromium. Selector matching semantics for the selectors in use agree, but layout, `:has()` performance and CSS cascade edge cases do not. The capture itself is Chromium.');
+lines.push('- One page came from a remote Chromium instead of `capture.mjs`: `home/home-root-m20-*.html.gz`, the mobile feed with real cards, was taken in a 390x844 mobile viewport through the same `extract()` normalization, so its manifest row carries `ms: 0`.');
 lines.push('');
 fs.writeFileSync(OUT, lines.join('\n'));
 console.log(`wrote ${path.relative(C.ROOT, OUT)}: ${rows.length} pages, ${base ? base.live.length + ' live selector rows' : 'no baseline'}`);
