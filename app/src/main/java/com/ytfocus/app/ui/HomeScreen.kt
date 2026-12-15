@@ -113,6 +113,7 @@ internal fun privateDnsNote(mode: PrivateDnsMode): Int? =
 
 @Composable
 fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () -> Unit, openBrowsers: () -> Unit = {}, openCert: () -> Unit, openSettings: () -> Unit, openStatus: () -> Unit = {},
+               openWhitelist: () -> Unit = {},
                /* tests only: fixed values replace the real certificate-store and Private DNS reads; null = read them as always */
                caInstalledOverride: Boolean? = null, caDaysOverride: Int? = null, privateDnsOverride: PrivateDnsMode? = null) {
     val ctx = LocalContext.current
@@ -128,6 +129,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
     val vpnError by YtVpnService.lastError.collectAsState()
     val config by remember(ctx) { Settings.configFlow(ctx) }.collectAsState(initial = Config())
     val rawKw by remember(ctx) { Settings.rawKeywordsFlow(ctx) }.collectAsState(initial = emptyList())
+    val rawWhite by remember(ctx) { Settings.rawWhitelistFlow(ctx) }.collectAsState(initial = emptyList())
     val topics by remember(ctx) { Settings.topicsFlow(ctx) }.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var denied by rememberSaveable { mutableStateOf(false) }
@@ -302,6 +304,8 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             Entry(stringResource(R.string.section_blocks), value = "$on  ›", action = { LastOpened.key = "blocks"; openBlocks() }, mod = rowFocus("blocks"))
             RuleLine()
             Entry(stringResource(R.string.keywords_title), value = "${rawKw.size}  ›", action = { LastOpened.key = "keywords"; openKeywords() }, mod = rowFocus("keywords"))
+            RuleLine()
+            Entry(stringResource(R.string.whitelist_title), value = "${rawWhite.size}  ›", action = { LastOpened.key = "whitelist"; openWhitelist() }, mod = rowFocus("whitelist"))
             RuleLine()
             val onlyTopics = topics.count { it.enabled && it.show }
             Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) + "  ›" else "${topics.count { it.enabled }}  ›", action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
@@ -633,4 +637,52 @@ private fun AttentionLive(quiet: Boolean = false, content: @Composable () -> Uni
 internal object LastOpened {
     var key: String? = null
     fun take(): String? { val k = key; key = null; return k }
+}
+
+/** Channel whitelist: only videos from the channels named here stay. Runs beside the hide rules, never instead of them;
+    a card whose channel cannot be read is left alone (better a leak than hiding a channel the user wanted). */
+@Composable
+fun WhitelistPage(back: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val config by remember(ctx) { Settings.configFlow(ctx) }.collectAsState(initial = com.ytfocus.app.inject.Config())
+    val raw by remember(ctx) { Settings.rawWhitelistFlow(ctx) }.collectAsState(initial = null as List<String>?)
+    var text by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
+    var committed by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
+    /* a keystroke is not a DataStore write */
+    LaunchedEffect(committed) { val t = committed ?: return@LaunchedEffect; delay(300); Settings.setWhitelist(ctx, t) }
+    val leave: () -> Unit = { scope.launch { text?.let { Settings.setWhitelist(ctx, it) }; back() } }
+    if (raw == null) { PageScaffold(stringResource(R.string.whitelist_title), leave) {}; return }
+    var tfv by rememberSaveable(stateSaver = BoundedTextFieldValueSaver) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(raw!!.joinToString("\n"))) }
+    PageScaffold(stringResource(R.string.whitelist_title), leave) {
+        Card {
+            val on = stringResource(R.string.whitelist_on)
+            Toggle(on, stringResource(R.string.whitelist_on_note), config.whitelistOn, label = on + ". " + stringResource(R.string.whitelist_on_note)) { v ->
+                scope.launch { Settings.setToggle(ctx, "whitelistOn", v) }
+            }
+        }
+        Card {
+            val ink = colorResource(R.color.ink)
+            BasicTextField(
+                value = tfv,
+                onValueChange = { tfv = it; val (t, c) = ImeCommit.onValue(it); text = t; if (c) committed = t },
+                minLines = 4,
+                maxLines = 12,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).fieldKeys(androidx.compose.ui.platform.LocalFocusManager.current),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.None, autoCorrectEnabled = false),
+                textStyle = TextStyle(color = ink, fontFamily = inter, fontSize = HexTokens.InputSp.sp, lineHeight = (HexTokens.InputSp + HexTokens.LineExtraSp).sp),
+                cursorBrush = SolidColor(ink),
+                decorationBox = { field ->
+                    Box(Modifier.fillMaxWidth().padding(vertical = HexTokens.FieldPadDp.dp)) {
+                        if (tfv.text.isEmpty()) Label(stringResource(R.string.whitelist_hint), muted = true, lines = Int.MAX_VALUE)
+                        field()
+                    }
+                }
+            )
+        }
+        val shown = text ?: raw!!.joinToString("\n")
+        val count = com.ytfocus.app.inject.KeywordText.lines(shown).count { it.isNotBlank() }
+        Label(stringResource(R.string.whitelist_count, count), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        Label(stringResource(R.string.whitelist_note), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp))
+    }
 }
