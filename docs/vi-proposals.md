@@ -365,13 +365,13 @@ Trạng thái hiện tại trong test:
 
 | # | Kiểm | Kết quả | Ghi chú |
 |---|---|---|---|
-| U1 | NFC (cả tệp và từng chuỗi) | 0 chuỗi không NFC trên 210; tệp NFC: True |  |
+| U1 | NFC (cả tệp và từng chuỗi) | 0 chuỗi không NFC trên 241; tệp NFC: True |  |
 | U2 | Ký tự tổ hợp rời | 0 chuỗi |  |
 | U3 | Khoảng trắng đôi, đầu và cuối chuỗi, NBSP, ký tự rộng bằng 0, tab | 0 chuỗi |  |
 | U4 | Ba chấm thay …, dấu gạch dài | 0 chuỗi |  |
 | U5 | Nháy thẳng lẫn nháy cong | nháy thẳng 0 chuỗi; nháy cong “ ” 11 chuỗi, lệch cặp 0; nháy đơn cong 0 | Tất cả dùng “ ”. |
-| U6 | Dấu thanh ở âm tiết mở (hòa/hoà, thủy/thuỷ) | kiểu mới (dấu trên nguyên âm đầu): hóa 5, khóa 15, tùy 1, xóa 3; kiểu cũ: 0 | Quỹ và quý không tính: qu là phụ âm. |
-| U7 | Chuỗi bắt đầu bằng chữ thường | 4: keywords_hint, a11y_expanded, a11y_collapsed, status_n_more#other | Không phải câu: ví dụ gõ (keywords_hint), mô tả trạng thái đọc sau nhãn (a11y_expanded, a11y_collapsed), cụm đi sau số (thêm %d). |
+| U6 | Dấu thanh ở âm tiết mở (hòa/hoà, thủy/thuỷ) | kiểu mới (dấu trên nguyên âm đầu): hóa 5, khóa 17, tùy 1, xóa 3; kiểu cũ: 0 | Quỹ và quý không tính: qu là phụ âm. |
+| U7 | Chuỗi bắt đầu bằng chữ thường | 9: keywords_hint, a11y_expanded, a11y_collapsed, diag_hidden_note, diag_current_note, diag_sweeps_note, diag_last_block_note, diag_ago_now, status_n_more#other | Không phải câu: ví dụ gõ (keywords_hint), mô tả trạng thái đọc sau nhãn (a11y_expanded, a11y_collapsed), cụm đi sau số (thêm %d). |
 | U8 | Chữ thường sau dấu kết câu | 0 chuỗi |  |
 | U9 | Xưng hô và từ cuối câu (tao/mày, anh/chị/em, mình, tôi, nhé, ạ) | chỉ có: bạn 4 | bạn ở 4 chuỗi: cert_body, setup_b1, home_notifications_off, home_cert_expiring#other. |
 | U10 | Viết hoa tên riêng và viết tắt | YTFocus: YTFocus 17; Wi-Fi: Wi-Fi 1; Android: Android 4; VPN: VPN 9; DNS: DNS 5 | youtube và chrome viết thường chỉ ở tên miền (youtube.com) và chrome://flags. |
@@ -427,12 +427,12 @@ Câu dài trên 40 từ (V3) không đề xuất tách hàng loạt: phần lớ
 | W1 | “bấm/nhấn/nhấp”, “app”, “relay”, “giết” trong chuỗi VI (bảng thuật ngữ: Chạm, ứng dụng, Bộ chuyển tiếp) | bấm/nhấn/nhấp 0; app 0; relay 0; giết 0 |
 | W2 | Chạm: chuỗi EN có “Tap” mà VI không có “Chạm” / VI có “Chạm” mà EN không có “Tap” | 12 chuỗi EN có Tap, 12 chuỗi VI có Chạm; thiếu 0; thừa 0 |
 | W3 | Dấu hiệu dịch sát: “bởi” / “thực hiện” / “sự …” / “nó” | bởi 0, thực hiện 0, sự 0, nó 1: home_private_dns_strict |
-| W4 | Câu bị động “được” (tự nhiên khi nói về việc lọc, không phải “bởi”) | 23 chuỗi |
+| W4 | Câu bị động “được” (tự nhiên khi nói về việc lọc, không phải “bởi”) | 24 chuỗi |
 | W5 | Dấu câu: “...” và “…”, nháy thẳng, nháy cong “ ” (EN dùng \" ở N chuỗi), ngoặc đơn | “...” 0, “…” 0, nháy thẳng 0, nháy cong 11 chuỗi VI / EN có nháy ở 9 chuỗi; ngoặc đơn 6: browser_missing, cert_cromite_hint, home_no_pages_warn, kw_warn_regex_unsafe, setup_cert_steps, setup_cert_steps_14 |
 | W6 | Số nhiều: nhóm có plurals ở EN và VI; mục “one” của VI; chỗ giữ chỗ lệch EN | EN 9 nhóm, VI 9 nhóm; VI có mục one ở 5 mục (tiếng Việt không phân số ít, nhóm chỉ có other là đúng); chỗ giữ chỗ lệch 0 |
-| W7 | Đơn vị đi sau số: phút, giây, giờ, ngày, MB, MiB, KB; viết tắt (s, h, min) | phút 2; ngày 2; viết tắt 0 |
+| W7 | Đơn vị đi sau số: phút, giây, giờ, ngày, MB, MiB, KB; viết tắt (s, h, min) | phút 3; giây 1; giờ 1; ngày 2; viết tắt 0 |
 | W8 | Một khái niệm một từ: “bộ lọc” (dịch vụ) và “danh sách lọc” (danh sách); chuỗi EN nói về danh sách mà VI dùng “bộ lọc” | bộ lọc 12 chuỗi, danh sách lọc 3 chuỗi; lệch 0 |
-| W9 | Dừng và tắt cho bộ lọc: số chuỗi có “dừng” / “tắt” | dừng 9, tắt 16 (xem W-b) |
+| W9 | Dừng và tắt cho bộ lọc: số chuỗi có “dừng” / “tắt” | dừng 10, tắt 16 (xem W-b) |
 | W10 | Độ dài so trần: dòng bảng vi-length-risk, mục vi-over-ceiling (T1-T4 chưa quyết) | 10 dòng rủi ro, 4 mục vượt trần |
 
 Kết luận: không có chuỗi nào chắc chắn sai chính tả hoặc dấu, nên không có bước đỏ trước và không sửa chuỗi. Chuỗi app đã theo bảng thuật ngữ ở mọi chỗ đo được: mọi “Tap” của EN là “Chạm” ở VI và ngược lại, không có “bởi”, “thực hiện”, “sự”, không có đơn vị viết tắt, “danh sách lọc” đúng ở mọi chuỗi nói về danh sách. Lỗi thuật ngữ nằm ở tài liệu VI (mục V), không nằm ở app.
@@ -454,9 +454,9 @@ Bảng 195 cặp với kết luận từng cặp: docs/vi-en-parity-pairs.md (t�
 
 | # | Kiểm | Kết quả |
 |---|---|---|
-| X1 | Cặp EN/VI đã so (VI có, EN có cùng khóa) | 210 cặp; EN có thêm 4 mục số ít mà VI không cần (home_cert_expiring#one, attn_cert_expiring#one, status_n_more#one, status_ech#one) |
+| X1 | Cặp EN/VI đã so (VI có, EN có cùng khóa) | 241 cặp; EN có thêm 4 mục số ít mà VI không cần (home_cert_expiring#one, attn_cert_expiring#one, status_n_more#one, status_ech#one) |
 | X2 | Lệch nghĩa chắc chắn: số khác, đối tượng đổi, động từ nút ngược, số bước khác, VI thiếu tên trích | 0 |
-| X3 | Cặp quét thấy khác về phủ định, điều kiện, may/will, đối tượng (đã đọc từng cặp) | 28 cặp; kết luận khớp 27, lệch 1 |
+| X3 | Cặp quét thấy khác về phủ định, điều kiện, may/will, đối tượng (đã đọc từng cặp) | 29 cặp; kết luận khớp 28, lệch 1 |
 | X4 | Cặp lệch nhẹ hoặc lệch mức chắc chắn (xem mục X-a đến X-c) | 5: cert_body, blocks_group_promos, alert_stopped_title, alert_ipv6_title, status_page_skipped |
 | X5 | Chuỗi nhiều bước (setup_cert_steps, setup_cert_steps_14, ca_steps_honor, cert_remove): số bước và thứ tự tên menu | khớp, số bước EN=VI ở cả 3 chuỗi đánh số |
 
