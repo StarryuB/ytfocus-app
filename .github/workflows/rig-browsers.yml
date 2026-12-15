@@ -46,3 +46,17 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: sh tools/rig-on-measure.sh
+      - name: QUIC and IPv6 harness (lane vpn-lifecycle)
+        # Refuses on its own when no tun is up, which is the honest answer on an image where the filter cannot start.
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            for s in quic shared ipv6; do
+              echo "=== harness scenario $s"
+              sh tools/rig-quic-ipv6.sh --scenario $s --keyword skibidi --url "https://www.youtube.com/results?search_query=skibidi" 2>&1 || true
+            done

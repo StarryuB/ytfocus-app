@@ -12,7 +12,7 @@ say() { echo "RIG $*"; }
 tap() { python3 tools/rig_tap.py "$1" "$SERIAL" || true; }
 uid_of() { $ADB shell pm list packages -U | grep "package:$1 " | grep -o "uid:[0-9]*" | cut -d: -f2; }
 rules() { $ADB shell ip rule show | grep -c "uidrange $1-$1"; }
-tun() { $ADB shell ip -o link show 2>/dev/null | grep -c tun; }
+tun() { $ADB shell ip -o link show 2>/dev/null | grep -cE ': tun[0-9]+:'; }  # tunl0 is a kernel default and must not count
 show() { say "rules $1: cromite(uid $U_CROMITE)=$(rules $U_CROMITE) vivaldi(uid $U_VIVALDI)=$(rules $U_VIVALDI)"; $ADB shell ip rule show | grep -E "uidrange ($U_CROMITE|$U_VIVALDI)-" || say "  (no rule for either uid)"; }
 say "device: sdk=$($ADB shell getprop ro.build.version.sdk) abi=$($ADB shell getprop ro.product.cpu.abi)"
 $ADB install -r -d app/build/outputs/apk/debug/app-debug.apk | tail -1
