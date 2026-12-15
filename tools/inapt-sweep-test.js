@@ -16,6 +16,10 @@ const {run}=require('./inapt-sweep');
 let bad=0;
 const ck=(n,ok,extra)=>{if(!ok){bad++;console.log('FAIL '+n+(extra?' ('+extra+')':''));}};
 const WANT = {
+ "embed-m.html.gz": [
+  1,
+  1
+ ],
  "home-desktop.html.gz": [
   24,
   24
@@ -27,6 +31,14 @@ const WANT = {
  "kw6-watch-vi-toan.html.gz": [
   1,
   1
+ ],
+ "music-home.html.gz": [
+  2,
+  0
+ ],
+ "music-search.html.gz": [
+  2,
+  0
  ],
  "search-ad-slot.html": [
   6,
@@ -124,13 +136,13 @@ const WANT = {
 (async()=>{
   const r=await run();
   const pages=r.pages;
-  ck('pages swept = 67', pages.length===67, pages.length);
+  ck('pages swept = 71', pages.length===71, pages.length);
   const withScope=pages.filter(p=>p.total>0);
-  ck('26 pages hold a hideInapt-scope element', withScope.length===26, withScope.map(p=>p.page).join(','));
-  ck('204 scope elements in total', pages.reduce((a,p)=>a+p.total,0)===204, pages.reduce((a,p)=>a+p.total,0));
-  ck('197 hidden by the rule', pages.reduce((a,p)=>a+p.byRule,0)===197, pages.reduce((a,p)=>a+p.byRule,0));
-  ck('6 hidden by YouTube itself on 4 pages: 3 on desktop-watch-mix.html.gz, 1 each on watch-comments-desktop, watch-fundraiser-desktop and watch-tickets-desktop (the rule hides the rest there)',
-     pages.reduce((a,p)=>a+p.byPage,0)===6 && pages.filter(p=>p.byPage>0).every(p=>['desktop-watch-mix.html.gz','watch-comments-desktop.html.gz','watch-fundraiser-desktop.html.gz','watch-tickets-desktop.html.gz'].includes(p.page)),
+  ck('29 pages hold a hideInapt-scope element', withScope.length===29, withScope.map(p=>p.page).join(','));
+  ck('209 scope elements in total', pages.reduce((a,p)=>a+p.total,0)===209, pages.reduce((a,p)=>a+p.total,0));
+  ck('198 hidden by the rule', pages.reduce((a,p)=>a+p.byRule,0)===198, pages.reduce((a,p)=>a+p.byRule,0));
+  ck('10 hidden by YouTube itself on 6 pages: 3 on desktop-watch-mix.html.gz, 1 each on watch-comments-desktop, watch-fundraiser-desktop and watch-tickets-desktop, 2 each on music-home and music-search (the rule hides the rest there)',
+     pages.reduce((a,p)=>a+p.byPage,0)===10 && pages.filter(p=>p.byPage>0).every(p=>['desktop-watch-mix.html.gz','watch-comments-desktop.html.gz','watch-fundraiser-desktop.html.gz','watch-tickets-desktop.html.gz','music-home.html.gz','music-search.html.gz'].includes(p.page)),
      JSON.stringify(pages.filter(p=>p.byPage>0).map(p=>[p.page,p.byPage])));
   ck('0 collateral matches outside the scope', pages.reduce((a,p)=>a+p.collateral,0)===0);
   // per-page pins
@@ -138,7 +150,7 @@ const WANT = {
   ck('per-page scope/hidden map unchanged', JSON.stringify(got)===JSON.stringify(WANT), JSON.stringify(got));
   // every ad container is hidden
   const adPages=withScope.filter(p=>p.kinds['ad-container']);
-  ck('25 pages carry an ad container', adPages.length===25, adPages.length);
+  ck('26 pages carry an ad container', adPages.length===26, adPages.length);
   ck('every ad container is hidden', adPages.every(p=>p.leaked.every(l=>l.kind!=='ad-container')));
   // the real ad capture: every ad container, Sponsored label and ad click link in it is hidden
   const real=pages.find(p=>p.page==='search-ads-desktop.html.gz');
@@ -152,14 +164,14 @@ const WANT = {
   // Ad/Sponsored labels and ad click links exist in exactly one capture: the real ad capture. No other capture has one, so
   // nothing about them is guessed.
   const withLabels=pages.filter(p=>p.kinds['ad-label']||p.kinds['ad-link']||p.kinds['ad-iframe']);
-  ck('only the eight ad captures carry Ad/Sponsored labels or ad click links',
-     withLabels.length===8 && withLabels.every(p=>['search-ad-slot.html','search-ads-desktop.html.gz','search-mixcards-desktop.html.gz','home-desktop.html.gz','trending-desktop.html.gz','watch-tickets-desktop.html.gz','desktop-results.html.gz','desktop-watch-mix.html.gz'].includes(p.page)),
+  ck('only the ten ad captures carry Ad/Sponsored labels or ad click links',
+     withLabels.length===10 && withLabels.every(p=>['search-ad-slot.html','search-ads-desktop.html.gz','search-mixcards-desktop.html.gz','home-desktop.html.gz','trending-desktop.html.gz','watch-tickets-desktop.html.gz','desktop-results.html.gz','desktop-watch-mix.html.gz','music-home.html.gz','music-search.html.gz'].includes(p.page)),
      withLabels.map(p=>p.page).join(','));
   // control: with hideInapt off the same pages hide nothing
   ck('hideInapt off: 0 matched, 0 hidden', withScope.every(p=>p.off&&p.off.byRule===0&&p.off.matchedNodes===0), JSON.stringify(withScope.map(p=>p.off)));
   // the sweep is not vacuous: the rules really do match real elements
   ck('the sweep found real elements to judge', pages.reduce((a,p)=>a+p.matchedNodes,0)>=11, pages.reduce((a,p)=>a+p.matchedNodes,0));
   ck('11 hideInapt selectors (3 dead ones deleted by 0025)', r.selectors.length===11, r.selectors.length);
-  console.log(bad?`FAIL inapt-sweep ${bad}`:`PASS inapt-sweep: 67 pages, 204 scope elements, 197 hidden (incl. a real ad capture), 1 empty-feed nudge kept on purpose, 0 collateral`);
+  console.log(bad?`FAIL inapt-sweep ${bad}`:`PASS inapt-sweep: 71 pages, 209 scope elements, 198 hidden (incl. a real ad capture), 1 empty-feed nudge kept on purpose, 0 collateral`);
   process.exit(bad?1:0);
 })();
