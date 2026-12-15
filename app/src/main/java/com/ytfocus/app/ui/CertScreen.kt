@@ -51,6 +51,7 @@ fun CertScreen(back: () -> Unit,
     val needsSettingsFlow = CaInstall.needsSettingsFlow(Build.VERSION.SDK_INT)
     var failed by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     var exportFailed by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    var certFallback by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     /* same state as Home: caNote(installed, days, paused); the store scan runs off the UI thread */
     val installed by produceState<Boolean?>(installedOverride, tick) { if (installedOverride == null) value = withContext(Dispatchers.IO) { com.ytfocus.app.proxy.isCaInstalledOrNull(ctx.applicationContext) } }
@@ -86,7 +87,7 @@ fun CertScreen(back: () -> Unit,
                        export the PEM, then open the deepest certificate page this device answers. */
                     val prep = prepareCaInstall(ctx, needsSettingsFlow)
                     if (!prep.exported) exportFailed = true   /* a line on the screen, not a Toast */
-                    openCertSettings(ctx)
+                    if (!openCertSettings(ctx)) certFallback = true
                     failed = false
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) { failed = true; com.ytfocus.app.proxy.SwallowLog.w("CertScreen.install", e) }
@@ -102,7 +103,7 @@ fun CertScreen(back: () -> Unit,
             val caFile by androidx.compose.runtime.produceState(initialValue = CaInstall.FILE_PREFIX + ".pem") {
                 value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CaInstall.fileNameOrGeneric { Certs(ctx.applicationContext).caCert } }
             }
-            Label(stringResource(caStepsRes(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND), caFile), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp))
+            Label(stringResource(caStepsRes(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND, nestedPageOpened = !certFallback), caFile), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp))
         }
     }
 }

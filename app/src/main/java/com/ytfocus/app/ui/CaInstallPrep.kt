@@ -16,12 +16,24 @@ internal class CaInstallPrep(val cert: X509Certificate, val exported: Boolean)
  * not public API, so an unresolved one is skipped before anything is started; a start that still
  * fails falls back to the public page.
  */
-internal fun openCertSettings(ctx: Context) {
+internal fun certSettingsAction(ctx: Context): String {
     val pm = ctx.packageManager
-    val resolves = { a: String -> runCatching { pm.resolveActivity(Intent(a), 0) != null }.getOrDefault(false) }
-    val action = CaInstall.certSettingsAction(Build.VERSION.SDK_INT, resolves)
-    try { ctx.startActivity(Intent(action)) }
-    catch (_: Exception) { runCatching { ctx.startActivity(Intent(CaInstall.SECURITY_SETTINGS_ACTION)) } }
+    return CaInstall.certSettingsAction(Build.VERSION.SDK_INT) { a ->
+        runCatching { pm.resolveActivity(Intent(a), 0) != null }.getOrDefault(false)
+    }
+}
+
+/**
+ * Opens the page and says whether it is the nested one: the steps differ, because the nested page
+ * already lists "Encryption & credentials" and the plain Security page does not.
+ */
+internal fun openCertSettings(ctx: Context): Boolean {
+    val action = certSettingsAction(ctx)
+    try { ctx.startActivity(Intent(action)); return action != CaInstall.SECURITY_SETTINGS_ACTION }
+    catch (_: Exception) {
+        runCatching { ctx.startActivity(Intent(CaInstall.SECURITY_SETTINGS_ACTION)) }
+        return false
+    }
 }
 
 /** Loads (first run: makes) the CA and, for the Settings flow, writes the file to Downloads. Blocking work, so it runs on IO; the caller shows the result on Main. Throws when the CA cannot be made. */

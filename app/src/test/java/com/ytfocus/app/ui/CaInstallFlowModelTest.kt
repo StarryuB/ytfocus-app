@@ -157,9 +157,14 @@ class CaInstallFlowModelTest {
 
     @Test fun stepsFollowTheAndroidVersionAndHonor() {
         for (sdk in 30..36) for ((m, b) in listOf("google" to "google", "samsung" to "samsung", "HONOR" to "honor", null to "Honor", "Xiaomi" to null)) {
-            val want = if (CaInstall.isHonor(m, b)) R.string.ca_steps_honor else if (sdk >= 33) R.string.setup_cert_steps_14 else R.string.setup_cert_steps
+            /* the app opens the nested page itself on 13+, so step 1 is Encryption & credentials on every version */
+            val want = if (CaInstall.isHonor(m, b)) R.string.ca_steps_honor else R.string.setup_cert_steps
             assertEquals("sdk=$sdk $m/$b", want, caStepsRes(sdk, m, b))
         }
+        /* a 13+ build without the nested activity falls back to the Security page: step 1 is More security settings again */
+        for (sdk in 33..36) assertEquals("sdk=$sdk fallback", R.string.setup_cert_steps_14, caStepsRes(sdk, "google", "google", nestedPageOpened = false))
+        for (sdk in 30..32) assertEquals("sdk=$sdk fallback", R.string.setup_cert_steps, caStepsRes(sdk, "google", "google", nestedPageOpened = false))
+        assertEquals(R.string.ca_steps_honor, caStepsRes(34, "HONOR", "honor", nestedPageOpened = false))
         for (sdk in 30..36) assertTrue("sdk $sdk uses the Settings flow, not the dead KeyChain intent", CaInstall.needsSettingsFlow(sdk))
         assertFalse(CaInstall.needsMoreSecuritySettings(32)); assertTrue(CaInstall.needsMoreSecuritySettings(33)); assertTrue(CaInstall.needsMoreSecuritySettings(36))
         assertFalse(CaInstall.isHonor("google", "pixel")); assertTrue(CaInstall.isHonor(" Honor ", null)); assertFalse(CaInstall.isHonor(null, null))

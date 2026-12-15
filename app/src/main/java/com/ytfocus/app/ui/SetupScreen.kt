@@ -76,10 +76,16 @@ fun isSetupDone(ctx: Context): Boolean {
     return false
 }
 
-/** Which CA-install step list fits this device (OEM path first, then API-level menu depth). */
-internal fun caStepsRes(sdk: Int, manufacturer: String?, brand: String?): Int = when {
+/**
+ * Which CA-install step list fits this device (OEM path first, then the page that is actually
+ * opened). [nestedPageOpened] is true when the app opens the page that already lists
+ * "Encryption & credentials" (the nested Settings page on 13+, the Security page on 11-12), so
+ * step 1 is "Encryption & credentials". Only a 13+ build without the nested activity falls back to
+ * the Security page, where "More security settings" comes first.
+ */
+internal fun caStepsRes(sdk: Int, manufacturer: String?, brand: String?, nestedPageOpened: Boolean = true): Int = when {
     CaInstall.isHonor(manufacturer, brand) -> R.string.ca_steps_honor
-    CaInstall.needsMoreSecuritySettings(sdk) -> R.string.setup_cert_steps_14
+    CaInstall.needsMoreSecuritySettings(sdk) && !nestedPageOpened -> R.string.setup_cert_steps_14
     else -> R.string.setup_cert_steps
 }
 
@@ -95,10 +101,10 @@ private fun batteryOk(ctx: Context) =
     (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
 
 /** Saves the CA where the system installer can pick it up and opens the right Settings page. */
-private suspend fun openCertInstall(ctx: Context, onExportFailed: () -> Unit) {
+private suspend fun openCertInstall(ctx: Context, onExportFailed: () -> Unit): Boolean {
     val prep = prepareCaInstall(ctx, true)   /* on IO: key generation and the Downloads write */
     if (!prep.exported) onExportFailed()   /* a line on the screen, not a Toast (gone before the user is back) */
-    openCertSettings(ctx)
+    return openCertSettings(ctx)
 }
 
 @Composable
@@ -168,12 +174,12 @@ fun SetupScreen(finish: () -> Unit) {
         needNotif = !notif && !skippedNotif,
         caFile = caFile,
         showCaSteps = CaInstall.needsSettingsFlow(Build.VERSION.SDK_INT) || certFallback,
-        caStepsRes = caStepsRes(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND),
+        caStepsRes = caStepsRes(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND, nestedPageOpened = !certFallback),
         onAllow = { runCatching { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) } },
         onCert = {
             scope.launch {
                 certFailed = false; exportFailed = false
-                try { openCertInstall(ctx, { exportFailed = true }) }
+                try { if (!openCertInstall(ctx, { exportFailed = true })) certFallback = true }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) {
                     // No Settings page could be opened (some OEM builds): show the steps and let the user find it.
