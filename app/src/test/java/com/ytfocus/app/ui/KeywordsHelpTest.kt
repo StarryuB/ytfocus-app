@@ -46,4 +46,19 @@ class KeywordsHelpTest {
         rule.waitForIdle()
         rule.onNode(hasText(str("en"))).assertExists()
     }
+    /* One tap on the fold row opens the syntax help; a second tap closes it.
+       If the row carried two activation paths, one tap would open and close it again and the user would see nothing happen. */
+    @Test fun oneTapOpensTheSyntaxHelpAndASecondTapClosesIt() {
+        rule.setContent { KeywordsPage(back = {}) }
+        val title = rule.activity.getString(R.string.topic_syntax_title)
+        val help = str("en")
+        rule.waitUntil(10_000) { rule.onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText(title).performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue("one tap opens the help", rule.onAllNodes(hasText(help)).fetchSemanticsNodes().isNotEmpty())
+        rule.onNodeWithText(title).performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue("a second tap closes it", rule.onAllNodes(hasText(help)).fetchSemanticsNodes().isEmpty())
+    }
+
 }
