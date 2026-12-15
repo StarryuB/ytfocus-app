@@ -206,7 +206,10 @@ def still_path(sc, shots):
     return img if os.path.exists(img) else os.path.join(shots, img)
 
 
-def scene_frames(sc, work, shots, points=(0.1, 0.5, 0.9)):
+CONTENT_POINTS = (0.02, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 0.98)
+
+
+def scene_frames(sc, work, shots, points=CONTENT_POINTS):
     """Frames from the start, middle and end of a scene, for reading its content."""
     if sc.get("kind") == "still":
         return [still_path(sc, shots)] * len(points)
@@ -218,6 +221,8 @@ def scene_frames(sc, work, shots, points=(0.1, 0.5, 0.9)):
     out = []
     for i, p in enumerate(points):
         t = sc.get("clip_time", 0.0) + sc["duration"] * p
+        # never ask for a frame past the end: 0.98 of a short clip can overshoot
+        t = min(t, sc.get("clip_time", 0.0) + max(sc["duration"] - 0.15, 0.0))
         path = os.path.join(work, f"check-{sc['name']}-{i}.png")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", src,
                         "-frames:v", "1", path], check=True, capture_output=True)
@@ -247,11 +252,12 @@ def check_scene_content(resolved, plan, work, shots, enabled=True, strict=False)
         if not (show or hide or first or last):
             continue
         frames = scene_frames(sc, work, shots)
-        texts = [ocr(f) for f in frames]
-        if not texts or any(t is None for t in texts):
-            bad = [f for f, t in zip(frames, texts) if t is None]
-            print(f"  scene content check skipped: could not read {bad[:2]}")
-            return
+        pairs_ = [(f, ocr(f)) for f in frames]
+        readable = [t for f, t in pairs_ if t is not None]
+        if not readable:
+            print(f"  scene content check skipped for {sc['name']}: no readable frame")
+            continue
+        texts = readable
         joined = " ".join(texts)
         for phrase in show:
             ok = any(text_has(t, phrase) for t in texts)
