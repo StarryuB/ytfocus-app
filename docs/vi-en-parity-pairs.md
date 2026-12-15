@@ -197,7 +197,7 @@ Tạo bởi `python3 tools/vi-en-parity.py --pairs`. Cột “Kết luận” l�
 | 191 | diag_recent | Recent pages | Các trang gần đây | khớp |
 | 192 | diag_sweeps | Scans | Số lần quét | khớp |
 | 193 | diag_sweeps_note | last %1$d ms, average %2$d ms, max %3$d ms | lần cuối %1$d ms, trung bình %2$d ms, cao nhất %3$d ms | khớp |
-| 194 | diag_last_block | Last blocked | Video bị chặn gần nhất | khớp |
+| 194 | diag_last_block | Last blocked | Chặn gần nhất | khớp |
 | 195 | diag_last_block_note | on %1$s, %2$s | trên %1$s, %2$s | khớp |
 | 196 | diag_none | None yet | Chưa có | khớp |
 | 197 | diag_export | Export log | Xuất log | khớp |
@@ -214,7 +214,7 @@ Tạo bởi `python3 tools/vi-en-parity.py --pairs`. Cột “Kết luận” l�
 | 208 | diag_page_other | Other | Khác | khớp |
 | 209 | diag_ago_now | just now | vừa xong | khớp |
 | 210 | diag_ago_s | %1$d s ago | %1$d giây trước | khớp |
-| 211 | diag_ago_min | %1$d min ago | %1$d phút trước | khớp |
+| 211 | diag_ago_min | %1$d minutes ago | %1$d phút trước | khớp |
 | 212 | diag_ago_h | %1$d h ago | %1$d giờ trước | khớp |
 | 213 | topic_n_keywords#one | %d keyword | %d từ khóa | khớp |
 | 214 | topic_n_keywords#other | %d keywords | %d từ khóa | khớp |
