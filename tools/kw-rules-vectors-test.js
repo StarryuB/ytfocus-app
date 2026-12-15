@@ -14,7 +14,7 @@ const check = (n, ok, extra) => { ok ? pass++ : fail++; if (!ok) console.log(' F
 for (const c of fx.cases) {
   const lines = c.lines || [c.kw];
   const o = c.opts || {};
-  const cfg = { keywords: lines, hideChannels: [], showKeywords: [], showChannels: [], kwWord: !!o.word, kwRegex: o.regex !== false, kwViIy: !!o.viIy };
+  const cfg = { keywords: lines, hideChannels: [], showKeywords: [], showChannels: [], kw: { word: !!o.word, regex: o.regex !== false, viIy: !!o.viIy } };
   let got, err = null;
   try {
     const m = new Function('CFG', body)(cfg);
@@ -24,7 +24,7 @@ for (const c of fx.cases) {
 }
 // the syntax the vectors rely on must be the one the page parses: a refused pattern is not in the list at all
 {
-  const m = new Function('CFG', body)({ keywords: ['re:[', 're:(a+)+', 'ok'], kwRegex: true, kwWord: false, kwViIy: false });
+  const m = new Function('CFG', body)({ keywords: ['re:[', 're:(a+)+', 'ok'], kw: { word: false, regex: true, viIy: false } });
   const p = m.parseList(['re:[', 're:(a+)+', 'ok']);
   check('an invalid or unsafe pattern is dropped at parse time', p.lit.length === 1 && p.lit[0].text === 'ok' && p.re.length === 0, p);
   const q = m.parseList(['#@Chan A', 'x', 're:^y']);

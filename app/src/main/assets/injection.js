@@ -377,12 +377,18 @@
     }
     return false;
   }
+  /* regex rules with no channel in hand (see anyKw) */
+  function reAny(list, hayNorm) {
+    if (!hayNorm || !list.length) return false;
+    hayNorm = foldIy(hayNorm);
+    if (hayNorm.length > MAX_RE_TEXT) return false;
+    for (var i = 0; i < list.length; i++) if (kwMatches(list[i], hayNorm)) return true;
+    return false;
+  }
   /* no channel in hand (a search query, a comment, a Shorts overlay title): only the rules that apply to every channel */
   function anyKw(hayNorm) {
-    if (!hayNorm) return false;
-    hayNorm = foldIy(hayNorm);
     if (anyOf(kws, hayNorm)) return true;
-    if (kwRe.length && hayNorm && hayNorm.length <= MAX_RE_TEXT) { for (var i = 0; i < kwRe.length; i++) if (kwMatches(kwRe[i], hayNorm)) return true; }
+    if (reAny(kwRe, hayNorm)) return true;
     return false;
   }
 

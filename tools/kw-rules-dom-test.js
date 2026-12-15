@@ -25,7 +25,7 @@ function load() {
 function run(cfg) {
   const dom = load(), w = dom.window, d = w.document;
   const st = d.createElement('style'); st.textContent = css; d.head.appendChild(st);
-  const full = Object.assign({ keywords: [], hideChannels: [], showKeywords: [], showChannels: [], kwWord: false, kwRegex: true, kwViIy: false }, cfg);
+  const full = Object.assign({ keywords: [], hideChannels: [], showKeywords: [], showChannels: [], kw: { word: false, regex: true, viIy: false } }, cfg);
   try { w.eval(js.replace('__YTF_SELECTORS__', SELJ).replace('__YTF_CONFIG__', JSON.stringify(full))); } catch (e) { dom.__errs.push('eval: ' + e.message); }
   return dom;
 }
@@ -60,19 +60,19 @@ async function hiddenTitles(cfg, wait) {
   }
   // R2 the whole-word option on the same list
   {
-    const r = await hiddenTitles({ keywords: ['kotlin'], kwWord: true });
+    const r = await hiddenTitles({ keywords: ['kotlin'], kw: { word: true, regex: true, viIy: false } });
     check('R2 word mode still hides the 4 cards (Kotlin is a whole word in each)', r.hidden.length === 4, r.hidden);
   }
   // R3 a prefix that is not a word: contains hides it, word mode does not
   {
     const on = await hiddenTitles({ keywords: ['kot'] });
-    const off = await hiddenTitles({ keywords: ['kot'], kwWord: true });
+    const off = await hiddenTitles({ keywords: ['kot'], kw: { word: true, regex: true, viIy: false } });
     check('R3a contains: "kot" hides all 4', on.hidden.length === 4, on.hidden);
     check('R3b word mode: "kot" is not a word, nothing hides', off.hidden.length === 0, off.hidden);
   }
   // R3c ~ is the escape back to a substring rule inside a whole-word box
   {
-    const r = await hiddenTitles({ keywords: ['~kot'], kwWord: true });
+    const r = await hiddenTitles({ keywords: ['~kot'], kw: { word: true, regex: true, viIy: false } });
     check('R3c "~kot" in a whole-word box hides all 4 again', r.hidden.length === 4, r.hidden);
   }
   // R4 a regex line, on the normalised text

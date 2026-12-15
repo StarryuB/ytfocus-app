@@ -26,5 +26,5 @@ chk(/Settings\.removeTopicIfEmptyById\(ctx, tid, newName, altDefault\)/.test(ui)
 const compile=(ts)=>{const on=ts.filter(t=>t.enabled!==false);return {kw:[].concat(...on.filter(t=>!t.show).map(t=>t.keywords)),skw:[].concat(...on.filter(t=>t.show).map(t=>t.keywords))}};
 let c=compile([{name:'',show:false,enabled:true,keywords:[],channels:[]}]);chk(c.kw.length===0&&c.skw.length===0,'empty Hide topic compiles to nothing');
 c=compile([{name:'',show:true,enabled:true,keywords:[],channels:[]}]);chk(c.skw.length===0,'empty Show-only topic adds no show lines: Show-only stays OFF (it does not hide everything)');
-chk(/val topicActive|var topicActive = kws\.length > 0/.test(inj),'with no lines at all the injected script stays inactive (topicActive false)');
+chk(/val topicActive|var topicActive = kwCount > 0/.test(inj),'with no lines at all the injected script stays inactive (topicActive false)');
 console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);
