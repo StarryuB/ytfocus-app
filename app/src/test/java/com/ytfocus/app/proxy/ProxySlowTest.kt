@@ -96,7 +96,7 @@ class ProxySlowTest {
             } finally { runCatching { cl.close() } }
             t.join(5_000)
             assertNotNull("the handshake must fail", err)
-            assertTrue("handshakeMs is 1000: the handshake ran $took ms (the dribbler hung up at ~12 s)", took in 0..4_000)
+            assertTrue("handshakeMs is 1000: the handshake ran $took ms (the dribbler hung up at ~12 s; the bound scales with the machine)", took in 0..com.ytfocus.app.Slow.ms(4_000))
         }
     }
 

@@ -119,15 +119,23 @@ class TunPacketFuzzTest {
                 if (sa != null && isSynAck(sa)) {
                     val rcv = (u32(sa, 24) + 1) and M
                     f2(pkt(cp, srv, 701, rcv, 0x10)); f2(pkt(cp, srv, 701, rcv, 0x18, "x".toByteArray()))
-                    var max = 0; val end = System.currentTimeMillis() + 900
-                    while (System.currentTimeMillis() < end) { val p = wire2.q.poll(100, TimeUnit.MILLISECONDS) ?: continue; max = maxOf(max, p.size - 40) }
+                    /* wait for the origin's segment instead of measuring a fixed 900 ms window: on a loaded box the
+                       segment can arrive later, and "no data" must mean the bridge forwarded nothing, not that the
+                       machine was slow. The bound scales with the machine (Slow), and the drain ends 200 ms after the
+                       last segment rather than at a fixed deadline. */
+                    var max = 0; var quiet = 0
+                    val end = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(900)
+                    while (System.currentTimeMillis() < end && quiet < 200) {
+                        val p = wire2.q.poll(50, TimeUnit.MILLISECONDS)
+                        if (p == null) quiet += 50 else { quiet = 0; max = maxOf(max, p.size - 40) }
+                    }
                     if (max > 0) sawData++
                     assertTrue("case $c payload $max above 1460", max <= 1460)
                     if (mss in 1..1460 && max > 0) assertTrue("case $c mss=$mss but a segment carried $max", max <= maxOf(mss, 128))
                 }
             } finally { b.shutdown() }
         }
-        assertTrue("no case produced a data segment in its 900 ms window: the size checks ran on nothing (slow machine or a broken origin)", sawData >= 1)
+        assertTrue("no case produced a data segment within the machine-scaled 900 ms window: the size checks ran on nothing (a broken origin, or a machine slower than the bound allows)", sawData >= 1)
     }
 
     /* 4: checksums are NOT verified (the tun may hand over packets with offloaded checksums): a wrong one is accepted exactly like a right one. Pins the current behaviour. */

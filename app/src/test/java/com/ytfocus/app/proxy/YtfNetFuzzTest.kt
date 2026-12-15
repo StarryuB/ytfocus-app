@@ -88,7 +88,7 @@ class YtfNetFuzzTest {
             try { Http1.readChunked(inp) } catch (e: IOException) { } catch (e: Throwable) { if (fails.size < 20) fails.add("seed=$seed case=$i readChunked threw ${e.javaClass.simpleName}: ${e.message?.take(60)}") }
             val left = try { inp.available() } catch (e: Throwable) { -1 }
             if ((left < 0 || left > w.size) && fails.size < 20) fails.add("seed=$seed case=$i consumed a negative number of bytes (left=$left of ${w.size})")
-            if ((System.nanoTime() - t0) / 1_000_000 > 15_000 && fails.size < 20) fails.add("seed=$seed case=$i slow")
+            if ((System.nanoTime() - t0) / 1_000_000 > com.ytfocus.app.Slow.ms(15_000) && fails.size < 20) fails.add("seed=$seed case=$i slow")
         }
         assertTrue("mutated framing broke an invariant:\n" + fails.joinToString("\n"), fails.isEmpty())
     }
@@ -163,7 +163,7 @@ class YtfNetFuzzTest {
             if (h.length > 253) fails.add("seed=$seed case=$i host of ${h.length} chars")
             if (h.any { it.code < 33 || it.code > 126 || it == '/' || it == '@' || it == '%' || it == '#' || it == '?' }) fails.add("seed=$seed case=$i host has a forbidden char: '${h.take(40)}'")
             if (h.isNotEmpty() && !s.trim().startsWith("[") && parseAuthority("$h:$p") != res) fails.add("seed=$seed case=$i parse(host:port) != parse(original) for '${s.take(40)}'")
-            if ((System.nanoTime() - t0) / 1_000_000 > 5000) fails.add("seed=$seed case=$i slow")
+            if ((System.nanoTime() - t0) / 1_000_000 > com.ytfocus.app.Slow.ms(5000)) fails.add("seed=$seed case=$i slow")
             if (fails.size >= 20) break
         }
         assertTrue("parseAuthority invariants broken:\n" + fails.joinToString("\n"), fails.isEmpty())

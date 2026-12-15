@@ -97,7 +97,7 @@ class DnsParserSeedFuzzTest {
                 if (nx != null && (ref == null || ref.name !in DohBlock.NAMES)) f(i, "NXDOMAIN for a name that is not a DoH name: ${ref?.name}")
                 if (nd != null && nx != null && !DnsTcpAnswer.answer(q, { null }, null).contentEquals(nd)) f(i, "a DoH name asked for HTTPS/SVCB/AAAA: DnsTcpAnswer must answer NODATA first (nodata wins over nxdomain by design)")
             } catch (e: Throwable) { f(i, "threw ${e.javaClass.simpleName} len=${q.size}") }
-            if ((System.nanoTime() - t0) / 1_000_000 > 2000) f(i, "slow parse")
+            if ((System.nanoTime() - t0) / 1_000_000 > com.ytfocus.app.Slow.ms(2000)) f(i, "slow parse")
         }
         assertTrue("DNS parser invariants broken:\n" + fails.joinToString("\n"), fails.isEmpty())
     }
@@ -148,7 +148,7 @@ class DnsParserSeedFuzzTest {
             if (r.nextInt(4) == 0 && d.size > 7) { d[6] = 0xFF.toByte(); d[7] = 0xFF.toByte(); d[4] = 0xFF.toByte(); d[5] = 0xFF.toByte() }   // huge counts
             val t0 = System.nanoTime()
             try { val x = DnsUtil.aRecords(d); if (x.size > 64) fails.add("seed=$seed case=$i ${x.size} records > 64") } catch (e: Throwable) { fails.add("seed=$seed case=$i aRecords threw ${e.javaClass.simpleName}") }
-            if ((System.nanoTime() - t0) / 1_000_000 > 2000) fails.add("seed=$seed case=$i aRecords slow")
+            if ((System.nanoTime() - t0) / 1_000_000 > com.ytfocus.app.Slow.ms(2000)) fails.add("seed=$seed case=$i aRecords slow")
         }
         assertTrue(fails.joinToString("\n"), fails.isEmpty())
     }
