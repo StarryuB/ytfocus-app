@@ -110,8 +110,6 @@
     if (dg.bk) q += '&bk=' + encodeURIComponent(dg.bk) + '&bpg=' + dg.bpg + '&bat=' + dg.bat;
     try { navigator.sendBeacon(q); } catch (e) { /* no beacon support: the page keeps filtering */ }
   }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') diagSend(true); });
-
   /* ---------- page type on <html>, so CSS does not depend on YouTube's page-subtype ---------- */
   function ytfPageType(path) {
     if (path === '/' || path === '') return 'home';
