@@ -19,7 +19,7 @@
     <string name="language_en">English</string>
     <string name="language_vi">Tiếng Việt</string>
     <string name="reset_filters">Reset filter list</string>
-    <string name="browser_missing">Neither Chrome (stable, Beta, Dev, Canary) nor Cromite is installed. The filter did not start.</string>
+    <string name="browser_missing">No browser YTFocus can filter is installed, or none of them is turned on. The filter did not start.</string>
     <string name="ca_failed">The certificate could not be read. The filter did not start.</string>
     <string name="home_notifications_off">Notifications are off. You won\'t know if the filter stops.</string>
     <string name="vpn_failed">Could not start the VPN on this device</string>
@@ -78,7 +78,7 @@
     <string name="setup_t4">Keep it running</string>
     <string name="setup_b4">Set YTFocus to Unrestricted so Android does not stop it.</string>
     <string name="setup_t5">All set</string>
-    <string name="setup_b5">Open YouTube in Chrome or Cromite.</string>
+    <string name="setup_b5">Open YouTube in a browser you turned on.</string>
     <string name="setup_cert_steps">1. Encryption &amp; credentials\n2. Install a certificate, CA certificate\n3. Install anyway, %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
     <string name="setup_cert_steps_14">1. Settings, Security &amp; privacy\n2. More security &amp; privacy (or More security settings), Encryption &amp; credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No \"CA certificate\"? Pick the CA or Certificate authority type.</string>
     <string name="setup_skip">Not now</string>
@@ -220,4 +220,23 @@
     <string name="filters_updated">Filter list was updated</string>
     <string name="filters_title">Filter list</string>
     <string name="home_cert_expired">Certificate expired.</string>
+    <string name="browsers_title">Browsers</string>
+    <string name="browsers_section">Filtered browsers</string>
+    <string name="browsers_none">No browser YTFocus can filter is installed.</string>
+    <string name="browsers_last_one">The filter needs one browser</string>
+    <string name="browsers_firefox_note">Firefox keeps its own certificate store, so it trusts the YTFocus certificate only after you set security.enterprise_roots.enabled to true in about:config (Firefox Beta or Firefox Nightly: the release build has no about:config).</string>
+    <string name="backup_export">Save settings to a file</string>
+    <string name="backup_import">Load settings from a file</string>
+    <string name="backup_reset">Reset all settings</string>
+    <string name="backup_reset_confirm">Confirm reset</string>
+    <string name="backup_reset_note">Everything goes back to defaults</string>
+    <string name="backup_exported">Saved %1$s</string>
+    <string name="backup_export_failed">Could not save the file</string>
+    <string name="backup_imported">Settings loaded</string>
+    <string name="backup_imported_old">Settings loaded from version %1$d</string>
+    <string name="backup_import_failed">That file is not a YTFocus backup</string>
+    <string name="backup_import_newer">That backup is from a newer YTFocus</string>
+    <string name="backup_import_damaged">That backup is damaged</string>
+    <string name="backup_import_too_large">That file is too large</string>
+    <string name="backup_reset_done">Settings are back to defaults</string>
 </resources>

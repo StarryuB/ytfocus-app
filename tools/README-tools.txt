@@ -15,6 +15,14 @@ docref-lines-check.py          Docs that name a Kotlin file:line pin vs the real
 Scripts in tools/. Run each from the repo root (the folder with README.md, docs/ and app/).
 Needs: node for the .js files, python3 for the .py file, nothing else to install except jsdom where noted.
 run-node-checks.sh: runs all the checks below in one go and ends with one line, "OK n" or "FAIL n" (n = checks that ran). Needs JSDOM_PATH set to the jsdom folder, and NODE_PATH set to the node_modules folder containing it (inject-perf-test.js and inject-perf-broken-test.js require jsdom by bare name). A run with fewer than NODE_CHECKS_MIN checks (default 1) is a FAIL, so an empty root cannot read as green; pin NODE_CHECKS_MIN to the real count in CI. When the env var is unset the floor comes from tools/NODE_CHECKS_MIN.pin (currently 326, measured 2026-12-11, full run on rig-a at 432e5cc8 + the two injection.js fixes, OK 326); a pin file that exists but holds no number is a FAIL (never a silent floor of 1); without the pin file the floor is 1, and node-checks-pin-test.js turns a deleted pin red.
+  CI runs the checks in shards instead of one long job: NODE_CHECKS_SHARD=i NODE_CHECKS_SHARDS=n takes every check whose index in the
+  list is i-1 mod n, and --list prints that list so the CI coverage job can prove the shards together ran every check once. A shard
+  holds a fraction of the suite, so the floor above is off in a shard run and the coverage job owns the pin; set NODE_CHECKS_MIN
+  explicitly if you want a floor in a shard. NODE_CHECKS_NAMES=FILE records the checks a run took, NODE_CHECKS_TIMING=1 prints each
+  check's duration. tools/node-checks-shard-test.js pins that split.
+gradle-shard-classes.py: splits the JVM suite the same way for CI: every top-level class/object under app/src/test/java goes to one
+  shard, balanced by @Test count, and --verify (with --names-glob and --results-dir) proves after the run that every class ran once.
+  tools/gradle-shard-test.js pins it. The Gradle Test block itself is untouched (maxParallelForks stays 1: process-wide relay state).
   JSDOM_PATH=/path/to/node_modules/jsdom sh tools/run-node-checks.sh
 docs-numbers-test.js: numbers repeated in several docs equal the constants in app/src/main. Text only. node tools/docs-numbers-test.js
 doc-sim.py: stand-in for the Gradle doc tests (parity, UI quotes, history mark, wording, toggles, claims, README vs code). Not the real tests. python3 tools/doc-sim.py

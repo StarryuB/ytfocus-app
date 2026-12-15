@@ -45,6 +45,7 @@
 #   YTF_TMPDIR       build temp dir           default /work/ytf/tmp-build when it exists
 #   YTF_JOBS         gradle workers           default 2
 #   YTF_LOCK         build lock file          default /tmp/ytf-build.lock
+#   YTF_ONLINE       1 = let gradle download dependencies (a cold machine); default offline
 #
 # --verify rebuilds the given commit (default HEAD) in a temporary worktree, signs it with
 # the same pipeline, and compares it with FILE.apk: "VERIFIED" when the bytes are identical,
@@ -259,9 +260,12 @@ if signed_same and 0x504b4453 in bb: sys.exit(5)
 sys.exit(3 if signed_same else 4)
 PY
   local cert_built cert_given cert_same
-  cert_built=$("$APKSIGNER" verify --print-certs "$built" 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)
-  cert_given=$("$APKSIGNER" verify --print-certs "$file" 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)
-  if [ -n "$cert_built" ] && [ "$cert_built" = "$cert_given" ]; then cert_same=yes; else cert_same=no; fi
+  # both the old ('Signer #1 certificate ...') and the current ('V3.0 Signer: certificate ...')
+  # apksigner wording; an unparseable output must not read as "same" or as "different"
+  cert_built=$("$APKSIGNER" verify --print-certs "$built" 2>/dev/null | sed -n 's/^[[:space:]]*\(Signer #1\|V[0-9][0-9.]* Signer\): certificate SHA-256 digest: //p' | head -1)
+  cert_given=$("$APKSIGNER" verify --print-certs "$file" 2>/dev/null | sed -n 's/^[[:space:]]*\(Signer #1\|V[0-9][0-9.]* Signer\): certificate SHA-256 digest: //p' | head -1)
+  [ -n "$cert_built" ] && [ -n "$cert_given" ] || die "cannot read a signer certificate from one of the APKs (apksigner output not understood)" 4
+  if [ "$cert_built" = "$cert_given" ]; then cert_same=yes; else cert_same=no; fi
   say "certificate  rebuild ${cert_built:-none}"
   say "             given   ${cert_given:-none}"
   say "             $([ "$cert_same" = yes ] && echo same || echo DIFFERENT)"
@@ -316,8 +320,12 @@ elif [ "$CLEAN" = 1 ]; then
 fi
 B0=$(now)
 step "build"
-say "gradle   $GRADLE $GRADLE_TASK (offline, no daemon, $JOBS workers, one gradle at a time)"
-if ! flock "${YTF_LOCK:-/tmp/ytf-build.lock}" "$GRADLE" --offline --no-daemon --max-workers="$JOBS" \
+# Offline by default: the rig's caches are warm and offline is what keeps two builds identical.
+# A cold machine (CI) needs the network for the dependency cache: set YTF_ONLINE=1 there.
+GRADLE_NET=--offline
+if [ "${YTF_ONLINE:-0}" = "1" ]; then GRADLE_NET=""; fi
+say "gradle   $GRADLE $GRADLE_TASK (${GRADLE_NET:-online}, no daemon, $JOBS workers, one gradle at a time)"
+if ! flock "${YTF_LOCK:-/tmp/ytf-build.lock}" "$GRADLE" $GRADLE_NET --no-daemon --max-workers="$JOBS" \
       -Dorg.gradle.jvmargs=-Xmx1536m "$GRADLE_TASK" -q --console=plain > "$LOG" 2>&1; then
   printf '\n' >&2
   tail -30 "$LOG" >&2
@@ -331,15 +339,29 @@ RAW_SHA=$(sha256sum "$GRADLE_APK" | cut -d' ' -f1)
 say "gradle apk   $(stat -c %s "$GRADLE_APK") bytes, sha256 $RAW_SHA"
 
 step "canonical signature"
-MIN_SDK=$({ "$AAPT" dump badging "$GRADLE_APK" 2>/dev/null || true; } | sed -n "s/^sdkVersion:'\([^']*\)'.*/\1/p" | head -1)
-MIN_SDK=${MIN_SDK:-30}
+MIN_SDK=$({ "$AAPT" dump badging "$GRADLE_APK" 2>/dev/null; } | sed -n "s/^sdkVersion:'\([^']*\)'.*/\1/p" | head -1)
+# a failed aapt here used to fall through to the default and sign with the wrong min-sdk
+[ -n "$MIN_SDK" ] || die "aapt could not read sdkVersion from $GRADLE_APK (is the APK readable?)" 4
 APK=$OUT/.release.apk
 rm -f "$APK"
+# AGP writes the checkout's own state into the APK (META-INF/version-control-info.textproto): its
+# bytes follow the build directory and the git state, so two builds of one tree differ in exactly
+# that one entry (measured: 120 vs 46 bytes, the only difference between the two builds). Drop it
+# and repack deterministically before signing; zipalign keeps the archive installable afterwards.
+SIGN_SRC=$GRADLE_APK
+if command -v python3 >/dev/null 2>&1 && [ -f "$ROOT/tools/release/normalize-apk.py" ]; then
+  python3 "$ROOT/tools/release/normalize-apk.py" --in "$GRADLE_APK" --out "$OUT/.normalized.apk" > /dev/null \
+    || die "could not normalize the APK container" 4
+  "$BT/zipalign" -p -f 4 "$OUT/.normalized.apk" "$OUT/.aligned.apk" \
+    || die "zipalign failed on the normalized APK" 4
+  SIGN_SRC=$OUT/.aligned.apk
+  say "normalized   repacked without the checkout's VCS metadata, then zipaligned"
+fi
 if ! "$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias "${YTF_KS_ALIAS:-ytf}" \
       --ks-pass env:YTF_KS_PASS --key-pass env:YTF_KS_PASS \
       --min-sdk-version "$MIN_SDK" --v1-signing-enabled false \
       --v2-signing-enabled true --v3-signing-enabled true \
-      --out "$APK" "$GRADLE_APK" > "$OUT/release-sign.log" 2>&1; then
+      --out "$APK" "$SIGN_SRC" > "$OUT/release-sign.log" 2>&1; then
   tail -20 "$OUT/release-sign.log" >&2
   die "apksigner sign failed (log: $OUT/release-sign.log)" 4
 fi
@@ -352,9 +374,9 @@ if ! VOUT=$("$APKSIGNER" verify --print-certs --verbose "$APK" 2>&1); then
   printf '%s\n' "$VOUT" >&2
   die "apksigner verify failed: the APK is not correctly signed" 4
 fi
-CERT=$(printf '%s\n' "$VOUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)
-SCHEMES=$(printf '%s\n' "$VOUT" | sed -n 's/^Verified using \(v[0-9]\) scheme.*: true$/\1/p' | sort -u | tr '\n' ' ')
-[ -n "$CERT" ] || die "apksigner reported no signer certificate" 4
+CERT=$(printf '%s\n' "$VOUT" | sed -n 's/^[[:space:]]*\(Signer #1\|V[0-9][0-9.]* Signer\): certificate SHA-256 digest: //p' | head -1)
+SCHEMES=$(printf '%s\n' "$VOUT" | sed -n 's/^[[:space:]]*Verified using \(v[0-9]\) scheme.*: true.*$/\1/p' | sort -u | tr '\n' ' ')
+[ -n "$CERT" ] || { printf '%s\n' "$VOUT" >&2; die "apksigner reported no signer certificate" 4; }
 case " $SCHEMES " in
   *" v2 "*|*" v3 "*) : ;;
   *) die "no v2 or v3 signature (schemes: ${SCHEMES:-none})" 4 ;;

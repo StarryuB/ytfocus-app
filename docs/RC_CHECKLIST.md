@@ -55,7 +55,7 @@ All seven: not verified (checked at most on the Android 14 emulator, redroid, Cr
 
 
 ### No supported browser (measured on the Android 14 rig, not on a phone)
-- [ ] On a device with neither Chrome (stable, Beta, Dev, Canary) nor Cromite installed, tap "Turn filter on". Expected: Home shows "Neither Chrome (stable, Beta, Dev, Canary) nor Cromite is installed. The filter did not start." with a "Get Chrome" button, the "No supported browser" notice arrives, and the VPN stays off (no key icon in the status bar: the service returns before it builds the tunnel). Tap "Get Chrome", install it, tap "Turn filter on": the filter starts and Home says "Filter is on".
+- [ ] On a device with no browser YTFocus can filter installed, or with every browser turned off, tap "Turn filter on". Expected: Home shows "No browser YTFocus can filter is installed, or none of them is turned on. The filter did not start." with a "Get Chrome" button, the "No supported browser" notice arrives, and the VPN stays off (no key icon in the status bar: the service returns before it builds the tunnel). Turn on a browser in the Browsers row, or tap "Get Chrome" and install it, then tap "Turn filter on": the filter starts and Home says "Filter is on".
 
 ### Uninstalling the app (measured on the Android 14 rig, not on a phone)
 - [ ] Write down the certificate list (Settings > Security > Encryption and credentials > User certificates), uninstall the app, then open the list again. Expected: the YTFocus CA is still there, 1 certificate before the uninstall and 1 after it, the list unchanged; Android keeps user certificates when an app is removed. Delete it by hand there if it should not stay.

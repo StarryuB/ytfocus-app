@@ -1,4 +1,5 @@
 # key | term | reason   (warn-list: strings that match the EN term but, by design, not the standard VI term)
 cert_body | filter | EN "filter" is a verb here ("Lets YTFocus filter youtube.com"); VI uses the verb "lọc"
 setup_b2 | filter | EN "filter" is a verb here; VI uses the verb "lọc"
+browsers_none | filter | EN "filter" is a verb here ("No browser YTFocus can filter is installed"); VI uses the verb "lọc"
 alert_ipv6_title | network | VI "Không có IPv4" is shorter on purpose and leaves out "trên mạng này"; the body text says "Mạng này"

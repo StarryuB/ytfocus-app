@@ -1,14 +1,14 @@
 # YTFocus
 
-![YTFocus on Android: Home and Topics](docs/screenshots/overview.png)
-
 YTFocus is an Android app that filters youtube.com inside your browser. Videos whose title or channel matches a word you choose never appear, and the parts of YouTube you would rather not see stay hidden.
+
+![YTFocus home screen, page element toggles, and topics](docs/screenshots/hero.png)
 
 ## How it works
 
-- YTFocus runs a local VPN and sends only the browser's youtube.com traffic to a filter inside the app
+- YTFocus runs a local VPN that takes the traffic of Chrome and Cromite only. Inside the app only youtube.com is decrypted and rewritten; every other site passes through untouched
 - the filter rewrites the page before it is drawn: matching videos are removed and the sections you turned off are hidden
-- nothing leaves the phone; other sites, other apps and the video streams pass through untouched
+- the only thing the app downloads for itself is its filter list; other sites, other apps and the video streams pass through untouched
 - a blocked video is hidden before it is shown, so it does not flash on screen first
 
 ## What it does
@@ -25,7 +25,7 @@ YTFocus is an Android app that filters youtube.com inside your browser. Videos w
 1. Install the APK (Android 11 or newer) and open YTFocus.
 2. Follow the setup wizard: notifications, certificate, filter, battery. YTFocus makes its own certificate on the phone and opens the Android screen where you install it. That is a one-time step per phone.
 3. Turn the filter on and accept Android's VPN prompt.
-4. Open YouTube in Chrome or Cromite.
+4. Turn on the browsers you use in YTFocus, then open YouTube in one of them.
 
 ## Downloads
 
@@ -33,7 +33,7 @@ The APK is attached to the [latest release](https://github.com/StarryuB/ytfocus-
 
 ## Limits
 
-- Only Chrome (stable, Beta, Dev, Canary) and Cromite are filtered. The YouTube app is not filtered, and neither is any other browser.
+- Only the browsers you turn on in YTFocus are filtered: Chrome (stable, Beta, Dev, Canary), Cromite, Brave, Edge, Vivaldi, Samsung Internet, Opera and Firefox. The YouTube app is never filtered.
 - Only youtube.com and its subdomains are filtered. Videos embedded in other sites are not.
 - Android requires you to install the certificate yourself, once per phone.
 - The filter follows YouTube's page structure. When YouTube changes it, some videos can stay visible until the app is updated, and the Status page says so when it happens.
@@ -45,7 +45,13 @@ More detail: [docs/KNOWN_LIMITS.md](docs/KNOWN_LIMITS.md), [docs/GUIDE.md](docs/
 
 ## Privacy
 
-No account, no analytics, no ads and no crash reporting. Keywords, topics and settings stay in the app's private storage. The app updates its filter list from GitHub at most once a day, and that request carries no keywords and no ids. On youtube.com the filter sees the page it rewrites, including your YouTube cookies if you are signed in; it does not store them or send them anywhere.
+No account, no analytics, no ads and no crash reporting.
+
+- **Settings, keywords and topics.** They stay in the app's private storage. Backup writes them to a JSON file in Downloads, and an import first writes the settings it is about to replace there too, so a restore can be undone. Nothing is uploaded.
+- **Filter list.** The app checks GitHub every time you open it, and otherwise at most once a day (once an hour after a failed try). That request carries no keywords, settings or app ids; GitHub and jsDelivr still see your IP address and the headers Android adds.
+- **DNS.** While the filter is on, the app sets the VPN's DNS server to 8.8.8.8 and forwards the browser's lookups to Google DNS (8.8.8.8), then Cloudflare (1.1.1.1), then the DNS servers of your network, in plain unencrypted DNS. Those servers see every domain the browser looks up, not only youtube.com: all of your browsing. The app also blocks well-known DNS-over-HTTPS host names and addresses, so the browser cannot keep its lookups private from the filter by switching to Secure DNS.
+- **youtube.com.** The filter sees the page it rewrites, including your YouTube cookies if you are signed in; it does not store them or send them anywhere.
+- **Certificate.** Installing it writes the certificate, not its key, to Downloads.
 
 ## Build from source
 

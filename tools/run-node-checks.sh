@@ -5,27 +5,99 @@
 # inject-perf-test.js and inject-perf-broken-test.js require('jsdom') by bare name: also export NODE_PATH=<the node_modules dir containing jsdom>.
 # A check that needs a file the checkout does not have FAILs, unless the name is in tools/node-checks-fixture-allowlist.txt (then SKIP-FIXTURE, not PASS). Exit 1 if any check FAILs.
 # Not a compiler and not Gradle. static-kotlin-check is not included: it is not in this tree.
-cd "${1:-.}" || exit 2
-fail=0; n=0
+#
+# Splitting the suite (CI runs the checks in parallel shards; nothing is skipped):
+#   --list                     print the checks this root would run, one per line, and exit 0. CI compares the
+#                              union of the shard name files against this list, so a check cannot quietly vanish.
+#   NODE_CHECKS_SHARD / NODE_CHECKS_SHARDS   run only shard SHARD of SHARDS (1-based). Every check goes to exactly
+#                              one shard: index % SHARDS == SHARD - 1 over the same list --list prints. The floor
+#                              below then applies to the sum over shards, which the CI coverage job enforces, so a
+#                              shard job sets NODE_CHECKS_MIN=0; with SHARDS > 1 and no explicit floor the floor is
+#                              off here and the coverage job's pin is the gate.
+#   NODE_CHECKS_NAMES=FILE     write every check this run took (the string --list prints) to FILE.
+#   NODE_CHECKS_TIMING=1       print "TIME <ms> <check>" for every check, so a CI log carries per-check timings.
+mode=run
+root=.
+for a in "$@"; do
+  case "$a" in
+    --list) mode=list ;;
+    -*) echo "usage: sh tools/run-node-checks.sh [root] [--list]" >&2; exit 2 ;;
+    *) root=$a ;;
+  esac
+done
+cd "$root" || exit 2
+
+# The one list both a full run and --list use, in run order.
+list_checks() {
+  for f in tools/*-test.js tools/oracle-probe-model.js app/src/test/*-test.js; do [ -f "$f" ] && echo "node $f"; done
+  [ -f tools/doc-sim.py ] && echo "python3 tools/doc-sim.py ."
+  return 0
+}
+
+if [ "$mode" = list ]; then
+  list_checks
+  exit 0
+fi
+
+shards=${NODE_CHECKS_SHARDS:-1}
+shard=${NODE_CHECKS_SHARD:-1}
+case "$shards" in ''|*[!0-9]*) echo "NODE-CHECKS FAILED: NODE_CHECKS_SHARDS=$shards is not a number"; exit 2;; esac
+case "$shard" in ''|*[!0-9]*) echo "NODE-CHECKS FAILED: NODE_CHECKS_SHARD=$shard is not a number"; exit 2;; esac
+if [ "$shards" -lt 1 ] || [ "$shard" -lt 1 ] || [ "$shard" -gt "$shards" ]; then
+  echo "NODE-CHECKS FAILED: shard $shard is outside 1..$shards"; exit 2
+fi
+names=${NODE_CHECKS_NAMES:-}
+timing=${NODE_CHECKS_TIMING:-0}
+[ -n "$names" ] && : > "$names"
+
+now_ms() { t=$(date +%s%N 2>/dev/null); case "$t" in ''|*[!0-9]*) echo 0;; *) echo $(( t / 1000000 ));; esac; }
+
+fail=0; n=0; i=0
 # A missing fixture or module is a FAIL unless its name is in tools/node-checks-fixture-allowlist.txt (one name per line, a comment above each saying why it is optional; empty = nothing is optional).
 allow=$(mktemp); grep -vE '^[[:space:]]*(#|$)' tools/node-checks-fixture-allowlist.txt > "$allow" 2>/dev/null
-run() { n=$((n+1)); out=$("$@" 2>&1); rc=$?
+run() { n=$((n+1)); [ -n "$names" ] && printf '%s\n' "$*" >> "$names"
+  start=$(now_ms)
+  out=$("$@" 2>&1); rc=$?
+  end=$(now_ms)
+  if [ "$timing" = 1 ] && [ "$start" != 0 ]; then echo "TIME $(( end - start ))ms $*"; fi
   if [ $rc -eq 0 ]; then echo "PASS  $*"; else
     miss=$(echo "$out" | grep -E "ENOENT|Cannot find module|no such file" | head -1)
     if [ -n "$miss" ] && [ -s "$allow" ] && echo "$miss" | grep -qFf "$allow"; then echo "SKIP-FIXTURE  $*  ($(echo "$miss" | cut -c1-140))"
     else echo "FAIL  $* (exit $rc)${miss:+, missing input not in tools/node-checks-fixture-allowlist.txt}"; echo "$out" | tail -5 | sed 's/^/      /'; fail=1; fi; fi; }
-for f in tools/*-test.js tools/oracle-probe-model.js app/src/test/*-test.js; do [ -f "$f" ] && run node "$f"; done
-[ -f tools/doc-sim.py ] && run python3 tools/doc-sim.py .
+# A here-document, not a pipe: the counters must survive the loop.
+while IFS= read -r check; do
+  [ -n "$check" ] || continue
+  i=$((i+1))
+  if [ "$shards" -gt 1 ] && [ $(( (i - 1) % shards )) -ne $(( shard - 1 )) ]; then continue; fi
+  # shellcheck disable=SC2086
+  run $check
+done <<CHECKS
+$(list_checks)
+CHECKS
 rm -f "$allow"
 # a glob that matched nothing (wrong root, missing checkout) must not read as green. Floor: NODE_CHECKS_MIN env, else
 # tools/NODE_CHECKS_MIN.pin (first non-comment line; the pinned real count, like PARITY_MIN_PASS in run-parity.sh), else 1.
 # A pin file that exists but holds no readable number is a FAIL, never a silent floor of 1. No pin file at all keeps floor 1 (local dev);
 # tools/node-checks-pin-test.js makes a deleted pin red inside the suite.
-if [ -z "${NODE_CHECKS_MIN:-}" ] && [ -f tools/NODE_CHECKS_MIN.pin ]; then
-  NODE_CHECKS_MIN=$(grep -vE '^[[:space:]]*(#|$)' tools/NODE_CHECKS_MIN.pin 2>/dev/null | head -1 | tr -d '[:space:]')
-  case "$NODE_CHECKS_MIN" in ''|*[!0-9]*) echo "NODE-CHECKS FAILED: tools/NODE_CHECKS_MIN.pin exists but its first non-comment line is not a number"; exit 1;; esac
+read_pin() {
+  grep -vE '^[[:space:]]*(#|$)' tools/NODE_CHECKS_MIN.pin 2>/dev/null | head -1 | tr -d '[:space:]'
+}
+MINN=1
+if [ -n "${NODE_CHECKS_MIN+x}" ]; then
+  MINN=$NODE_CHECKS_MIN
+elif [ "$shards" -gt 1 ]; then
+  # a shard holds a fraction of the suite: the CI coverage job enforces the pin over all shards. The pin is still
+  # read here so a broken pin cannot hide behind sharding.
+  MINN=0
+  if [ -f tools/NODE_CHECKS_MIN.pin ]; then
+    pv=$(read_pin)
+    case "$pv" in ''|*[!0-9]*) echo "NODE-CHECKS FAILED: tools/NODE_CHECKS_MIN.pin exists but its first non-comment line is not a number"; exit 1;; esac
+  fi
+elif [ -f tools/NODE_CHECKS_MIN.pin ]; then
+  MINN=$(read_pin)
+  case "$MINN" in ''|*[!0-9]*) echo "NODE-CHECKS FAILED: tools/NODE_CHECKS_MIN.pin exists but its first non-comment line is not a number"; exit 1;; esac
 fi
-MINN=${NODE_CHECKS_MIN:-1}; case "$MINN" in ''|*[!0-9]*) MINN=1;; esac
+case "$MINN" in ''|*[!0-9]*) MINN=1;; esac
 if [ $fail -eq 0 ] && [ $n -lt $MINN ]; then echo "NODE-CHECKS FAILED: only $n checks ran, expected at least $MINN (NODE_CHECKS_MIN)"; exit 1; fi
 if [ $fail -eq 0 ]; then echo "OK $n"; else echo "FAIL $n"; fi
 exit $fail
