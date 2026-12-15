@@ -40,8 +40,12 @@ ok('notification title/text args are all getString(R.string.*) or a resource id'
 ok('bigText args are getString; no setSubText / setTicker / Toast', sites(/bigText\([^)]*\)\)?/g).every(t => /getString\(|\bt\)/.test(t)) && !/setSubText|setTicker|Toast\.makeText/.test(all));
 /* 4. what is written to disk */
 const writers = sites(/\.(writeText|writeBytes|appendText|copyTo)\(|FileWriter|openFileOutput|bufferedWriter/g).map(x => x.split(' ')[0]);
-const wl = ['inject/FilterList.kt', 'proxy/Certs.kt', 'data/Settings.kt'];
-ok('file writers are only FilterList (list), Certs (CA), Settings (corrupt copy)', writers.every(w => wl.includes(w)));
+/* SelectorHealth.kt keeps a sample of the page YouTube served (markup only, 24 KiB, newest 8) under filesDir/selector-health, for
+   diagnosing a renamed selector. It never leaves the app: no upload, no network, and no keyword or topic text is written there. */
+const wl = ['inject/FilterList.kt', 'proxy/Certs.kt', 'data/Settings.kt', 'inject/SelectorHealth.kt'];
+ok('file writers are only FilterList (list), Certs (CA), Settings (corrupt copy), SelectorHealth (page sample)', writers.every(w => wl.includes(w)));
+ok('selector-health holds page markup only (no keyword, topic or channel text)',
+  !/keyword|topic|channelName|blockedChannel|CFG\./i.test(of('inject/SelectorHealth.kt')) && /SAMPLE_MAX/.test(of('inject/SelectorHealth.kt')));
 const spUsers = [...new Set(sites(/getSharedPreferences\(/g).map(x => x.split(' ')[0]))].sort();
 ok('SharedPreferences users: watchdog/always-on/language/setup flags only', spUsers.join() === 'L10n.kt,proxy/Certs.kt,ui/SetupFlow.kt,ui/SetupScreen.kt,vpn/AlwaysOn.kt,vpn/Watchdog.kt');
 ok('those files never mention keyword/topic/channel', ['L10n.kt', 'proxy/Certs.kt', 'ui/SetupFlow.kt', 'ui/SetupScreen.kt', 'vpn/AlwaysOn.kt', 'vpn/Watchdog.kt'].every(f => !/keyword|topic|channelName|blockedChannel/i.test(of(f))));
