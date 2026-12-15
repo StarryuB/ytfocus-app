@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.test.core.app.ApplicationProvider
@@ -62,12 +63,12 @@ class TopicSwitchKeptTest {
         /* GUESS (not proven): the DataStore write runs on its own IO dispatcher, which mainClock does not wait for; if the keyword is not stored yet the On switch is disabled and the click does nothing. Wait for the stored keyword first. */
         rule.waitUntil(5_000) { stored(app).keywords == listOf("testword") }
         snap("after typing")
-        rule.onNodeWithText(rule.activity.getString(R.string.topic_on)).performClick()
+        rule.onNodeWithText(rule.activity.getString(R.string.topic_on)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(100)           // Off written, nothing else pending
         /* the Off write runs on the DataStore IO dispatcher, which mainClock does not wait for: wait until Off is stored, THEN press Back (the 1.38 bug: Back flushes a stale On over the stored Off). If Back still turns it On after this wait, that is the app bug, not the test. */
         rule.waitUntil(5_000) { stored(app).enabled == false }
         snap("after click On")
-        rule.onNodeWithContentDescription(rule.activity.getString(R.string.back_label)).performClick()
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.back_label)).performScrollTo().performClick()
         rule.waitForIdle()
         val t = snap("after Back")
         assertFalse("topic must stay Off after Back;$trail", t.enabled)
@@ -85,10 +86,10 @@ class TopicSwitchKeptTest {
         rule.mainClock.advanceTimeBy(1000)
         /* the DataStore writes run on their own IO dispatcher, which mainClock does not wait for: wait for the typed keyword, then for the mode write, before Back and before the final read (a read right after waitForIdle can beat the write on a busy machine) */
         rule.waitUntil(5_000) { stored(app).keywords == listOf("testword") }
-        rule.onNodeWithText(rule.activity.getString(R.string.topic_mode_show)).performClick()
+        rule.onNodeWithText(rule.activity.getString(R.string.topic_mode_show)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(100)
         rule.waitUntil(5_000) { stored(app).show }
-        rule.onNodeWithContentDescription(rule.activity.getString(R.string.back_label)).performClick()
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.back_label)).performScrollTo().performClick()
         rule.waitForIdle()
         val t = stored(app)
         assertTrue("Show only must stay after Back", t.show)
@@ -102,10 +103,10 @@ class TopicSwitchKeptTest {
         index = runBlocking { Settings.addTopic(app, Topic("Mine", keywords = listOf("seed"), enabled = true, show = true)) }
         harness.start()
         harness.show(Case("topic-editor", "en", 1.0f, false))
-        rule.onNodeWithText(rule.activity.getString(R.string.topic_on)).performClick()
+        rule.onNodeWithText(rule.activity.getString(R.string.topic_on)).performScrollTo().performClick()
         rule.mainClock.advanceTimeBy(100)
         typeKeyword("more")
-        rule.onNodeWithContentDescription(rule.activity.getString(R.string.back_label)).performClick()
+        rule.onNodeWithContentDescription(rule.activity.getString(R.string.back_label)).performScrollTo().performClick()
         rule.waitForIdle()
         /* the flush on Back is a DataStore write on its own IO dispatcher: Compose idling does not track it, so read until it lands (5 s at most) */
         val end = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(5_000)
