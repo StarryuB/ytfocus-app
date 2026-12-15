@@ -55,7 +55,7 @@ Start of every check: filter ON (Home says running), CA installed (Home certific
 ## A. CA removed or not trusted (rig: `ca-removed`)
 Change: 3 rejected TLS handshakes in 5 minutes pause the filter for that host for 5 minutes (MitmFailPolicy). Home shows home_cert_paused. Other TLS errors (a dropped connection) do not count.
 Steps:
-1. Settings > Security > Encryption and credentials > User credentials > YTFocus CA > remove.
+1. Settings > Security > More security settings > Encryption & credentials > User credentials > YTFocus CA > remove.
 2. In the browser open https://m.youtube.com/ and reload 4 times, 10 s apart.
 3. `ADB=... WAIT=60 /tmp/ytf-fault-rig.sh ca-removed`.
 Pass:
@@ -277,7 +277,7 @@ Turn TalkBack on. Each line: do it, then listen for the spoken text. FAIL if Tal
 - Home: tap the main button to start the filter. "Running" is spoken. Stop it: "Stopped" is spoken.
 - Home, a note that appears while the page is open: start the filter with Private DNS strict (`adb shell settings put global private_dns_mode hostname`, `adb shell settings put global private_dns_specifier dns.google`). The Private DNS note is spoken when it appears (this checks that a NEW node with a live region is announced, not only a text change). Undo: `private_dns_mode opportunistic`.
 - Home, refuse the VPN dialog: "VPN permission denied" style note is spoken.
-- Home, certificate row: open the app with the CA installed (no note, nothing spoken on opening). Remove the CA in Settings > Security > Encryption & credentials > User credentials, return to the app: the new note is spoken once. Reinstall: the change is spoken once.
+- Home, certificate row: open the app with the CA installed (no note, nothing spoken on opening). Remove the CA in Settings > Security > More security settings > Encryption & credentials > User credentials, return to the app: the new note is spoken once. Reinstall: the change is spoken once.
 - Home, Always-on: turn on "Block connections without VPN" in VPN settings, stop the filter in the app: the lockdown note is spoken.
 - Setup (`adb shell pm clear com.ytfocus.app`): finish a step, the text of the next step is spoken (the step body is a live region). The progress bar (3 steps) speaks "Step N of 3" (for example "Step 2 of 3"). Refuse the VPN dialog at step 3: the refusal note is spoken.
 - Certificate screen: make the install fail (tap Install on a phone with no screen lock, or cancel the system dialog), the failure note is spoken.

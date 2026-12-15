@@ -274,7 +274,7 @@ check('Claims.noClassTestCount', _ts.count('none found by grep') == 1 and 'One t
 
 # ---- r68/r69: RC_CHECKLIST steps vs code (English checklist only)
 _rc = read('docs/RC_CHECKLIST.md')
-check('RcChecklist.certFailNote', 'rememberLauncherForActivityResult(StartActivityForResult()) { tick++ }' in src('ui/CertScreen.kt') and 'failed = true; com.ytfocus.app.proxy.SwallowLog.w("CertScreen.install"' in src('ui/CertScreen.kt') and 'tap Install on a phone with no screen lock' not in _rc)
+check('RcChecklist.certFailNote', 'openCertSettings(ctx)' in src('ui/CertScreen.kt') and 'failed = true; com.ytfocus.app.proxy.SwallowLog.w("CertScreen.install"' in src('ui/CertScreen.kt') and 'tap Install on a phone with no screen lock' not in _rc)
 check('RcChecklist.keywordNeedsReload', 'var CFG = __YTF_CONFIG__' in read('app/src/main/assets/injection.js' if os.path.isfile(os.path.join(root, 'app/src/main/assets/injection.js')) else 'src/main/assets/injection.js') and 'delay(300)' in src('ui/TopicsUi.kt') and 'reload the YouTube page' in _rc)
 check('RcChecklist.a6NoForceStop', 'force-stop the app, open Chrome' not in _rc and 'clears the watchdog alarm' in _rc and 'clears the watchdog alarm' in read('docs/device-checks.md'))
 _cs = lambda d: re.search(r'name="cert_state_ok">([^<]+)<', open(os.path.join(root, d), encoding='utf-8').read())

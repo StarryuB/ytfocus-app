@@ -46,11 +46,35 @@ object CaInstall {
     fun needsSettingsFlow(sdk: Int): Boolean = sdk >= 30
 
     /**
-     * Android 14+ nests the CA installer one level deeper (Settings > Security & privacy >
-     * More security settings > Encryption & credentials); 11-13 reach Encryption & credentials
-     * directly from Security. The on-screen steps must start from the right entry label.
+     * Android 13+ nests the CA installer one level deeper: the page ACTION_SECURITY_SETTINGS opens
+     * lists "More security settings", and "Encryption & credentials" is inside it (AOSP 13
+     * security_dashboard_settings.xml, and the same in 14, 15 and 16). Android 11 and 12 reach
+     * Encryption & credentials directly from Security. The on-screen steps must start from the
+     * right entry label.
      */
-    fun needsMoreSecuritySettings(sdk: Int): Boolean = sdk >= 34
+    fun needsMoreSecuritySettings(sdk: Int): Boolean = sdk >= 33
+
+    /** The public Settings page the app has always opened. */
+    const val SECURITY_SETTINGS_ACTION = "android.settings.SECURITY_SETTINGS"
+
+    /** AOSP Settings exports these actions, one level below the Security page. Not public API: resolve before use, else the user lands nowhere. */
+    const val ADVANCED_SECURITY_ACTION = "com.android.settings.security.SECURITY_ADVANCED_SETTINGS"
+    const val MORE_SECURITY_PRIVACY_ACTION = "com.android.settings.MORE_SECURITY_PRIVACY_SETTINGS"
+
+    /** Lists the user's own certificates (the removal path in cert_remove). */
+    const val TRUSTED_CREDENTIALS_USER_ACTION = "com.android.settings.TRUSTED_CREDENTIALS_USER"
+
+    /**
+     * The pages that hold "Encryption & credentials", deepest first, for the versions where it is
+     * nested (13+). Android 12 and older reach it on the Security page itself, so nothing is offered.
+     * AOSP 13-16 manifests export both activities; an OEM build may ship neither.
+     */
+    fun nestedSecurityActions(sdk: Int): List<String> =
+        if (needsMoreSecuritySettings(sdk)) listOf(ADVANCED_SECURITY_ACTION, MORE_SECURITY_PRIVACY_ACTION) else emptyList()
+
+    /** The first nested action this device answers, else the public Security page. [resolves] is the PackageManager check, injected so this stays testable. */
+    fun certSettingsAction(sdk: Int, resolves: (String) -> Boolean): String =
+        nestedSecurityActions(sdk).firstOrNull(resolves) ?: SECURITY_SETTINGS_ACTION
 
     /** Stock Cromite ignores user-installed CAs unless its AllowUserCertificates feature is on (Cromite docs/FEATURES.md), so a Cromite user needs a hint. */
     fun cromiteNeedsUserCertFlag(isInstalled: (String) -> Boolean): Boolean = isInstalled("org.cromite.cromite")

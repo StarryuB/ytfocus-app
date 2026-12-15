@@ -86,7 +86,7 @@
     <string name="setup_t5">Xong rồi</string>
     <string name="setup_b5">Mở YouTube trong một trình duyệt đã bật.</string>
     <string name="setup_cert_steps">1. Mã hóa và thông tin xác thực\n2. Cài đặt chứng chỉ, Chứng chỉ CA\n3. Vẫn cài đặt, %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
-    <string name="setup_cert_steps_14">1. Cài đặt, Bảo mật và quyền riêng tư\n2. Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác), Mã hóa và thông tin xác thực, Cài đặt chứng chỉ\n3. Chứng chỉ CA, Vẫn cài đặt\n4. %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
+    <string name="setup_cert_steps_14">1. Chế độ cài đặt bảo mật khác\n2. Mã hóa và thông tin xác thực, Cài đặt chứng chỉ\n3. Chứng chỉ CA, Vẫn cài đặt\n4. %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
     <string name="setup_skip">Để sau</string>
     <string name="setup_skip_cert">Bỏ qua (YouTube sẽ không được lọc)</string>
     <string name="setup_skip_cert_note">Có thể cài chứng chỉ sau trong Cài đặt.</string>
@@ -176,7 +176,7 @@
     <string name="cert_expires">Hết hạn %1$s</string>
     <string name="cert_expiry_unknown">Chưa rõ ngày hết hạn</string>
     <string name="cert_export_failed">Không lưu được tệp chứng chỉ vào Tải xuống. Thử lại.</string>
-    <string name="cert_remove">Để gỡ: Mã hóa và thông tin xác thực, rồi Thông tin xác thực người dùng, rồi YTFocus CA, rồi Gỡ.</string>
+    <string name="cert_remove">Để gỡ: Chế độ cài đặt bảo mật khác (Android 13 trở lên), Mã hóa và thông tin xác thực, Thông tin xác thực người dùng, YTFocus CA, Gỡ.</string>
     <string name="attn_battery">Giới hạn pin có thể dừng bộ lọc.</string>
     <string name="attn_data_saver">Trình tiết kiệm dữ liệu có thể chặn YTFocus.</string>
     <string name="attn_lockdown">Mạng bị chặn khi bộ lọc tắt.</string>
