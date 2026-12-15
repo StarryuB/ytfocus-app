@@ -257,26 +257,23 @@ class YtVpnService : VpnService() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        if (intent?.action == ACTION_BROWSERS_CHANGED) {
-            /* The picker saved a new set. A running tun keeps the old allowed list until it is rebuilt; the gate below
-               debounces and rate-limits that, and the still-armed watchdog brings the filter back (same path as a
-               browser installed or removed while the filter runs). Nothing runs: nothing to rebuild. */
-            if (vpnInterface != null) { life("browsers changed"); checkBrowserChange(); return START_STICKY }
-            life("browsers changed, no tun")
-            stopSelf(startId)
-            return START_NOT_STICKY
-        }
-        if (StartPolicy.kind(intent?.action) == StartPolicy.Kind.REFRESH) {
+        val browsersChanged = intent?.action == ACTION_BROWSERS_CHANGED
+        if (browsersChanged || StartPolicy.kind(intent?.action) == StartPolicy.Kind.REFRESH) {
             /* Language changed while the filter runs: rebuild the foreground
                notification. attachBaseContext froze the locale at creation, so
-               plain getString would stay in the old language. */
+               plain getString would stay in the old language.
+               The browser picker saved a new set: a running tun keeps the old allowed list until it is rebuilt. The
+               gate below debounces and rate-limits that, and the still-armed watchdog brings the filter back (the
+               same path as a browser installed or removed while the filter runs). Nothing runs: nothing to rebuild. */
             if (vpnInterface != null) {
-                val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-                runCatching { nm.notify(1, buildRunningNotification(nm)) }   /* a throw in onStartCommand ends the process */
-                life("refresh notif")
+                if (browsersChanged) { life("browsers changed"); checkBrowserChange() } else {
+                    val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                    runCatching { nm.notify(1, buildRunningNotification(nm)) }   /* a throw in onStartCommand ends the process */
+                    life("refresh notif")
+                }
                 return START_STICKY
             }
-            life("refresh ignored, no tun")
+            life(if (browsersChanged) "browsers changed, no tun" else "refresh ignored, no tun")
             stopSelf(startId)
             return START_NOT_STICKY
         }

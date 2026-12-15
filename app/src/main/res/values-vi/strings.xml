@@ -78,7 +78,7 @@
     <string name="setup_t4">Giữ ứng dụng chạy nền</string>
     <string name="setup_b4">Đặt YTFocus là Không hạn chế để Android không tự tắt.</string>
     <string name="setup_t5">Xong rồi</string>
-    <string name="setup_b5">Mở YouTube trong một trình duyệt bạn đã bật.</string>
+    <string name="setup_b5">Mở YouTube trong một trình duyệt đã bật.</string>
     <string name="setup_cert_steps">1. Mã hóa và thông tin xác thực\n2. Cài đặt chứng chỉ, Chứng chỉ CA\n3. Vẫn cài đặt, %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
     <string name="setup_cert_steps_14">1. Cài đặt, Bảo mật và quyền riêng tư\n2. Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác), Mã hóa và thông tin xác thực, Cài đặt chứng chỉ\n3. Chứng chỉ CA, Vẫn cài đặt\n4. %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA.</string>
     <string name="setup_skip">Để sau</string>
@@ -220,5 +220,5 @@
     <string name="browsers_section">Trình duyệt được lọc</string>
     <string name="browsers_none">Chưa cài trình duyệt nào YTFocus lọc được.</string>
     <string name="browsers_last_one">Bộ lọc cần ít nhất một trình duyệt</string>
-    <string name="browsers_firefox_note">Firefox giữ kho chứng chỉ riêng nên chỉ tin chứng chỉ YTFocus sau khi bạn bật mục dùng chứng chỉ của hệ thống trong about:config (chỉ Firefox Beta và Nightly mở được about:config).</string>
+    <string name="browsers_firefox_note">Firefox giữ kho chứng chỉ riêng nên chỉ tin chứng chỉ YTFocus sau khi bật mục dùng chứng chỉ của hệ thống trong about:config (chỉ Firefox Beta và Nightly mở được about:config).</string>
 </resources>

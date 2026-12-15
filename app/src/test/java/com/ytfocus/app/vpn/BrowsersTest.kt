@@ -14,6 +14,7 @@ class BrowsersTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun manifest() = File("src/main/AndroidManifest.xml").readText()
     private fun service() = File("src/main/java/com/ytfocus/app/vpn/YtVpnService.kt").readText().replace(Regex("\\s+"), "")
+    private fun selection() = File("src/main/java/com/ytfocus/app/vpn/BrowserSelection.kt").readText().replace(Regex("\\s+"), "")
 
     @Test fun everyCatalogBrowserIsInManifestQueries() {
         val m = manifest().replace(Regex("\\s+"), "")
@@ -55,7 +56,8 @@ class BrowsersTest {
         val ui = File("src/main/java/com/ytfocus/app/ui/BrowsersUi.kt").readText().replace(Regex("\\s+"), "")
         assertTrue(ui.contains("BrowserPrefs.set(ctx,next)"))
         assertTrue(ui.contains("ACTION_BROWSERS_CHANGED"))
-        assertTrue("the last switch stays on", ui.contains("enabled=on||chosen.size>1"))
-        assertTrue("the service handles that action", service().contains("if(intent?.action==ACTION_BROWSERS_CHANGED)"))
+        assertTrue("the picker takes the row rule from one place", ui.contains("BrowserSelection.rowEnabled(chosen,installed,pkg)"))
+        assertTrue("the last switch stays on", selection().contains("canTurnOff(chosen,installed,pkg)"))
+        assertTrue("the service handles that action", service().contains("intent?.action==ACTION_BROWSERS_CHANGED"))
     }
 }
