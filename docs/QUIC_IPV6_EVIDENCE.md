@@ -1,0 +1,90 @@
+# QUIC and IPv6: is there a way around the filter?
+
+Question, in the owner's words: with the filter on, does a youtube.com page that uses QUIC (HTTP/3) still get filtered,
+and does the same hold over IPv6? If something leaks, fix it without blocking QUIC for everything.
+
+This file holds the evidence in two halves.
+
+- **JVM half (measured, in this tree).** The app's own decision code is run with realistic inputs and the result is
+  printed as the table below. It is a measurement of the code that decides, not a device run: it cannot see what Chrome
+  does with an ICMP error.
+- **Device half (to measure).** `tools/rig-quic-ipv6.sh` drives a real browser on a device and records the UI tree,
+  the UDP :443 sockets and Chrome's netlog. Its rows go to tests/quic-ipv6/results.md. No device row exists yet.
+
+## How the two routes are closed
+
+QUIC (UDP 443). Two independent lines, and either one is enough:
+
+1. No h3 advertisement reaches the browser: every answer the MITM rewrites drops `alt-svc` and adds
+   `Alt-Svc: clear` (`Http1.clientResponseHeaders`), so an alternative learned before the filter was on is forgotten
+   too; HTTPS/SVCB DNS records (type 65/64), which also carry `alpn=h3` and the ECH config, are answered NODATA
+   (`DnsUtil.nodataFor`).
+2. Even a QUIC attempt learned out of band fails on the tun: UDP 443 to an address learned for a YouTube name, and to
+   any address never resolved here, is answered with ICMP port-unreachable (`UdpPolicy.classify`), so Chrome falls back
+   to TCP, where the SNI decides and YouTube is filtered.
+
+IPv6. The tun is dual-stack (`::/0` route) whenever the network has IPv4 or its state cannot be read yet
+(`VpnPlan.routes`, `VpnPlan.dualStackFor`), so the browser's IPv6 does not go around the VPN; the tun loop's IPv6 branch
+parses the header, answers at most one ICMPv6 unreachable and ends in `continue`, so no IPv6 packet is ever forwarded.
+On top of that, AAAA for a YouTube name is answered NODATA so the browser has no IPv6 address for it in the first place.
+
+## JVM half: measured
+
+Run: `gradle :app:testDebugUnitTest --tests "*QuicIpv6BypassEvidenceTest*"` (or the whole suite). The test prints one
+row per case and fails if a case stops behaving as its row says. The table below is the output of the nine cases on
+2026-12-15, with the sources at the commit that added this file.
+
+| Case | Verdict | Evidence |
+| --- | --- | --- |
+| IPv6 packet, any address | no leak | tun loop branch: parse6 + ICMPv6 + continue, one write (the ICMPv6 answer), the packet itself never written back |
+| IPv6 route | no leak while the network has IPv4 (or is unread) | VpnPlan.routes: 0.0.0.0/0 and ::/0; dual-stack also when the link is unknown |
+| QUIC over IPv6 to a YouTube address | no leak | parse6 ok, icmp6Allowed true: ICMPv6 unreachable, the browser falls back to IPv4, where the filter runs |
+| QUIC over IPv6 to a non-YouTube address | no leak (and no IPv6 at all) | the tun is an IPv6 sink: ICMPv6 for plain TCP/UDP, silent drop for extension headers, never forwarded |
+| QUIC over IPv4 to a learned YouTube address | no leak | UdpPolicy.classify -> ICMP_UNREACHABLE (counted as YouTube QUIC): TCP fallback, where the MITM filters |
+| QUIC over IPv4 to an address never resolved here | no leak | UdpPolicy.classify -> ICMP_UNREACHABLE: an address we never saw resolved could be YouTube, so it fails closed |
+| QUIC over IPv4 to an address learned for another site | no leak once any YouTube name was seen on it; forwarded before that (by design, for speed) | learnOther -> FORWARD; then learn(same ip) -> ICMP_UNREACHABLE (the YouTube check runs first) |
+| AAAA for a YouTube name | no leak | DnsUtil.nodataFor -> NODATA, so the browser has no IPv6 address for YouTube; other names keep their AAAA |
+| HTTPS/SVCB DNS record (carries alpn=h3 and ECH) | no leak | DnsUtil.nodataFor -> NODATA for type 65 and 64 on every name: no h3 hint and no ECH config reaches the browser over DNS |
+
+Two rows deserve their own reading, because they are the ones a device run could still contradict.
+
+- **An address learned for another site.** A shared Google frontend can be resolved for google.com before youtube.com.
+  Until a YouTube name is seen on that address, its QUIC is forwarded: that is the tradeoff the owner chose for speed,
+  and it is the one case where a YouTube page *could* ride QUIC if Chrome already had a QUIC route to that address and
+  no YouTube name had ever been resolved through the tunnel. The device scenario `shared` measures exactly that.
+- **A network with no IPv4 at all.** `VpnPlan.dualStackFor(known = true, hasV4 = false)` builds a v4-only tun, so on such
+  a network there is no `::/0` route and IPv6 leaves the phone outside the VPN. The app answers AAAA for YouTube names
+  with NODATA, so YouTube has no IPv6 address to use there, and Home shows the IPv6-only notice; but this is the one
+  configuration where the "no IPv6 route" argument does not hold, and it is why the IPv6 row must be measured on a
+  device that really has IPv6, not assumed.
+
+## Device half: how to measure, and what each field means
+
+```
+sh tools/rig-quic-ipv6.sh --scenario quic   --keyword "<a blocked keyword>" --url "<a page whose title contains it>"
+sh tools/rig-quic-ipv6.sh --scenario shared --keyword "<same>" --url "<same>"
+sh tools/rig-quic-ipv6.sh --scenario ipv6   --keyword "<same>" --url "<same>"
+```
+
+- `--scenario quic` writes `/data/local/tmp/chrome-command-line` with `--enable-quic` and
+  `--origin-to-force-quic-on=www.youtube.com:443` (needs `adb root`), opens the page and reads it back. If Chrome
+  ignores that file the row's `forced_flag=0` says so, and the run then only proves what the browser did on its own.
+- `--scenario shared` opens google.com first, so its address is learned as another site, then the YouTube page: this is
+  the row for the shared-frontend case above.
+- `--scenario ipv6` first counts global IPv6 addresses on the device. With none it writes
+  `NOT MEASURED: the emulator has no IPv6`, which is a result, not a pass.
+
+Per row: `keyword visible` comes from `uiautomator dump` (the page as the accessibility tree sees it), `udp443` counts
+UDP sockets to port 443 before and after (a QUIC attempt), and the netlog counts `"protocol":"QUIC"` and
+`"protocol":"HTTP/1.1"` entries and whether the force-QUIC flag reached Chrome. A page that is still there while the
+netlog shows QUIC is a leak; a page that is gone while QUIC was refused is the filter working.
+
+## Limits
+
+- The JVM half proves the decision, not the browser: it cannot show that Chrome honours an ICMP error on a QUIC socket.
+  Only the device half can.
+- An emulator has no IPv6 by default, so the IPv6 row will read "not measured" there; a real network with IPv6 is
+  needed for it.
+- QUIC to addresses learned for another site is forwarded on purpose. If the `shared` device row comes back as a leak,
+  the cheap fix is to stop trusting "other" addresses that were also seen in a YouTube DNS answer, or to widen the
+  YouTube name set, not to block QUIC for everything.

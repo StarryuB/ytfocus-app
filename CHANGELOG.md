@@ -2,6 +2,9 @@
 
 Only items checked by a test or on the rig are under "Verified". Everything else is listed under "Not verified".
 
+## Unreleased (QUIC and IPv6 evidence)
+- Evidence, not a change: the QUIC and IPv6 routes around the filter are measured on the JVM with the app's own decision code (`QuicIpv6BypassEvidenceTest`, 9 cases: IPv6 tun branch, dual-stack route, QUIC over IPv4 to a learned / unknown / other-site address, AAAA and HTTPS/SVCB DNS answers), and the device procedure that has to confirm it is `tools/rig-quic-ipv6.sh` with its rows in tests/quic-ipv6/results.md. No device row exists yet; the IPv6 row on an emulator reads "not measured". (`QuicIpv6BypassEvidenceTest`; JVM only)
+
 ## Unreleased (VPN lifecycle)
 - Fix: a VPN consent the system took back (a reboot resets the app-op `ACTIVATE_VPN`; the unused-app revocation does the same) no longer forgets that the user left the filter on. The retry is disarmed, the choice is kept (`Watchdog.wantsOn`), and the app-op is read again every 15 minutes (`ConsentGate`, `VpnConsent.mode`), so the filter comes back on its own once the consent is there: a reboot, an update, an Always-on start, the app opening or the probe all restore it. Before, the app posted notification 3 and stayed off until the user pressed Start. (unit tests `ConsentGateTest`, `BootArmTest`; not run on a device)
 - Fix: after a reboot or an app update the 20 s fallback alarm is set before the service start (`BootStart.preArm`), so a start whose process dies before `startForeground` is still restarted instead of leaving the filter off until the app is opened. (`BootArmTest`; not run on a device)
