@@ -211,7 +211,14 @@ def main():
             merged.append(dict(f))
     flags = merged
 
+    still_spans = []
+    if args.timeline and os.path.exists(args.timeline):
+        _tl = json.load(open(args.timeline, encoding="utf-8"))
+        still_spans = [(x["final_start"], x["final_end"]) for x in _tl.get("scenes", [])
+                       if x.get("kind") == "still"]
     for s, e in st["static"]:
+        if any(s < se and e > ss for ss, se in still_spans):
+            continue      # a held app screenshot is meant to be still
         if e - s >= STATIC_MIN:
             notes.append({"start": round(s, 2), "end": round(e, 2), "note": "static screen"})
 
@@ -221,6 +228,7 @@ def main():
     if args.timeline and os.path.exists(args.timeline):
         timeline = json.load(open(args.timeline, encoding="utf-8"))
         prev_sig = None
+        prev_kind = None
         for sc in timeline.get("scenes", []):
             s, e = sc["final_start"], sc["final_end"]
             idx = [i for i, t in enumerate(times) if s <= t < e]
@@ -231,11 +239,16 @@ def main():
                 lap_med = float(np.median([lap[i] for i in idx]))
             else:
                 lap_med = None
-            rep = corr(sig, prev_sig) if (sig is not None and prev_sig is not None) else None
+            kind = sc.get("kind", "clip")
+            # two app screens differ by one word; comparing them as "repeats" would
+            # always fire, so the check only runs between moving scenes
+            rep = corr(sig, prev_sig) if (sig is not None and prev_sig is not None
+                                          and kind == "clip" and prev_kind == "clip") else None
             if rep is not None and rep >= REPEAT_CORR:
                 add(s, min(s + 1.0, e), f"repeat(previous scene, corr={rep:.3f})")
             prev_sig = sig
-            scenes.append({"name": sc["name"], "label": sc.get("label", ""), "start": s, "end": e,
+            prev_kind = kind
+            scenes.append({"name": sc["name"], "kind": kind, "label": sc.get("label", ""), "start": s, "end": e,
                            "duration": round(e - s, 2),
                            "lapvar_median": round(lap_med, 1) if lap_med is not None else None,
                            "corr_with_previous": round(rep, 3) if rep is not None else None,

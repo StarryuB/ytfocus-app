@@ -127,6 +127,30 @@ appear whole so on/off cannot be confused. Screenshots below 1100px tall are
 doubled before OCR: a 540x960 capture reads as noise at 1x. `--no-marker-ocr`
 skips the check; a rule naming a screenshot that does not exist is an error.
 
+## Mixed sources: video beats + app stills
+
+The Home/Shorts beats can come from one continuous capture (cut by marker
+screenshots) or from one clip per beat. The app beats can be still screenshots
+held for a couple of seconds. A scene says which it is:
+
+```json
+{"name": "06-shorts-on", "file": "06-shorts-on.mp4", "min": 2.0}          // a whole clip
+{"name": "03-app-off", "kind": "still", "image": "m-app-off", "hold": 2.0} // a real screenshot
+{"name": "01-home-off", "from": "m-home-off-start", "to": "m-home-off-end"} // cut by markers
+```
+
+Each beat can also declare what it must show, read from its own footage (start,
+middle and end frame) before anything is encoded:
+
+```json
+{"name": "06-shorts-on", "must_start_with": ["Cat refuses to move from the keyboard"],
+ "must_end_with": ["Golden retriever tries ice cream for the first time"],
+ "must_not_show": ["Minecraft parkour but the floor is lava", "I built a Minecraft house in 60 seconds"]}
+```
+
+That is the claim "from short A one swipe lands on D, B and C never appear",
+checked against the footage itself.
+
 ## Capture size
 
 The device may write 540x960 to get a higher frame rate; `edit.py` scales any

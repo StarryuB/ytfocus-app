@@ -19,6 +19,10 @@ on:
         description: "Maximum size of the final mp4, in MB"
         required: false
         default: "14"
+      plan:
+        description: "Scene plan: demo-editor/plan.demo.json (one continuous capture + marker screenshots) or demo-editor/plan.per-beat.json (one clip per beat)"
+        required: false
+        default: "demo-editor/plan.demo.json"
 permissions:
   contents: write
   actions: read
@@ -69,13 +73,10 @@ jobs:
       - name: Cut, order, encode
         run: |
           set -ux
-          mapfile -t ALL < <(find raw -name '*.mp4' -size +100k | sort)
-          if [ "${#ALL[@]}" -gt 1 ]; then
-            echo "several mp4s in the artifact, taking the largest:"
-            ls -lS "${ALL[@]}" | head -5
-            RAWS=("$(ls -S "${ALL[@]}" | head -1)")
-          else
-            RAWS=("${ALL[@]}")
+          mapfile -t RAWS < <(find raw -name '*.mp4' -size +100k | sort)
+          if [ "${#RAWS[@]}" -gt 1 ]; then
+            echo "several mp4s in the artifact, using all of them in name order:"
+            ls -l "${RAWS[@]}" | head -8
           fi
           echo "raws: ${RAWS[*]:-none}"
           if [ "${#RAWS[@]}" -eq 0 ]; then echo "no usable mp4 in the artifact"; exit 1; fi
@@ -83,10 +84,10 @@ jobs:
           echo "shots dir: $SHOTS"
           ARGS=(); for r in "${RAWS[@]}"; do ARGS+=(--raw "$r"); done
           python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
-            --plan demo-editor/plan.demo.json --dry-run > /tmp/dry.log 2>&1
+            --plan "${{ inputs.plan || 'demo-editor/plan.demo.json' }}" --dry-run > /tmp/dry.log 2>&1
           DRY=$?; cat /tmp/dry.log; [ $DRY -eq 0 ] || exit $DRY
           python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
-            --plan demo-editor/plan.demo.json --out out/demo-final.mp4 \
+            --plan "${{ inputs.plan || 'demo-editor/plan.demo.json' }}" --out out/demo-final.mp4 \
             --budget-mb "${{ inputs.budget_mb || '14' }}" > /tmp/cut.log 2>&1
           CUT=$?; cat /tmp/cut.log; exit $CUT
 

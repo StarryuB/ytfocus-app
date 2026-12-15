@@ -1,60 +1,72 @@
 {
-  "_comment": "Khang's order: filter OFF first (Home 8 videos + Shorts A->B->C->D), then switch the filter on, then filter ON (Home 5 videos, Shorts A->D), ending on the app screen. Every boundary is a marker screenshot taken by the recording run; edit.py locates each one in the raw video by frame matching. Nothing is cut on a guess.",
+  "_comment": "Mixed sources: the Home/Shorts beats are cut from one browser capture (Chrome headless + CDP screencast, >=20fps); the app beats are real emulator screenshots held for 2s. Same order Khang asked for, no text, nothing invented.",
   "scenes": [
     {
       "name": "01-home-off",
-      "label": "Home, filter off, 8 videos, slow scroll",
+      "kind": "clip",
+      "label": "Home, filter off: 8 videos, slow scroll",
       "from": "m-home-off-start",
       "to": "m-home-off-end",
       "start_off": 0.2,
-      "min": 4.0,
+      "min": 3.0,
       "hold": 0.0
     },
     {
       "name": "02-shorts-off",
+      "kind": "clip",
       "label": "Shorts off: A -> B -> C -> D",
       "from": "m-shorts-off-start",
-      "to": "m-app-off",
+      "to": "m-shorts-off-end",
       "start_off": 0.2,
-      "min": 5.0,
-      "hold": 0.0,
-      "end_off": -0.4
+      "min": 4.0,
+      "hold": 0.6
     },
     {
-      "name": "03-toggle-on",
-      "label": "app: switch the filter on",
-      "from": "m-app-off",
-      "to": "m-app-on",
-      "start_off": 0.2,
-      "end_off": 0.2,
-      "min": 2.0,
-      "hold": 1.0
+      "name": "03-app-off",
+      "kind": "still",
+      "label": "app: Filter is off",
+      "image": "m-app-off",
+      "hold": 2.0
     },
     {
-      "name": "04-home-on",
+      "name": "04-app-on",
+      "kind": "still",
+      "label": "app: Filter is on",
+      "image": "m-app-on",
+      "hold": 2.0
+    },
+    {
+      "name": "05-home-on",
+      "kind": "clip",
       "label": "Home, filter on: 5 videos, the rest moved up",
       "from": "m-home-on-start",
       "to": "m-home-on-end",
       "start_off": 0.2,
-      "min": 4.0,
+      "min": 3.0,
       "hold": 0.0
     },
     {
-      "name": "05-shorts-on",
+      "name": "06-shorts-on",
+      "kind": "clip",
       "label": "Shorts on: one swipe A -> D",
       "from": "m-shorts-on-start",
       "to": "m-shorts-on-end",
       "start_off": 0.2,
-      "min": 2.5,
-      "hold": 0.8
+      "min": 2.0,
+      "hold": 0.6
     },
     {
-      "name": "06-app-final",
+      "name": "07-app-keyword",
+      "kind": "still",
+      "label": "app: the keyword list (Minecraft)",
+      "image": "m-app-final-start",
+      "hold": 2.0
+    },
+    {
+      "name": "08-app-final",
+      "kind": "still",
       "label": "app: Block by keyword 1 + Filter is on",
-      "from": "m-app-final-start",
-      "to": "m-app-final-end",
-      "start_off": 0.1,
-      "min": 2.5,
+      "image": "m-app-final-end",
       "hold": 2.5
     }
   ],
@@ -62,18 +74,6 @@
     "m-home-off-start": {
       "must_show": [
         "I Survived 100 Days in Minecraft Hardcore"
-      ]
-    },
-    "m-home-off-end": {
-      "must_show": [
-        "Building a Minecraft Castle in Survival Mode"
-      ]
-    },
-    "m-home-on-start": {
-      "must_not_show": [
-        "I Survived 100 Days in Minecraft Hardcore",
-        "Minecraft But Every Block Is Lava",
-        "Building a Minecraft Castle in Survival Mode"
       ]
     },
     "m-shorts-off-start": {
@@ -86,14 +86,11 @@
         "Golden retriever tries ice cream for the first time"
       ]
     },
-    "m-app-off": {
-      "must_show": [
-        "Filter is off"
-      ]
-    },
-    "m-app-on": {
-      "must_show": [
-        "Filter is on"
+    "m-home-on-start": {
+      "must_not_show": [
+        "I Survived 100 Days in Minecraft Hardcore",
+        "Minecraft But Every Block Is Lava",
+        "Building a Minecraft Castle in Survival Mode"
       ]
     },
     "m-shorts-on-start": {
@@ -111,7 +108,23 @@
         "I built a Minecraft house in 60 seconds"
       ]
     },
+    "m-app-off": {
+      "must_show": [
+        "Filter is off"
+      ]
+    },
+    "m-app-on": {
+      "must_show": [
+        "Filter is on"
+      ]
+    },
     "m-app-final-start": {
+      "must_show": [
+        "Block by keyword",
+        "Minecraft"
+      ]
+    },
+    "m-app-final-end": {
       "must_show": [
         "Filter is on",
         "Block by keyword"

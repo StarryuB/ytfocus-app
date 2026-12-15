@@ -1,0 +1,95 @@
+{
+  "_comment": "Variant when the browser capture comes as one clip per beat: each clip is used whole, the app beats stay as real screenshots. Same order, same checks.",
+  "scenes": [
+    {
+      "name": "01-home-off",
+      "file": "01-home-off.mp4",
+      "label": "Home, filter off: 8 videos, slow scroll",
+      "min": 3.0,
+      "must_show": [
+        "I Survived 100 Days in Minecraft Hardcore"
+      ]
+    },
+    {
+      "name": "02-shorts-off",
+      "file": "02-shorts-off.mp4",
+      "label": "Shorts off: A -> B -> C -> D",
+      "min": 3.0,
+      "must_start_with": [
+        "Cat refuses to move from the keyboard"
+      ],
+      "must_end_with": [
+        "Golden retriever tries ice cream for the first time"
+      ]
+    },
+    {
+      "name": "03-app-off",
+      "kind": "still",
+      "label": "app: Filter is off",
+      "image": "m-app-off",
+      "hold": 2.0,
+      "must_show": [
+        "Filter is off"
+      ]
+    },
+    {
+      "name": "04-app-on",
+      "kind": "still",
+      "label": "app: Filter is on",
+      "image": "m-app-on",
+      "hold": 2.0,
+      "must_show": [
+        "Filter is on"
+      ]
+    },
+    {
+      "name": "05-home-on",
+      "file": "05-home-on.mp4",
+      "label": "Home, filter on: 5 videos, the rest moved up",
+      "min": 3.0,
+      "must_not_show": [
+        "I Survived 100 Days in Minecraft Hardcore",
+        "Minecraft But Every Block Is Lava",
+        "Building a Minecraft Castle in Survival Mode"
+      ]
+    },
+    {
+      "name": "06-shorts-on",
+      "file": "06-shorts-on.mp4",
+      "label": "Shorts on: one swipe A -> D",
+      "min": 2.0,
+      "must_start_with": [
+        "Cat refuses to move from the keyboard"
+      ],
+      "must_end_with": [
+        "Golden retriever tries ice cream for the first time"
+      ],
+      "must_not_show": [
+        "Minecraft parkour but the floor is lava",
+        "I built a Minecraft house in 60 seconds"
+      ]
+    },
+    {
+      "name": "07-app-keyword",
+      "kind": "still",
+      "label": "app: the keyword list (Minecraft)",
+      "image": "m-app-final-start",
+      "hold": 2.0,
+      "must_show": [
+        "Block by keyword",
+        "Minecraft"
+      ]
+    },
+    {
+      "name": "08-app-final",
+      "kind": "still",
+      "label": "app: Block by keyword 1 + Filter is on",
+      "image": "m-app-final-end",
+      "hold": 2.5,
+      "must_show": [
+        "Filter is on",
+        "Block by keyword"
+      ]
+    }
+  ]
+}
