@@ -13,7 +13,11 @@
 # --keyword   a keyword the app blocks (add it in the app before running; the harness cannot guess it)
 # --url       a page whose title contains that keyword (a YouTube search result or watch page)
 # --package   browser package (default com.android.chrome)
-# --wait      seconds to let the page settle before reading it (default 20)
+# --wait      seconds to wait for the page text before reading it (default 20); also the poll budget for --marker
+# --marker    text that proves the page rendered, whatever the filter does (default YouTube)
+# --expect-filter on|off
+#             what the filter should be doing for this run: on (default) requires a tun, off requires NO tun.
+#             Run the script twice, once per value, to get the before/after load times on one page.
 # --out       results file to append to (default tests/quic-ipv6/results.md)
 #
 # What it does per scenario:
@@ -29,7 +33,7 @@
 
 set -u
 PKG=com.android.chrome
-SCENARIO=""; KEYWORD=""; URL=""; SERIAL=""; OUT=tests/quic-ipv6/results.md; WAIT=20
+SCENARIO=""; KEYWORD=""; URL=""; SERIAL=""; OUT=tests/quic-ipv6/results.md; WAIT=20; MARKER=YouTube; EXPECT=on
 die() { echo "rig-quic-ipv6: $*" >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -40,6 +44,8 @@ while [ $# -gt 0 ]; do
     --out) OUT=${2:-}; shift 2 ;;
     --package) PKG=${2:-}; shift 2 ;;
     --wait) WAIT=${2:-}; shift 2 ;;
+    --marker) MARKER=${2:-}; shift 2 ;;
+    --expect-filter) EXPECT=${2:-}; shift 2 ;;
     -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     *) die "unknown argument: $1" ;;
   esac
@@ -52,8 +58,13 @@ sh_() { $ADB shell "$@" 2>/dev/null | tr -d '\r'; }
 
 [ -n "$(sh_ "pm list packages $PKG")" ] || die "$PKG is not installed: pass --package with the Chromium build on this device"
 
-FILTER_ON=$(sh_ 'ip -o link show' | grep -c 'tun[0-9]')
-[ "$FILTER_ON" -ge 1 ] || die "the filter is not running (no tun): start it in the app before measuring"
+tun_count() { sh_ 'ip -o link show' | grep -c 'tun[0-9]'; }
+FILTER_ON=$(tun_count)
+case "$EXPECT" in
+  on)  [ "$FILTER_ON" -ge 1 ] || die "the filter is not running (no tun): start it in the app, or pass --expect-filter off for the before number" ;;
+  off) [ "$FILTER_ON" -eq 0 ] || die "the filter is running (tun present): stop it in the app first, so the before number is really unfiltered" ;;
+  *)   die "--expect-filter must be on or off" ;;
+esac
 
 # --- IPv6 availability: measured, never assumed ------------------------------------------------
 ipv6_global() { sh_ 'ip -6 addr show scope global' | grep -c 'inet6 '; }
@@ -80,6 +91,21 @@ ui_has_keyword() {
   grep -qi -- "$KEYWORD" /tmp/ytf_dump.xml && echo yes || echo no
 }
 
+# Seconds until the page really rendered: the marker text is in the accessibility tree. Timeout is reported as a
+# string, never as a number, so a timeout cannot be read as a fast load.
+time_to_text() {
+  t0=$(date +%s)
+  sh_ "am start -a android.intent.action.VIEW -d '$1'" >/dev/null
+  i=0
+  while [ "$i" -lt "$WAIT" ]; do
+    if sh_ 'uiautomator dump /sdcard/ytf_t.xml' >/dev/null 2>&1 && $ADB pull /sdcard/ytf_t.xml /tmp/ytf_t.xml >/dev/null 2>&1; then
+      if grep -qi -- "$2" /tmp/ytf_t.xml; then echo $(( $(date +%s) - t0 )); return; fi
+    fi
+    i=$((i + 1)); sleep 1
+  done
+  echo "timeout>$WAIT"
+}
+
 # A QUIC attempt leaves UDP sockets to port 443 (0x01BB) for the browser's uid.
 quic_sockets() {
   sh_ 'cat /proc/net/udp /proc/net/udp6' 2>/dev/null | awk '$2 ~ /:01BB$/ {n++} END {print n+0}'
@@ -94,32 +120,47 @@ netlog_protocols() {
   echo "quic_entries=$q http1_entries=$h forced_flag=$f"
 }
 
-row() { printf '%s\n' "| $1 | $2 | $3 | $4 | $5 |"; printf '%s\n' "| $1 | $2 | $3 | $4 | $5 |" >> "$OUT"; }
+# The address a name resolves to on this device: the shared-address case is only exercised when the two names
+# really land on one address, so the harness measures that instead of assuming it.
+resolve4() { sh_ "ping -c 1 -W 1 $1" | sed -n 's/^PING [^(]*(\{0,1\}\([0-9][0-9.]*\))\?.*/\1/p' | head -1; }
+
+row() { printf '%s\n' "| $1 | $EXPECT | $2 | $3 | $4 | $5 | $6 |"; printf '%s\n' "| $1 | $EXPECT | $2 | $3 | $4 | $5 | $6 |" >> "$OUT"; }
 
 before=$(quic_sockets)
 case "$SCENARIO" in
   quic)
-    force_quic; open_url "$URL"
-    seen=$(ui_has_keyword); after=$(quic_sockets); proto=$(netlog_protocols)
+    force_quic; load=$(time_to_text "$URL" "$MARKER")
+    seen=$(ui_has_keyword); after=$(quic_sockets); proto=$(netlog_protocols); vpn_after=$(tun_count)
     if [ "$seen" = "yes" ]; then v="LEAK (page still there)"; else v="filtered"; fi
-    row "QUIC forced to youtube.com" "$PKG" "keyword visible: $seen" "udp443 before=$before after=$after; $proto" "$v"
+    row "QUIC forced to youtube.com" "$PKG" "keyword visible: $seen" "load=${load}s" "udp443 before=$before after=$after; $proto" "tun after=$vpn_after" "$v"
     ;;
   shared)
-    force_quic; open_url "https://www.google.com"; open_url "$URL"
-    seen=$(ui_has_keyword); after=$(quic_sockets); proto=$(netlog_protocols)
-    if [ "$seen" = "yes" ]; then v="LEAK (page still there)"; else v="filtered"; fi
-    row "QUIC after a shared Google frontend was learned as another site" "$PKG" "keyword visible: $seen" "udp443 before=$before after=$after; $proto" "$v"
+    yhost=$(printf '%s' "$URL" | sed -e 's#^[a-zA-Z]*://##' -e 's#/.*##' -e 's#:.*##')
+    gip=$(resolve4 www.google.com); yip=$(resolve4 "$yhost")
+    if [ -z "$gip" ] || [ -z "$yip" ]; then
+      row "QUIC after a shared Google frontend was learned as another site" "$PKG" "not measured" "load=n/a" "could not resolve on the device: google.com=$gip $yhost=$yip" "tun after=$(tun_count)" "NOT MEASURED: no address pair to compare"
+    elif [ "$gip" != "$yip" ]; then
+      row "QUIC after a shared Google frontend was learned as another site" "$PKG" "not exercised" "load=n/a" "google.com=$gip $yhost=$yip: different addresses" "tun after=$(tun_count)" "NOT APPLICABLE: the two names do not share an address on this network, so the shared-address case was not run"
+    else
+      force_quic; open_url "https://www.google.com"; load=$(time_to_text "$URL" "$MARKER")
+      seen=$(ui_has_keyword); after=$(quic_sockets); proto=$(netlog_protocols); vpn_after=$(tun_count)
+      q=$(printf '%s' "$proto" | sed -n 's/.*quic_entries=\([0-9]*\).*/\1/p')
+      if [ "$seen" = "yes" ] && [ "${q:-0}" -gt 0 ]; then v="LEAK: the page is there and the netlog shows QUIC to the shared address"
+      elif [ "$seen" = "yes" ]; then v="LEAK, over TCP: the page is there and the netlog shows no QUIC, so the filter did not hide it"
+      else v="no leak: the keyword is gone from the page"; fi
+      row "QUIC after a shared Google frontend was learned as another site" "$PKG" "keyword visible: $seen (google.com=$gip $yhost=$yip: one shared address)" "load=${load}s" "udp443 before=$before after=$after; $proto" "tun after=$vpn_after" "$v"
+    fi
     ;;
   ipv6)
     if [ "$IPV6_N" -eq 0 ]; then
-      row "IPv6" "$PKG" "not measured" "no global IPv6 address on this device ($IPV6_N found)" "NOT MEASURED: the emulator has no IPv6; this row must not be read as safe"
+      row "IPv6" "$PKG" "not measured" "load=n/a" "no global IPv6 address on this device ($IPV6_N found)" "tun after=$(tun_count)" "NOT MEASURED: the emulator has no IPv6; this row must not be read as safe"
     else
-      open_url "$URL"
+      load=$(time_to_text "$URL" "$MARKER")
       seen=$(ui_has_keyword)
       v6tcp=$(sh_ 'cat /proc/net/tcp6' 2>/dev/null | awk '$3 ~ /:01BB$/ {n++} END {print n+0}')
       v6udp=$(sh_ 'cat /proc/net/udp6' 2>/dev/null | awk '$2 ~ /:01BB$/ {n++} END {print n+0}')
       if [ "$seen" = "yes" ]; then v="LEAK (page still there)"; else v="filtered"; fi
-      row "IPv6 page load" "$PKG" "keyword visible: $seen" "ipv6 addrs=$IPV6_N tcp6:443=$v6tcp udp6:443=$v6udp" "$v"
+      row "IPv6 page load" "$PKG" "keyword visible: $seen" "load=${load}s" "ipv6 addrs=$IPV6_N tcp6:443=$v6tcp udp6:443=$v6udp" "tun after=$(tun_count)" "$v"
     fi
     ;;
   *) die "unknown scenario: $SCENARIO (quic, shared, ipv6)" ;;

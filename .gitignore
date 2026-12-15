@@ -14,3 +14,6 @@ tests/dom-regression/package.json
 __pycache__/
 rig.keystore
 *.log
+
+# capture step needs puppeteer-core/jsdom here, never committed
+/node_modules/
