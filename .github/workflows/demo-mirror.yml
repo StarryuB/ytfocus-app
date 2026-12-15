@@ -53,12 +53,12 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none -writable-system
           script: bash demo-mirror/run.sh
 
-      - name: Recording size
-        if: always()
+      - name: Recording must exist
         run: |
           set -x
           ls -l out/ || true
-          ls -l out/demo-raw.mp4 || true
+          test -s out/demo-raw.mp4
+          ls -l out/demo-raw.mp4
 
       - name: Upload demo artifacts
         if: always()

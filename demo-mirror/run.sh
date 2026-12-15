@@ -194,7 +194,7 @@ sleep 8; shot pre-home; dump_ui pre-home
 
 step "9. RECORD"
 CHROME_MAIN=com.android.chrome/com.google.android.apps.chrome.Main
-tab(){ adb shell input tap "$1" 1180; }   # 90 Home, 270 Shorts in the page's own bottom bar
+tab(){ adb shell input tap "$1" 1185; }   # the captured shell has three tabs: 130 Home, 360 Shorts, 598 You
 dismiss
 adb shell rm -f /sdcard/demo.mp4
 adb shell 'screenrecord --time-limit 175 --bit-rate 6000000 --size 720x1280 /sdcard/demo.mp4' &
@@ -202,14 +202,14 @@ RECPID=$!
 sleep 4
 say "scene 1: filter OFF, Home, scrolled through"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 4
-tab 90; sleep 7
+tab 130; sleep 7
 shot m-home-off-start
 adb shell input swipe 360 950 360 480 400; sleep 3
 adb shell input swipe 360 950 360 480 400; sleep 3
 adb shell input swipe 360 950 360 480 400; sleep 3
 shot m-home-off-end
 say "scene 2: filter OFF, Shorts A -> B -> C -> D"
-tab 270; sleep 8
+tab 360; sleep 8
 shot m-shorts-off-start
 adb shell input swipe 360 950 360 260 220; sleep 5
 adb shell input swipe 360 950 360 260 220; sleep 5
@@ -224,13 +224,13 @@ sleep 8
 shot m-app-on; dump_ui app-on
 say "scene 5: filter ON, Home"
 adb shell am start -n $CHROME_MAIN >/dev/null 2>&1; sleep 3
-tab 90; sleep 9
+tab 130; sleep 9
 shot m-home-on-start
 adb shell input swipe 360 950 360 480 400; sleep 3
 adb shell input swipe 360 950 360 480 400; sleep 3
 shot m-home-on-end
 say "scene 6: filter ON, Shorts A -> one swipe -> D"
-tab 270; sleep 9
+tab 360; sleep 9
 shot m-shorts-on-start
 adb shell input swipe 360 950 360 260 220; sleep 14
 shot m-shorts-on-end; dump_ui short-on-end
