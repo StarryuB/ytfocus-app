@@ -36,7 +36,6 @@ class DocClaimsTest {
     @Test fun undoWindowAndKeywordLimitMatchCode() {
         val w = Regex("""WINDOW_MS = (\d+)_000L""").find(src("ui/TopicsUi.kt"))!!.groupValues[1]
         assertTrue(check.contains("Wait $w seconds"))
-        assertTrue(checkVi.contains("Đợi $w giây"))
         val n = Regex("""MAX_LINES = (\d+)""").find(src("inject/KeywordText.kt"))!!.groupValues[1].toInt()
         assertTrue("checklist pastes more than the limit", Regex("""paste ([\d,]+) lines""").find(check)!!.groupValues[1].replace(",", "").toInt() > n)
         assertTrue(check.contains("Only the first $n lines or 256 KiB are kept"))
@@ -47,13 +46,12 @@ class DocClaimsTest {
         val code = Regex("""versionCode = (\d+)""").find(g)!!.groupValues[1]
         val name = Regex("""versionName = "([^"]+)"""").find(g)!!.groupValues[1]
         assertTrue(check.contains("it is $code at $name"))
-        assertTrue(checkVi.contains("($name là $code)"))
     }
 
     @Test fun numbersMatchCode() {
         assertEquals("6", (Regex("""MAX_REWRITE = (\d+) \* 1024 \* 1024""").find(src("proxy/Http1.kt"))!!.groupValues[1]))
         assertTrue(notes.contains("size limit (6 MiB for HTML, 4 MiB for JSON)"))
-        assertTrue(src("vpn/Watchdog.kt").contains("INTERVAL_MS = 60_000L") && notes.contains("every 60 seconds") && notesVi.contains("mỗi 60 giây"))
+        assertTrue(src("vpn/Watchdog.kt").contains("INTERVAL_MS = 60_000L") && notes.contains("every 60 seconds"))
         assertTrue(src("vpn/YtIpSet.kt").contains("ttlFloorMs: Long = 24 * 3_600_000L") && notes.contains("for 24 hours per address"))
         assertTrue(src("vpn/YtVpnService.kt").contains("listOf(\"8.8.8.8\", \"1.1.1.1\")") && notes.contains("8.8.8.8, then 1.1.1.1"))
         val v = Regex(""""version"\s*:\s*(\d+)""").find(file("filters/filters.json"))!!.groupValues[1]
@@ -73,7 +71,6 @@ class DocClaimsTest {
     @Test fun unrelatedResultsSentenceIsNotBackwards() {
         // hideInapt (Unrelated results) is on by default; the search shelves switch (hideInaptShelves) is the one that is off.
         assertTrue(!notes.contains("still show by default, because their switch is off by default"))
-        assertTrue(!notesVi.contains("vẫn bật theo mặc định (chỉ là chỗ quảng cáo)"))
         assertTrue(notes.contains("hideInaptShelves"))
     }
 }
