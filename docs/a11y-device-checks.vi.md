@@ -18,7 +18,7 @@ Chưa nghe thử trên điện thoại. Mọi dòng trong ngoặc kép được 
 | 3 | Cài chứng chỉ (hoặc chạm "Để sau"), quay lại ứng dụng và vuốt phải qua bước này. | Tự đọc: "Android asks once. Tap OK."<br>Vuốt: "Turn on the filter", *heading* / "Step 3 of 4" / "Turn on", *button* | Tự đọc: "Android hỏi một lần. Chạm OK."<br>Vuốt: "Bật bộ lọc", *heading* / "Bước 3 trong 4" / "Bật", *button* |  |
 | 4 | Nhấn đúp "Bật", rồi chọn Hủy trên hộp thoại VPN của Android. Vuốt phải. | Tự đọc: "VPN permission denied"<br>Vuốt: "Try again", *button* | Tự đọc: "Quyền VPN bị từ chối"<br>Vuốt: "Thử lại", *button* |  |
 | 5 | Nhấn đúp "Thử lại" và chạm OK trên hộp thoại Android. Vuốt phải qua bước pin. | Vuốt: "Keep it running", *heading* / "Step 4 of 4" / "Open battery settings", *button* / "Not now", *button* | Vuốt: "Giữ ứng dụng chạy nền", *heading* / "Bước 4 trong 4" / "Mở cài đặt pin", *button* / "Để sau", *button* |  |
-| 6 | Chạm "Để sau" (hoặc làm xong cài đặt pin rồi quay lại). Vuốt phải ở bước cuối. | Tự đọc: "Open YouTube in Chrome or Cromite."<br>Vuốt: "All set", *heading* / "Step 4 of 4" / "Done", *button* | Tự đọc: "Mở YouTube trong Chrome hoặc Cromite."<br>Vuốt: "Xong rồi", *heading* / "Bước 4 trong 4" / "Xong", *button* |  |
+| 6 | Chạm "Để sau" (hoặc làm xong cài đặt pin rồi quay lại). Vuốt phải ở bước cuối. | Tự đọc: "Open YouTube in a browser you turned on."<br>Vuốt: "All set", *heading* / "Step 4 of 4" / "Done", *button* | Tự đọc: "Mở YouTube trong một trình duyệt bạn đã bật."<br>Vuốt: "Xong rồi", *heading* / "Bước 4 trong 4" / "Xong", *button* |  |
 
 ## Màn hình chính
 

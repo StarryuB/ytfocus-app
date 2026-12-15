@@ -18,7 +18,7 @@ Not heard on a phone yet. Every quoted line is read from the app strings when th
 | 3 | Install the certificate (or tap "Not now"), come back to the app and swipe right through the step. | Said by itself: "Android asks once. Tap OK."<br>Swipe: "Turn on the filter", *heading* / "Step 3 of 4" / "Turn on", *button* | Said by itself: "Android hỏi một lần. Chạm OK."<br>Swipe: "Bật bộ lọc", *heading* / "Bước 3 trong 4" / "Bật", *button* |  |
 | 4 | Double tap "Turn on", then Cancel on the Android VPN dialog. Swipe right. | Said by itself: "VPN permission denied"<br>Swipe: "Try again", *button* | Said by itself: "Quyền VPN bị từ chối"<br>Swipe: "Thử lại", *button* |  |
 | 5 | Double tap "Try again" and tap OK on the Android dialog. Swipe right through the battery step. | Swipe: "Keep it running", *heading* / "Step 4 of 4" / "Open battery settings", *button* / "Not now", *button* | Swipe: "Giữ ứng dụng chạy nền", *heading* / "Bước 4 trong 4" / "Mở cài đặt pin", *button* / "Để sau", *button* |  |
-| 6 | Tap "Not now" (or finish battery settings and come back). Swipe right on the last step. | Said by itself: "Open YouTube in Chrome or Cromite."<br>Swipe: "All set", *heading* / "Step 4 of 4" / "Done", *button* | Said by itself: "Mở YouTube trong Chrome hoặc Cromite."<br>Swipe: "Xong rồi", *heading* / "Bước 4 trong 4" / "Xong", *button* |  |
+| 6 | Tap "Not now" (or finish battery settings and come back). Swipe right on the last step. | Said by itself: "Open YouTube in a browser you turned on."<br>Swipe: "All set", *heading* / "Step 4 of 4" / "Done", *button* | Said by itself: "Mở YouTube trong một trình duyệt bạn đã bật."<br>Swipe: "Xong rồi", *heading* / "Bước 4 trong 4" / "Xong", *button* |  |
 
 ## Home
 

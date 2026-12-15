@@ -43,7 +43,7 @@ const writers = sites(/\.(writeText|writeBytes|appendText|copyTo)\(|FileWriter|o
 const wl = ['inject/FilterList.kt', 'proxy/Certs.kt', 'data/Settings.kt'];
 ok('file writers are only FilterList (list), Certs (CA), Settings (corrupt copy)', writers.every(w => wl.includes(w)));
 const spUsers = [...new Set(sites(/getSharedPreferences\(/g).map(x => x.split(' ')[0]))].sort();
-ok('SharedPreferences users: watchdog/always-on/language/setup flags only', spUsers.join() === 'L10n.kt,proxy/Certs.kt,ui/SetupFlow.kt,ui/SetupScreen.kt,vpn/AlwaysOn.kt,vpn/Watchdog.kt');
+ok('SharedPreferences users: watchdog/always-on/language/setup/browser-picker flags only', spUsers.join() === 'L10n.kt,proxy/Certs.kt,ui/SetupFlow.kt,ui/SetupScreen.kt,vpn/AlwaysOn.kt,vpn/BrowserPrefs.kt,vpn/Watchdog.kt');
 ok('those files never mention keyword/topic/channel', ['L10n.kt', 'proxy/Certs.kt', 'ui/SetupFlow.kt', 'ui/SetupScreen.kt', 'vpn/AlwaysOn.kt', 'vpn/Watchdog.kt'].every(f => !/keyword|topic|channelName|blockedChannel/i.test(of(f))));
 ok('cacheDir holds only the filter-list undo copy', sites(/cacheDir/g).every(s => /inject\/FilterList\.kt/.test(s)) && /File\(ctx\.cacheDir,"filters-undo"\)/.test(of('inject/FilterList.kt')));
 ok('filter list files hold the signed list only (json, sig, etag, checked, success, prev)', /"filters\.json"/.test(of('inject/FilterList.kt')) && !/history|watched|visited/i.test(of('inject/FilterList.kt')));

@@ -4,11 +4,14 @@ const fs = require('fs'); const path = require('path');
 const R = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 let f = 0; const ok = (n, c) => { if (!c) { f++; console.log('FAIL', n); } else console.log('PASS', n); };
 
-const PKGS = ['com.android.chrome', 'com.chrome.beta', 'com.chrome.dev', 'com.chrome.canary', 'org.cromite.cromite'];
+/* lane/rc-browsers: the catalog is every browser the picker offers; which of them the tun covers is the user's choice. */
+const PKGS = ['com.android.chrome', 'com.chrome.beta', 'com.chrome.dev', 'com.chrome.canary', 'org.cromite.cromite',
+  'com.brave.browser', 'com.microsoft.emmx', 'com.vivaldi.browser', 'com.sec.android.app.sbrowser', 'com.opera.browser',
+  'org.mozilla.firefox', 'org.mozilla.firefox_beta', 'org.mozilla.fenix'];
 
 const kt = R('app/src/main/java/com/ytfocus/app/vpn/Browsers.kt');
 const ktPkgs = [...kt.matchAll(/"(com\.[^"]+|org\.[^"]+)"/g)].map(m => m[1]);
-ok('Browsers.kt ALLOWED lists exactly the five packages', PKGS.every(p => ktPkgs.includes(p)) && ktPkgs.length === 5);
+ok('Browsers.kt CATALOG lists exactly the thirteen packages', PKGS.every(p => ktPkgs.includes(p)) && ktPkgs.length === PKGS.length);
 
 const mf = R('app/src/main/AndroidManifest.xml');
 function manifestPkgs(text) {
@@ -23,16 +26,16 @@ ok('YtVpnService routes per app (addAllowedApplication)', svc.includes('addAllow
 
 const str = R('app/src/main/res/values/strings.xml');
 const bm = (str.match(/<string name="browser_missing">([^<]*)<\/string>/) || [])[1] || '';
-ok('browser_missing names the Chrome variants and Cromite', bm.includes('Chrome (stable, Beta, Dev, Canary)') && bm.includes('Cromite'));
+ok('browser_missing names no brand (the covered set is the user picker)', bm.includes('No browser YTFocus can filter is installed') && !bm.includes('Cromite'));
 
 const rd = R('README.md'), rv = R('README.vi.md');
-ok('README EN: only Chrome and Cromite are filtered', rd.includes('Only Chrome (stable, Beta, Dev, Canary) and Cromite are filtered. Brave, Edge, Firefox, Samsung Internet and the YouTube app are not.'));
-ok('README VI: same claim', rv.includes('Chỉ Chrome (bản thường, Beta, Dev, Canary) và Cromite được lọc. Brave, Edge, Firefox, Samsung Internet và ứng dụng YouTube thì không.'));
+ok('README EN: the picker decides which browsers are filtered', rd.includes('Only the browsers you turn on are filtered'));
+ok('README VI: same claim', rv.includes('Chỉ những trình duyệt bạn bật mới được lọc'));
 
 const ROWS = [
   ['Chrome (stable)', true], ['Chrome Beta/Dev/Canary', true], ['Cromite', true],
-  ['Firefox', false], ['Brave', false], ['Edge', false], ['Samsung Internet', false],
-  ['Vivaldi', false], ['Opera', false], ['DuckDuckGo', false], ['WebView', false], ['YouTube app', false]
+  ['Firefox', true], ['Brave', true], ['Edge', true], ['Samsung Internet', true],
+  ['Vivaldi', true], ['Opera', true], ['DuckDuckGo', false], ['WebView', false], ['YouTube app', false]
 ];
 function checkTable(text) {
   const bad = [];
@@ -57,7 +60,7 @@ ok('BROWSERS.md YouTube app row: bypass, neither blocked nor tunnelled', /YouTub
 ok('BROWSERS.md Chrome row cites the QUIC/HTTP3 rollout', bd.includes('blog.chromium.org/2020/10/chrome-is-deploying-http3-and-ietf-quic.html'));
 
 ok('mutation: a dropped row is detected', checkTable(bd.split('\n').filter(l => !l.startsWith('| DuckDuckGo')).join('\n')).some(e => e.includes('DuckDuckGo')));
-ok('mutation: a flipped In-list cell is detected', checkTable(bd.replace('| Firefox | no |', '| Firefox | yes |')).some(e => e.includes('Firefox')));
+ok('mutation: a flipped In-list cell is detected', checkTable(bd.replace('| Firefox | yes', '| Firefox | no')).some(e => e.includes('Firefox')));
 ok('mutation: a manifest without Canary mismatches', !sameSet(manifestPkgs(mf.replace('        <package android:name="com.chrome.canary" />\n', '')), PKGS));
 
 process.exit(f ? 1 : 0);
