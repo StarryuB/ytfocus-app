@@ -158,30 +158,79 @@
 
   /* ---------- keyword parsing: line syntax ----------
    *   word / multi word phrase   -> contains (default)
+   *   ~word                      -> contains, even when the box matches whole words by default
    *   =word                      -> exact word (word boundaries)
    *   ^start                     -> title/channel starts with
+   *   re:pattern                 -> regular expression, run on the normalised text
+   *   #@Channel                  -> the lines after it are limited to that channel ("#@" alone: every channel)
+   * Mirror of KeywordRule.kt and JsonFilter.Kw.
    */
-  function parseKw(line) {
+  var KWO = CFG.kw || {};
+  var KW_OPTS = { word: !!KWO.word, regex: KWO.regex !== false, viIy: !!KWO.viIy };
+  var MAX_RE_TEXT = 400, MAX_RE_RULES = 50, MAX_RE_PATTERN = 120, MAX_SCOPED = 200;
+  /* a group that already quantifies, quantified again: exponential backtracking on a near miss (KeywordRule.isUnsafe) */
+  var NESTED_Q = /\([^()]*[*+][^()]*\)\s*[*+]/;
+  var BACKREF = /\\[1-9]/;
+  function reOk(p) {
+    if (!p || p.length > MAX_RE_PATTERN || NESTED_Q.test(p) || BACKREF.test(p)) return false;
+    try { new RegExp(p, 'u'); return true; } catch (e) { return false; }
+  }
+  /* i/y folding: "kỹ" and "kĩ" are the same word. Applied to the keyword and to the text, never to a pattern. */
+  function foldIy(s) { return KW_OPTS.viIy ? s.replace(/y/g, 'i') : s; }
+  function parseKw(line, scope) {
     /* NFKC so full-width "！" counts as the exclusion marker; split on "!" at line start or after whitespace */
     var parts = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } /* bound mark runs: NFKC reordering is quadratic */).replace(/[\u2120\u2122]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(/(?:^|\s)!/);
     var excl = parts.slice(1).map(function (x) {
       x = jtrim(x); var w = x.charAt(0) === '='; if (w) x = x.slice(1);
-      var t = norm(x); return t ? { text: t, word: w } : null;
+      var t = foldIy(norm(x)); return t ? { text: t, word: w } : null;
     }).filter(Boolean);
     var raw = jtrim(parts[0]);
     if (!raw) return null;
-    var mode = 'contains';
+    var mode = KW_OPTS.word ? 'word' : 'contains';
+    if (raw.indexOf('re:') === 0) {
+      var pat = jtrim(raw.slice(3));
+      if (!KW_OPTS.regex || !reOk(pat)) return null;
+      return { mode: 're', text: pat, re: new RegExp(pat, 'u'), excl: excl, scope: scope || '' };
+    }
     if (raw.charAt(0) === '=') { mode = 'word'; raw = raw.slice(1); }
     else if (raw.charAt(0) === '^') { mode = 'starts'; raw = raw.slice(1); }
-    var text = norm(raw).trim();
+    else if (raw.charAt(0) === '~') { mode = 'contains'; raw = raw.slice(1); }
+    var text = foldIy(norm(raw).trim());
     if (!text) return null;
-    return { mode: mode, text: text, excl: excl };
+    return { mode: mode, text: text, excl: excl, scope: scope || '' };
   }
-  var kws = arr(CFG.keywords).map(parseKw).filter(Boolean);
-  function chanKw(l) { return arr(l).map(function (x) { return parseKw('=' + jtrim(String(x)).replace(/^[=^]+/, '')); }).filter(Boolean); }
-  var hideCh = chanKw(CFG.hideChannels), showKw = arr(CFG.showKeywords).map(parseKw).filter(Boolean), showCh = chanKw(CFG.showChannels);
-  var topicActive = kws.length > 0 || hideCh.length > 0 || showKw.length > 0 || showCh.length > 0;
+  /* The whole box: "#@Channel" sets the scope of the lines under it. Splits into what the automaton can hold (literal, every channel),
+     the scoped literal rules and the regex rules, because the automaton only matches plain substrings. */
+  function parseList(lines) {
+    var out = { lit: [], scoped: [], re: [], reScoped: [] }, scope = '', reN = 0, scopedN = 0;
+    var arr0 = arr(lines);
+    for (var i = 0; i < arr0.length; i++) {
+      var line = String(arr0[i] || '');
+      if (jtrim(line).indexOf('#@') === 0) { scope = foldIy(norm(jtrim(line).slice(2).trim())); continue; }
+      var k = parseKw(line, scope);
+      if (!k) continue;
+      if (k.mode === 're') {
+        if (reN >= MAX_RE_RULES) continue;
+        reN++;
+        (k.scope ? out.reScoped : out.re).push(k);
+      } else if (k.scope) {
+        if (scopedN >= MAX_SCOPED) continue;
+        scopedN++;
+        out.scoped.push(k);
+      } else out.lit.push(k);
+    }
+    return out;
+  }
+  var kwAll = parseList(CFG.keywords);
+  var kws = kwAll.lit, kwsScoped = kwAll.scoped, kwRe = kwAll.re, kwReScoped = kwAll.reScoped;
+  function chanKw(l) { return arr(l).map(function (x) { return parseKw('=' + jtrim(String(x)).replace(/^[=^]+/, ''), ''); }).filter(Boolean); }
+  var hideCh = chanKw(CFG.hideChannels), showAll = parseList(CFG.showKeywords), showKw = showAll.lit, showKwScoped = showAll.scoped,
+    showRe = showAll.re.concat(showAll.reScoped), showCh = chanKw(CFG.showChannels);
+  var kwCount = kws.length + kwsScoped.length + kwRe.length + kwReScoped.length;
+  var topicActive = kwCount > 0 || hideCh.length > 0 || showKw.length > 0 || showKwScoped.length > 0 || showRe.length > 0 || showCh.length > 0;
 
+  /* a scoped rule only judges a card from its channel (whole word, normalised) */
+  function inScope(k, channelNorm) { return !k.scope || (!!channelNorm && wordHit(k.scope, channelNorm)); }
   function kwMatches(kw, hayNorm) {
     if (!kwBase(kw, hayNorm)) return false;
     for (var xi = 0; xi < kw.excl.length; xi++) {
@@ -192,10 +241,22 @@
   }
   function kwBase(kw, hayNorm) {
     if (!hayNorm) return false;
+    if (kw.mode === 're') return hayNorm.length <= MAX_RE_TEXT && kw.re.test(hayNorm);
     if (kw.mode === 'contains') return hayNorm.indexOf(kw.text) !== -1;
     if (kw.mode === 'starts') return hayNorm.startsWith(kw.text); /* indexOf(...) === 0 scanned the whole title on a miss */
     /* exact word: boundaries on non-letter/digit */
     return wordHit(kw.text, hayNorm);
+  }
+  /* the scoped rules and the regex rules: linear over a bounded list, the automaton cannot hold them */
+  function listHit(list, hay, channelNorm) {
+    if (!hay || !list.length) return false;
+    hay = foldIy(hay); channelNorm = foldIy(channelNorm || '');
+    for (var i = 0; i < list.length; i++) { var k = list[i]; if (inScope(k, channelNorm) && kwMatches(k, hay)) return true; }
+    return false;
+  }
+  function kwHits(title, channel) {
+    return (title && (anyOf(kws, title) || listHit(kwsScoped, title, channel) || listHit(kwRe, title, channel) || listHit(kwReScoped, title, channel))) ||
+      (channel && (anyOf(kws, channel) || listHit(kwsScoped, channel, channel) || listHit(kwRe, channel, channel) || listHit(kwReScoped, channel, channel))) || false;
   }
   /* exact word without RegExp: a RegExp built from a long keyword throws "too large" and every distinct keyword costs a compile.
      Same rule as (^|[^\p{L}\p{N}\p{M}])text([^\p{L}\p{N}\p{M}]|$): the code point before and after the hit must not be a letter, digit or mark. */
@@ -269,6 +330,7 @@
   }
   function anyOf(list, hayNorm) {
     if (!hayNorm || !list.length) return false;
+    if (KW_OPTS.viIy) hayNorm = foldIy(hayNorm);   /* the keywords were folded at parse time; the text is folded here, once */
     var ix = list._ytfIx;
     if (!ix || ix.n !== list.length) { ix = buildIdx(list); list._ytfIx = ix; }
     var hit = ix.memo.get(hayNorm);
@@ -307,15 +369,26 @@
   /* feed card: hide keywords/channels, then Show-only topics (mirror of JsonFilter.Blocker) */
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
-    if ((showKw.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
-      if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
+    if (kwHits(title, channel) || (channel && anyOf(hideCh, channel))) return true;
+    if ((showKw.length || showKwScoped.length || showRe.length || showCh.length) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
+      if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel)) ||
+        listHit(showKwScoped, title, channel) || listHit(showKwScoped, channel, channel) || listHit(showRe, title, channel) || listHit(showRe, channel, channel)) return false;
       return true;
     }
     return false;
   }
+  /* regex rules with no channel in hand (see anyKw) */
+  function reAny(list, hayNorm) {
+    if (!hayNorm || !list.length) return false;
+    hayNorm = foldIy(hayNorm);
+    if (hayNorm.length > MAX_RE_TEXT) return false;
+    for (var i = 0; i < list.length; i++) if (kwMatches(list[i], hayNorm)) return true;
+    return false;
+  }
+  /* no channel in hand (a search query, a comment, a Shorts overlay title): only the rules that apply to every channel */
   function anyKw(hayNorm) {
     if (anyOf(kws, hayNorm)) return true;
+    if (reAny(kwRe, hayNorm)) return true;
     return false;
   }
 
@@ -721,7 +794,7 @@
   function checkSearchPage() {
     var old = document.getElementById('ytf-blocked-notice');
     var rm = docRemoved();
-    if (kws.length === 0 && !rm) { if (old) old.parentNode.removeChild(old); return; }
+    if (kwCount === 0 && !rm) { if (old) old.parentNode.removeChild(old); return; }
     if (location.pathname.indexOf('/results') !== 0) { if (old) old.parentNode.removeChild(old); return; }
     var q = '';
     try { q = new URLSearchParams(location.search).get('search_query') || ''; } catch (e) {}
@@ -898,7 +971,7 @@
      happens in the proxy's JSON filter, so the feed itself stays seamless) */
   var SHORTS_TITLE_DEFAULT = ['yt-shorts-video-title-view-model h1', 'h1.ytShortsVideoTitleViewModelShortsVideoTitle'];
   function checkShortsPage() {
-    if (kws.length === 0) return false;
+    if (kwCount === 0) return false;
     if (location.pathname.indexOf('/shorts/') !== 0) return false;
     var title = curTitle();
     /* real mobile capture 2026-12-05: the short's title lives in yt-shorts-video-title-view-model > h1 (text + aria-label), document.title is often just "YouTube" */
@@ -1014,7 +1087,7 @@
 
   /* ---------- comments keyword filter (optional, default off) ---------- */
   function filterComments() {
-    if (!CFG.filterComments || kws.length === 0) return;
+    if (!CFG.filterComments || kwCount === 0) return;
     var cs = document.querySelectorAll(selJoin('comments'));
     for (var i = 0; i < cs.length; i++) {
       if (cs[i].classList.contains('ytf-keyword-hidden')) continue;

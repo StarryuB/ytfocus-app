@@ -61,6 +61,7 @@ def parse(line):
     mode='c'
     if raw[0]=='=': mode='w'; raw=raw[1:]
     elif raw[0]=='^': mode='s'; raw=raw[1:]
+    elif raw[0]=='~': mode='c'; raw=raw[1:]   # "~word": contains, even when the box matches whole words
     text=strip_ws(norm(raw))
     if not text: return None
     return mode,text,ex
