@@ -58,9 +58,9 @@ Followed in the real code order: MainActivity.screenFor picks the "setup" screen
 | Y1 | First launch | 0 | none |
 | Y2 | Setup 1: notifications | 5 | none |
 | Y3 | Setup 2: certificate | 10 | CA |
-| Y4 | Setup 3: turn on the filter | 10 | VPN, certificate, Cromite, Beta, Dev, Canary |
+| Y4 | Setup 3: turn on the filter | 10 | VPN, certificate |
 | Y5 | Setup 4: keep it running | 4 | Unrestricted |
-| Y6 | Setup 5: all set | 3 | Cromite |
+| Y6 | Setup 5: all set | 3 | none |
 | Y7 | Home: button and status | 16 | VPN, certificate |
 | Y8 | Home: notes (at most 2) | 14 | certificate, DNS, proxy, Data Saver, hostname |
 | Y9 | Certificate page | 9 | CA, DNS, Cromite |

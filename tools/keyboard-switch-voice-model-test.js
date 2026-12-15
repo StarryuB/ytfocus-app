@@ -6,7 +6,7 @@ const str=(x,k)=>{const m=x.match(new RegExp('<string name="'+k+'">([^<]*)</stri
 const fn=(s,name)=>{const a=s.search(new RegExp('\\n(internal |private )?fun '+name+'\\('));if(a<0)return '';const m=s.slice(a+5).search(/\n(@Composable\n)?(internal |private )?fun /);return s.slice(a,m<0?s.length:a+5+m);};
 const tok=t=>[...t.matchAll(/\b(BigButton|Entry|Toggle|Action|BasicTextField|Field|AttentionRow)\((?:stringResource\(\s*R\.string\.(\w+)|if \(([^)]*)\)|[a-zA-Z.]+\(?)?/g)].map(m=>m[1]+(m[2]?':'+m[2]:'')).join(' ');
 const ORDER={
- HomeScreen:['HomeScreen.kt','BigButton Action:retry_action Action:cert_reinstall Action:always_on_title Action:browser_get AttentionRow Entry:status_title Entry:section_blocks Entry:keywords_title Entry:topics_title Entry:setup_cert Entry:always_on_title Entry:language'],
+ HomeScreen:['HomeScreen.kt','BigButton Action:retry_action Action:cert_reinstall Action:always_on_title Action:browser_get AttentionRow Entry:status_title Entry:section_blocks Entry:keywords_title Entry:topics_title Entry:browsers_title Entry:setup_cert Entry:always_on_title Entry:language'],
  BlocksPage:['HomeScreen.kt','Toggle'],
  KeywordsPage:['HomeScreen.kt','BasicTextField Entry:topic_syntax_title'],
  StatusPage:['HomeScreen.kt','Entry:setup_cert AttentionRow'],

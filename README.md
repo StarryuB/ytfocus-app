@@ -25,7 +25,7 @@ YTFocus is an Android app that filters youtube.com inside your browser. Videos w
 1. Install the APK (Android 11 or newer) and open YTFocus.
 2. Follow the setup wizard: notifications, certificate, filter, battery. YTFocus makes its own certificate on the phone and opens the Android screen where you install it. That is a one-time step per phone.
 3. Turn the filter on and accept Android's VPN prompt.
-4. Open YouTube in Chrome or Cromite.
+4. Turn on the browsers you use in YTFocus, then open YouTube in one of them.
 
 ## Downloads
 
@@ -33,7 +33,7 @@ The APK is attached to the [latest release](https://github.com/StarryuB/ytfocus-
 
 ## Limits
 
-- Only Chrome (stable, Beta, Dev, Canary) and Cromite are filtered. The YouTube app is not filtered, and neither is any other browser.
+- Only the browsers you turn on in YTFocus are filtered: Chrome (stable, Beta, Dev, Canary), Cromite, Brave, Edge, Vivaldi, Samsung Internet, Opera and Firefox. The YouTube app is never filtered.
 - Only youtube.com and its subdomains are filtered. Videos embedded in other sites are not.
 - Android requires you to install the certificate yourself, once per phone.
 - The filter follows YouTube's page structure. When YouTube changes it, some videos can stay visible until the app is updated, and the Status page says so when it happens.
