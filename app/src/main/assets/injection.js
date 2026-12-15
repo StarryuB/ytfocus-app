@@ -165,7 +165,8 @@
    *   #@Channel                  -> the lines after it are limited to that channel ("#@" alone: every channel)
    * Mirror of KeywordRule.kt and JsonFilter.Kw.
    */
-  var KW_OPTS = { word: !!CFG.kwWord, regex: CFG.kwRegex !== false, viIy: !!CFG.kwViIy };
+  var KWO = CFG.kw || {};
+  var KW_OPTS = { word: !!KWO.word, regex: KWO.regex !== false, viIy: !!KWO.viIy };
   var MAX_RE_TEXT = 400, MAX_RE_RULES = 50, MAX_RE_PATTERN = 120, MAX_SCOPED = 200;
   /* a group that already quantifies, quantified again: exponential backtracking on a near miss (KeywordRule.isUnsafe) */
   var NESTED_Q = /\([^()]*[*+][^()]*\)\s*[*+]/;

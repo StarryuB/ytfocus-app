@@ -438,7 +438,7 @@ fun KeywordsPage(back: () -> Unit) {
         KeywordWarnings(kwText, max = 1, includeOver = false)
         /* The box's options and its file actions live under the box they change (no second screen). */
         val kwOpts by remember(ctx) { Settings.keywordOptionsFlow(ctx) }.collectAsState(initial = com.ytfocus.app.inject.KeywordOptions())
-        var ioNote by rememberSaveable { mutableStateOf<String?>(null) }
+        var ioNote by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
         val boxLines: () -> List<String> = { com.ytfocus.app.inject.KeywordText.lines(keywords ?: rawKw!!.joinToString("\n")) }
         val exportList = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/plain")) { uri ->
             if (uri != null) scope.launch {

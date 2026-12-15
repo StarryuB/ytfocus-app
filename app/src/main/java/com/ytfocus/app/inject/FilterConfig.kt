@@ -39,12 +39,8 @@ data class Config(
     val hideChannels: List<String> = emptyList(),
     val showKeywords: List<String> = emptyList(),
     val showChannels: List<String> = emptyList(),
-    /** The keyword box matches whole words by default (a line starting with "~" stays a substring rule). */
-    val kwWord: Boolean = false,
-    /** "re:" lines are compiled and run (off: they are ignored). */
-    val kwRegex: Boolean = true,
-    /** Vietnamese i/y spelling variants fold together ("kỹ" and "kĩ"). */
-    val kwViIy: Boolean = false
+    /** The keyword box's own options. One nested object: they are not hide toggles, so they stay out of TOGGLE_FIELDS and out of the boolean-field scans. */
+    val kw: KeywordOptions = KeywordOptions()
 ) {
     fun needsJsonFilter(): Boolean =
         keywords.isNotEmpty() || hideChannels.isNotEmpty() || showKeywords.isNotEmpty() || showChannels.isNotEmpty() || hideShorts || hideMixes || hidePlaylist || hideInaptShelves
@@ -74,7 +70,7 @@ data class Config(
         o.put("hideChannels", JSONArray(hideChannels))
         o.put("showKeywords", JSONArray(showKeywords))
         o.put("showChannels", JSONArray(showChannels))
-        o.put("kwWord", kwWord); o.put("kwRegex", kwRegex); o.put("kwViIy", kwViIy)
+        o.put("kw", JSONObject().put("word", kw.word).put("regex", kw.regex).put("viIy", kw.viIy))
         /* spliced into <script>: "<!--<script>" in a keyword puts the HTML parser in double-escaped state and swallows the page; "<" only occurs inside strings */
         return o.toString().replace("<", "\\u003c")
     }

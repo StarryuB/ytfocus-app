@@ -24,9 +24,7 @@ class KeywordRuleVectorsTest {
             val opts = o.optJSONObject("opts")
             val cfg = Config(
                 keywords = lines,
-                kwWord = opts?.optBoolean("word") ?: false,
-                kwRegex = opts?.optBoolean("regex") ?: true,
-                kwViIy = opts?.optBoolean("viIy") ?: false
+                kw = KeywordOptions(opts?.optBoolean("word") ?: false, opts?.optBoolean("regex") ?: true, opts?.optBoolean("viIy") ?: false)
             )
             val bl = JsonFilter.Blocker(cfg)
             val got = bl.blocks(bl.norm(o.optString("title")), bl.norm(o.optString("channel")))
@@ -43,19 +41,19 @@ class KeywordRuleVectorsTest {
 
     /** The three options reach the page: Config.toJson is what injection.js reads. */
     @Test fun optionsAreSerialized() {
-        val o = JSONObject(Config(kwWord = true, kwRegex = false, kwViIy = true).toJson())
-        assertEquals(true, o.getBoolean("kwWord"))
-        assertEquals(false, o.getBoolean("kwRegex"))
-        assertEquals(true, o.getBoolean("kwViIy"))
-        val d = JSONObject(Config().toJson())
-        assertEquals(false, d.getBoolean("kwWord"))
-        assertEquals(true, d.getBoolean("kwRegex"))
-        assertEquals(false, d.getBoolean("kwViIy"))
+        val o = JSONObject(Config(kw = KeywordOptions(word = true, regex = false, viIy = true)).toJson()).getJSONObject("kw")
+        assertEquals(true, o.getBoolean("word"))
+        assertEquals(false, o.getBoolean("regex"))
+        assertEquals(true, o.getBoolean("viIy"))
+        val d = JSONObject(Config().toJson()).getJSONObject("kw")
+        assertEquals(false, d.getBoolean("word"))
+        assertEquals(true, d.getBoolean("regex"))
+        assertEquals(false, d.getBoolean("viIy"))
     }
 
     /** The options are not hide toggles: the toggle count and the Hide page stay as they were. */
     @Test fun optionsAreNotHideToggles() {
         assertEquals(29, Config.TOGGLE_FIELDS.size)
-        assertTrue(Config.TOGGLE_FIELDS.none { it == "kwWord" || it == "kwRegex" || it == "kwViIy" })
+        assertTrue("the options are one nested object, not toggles", Config().kw == KeywordOptions())
     }
 }

@@ -365,9 +365,9 @@ object JsonFilter {
 
     class Blocker(cfg: Config, exemptShow: Boolean = false) {
         /** The box's own normalisation switch (Config.kwViIy): title, channel and keyword are folded the same way. */
-        private val viIy = cfg.kwViIy
-        private val wordMode = cfg.kwWord
-        private val regexOn = cfg.kwRegex
+        private val viIy = cfg.kw.viIy
+        private val wordMode = cfg.kw.word
+        private val regexOn = cfg.kw.regex
         /** Normalise a title or channel name exactly as this blocker's keywords were normalised. */
         fun norm(s: String): String = JsonFilter.norm(s, viIy)
         private fun kws(l: List<String>) = KeywordRule.parseLines(l, wordMode, regexOn, viIy)

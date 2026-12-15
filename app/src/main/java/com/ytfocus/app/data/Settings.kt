@@ -171,7 +171,7 @@ internal object SettingsStore {
                 c = Config.with(c, f, p.bool(f) ?: Config.valueOf(Config(), f))
             }
             val kw = com.ytfocus.app.inject.KeywordText.lines(p.str(KEYWORDS).orEmpty())
-            c = c.copy(kwWord = p.bool("kw_word") ?: false, kwRegex = p.bool("kw_regex") ?: true, kwViIy = p.bool("kw_vi_iy") ?: false)
+            c = c.copy(kw = com.ytfocus.app.inject.KeywordOptions(p.bool("kw_word") ?: false, p.bool("kw_regex") ?: true, p.bool("kw_vi_iy") ?: false))
             Topics.compile(c.copy(keywords = kw), Topics.fromJson(p.str(TOPICS)))
         }
 
