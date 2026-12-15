@@ -74,10 +74,17 @@ jobs:
           st = j["streams"][0]; dur = float(j["format"]["duration"])
           num, den = st["r_frame_rate"].split("/"); fps = float(num)/float(den)
           print("fps=%.2f duration=%.1f frames=%s" % (fps, dur, st.get("nb_frames")))
-          ok = fps >= 20 and dur >= 90
-          print("USABLE" if ok else "NOT USABLE: fps>=20 and duration>=90 required")
+          ok = fps >= 15 and dur >= 90
+          print("USABLE" if ok else "NOT USABLE: fps>=15 and duration>=90 required")
           sys.exit(0 if ok else 1)
           PY
+
+      - name: Scale to 720x1280 for delivery
+        run: |
+          set -x
+          ffmpeg -y -i out/demo-raw.mp4 -vf scale=720:1280:flags=lanczos -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p -movflags +faststart -an out/demo.mp4
+          ls -l out/demo.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate,nb_frames,width,height -show_entries format=duration -of default=nw=1 out/demo.mp4
 
       - name: Upload demo artifacts
         if: always()

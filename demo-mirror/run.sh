@@ -64,8 +64,8 @@ adb wait-for-device
 adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus' | head -2
 
 step "1. screen: 720x1280 @ 320dpi"
-adb shell wm size 720x1280
-adb shell wm density 320
+adb shell wm size 540x960
+adb shell wm density 240
 adb shell settings put system font_scale 1.0
 sleep 4
 adb shell wm size; adb shell wm density
@@ -82,7 +82,7 @@ say "rebooted: $(adb shell getprop sys.boot_completed | tr -d '\r')"
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
 say "remount after reboot: $(adb remount 2>&1 | tail -1)"
 adb shell 'echo test > /system/etc/security/cacerts/.wtest && echo "system writable" && rm -f /system/etc/security/cacerts/.wtest' 2>&1 | tail -2
-adb shell wm size 720x1280; adb shell wm density 320; adb shell settings put system font_scale 1.0
+adb shell wm size 540x960; adb shell wm density 240; adb shell settings put system font_scale 1.0
 adb shell settings put global captive_portal_mode 0
 adb shell settings put global captive_portal_detection_enabled 0
 printf '10.0.2.2 youtube.com\n10.0.2.2 m.youtube.com\n10.0.2.2 www.youtube.com\n10.0.2.2 i.ytimg.com\n' > "$OUT/hosts"
@@ -197,9 +197,8 @@ CHROME_MAIN=com.android.chrome/com.google.android.apps.chrome.Main
 tab(){ adb shell input tap "$1" 1185; }   # the captured shell has three tabs: 130 Home, 360 Shorts, 598 You
 dismiss
 BR=--video-bit-rate
-scrcpy --help 2>&1 | grep -q -- '--video-bit-rate' || BR=--bit-rate
 rm -f "$OUT/demo-raw.mp4" "$OUT/scrcpy.log"
-scrcpy --no-playback --record "$OUT/demo-raw.mp4" --record-format mp4 --max-size 1280 --max-fps 30 $BR 6M > "$OUT/scrcpy.log" 2>&1 &
+scrcpy --no-playback --record "$OUT/demo-raw.mp4" --record-format mp4 --max-size 960 --max-fps 30 $BR 6M > "$OUT/scrcpy.log" 2>&1 &
 RECPID=$!
 sleep 6
 say "scrcpy: $(head -3 "$OUT/scrcpy.log" | tr '\n' ' ')"
