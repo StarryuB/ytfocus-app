@@ -10,7 +10,7 @@ ADB="adb -s $SERIAL"
 say() { echo "RIG $*"; }
 tap() { python3 tools/rig_tap.py "$1" "$SERIAL" || true; }
 screen_has() { $ADB shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && $ADB shell cat /sdcard/ui.xml | grep -q "text=\"$1\""; }
-uid_of() { $ADB shell dumpsys package "$1" | grep -m1 -o 'userId=[0-9]*' | cut -d= -f2; }
+uid_of() { $ADB shell pm list packages -U | grep "package:$1 " | grep -o 'uid:[0-9]*' | cut -d: -f2; }
 rules() { $ADB shell ip rule show | grep -c "uidrange $1-$1"; }
 show() {
   say "rules $1: cromite(uid $U_CROMITE)=$(rules "$U_CROMITE") vivaldi(uid $U_VIVALDI)=$(rules "$U_VIVALDI")"
@@ -44,6 +44,14 @@ sleep 8
 if to_home; then say "at Home"; else say "wizard did not reach Home"; fi
 tap "Turn filter on"; sleep 3
 tap "OK"; sleep 10
+if [ "$($ADB shell ip -o link show 2>/dev/null | grep -c tun0)" = "0" ]; then
+  # The wizard can leave the filter unstarted on a fresh image. ACTIVATE_VPN is the appop the VPN consent sets, so granting
+  # it lets the service build the tun without the dialog; the measurement is about routing, not about the dialog.
+  say "starting the service directly (appops ACTIVATE_VPN allow)"
+  $ADB shell appops set com.ytfocus.app ACTIVATE_VPN allow
+  $ADB shell am start-foreground-service -n com.ytfocus.app/.vpn.YtVpnService -a com.ytfocus.app.START >/dev/null 2>&1
+  sleep 10
+fi
 say "tun0=$($ADB shell ip -o link show 2>/dev/null | grep -c tun0)"
 show "both switches on (fresh install, nothing chosen)"
 if [ "$($ADB shell ip -o link show 2>/dev/null | grep -c tun0)" = "0" ]; then
