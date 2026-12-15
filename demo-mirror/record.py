@@ -67,6 +67,7 @@ async def next_short(page):
 
 async def scene_shorts_off(pw):
     browser, ctx, page = await new_page(pw)
+    await ctx.clear_cookies()
     await page.goto("%s/off/shorts_A.html" % BASE)
     await page.wait_for_timeout(3200)
     await shot(page, "m-shorts-off-start")
@@ -79,6 +80,7 @@ async def scene_shorts_off(pw):
 
 async def scene_shorts_on(pw):
     browser, ctx, page = await new_page(pw)
+    await ctx.clear_cookies()
     await page.goto("%s/on/shorts_A.html" % BASE)
     await page.wait_for_timeout(3600)
     await shot(page, "m-shorts-on-start")

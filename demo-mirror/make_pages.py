@@ -33,7 +33,8 @@ def next_hook(html):
         return ""
     return ("<script>(function(){var next=%s;document.addEventListener('click',function(e){"
             "var t=e.target;var b=t&&t.closest?t.closest('button[aria-label=\"Next video\"]'):null;"
-            "if(b){e.preventDefault();location.href=next;}},true);})();</script>\n" % json.dumps(m.group(1)))
+            "if(b){e.preventDefault();var m=location.pathname.match(/^\\/(on|off)\\//);"
+            "location.href=(m?'/'+m[1]:'')+next;}},true);})();</script>\n" % json.dumps(m.group(1)))
 
 def build(mode, keywords):
     os.makedirs(os.path.join(OUT, mode), exist_ok=True)
