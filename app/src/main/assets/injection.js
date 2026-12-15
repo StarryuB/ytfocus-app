@@ -360,6 +360,23 @@
      .ytLockupMetadataViewModelMetadata (the list's channel selectors only name the older wiz__metadata / byline classes). Not in filters.json (signed). */
   var EXTRA_CHANNEL = ['.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child .ytContentMetadataViewModelMetadataText'];
   if (SEL && typeof SEL === 'object') { if (!Array.isArray(SEL.channel)) SEL.channel = []; for (var xh = 0; xh < EXTRA_CHANNEL.length; xh++) if (SEL.channel.indexOf(EXTRA_CHANNEL[xh]) < 0) SEL.channel.push(EXTRA_CHANNEL[xh]); }
+  /* ---------- YouTube Music (music.youtube.com) ----------
+     music.youtube.com is a MITM target like every *.youtube.com host, so this script runs there, but its DOM is its own: Polymer
+     ytmusic-* renderers, no h3 titles, no ytm-* containers. Selectors from a real capture of music.youtube.com (2026-12-15, headless
+     Chrome 159, signed out, fresh profile): search results 31 ytmusic-responsive-list-item-renderer, home 20 of them plus 10
+     ytmusic-two-row-item-renderer (carousel cards), a playlist page 100. Title: yt-formatted-string.title (.title-column for list items).
+     Artist: the first yt-formatted-string of .secondary-flex-columns ("Artist • Album • 2023") or .subtitle on a card. */
+  var IS_MUSIC = /(^|\.)music\.youtube\.com$/.test(location.hostname || '');
+  var MUSIC_CONT = ['ytmusic-responsive-list-item-renderer', 'ytmusic-two-row-item-renderer', 'ytmusic-player-queue-item'];
+  var MUSIC_TITLE = ['yt-formatted-string.title', '.title-column yt-formatted-string'];
+  var MUSIC_CHANNEL = ['yt-formatted-string.subtitle', '.secondary-flex-columns .flex-column yt-formatted-string'];
+  if (IS_MUSIC && SEL && typeof SEL === 'object') {
+    for (var mc = 0; mc < MUSIC_CONT.length; mc++) if (CONTAINERS.indexOf(MUSIC_CONT[mc]) < 0) CONTAINERS = CONTAINERS.concat([MUSIC_CONT[mc]]);
+    if (!Array.isArray(SEL.title)) SEL.title = [];
+    if (!Array.isArray(SEL.channel)) SEL.channel = [];
+    for (var mt = 0; mt < MUSIC_TITLE.length; mt++) if (SEL.title.indexOf(MUSIC_TITLE[mt]) < 0) SEL.title.push(MUSIC_TITLE[mt]);
+    for (var mch = 0; mch < MUSIC_CHANNEL.length; mch++) if (SEL.channel.indexOf(MUSIC_CHANNEL[mch]) < 0) SEL.channel.push(MUSIC_CHANNEL[mch]);
+  }
   var TITLE_SEL = selJoin('title');
   var CHANNEL_SEL = selJoin('channel');
 
@@ -585,7 +602,10 @@
     /* a channel card's name is its title: the JSON layer judges it with blocks(name, name), so hideChannels and
        Show-only channels judge the name too (real m-search ytm-compact-channel-renderer; JsonFilter compactChannelRenderer branch) */
     if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) channel = title;
-    if (cardBlocked(title, channel)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); fillDirty = true; }
+    /* YouTube Music: the artist is the first flex column of "Artist • Album • 2023"; matching the whole line would let an album or a year
+       block a song. Show-only topics never apply there: they name video topics, and a music page has no channel field the JSON layer agrees on. */
+    if (IS_MUSIC && channel) channel = jtrim(channel.split('\u2022')[0]);
+    if (cardBlocked(title, channel, IS_MUSIC)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1'); fillDirty = true; }
     else if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; }
   }
 
