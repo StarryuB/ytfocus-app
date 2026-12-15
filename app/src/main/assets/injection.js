@@ -124,7 +124,7 @@
   var preHideT = 0;
   function preHideShorts() {
     /* runs before the rules are packed (line ~226), so it reads the raw list on that first call and the count after */
-    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (CFG.kwN || (CFG.keywords ? CFG.keywords.length : 0)) > 0;
+    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (kws ? kws.n : (CFG.keywords ? CFG.keywords.length : 0)) > 0;
     if (!on) { root.classList.remove('ytf-shorts-check'); return; }
     if (root.classList.contains('ytf-shorts-check')) return;
     root.classList.add('ytf-shorts-check');
@@ -227,7 +227,7 @@
   var kws = packRules(CFG.keywords, false);
   var hideCh = packRules(CFG.hideChannels, true), showKw = packRules(CFG.showKeywords, false), showCh = packRules(CFG.showChannels, true);
   /* the raw lines are not read again: only the packed rules are, so the config copy does not stay alive next to them */
-  CFG.kwN = kws.n; CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
+  CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
   var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0;
 
   function kwMatches(kw, hayNorm) {
