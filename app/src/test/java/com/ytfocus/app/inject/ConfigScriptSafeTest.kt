@@ -29,8 +29,11 @@ class ConfigScriptSafeTest {
         for (k in hostile) {
             val o = org.json.JSONObject(Config(keywords = listOf(k)).toJson())
             assertEquals("kwp marks the packed lists", 1, o.getInt("kwp"))
-            val back = o.getJSONArray("keywords").getString(0)
-            assertEquals(JsonFilter.Kw(k).canonical(), back)
+            val kw = JsonFilter.Kw(k)
+            val arr = o.getJSONArray("keywords")
+            /* a line that normalises to nothing (a lone line separator, a NUL) is dropped by the packer, not corrupted */
+            if (kw.phrase.isEmpty()) assertEquals("empty line kept for ${k.toByteArray().toList()}", 0, arr.length())
+            else assertEquals(kw.canonical(), arr.getString(0))
         }
     }
 
