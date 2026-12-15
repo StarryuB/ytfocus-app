@@ -1,1 +1,12 @@
-[]
+[
+"data/Settings.kt:backupSnapshot",
+"data/SettingsBackup.kt:migrate",
+"data/SettingsBackup.kt:readSettings",
+"data/SettingsBackupIo.kt:appVersion",
+"data/SettingsBackupIo.kt:beforeImportName",
+"data/SettingsBackupIo.kt:exportedAt",
+"data/SettingsBackupIo.kt:fileName",
+"data/SettingsBackupIo.kt:readPicked",
+"data/SettingsBackupIo.kt:writeToDownloads",
+"vpn/YtVpnService.kt:activateVpnAllowed"
+]
