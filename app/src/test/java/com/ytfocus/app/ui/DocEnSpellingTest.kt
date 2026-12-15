@@ -11,7 +11,7 @@ class DocEnSpellingTest {
 
     @Test fun readmeAndNotesUseUsSpelling() {
         val british = Regex("\\b(recognis\\w*|colour\\w*|behaviour\\w*|organis\\w*|normalis\\w*|initialis\\w*|summaris\\w*|cancelled|favour\\w*)\\b", RegexOption.IGNORE_CASE)
-        for (p in listOf("README.md", "docs/RELEASE_NOTES_1.0.md", "src/main/res/values/strings.xml"))
+        for (p in listOf("docs/GUIDE.md", "docs/RELEASE_NOTES_1.0.md", "src/main/res/values/strings.xml"))
             assertTrue("$p: ${british.find(file(p))?.value}", !british.containsMatchIn(file(p)))
     }
 }

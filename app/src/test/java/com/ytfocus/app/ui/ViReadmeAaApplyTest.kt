@@ -10,14 +10,14 @@ class ViReadmeAaApplyTest {
     private fun lines(n: String) = listOf(File(n), File("../$n"), File("app/$n")).first { it.isFile }.readLines()
 
     @Test fun certificateButtonSplitByAndroidVersion() {
-        val en = lines("README.md")[30]; val vi = lines("README.vi.md")[30]
+        val en = lines("docs/GUIDE.md")[30]; val vi = lines("docs/GUIDE.vi.md")[30]
         assertTrue(en, en.contains("Android 11 and later") && en.contains("Android 10 and earlier"))
         assertTrue(vi, vi.contains("Android 11 trở lên") && vi.contains("Android 10 trở xuống") && vi.contains("Cài đặt bảo mật"))
         assertTrue(vi, !vi.contains("mở trình cài)"))
     }
 
     @Test fun chromeCanUseEch() {
-        val en = lines("README.md").first { it.contains("Chrome can use ECH") }; val vi = lines("README.vi.md").first { it.contains("Chrome có thể dùng ECH") }
+        val en = lines("docs/GUIDE.md").first { it.contains("Chrome can use ECH") }; val vi = lines("docs/GUIDE.vi.md").first { it.contains("Chrome có thể dùng ECH") }
         assertTrue(en, en.contains("Chrome can use ECH") && en.contains("117"))
         assertTrue(vi, vi.contains("Chrome có thể dùng ECH") && vi.contains("117") && vi.contains("khóa ECH"))
         assertTrue(vi, !vi.contains("Chrome và Cromite không làm vậy"))

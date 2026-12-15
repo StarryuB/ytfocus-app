@@ -4,7 +4,7 @@
 // A leftover is red unless it is pinned in ALLOW below with the file and a fragment of the line; a pinned leftover that is gone is red too.
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..');
-const files = ['README.vi.md'].concat(fs.readdirSync(path.join(R, 'docs')).filter(f => f.endsWith('.vi.md') && f !== 'GLOSSARY.vi.md').map(f => 'docs/' + f));
+const files = ['docs/GUIDE.vi.md'].concat(fs.readdirSync(path.join(R, 'docs')).filter(f => f.endsWith('.vi.md') && f !== 'GLOSSARY.vi.md').map(f => 'docs/' + f));
 const W = w => '(?<![\\p{L}\\p{N}/._-])(?:' + w + ')(?![\\p{L}\\p{N}/_-]|\\.[a-z])';
 const BAN = [
   ['app', W('[Aa]pp'), 'ứng dụng'],
@@ -41,13 +41,13 @@ const BAN = [
 ];
 // [file, fragment of the line, why it stays]
 const ALLOW = [
-  ['README.vi.md', '(watchdog)', 'English gloss in brackets at the first mention of bộ canh chừng, so readers can search the EN docs'],
+  ['docs/GUIDE.vi.md', '(watchdog)', 'English gloss in brackets at the first mention of bộ canh chừng, so readers can search the EN docs'],
   ['docs/RELEASE_NOTES_1.0.vi.md', '(exact alarm)', 'English gloss in brackets after báo thức chính xác'],
-  ['README.vi.md', '(filter list)', 'English gloss in brackets after the Vietnamese term'],
+  ['docs/GUIDE.vi.md', '(filter list)', 'English gloss in brackets after the Vietnamese term'],
   ['docs/RC_CHECKLIST.vi.md', 'giữ key của filters', 'filters is the name of the filter-list repo and file'],
   ['docs/RC_CHECKLIST.vi.md', 'phiên bản filters, commit của filters', 'filters is the name of the filter-list repo'],
   ['docs/KNOWN_LIMITS.vi.md', 'cú bấm autonav', 'a click that the page script handles, not a tap on the screen'],
-  ['README.vi.md', 'Space bấm hàng', 'keyboard key, not a tap on the screen'],
+  ['docs/GUIDE.vi.md', 'Space bấm hàng', 'keyboard key, not a tap on the screen'],
   ['docs/RC_CHECKLIST.vi.md', 'KHÔNG bấm space', 'keyboard key'],
   ['docs/RC_CHECKLIST.vi.md', 'bấm Back ngay', 'system key'],
   ['docs/RC_CHECKLIST.vi.md', 'Bấm Back ngay', 'system key'],

@@ -7,7 +7,7 @@ const J = 'app/src/main/java/com/ytfocus/app/';
 let fail = 0, ok = 0;
 function check(name, cond, detail) { if (cond) { ok++; console.log('ok   ' + name); } else { fail++; console.log('FAIL ' + name + (detail ? ': ' + detail : '')); } }
 function num(file, re) { const m = rd(J + file).match(re); if (!m) { check('code constant ' + file + ' ' + re, false, 'pattern not found'); return null; } return Number(m[1].replace(/[_,]/g, '')); }
-const en = rd('README.md'), vi = rd('README.vi.md'), xml = rd('app/src/main/res/values/strings.xml');
+const en = rd('docs/GUIDE.md'), vi = rd('docs/GUIDE.vi.md'), xml = rd('app/src/main/res/values/strings.xml');
 const res = k => { const m = xml.match(new RegExp('<string name="' + k + '"[^>]*>([\\s\\S]*?)</string>')); return m ? m[1].replace(/\\n/g, '\n').replace(/&amp;/g, '&') : null; };
 // Certificate steps by Android version
 const sdk = num('proxy/CaInstall.kt', /needsMoreSecuritySettings\(sdk: Int\): Boolean = sdk >= (\d+)/);

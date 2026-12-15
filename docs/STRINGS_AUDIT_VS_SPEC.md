@@ -1,6 +1,6 @@
 # Strings audit against the spec (proposals only)
 
-Source: app/src/main/res/values/strings.xml and values-vi/strings.xml, checked with `python3 tools/strings-audit.py`; spec terms from docs/GLOSSARY.vi.md and README.md. No string is changed here.
+Source: app/src/main/res/values/strings.xml and values-vi/strings.xml, checked with `python3 tools/strings-audit.py`; spec terms from docs/GLOSSARY.vi.md and docs/GUIDE.md. No string is changed here.
 
 ## Checked, no deviation
 
@@ -16,7 +16,7 @@ Source: app/src/main/res/values/strings.xml and values-vi/strings.xml, checked w
 
 | # | where | now | issue | proposal |
 |---|---|---|---|---|
-| 1 | EN reset_filters, filters_reset_done, filters_updated | "Reset filters", "Filters reset", "Filters updated" | One thing has two names in EN. The page is "Filter list" (filters_title) and "filter" means the service ("Turn filter on", "Filter is on"). VI is consistent and matches the glossary (danh sách lọc). | "Reset filter list", "Filter list reset", "Filter list updated". README and README.vi.md mention "Reset filters" and would change with it. |
+| 1 | EN reset_filters, filters_reset_done, filters_updated | "Reset filters", "Filters reset", "Filters updated" | One thing has two names in EN. The page is "Filter list" (filters_title) and "filter" means the service ("Turn filter on", "Filter is on"). VI is consistent and matches the glossary (danh sách lọc). | "Reset filter list", "Filter list reset", "Filter list updated". README and docs/GUIDE.vi.md mention "Reset filters" and would change with it. |
 | 2 | EN setup_b3 against VI setup_b3 | EN "Android asks once. Tap OK." VI "Android hỏi một lần về VPN trên máy. Chạm OK." | The two languages say different things: only VI says the prompt is about a VPN. | EN "Android asks once about a VPN on this device. Tap OK." |
 | 3 | VI always_on_off against topic_off | "Đang tắt" and "Tắt" | EN uses "Off" for both. VI has two forms for the same state label. | "Tắt" for both, or "Đang tắt" for both. Needs a pick. |
 | 4 | EN and VI stop_vpn against stop_filter | "Stop" and "Turn filter off" (Dừng, Tắt bộ lọc) | Two names for ending the filter. "Stop" is the name of the notification action and README uses it for that. Same in both languages, so not a mismatch. | None. Listed so the choice is on record. |

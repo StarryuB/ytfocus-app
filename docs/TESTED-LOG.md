@@ -1,6 +1,6 @@
 # YTFocus
 
-> History log, may be out of date. README.md is the current text. The sections before "Tested" and the install, uninstall and troubleshooting sections below are older copies of README content; where a name or file changed, a "[now: ...]" note was added on 2026-12-08 and the old text was left. Measured results keep their date and build.
+> History log, may be out of date. docs/GUIDE.md is the current text. The sections before "Tested" and the install, uninstall and troubleshooting sections below are older copies of README content; where a name or file changed, a "[now: ...]" note was added on 2026-12-08 and the old text was left. Measured results keep their date and build.
 
 Free (MIT) Android app that filters youtube.com in the browser: applies 29
 Unhook-style toggles (hide Shorts, home feed, recommendations, comments,

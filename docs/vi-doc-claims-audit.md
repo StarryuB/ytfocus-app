@@ -6,11 +6,11 @@ Cây: vi-doc-claims chồng lên vi-largefont 48e4ca07 (z20: fca5ae8f), đối c
 
 | File:dòng | Trước | Sau | Nguồn |
 |---|---|---|---|
-| README.vi.md:91 | "Phát hiện proxy Wi-Fi: YouTube chưa được lọc" | "...YouTube không được lọc" | values-vi attn_proxy |
-| README.vi.md:115 | thông báo "không đặt được báo thức" | thông báo "Tự bật lại đang tắt" | values-vi alert_noalarm_title |
-| RELEASE_NOTES_1.0.vi.md:35 | nút "Get Chrome" | nút "Tải Chrome" | values-vi browser_get (README.vi.md:80 đã dùng đúng) |
-| RELEASE_NOTES_1.0.vi.md:31 | "Chặn kết nối khi không có VPN" | "Chặn các đường kết nối không qua VPN" | cùng tên như README.vi.md:115 và RELEASE_NOTES dòng 16 |
-| RC_CHECKLIST.vi.md:36 | "Ẩn shelf không phù hợp" | "Ẩn mục gợi ý khi tìm" | values-vi t_hideInaptShelves (README.vi.md:15 cùng nhãn) |
+| docs/GUIDE.vi.md:91 | "Phát hiện proxy Wi-Fi: YouTube chưa được lọc" | "...YouTube không được lọc" | values-vi attn_proxy |
+| docs/GUIDE.vi.md:115 | thông báo "không đặt được báo thức" | thông báo "Tự bật lại đang tắt" | values-vi alert_noalarm_title |
+| RELEASE_NOTES_1.0.vi.md:35 | nút "Get Chrome" | nút "Tải Chrome" | values-vi browser_get (docs/GUIDE.vi.md:80 đã dùng đúng) |
+| RELEASE_NOTES_1.0.vi.md:31 | "Chặn kết nối khi không có VPN" | "Chặn các đường kết nối không qua VPN" | cùng tên như docs/GUIDE.vi.md:115 và RELEASE_NOTES dòng 16 |
+| RC_CHECKLIST.vi.md:36 | "Ẩn shelf không phù hợp" | "Ẩn mục gợi ý khi tìm" | values-vi t_hideInaptShelves (docs/GUIDE.vi.md:15 cùng nhãn) |
 | RC_CHECKLIST.vi.md:45, 64 | "Block connections without VPN" | "Chặn các đường kết nối không qua VPN" | như trên |
 | RC_CHECKLIST.vi.md:62 | "VPN permission denied" | "Quyền VPN bị từ chối" | vpn_denied |
 | RC_CHECKLIST.vi.md:56 | "filter stopped" | "Bộ lọc YTFocus đã dừng" | alert_stopped_title |
@@ -20,7 +20,7 @@ Guard mới: DocViUiQuotesTest (6 chuỗi phải là đúng chữ values-vi, và
 
 ## Đã đối chiếu và đúng
 
-Mọi chuỗi trong dấu ngoặc kép ở ba file VI khác với các chuỗi trên đều khớp một chuỗi values-vi (hoặc là tên tiêu đề của RELEASING.md, tên cài đặt Android, tên gói, ví dụ từ khóa). Số liệu: README.vi.md và README.md cùng số (29 công tắc, 21 bật sẵn, 128/64/256, 8 và 32, 64 luồng UDP, 6 và 4 MiB, 16 MiB, 2000 và 100, chủ đề thứ 101); chỉ khác dấu phân cách (20.000 và 20,000). RELEASE_NOTES_1.0.vi.md và bản EN có đúng cùng tập số. Đường dẫn trong backtick và docs/..., tools/... đều tồn tại (một cảnh báo giả: "filters/main/filters.json" là một đoạn URL, không phải đường dẫn).
+Mọi chuỗi trong dấu ngoặc kép ở ba file VI khác với các chuỗi trên đều khớp một chuỗi values-vi (hoặc là tên tiêu đề của RELEASING.md, tên cài đặt Android, tên gói, ví dụ từ khóa). Số liệu: docs/GUIDE.vi.md và docs/GUIDE.md cùng số (29 công tắc, 21 bật sẵn, 128/64/256, 8 và 32, 64 luồng UDP, 6 và 4 MiB, 16 MiB, 2000 và 100, chủ đề thứ 101); chỉ khác dấu phân cách (20.000 và 20,000). RELEASE_NOTES_1.0.vi.md và bản EN có đúng cùng tập số. Đường dẫn trong backtick và docs/..., tools/... đều tồn tại (một cảnh báo giả: "filters/main/filters.json" là một đoạn URL, không phải đường dẫn).
 
 ## Chưa sửa, cần quyết định
 
@@ -33,6 +33,6 @@ Mọi chuỗi trong dấu ngoặc kép ở ba file VI khác với các chuỗi t
 
 ## docs-vi-deleted
 - RC_CHECKLIST.vi.md:75 "Đã xóa: <tên>" -> "Đã xóa <tên>" (topic_deleted vi = "Đã xóa %1\$s").
-- README.md:41 and README.vi.md:41: Home note order was wrong. HomeAttention.kt: tier 1 = certificate missing, not trusted, network blocked (an expired certificate counts as tier 1, attnTier); tier 2 in declaration order = no page filtered, layout changed, certificate expiring, battery, Data Saver, Private DNS, notifications off, Wi-Fi proxy. The docs had "certificate expiring or expired" after notifications off. Fixed. Status page order (ECH, filter list, pages filtered, pages without filtering, Secure DNS blocked, filtering skipped) already matched.
-- Verified by reading: filter-list check runs on every app open (MainActivity force = true), otherwise at most every 24 h (FilterUpdater.INTERVAL_MS) and 1 h after a failed or rejected try (OFFLINE_RETRY_MS, FilterList.kt:501, 538, 554, 556, 655). README.md:155 is right.
+- docs/GUIDE.md:41 and docs/GUIDE.vi.md:41: Home note order was wrong. HomeAttention.kt: tier 1 = certificate missing, not trusted, network blocked (an expired certificate counts as tier 1, attnTier); tier 2 in declaration order = no page filtered, layout changed, certificate expiring, battery, Data Saver, Private DNS, notifications off, Wi-Fi proxy. The docs had "certificate expiring or expired" after notifications off. Fixed. Status page order (ECH, filter list, pages filtered, pages without filtering, Secure DNS blocked, filtering skipped) already matched.
+- Verified by reading: filter-list check runs on every app open (MainActivity force = true), otherwise at most every 24 h (FilterUpdater.INTERVAL_MS) and 1 h after a failed or rejected try (OFFLINE_RETRY_MS, FilterList.kt:501, 538, 554, 556, 655). docs/GUIDE.md:155 is right.
 - New tests: DocViStringsTest (every quoted Vietnamese phrase is a values-vi string, 6 listed exceptions; Đã xóa note; injection.js has the page text), DocHomeOrderTest.

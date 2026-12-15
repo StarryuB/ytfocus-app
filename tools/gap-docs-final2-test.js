@@ -12,7 +12,7 @@ const gv=(ci.match(/gradle-version:\s*([\d.]+)/)||[])[1]||'8.14.3';
 ck('no wrapper in repo (README says so)',!fs.existsSync(path.join(R,'gradlew'))&&!fs.existsSync(path.join(R,'gradle/wrapper')));
 const sdk=(rd('app/build.gradle.kts').match(/compileSdk\s*=\s*(\d+)/)||[])[1];
 const vals=(p,k)=>(rd(p).match(new RegExp('name="'+k+'">([^<]*)<'))||[])[1].replace(/\\"/g,'"');
-for(const [f,lang,vs] of [['README.md','en','values'],['README.vi.md','vi','values-vi']]){
+for(const [f,lang,vs] of [['docs/GUIDE.md','en','values'],['docs/GUIDE.vi.md','vi','values-vi']]){
   const t=rd(f);const b=t.slice(t.search(/^## (Build|Build từ)/m));
   const s='app/src/main/res/'+vs+'/strings.xml';
   ck(f+' build: gradle '+gv,b.includes(gv));

@@ -14,8 +14,8 @@ class LabelApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
     private fun res(dir: String, key: String) = Regex("""name="$key">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).find(file("src/main/res/$dir/strings.xml"))!!.groupValues[1]
-    private val readme = file("README.md")
-    private val readmeVi = file("README.vi.md")
+    private val readme = file("docs/GUIDE.md")
+    private val readmeVi = file("docs/GUIDE.vi.md")
 
     /** D1: step 4 opens App info (where "Unrestricted" is, as the Home button does); the battery optimization list is only the fallback. */
     @Test fun stepFourOpensAppInfoFirstAndTheBatteryListAsFallback() {

@@ -1,5 +1,5 @@
 const fs=require('fs');
-const vi=fs.readFileSync('README.vi.md','utf8'), kt=fs.readFileSync('app/src/test/java/com/ytfocus/app/ui/ViReadmeEdApplyTest.kt','utf8');
+const vi=fs.readFileSync('docs/GUIDE.vi.md','utf8'), kt=fs.readFileSync('app/src/test/java/com/ytfocus/app/ui/ViReadmeEdApplyTest.kt','utf8');
 let bad=[];
 const e3="Android bắt buộc bạn tự cài, một lần. Trong ứng dụng, chạm Chứng chỉ > Cài chứng chỉ trong cài đặt: trên Android 11 trở lên nút mở Cài đặt bảo mật của Android, trên Android 10 trở xuống nút mở trình cài:";
 const e4="tắt Tự động chặn (Auto Blocker) tại Cài đặt > Bảo mật và quyền riêng tư > Tự động chặn, rồi cài lại.";

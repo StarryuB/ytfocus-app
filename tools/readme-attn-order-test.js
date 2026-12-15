@@ -9,12 +9,12 @@ const decl=[...enumBody.matchAll(/(\w+)\((\d)\)/g)].map(m=>({name:m[1],tier:+m[2
 chk('Attn enum parsed',decl.length>=10,'got '+decl.length);
 const tier=n=>decl.filter(d=>d.tier===n).map(d=>d.name);
 const DOCS=[
- {file:'README.md',head:'**Status**',
+ {file:'docs/GUIDE.md',head:'**Status**',
   t1:{CERT_MISSING:'certificate missing',CERT_UNTRUSTED:'the browser does not trust the certificate',LOCKDOWN_OFF:'the internet is blocked while the filter is off'},
   t1extra:'a certificate that has expired',
   t2:{NO_PAGES:'no YouTube page filtered yet',CANARY:'YouTube may have changed its layout',CERT_EXPIRING:'certificate expiring or expired',BATTERY_LIMIT:'battery limit',DATA_SAVER:'Data Saver',PRIVATE_DNS:'Private DNS uses a hostname',NOTIF_OFF:'notifications off',PROXY:'Wi-Fi proxy detected',FILTERS_FAILED:'filter list could not be updated'},
   t3:{ECH:'used ECH',PAGES_FILTERED:'pages filtered',PAGE_SKIPPED:'pages shown without filtering',DOH_BLOCKED:'Secure DNS blocked',JSON_SKIPPED:'filtering skipped'}},
- {file:'README.vi.md',head:'**Tr\u1ea1ng th\u00e1i**',
+ {file:'docs/GUIDE.vi.md',head:'**Tr\u1ea1ng th\u00e1i**',
   t1:{CERT_MISSING:'thi\u1ebfu ch\u1ee9ng ch\u1ec9',CERT_UNTRUSTED:'tr\u00ecnh duy\u1ec7t ch\u01b0a tin ch\u1ee9ng ch\u1ec9',LOCKDOWN_OFF:'m\u1ea1ng b\u1ecb ch\u1eb7n khi b\u1ed9 l\u1ecdc t\u1eaft'},
   t1extra:'ch\u1ee9ng ch\u1ec9 \u0111\u00e3 h\u1ebft h\u1ea1n',
   t2:{NO_PAGES:'ch\u01b0a l\u1ecdc trang YouTube n\u00e0o',CANARY:'b\u1ed1 c\u1ee5c YouTube c\u00f3 th\u1ec3 \u0111\u00e3 \u0111\u1ed5i',CERT_EXPIRING:'ch\u1ee9ng ch\u1ec9 s\u1eafp h\u1ebft h\u1ea1n',BATTERY_LIMIT:'gi\u1edbi h\u1ea1n pin',DATA_SAVER:'Tr\u00ecnh ti\u1ebft ki\u1ec7m d\u1eef li\u1ec7u',PRIVATE_DNS:'DNS ri\u00eang t\u01b0 d\u00f9ng t\u00ean m\u00e1y ch\u1ee7',NOTIF_OFF:'th\u00f4ng b\u00e1o \u0111ang t\u1eaft',PROXY:'ph\u00e1t hi\u1ec7n proxy Wi-Fi',FILTERS_FAILED:'danh s\u00e1ch l\u1ecdc ch\u01b0a c\u1eadp nh\u1eadt \u0111\u01b0\u1ee3c'},

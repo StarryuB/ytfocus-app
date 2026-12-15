@@ -12,8 +12,8 @@ class DocReadmeTest {
     private fun doc(p: String) = listOf(File("../$p"), File(p)).first { it.isFile }.readText()
     private fun res(d: String, k: String) = Regex("""name="$k">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
         .find(listOf(File("src/main/res/$d/strings.xml"), File("app/src/main/res/$d/strings.xml")).first { it.isFile }.readText())!!.groupValues[1]
-    private val en = doc("README.md")
-    private val vi = doc("README.vi.md")
+    private val en = doc("docs/GUIDE.md")
+    private val vi = doc("docs/GUIDE.vi.md")
 
     @Test fun everyAllowedBrowserPackageIsListed() {
         for (p in Browsers.ALLOWED) { assertTrue("README.md $p", en.contains(p)); assertTrue("README.vi.md $p", vi.contains(p)) }

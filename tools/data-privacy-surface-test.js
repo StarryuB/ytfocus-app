@@ -59,7 +59,7 @@ ok('release-visible Certs lines carry counts and class names only', /Log\.i\("YT
 /* 7. docs: the corrupt-settings copy is told to the reader (EN + VI), and the exact-alarm Play policy note exists with its sources */
 const rd = f => fs.readFileSync(path.join(R, f), 'utf8');
 const priv = t => (t.split(/^## (?:Privacy|Quyền riêng tư)\s*$/m)[1] || '').split(/^## /m)[0];
-const PEN = priv(rd('README.md')), PVI = priv(rd('README.vi.md'));
+const PEN = priv(rd('docs/GUIDE.md')), PVI = priv(rd('docs/GUIDE.vi.md'));
 ok('README Privacy (EN) says a damaged settings file leaves up to 3 copies that can hold keywords', /damaged/i.test(PEN) && /up to 3 cop/i.test(PEN) && /keywords/i.test(PEN.split(/\n- /).find(b => /up to 3 cop/i.test(b)) || ''));
 ok('README Privacy (VI) says the same', /hỏng/.test(PVI) && /tối đa 3 bản sao/.test(PVI) && /từ khóa/.test(PVI.split(/\n- /).find(b => /tối đa 3 bản sao/.test(b)) || ''));
 ok('Privacy bullet count still equal EN/VI', (PEN.match(/^- /gm) || []).length === (PVI.match(/^- /gm) || []).length);

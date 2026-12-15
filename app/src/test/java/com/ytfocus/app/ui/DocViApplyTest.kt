@@ -17,7 +17,7 @@ class DocViApplyTest {
     }
 
     @Test fun readmeSentenceReadsEasily() {
-        val r = file("README.vi.md")
+        val r = file("docs/GUIDE.vi.md")
         assertTrue(r.contains("không đọc được sẽ được giữ nguyên") && !r.contains("được được"))
     }
 

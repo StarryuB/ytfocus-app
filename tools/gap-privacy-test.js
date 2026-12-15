@@ -51,7 +51,7 @@ const pkgLogs=all(/Log\.[diwev]\(TAG, "[^"]*\$pkg/).filter(x=>x.f.endsWith('vpn/
 ok(pkgLogs.length===0,'browser package name is not logged through raw Log in YtVpnService');
 ok(/Dbg\.init\(/.test(read('app/src/main/java/com/ytfocus/app/vpn/YtVpnService.kt'))&&/Dbg\.init\(/.test(read('app/src/main/java/com/ytfocus/app/MainActivity.kt')),'Dbg.init is called from the service and the activity');
 // 6. README Privacy
-const R={en:read('README.md'),vi:read('README.vi.md')};
+const R={en:read('docs/GUIDE.md'),vi:read('docs/GUIDE.vi.md')};
 const sec=(t,h)=>{const i=t.indexOf(h);if(i<0)return '';const rest=t.slice(i+h.length);const j=rest.search(/^## /m);return j<0?rest:rest.slice(0,j)};
 const P={en:sec(R.en,'## Privacy'),vi:sec(R.vi,'## Quyền riêng tư')};
 // 5c. gap-privacy3: SwallowLog and the DNS relay failure line go through Dbg; no raw Log line names a host, sni, url or ip

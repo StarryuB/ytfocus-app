@@ -2,9 +2,9 @@
 
 Ứng dụng Android miễn phí (MIT) lọc youtube.com trong trình duyệt trên điện thoại. Ẩn các phần của trang (Shorts, trang chủ, video đề xuất, bình luận và nhiều thứ khác) và gỡ video có tiêu đề hoặc tên kênh khớp từ khóa bạn chọn.
 
-[English](README.md) | Tiếng Việt
+[English](../README.md) | Tiếng Việt
 
-| ![Home, dark](docs/screenshots/dark-home-en.jpg) | ![Topics, dark](docs/screenshots/dark-topics-en.jpg) |
+| ![Home, dark](screenshots/dark-home-en.jpg) | ![Topics, dark](screenshots/dark-topics-en.jpg) |
 |---|---|
 
 Ảnh chụp: máy ảo Android 14, cỡ chữ 1.3. Không phải điện thoại thật. Ảnh chụp trước khi có bảng màu tối kiểu Hex và trang Trạng thái, chưa chụp lại. Một số nhãn trong ảnh cũ hơn chuỗi hiện tại (hàng chứng chỉ, ba tên công tắc trong ảnh tiếng Việt).
@@ -91,7 +91,7 @@ Mỗi dòng là một thông báo hoặc dòng bạn thấy trong ứng dụng, 
 
 ## Giới hạn (điều đã và chưa kiểm chứng)
 
-Danh sách ngắn các giới hạn đã biết: [docs/KNOWN_LIMITS.vi.md](docs/KNOWN_LIMITS.vi.md) (English: [docs/KNOWN_LIMITS.md](docs/KNOWN_LIMITS.md)).
+Danh sách ngắn các giới hạn đã biết: [KNOWN_LIMITS.vi.md](KNOWN_LIMITS.vi.md) (English: [KNOWN_LIMITS.md](KNOWN_LIMITS.md)).
 
 **Trình duyệt được hỗ trợ.** Chrome (`com.android.chrome`), Chrome Beta (`com.chrome.beta`), Chrome Dev (`com.chrome.dev`), Chrome Canary (`com.chrome.canary`) và Cromite (`org.cromite.cromite`). Ứng dụng YouTube không bị lọc. Chỉ lọc Chrome và Cromite: Samsung Internet, Brave, Edge, Firefox, Opera, Vivaldi và mọi trình duyệt khác kết nối thẳng, không qua VPN. Cài, gỡ, bật hoặc tắt Chrome hoặc Cromite khi bộ lọc đang bật sẽ khởi động lại bộ lọc sau khoảng 8 giây, hoặc tới khoảng một phút nếu bộ lọc vừa được dựng lại trong phút trước (đọc từ mã, chưa chạy). Nếu chưa cài trình duyệt nào trong số đó, bộ lọc không khởi động và màn hình chính báo "Chưa cài Chrome (bản thường, Beta, Dev, Canary) hay Cromite. Bộ lọc chưa bật." kèm nút "Tải Chrome".
 
@@ -159,7 +159,7 @@ Danh sách ngắn các giới hạn đã biết: [docs/KNOWN_LIMITS.vi.md](docs/
 - Nếu kho cài đặt lỗi khi bộ lọc đang chạy, bộ lọc giữ cài đặt tốt gần nhất và thử lại, chờ 250 ms, rồi gấp đôi sau mỗi lần, tối đa 30 giây. Cài đặt không đọc được lúc dịch vụ khởi động dùng giá trị mặc định.
 - Chiếu lên TV hoặc Chromecast có thể không tìm thấy thiết bị khi bộ lọc đang chạy (tìm kiếm thiết bị trong mạng nội bộ bị chặn); nhập mã TV vẫn dùng được.
 
-Xem [TESTING.md](TESTING.md) để biết từng kết quả và ngày.
+Xem [TESTING.md](../TESTING.md) để biết từng kết quả và ngày.
 
 ## Quyền riêng tư
 

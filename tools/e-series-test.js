@@ -1,5 +1,5 @@
 const fs=require('fs');
-const vi=fs.readFileSync('README.vi.md','utf8'), en=fs.readFileSync('README.md','utf8');
+const vi=fs.readFileSync('docs/GUIDE.vi.md','utf8'), en=fs.readFileSync('docs/GUIDE.md','utf8');
 let bad=[];
 const has=(...s)=>s.forEach(x=>{if(!vi.includes(x))bad.push('lacks: '+x.slice(0,80))});
 const not=(...s)=>s.forEach(x=>{if(vi.includes(x))bad.push('still has: '+x.slice(0,80))});

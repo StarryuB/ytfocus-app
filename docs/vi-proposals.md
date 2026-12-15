@@ -10,8 +10,8 @@ Cột "320dp" ở mục B là mô hình đo riêng bằng phông Inter của ứ
 |---|---|---|---|---|---|
 | A1 | docs/RELEASE_NOTES_1.0.vi.md:40 | Ứng dụng giữ một exact alarm mỗi 60 giây để tự khởi động lại, loại này bị Google Play hạn chế. | YTFocus đặt một exact alarm mỗi 60 giây để tự khởi động lại. Google Play hạn chế loại báo thức này, nên bản này chỉ để sideload. | "giữ" dịch máy từ "holds"; hai ý dính vào một câu | Không áp dụng (tài liệu). Test: giữ "mỗi 60 giây" nên DocClaimsTest (dòng 62) vẫn đạt |
 | A2 | docs/RELEASE_NOTES_1.0.vi.md:49 | ...bộ lọc để YouTube đi qua không lọc trong 5 phút và màn hình chính hiện "Trình duyệt chưa tin. Chạm để sửa." | Bỏ câu thứ hai (đã có ở dòng 15), hoặc: ...bộ lọc cho YouTube đi qua mà không lọc trong 5 phút. | Câu thứ hai lặp dòng 15; "để ... đi qua không lọc" khó đọc | Không áp dụng (tài liệu) |
-| A3 | README.vi.md:55 | Biến thể độ rộng và kiểu chữ (chữ toàn chiều rộng, chữ trong vòng tròn hoặc in đậm toán học, chữ ghép) cũng được gộp, đ tính là d, ß là ss, ς cuối từ là σ, và ký tự định dạng vô hình bị bỏ. | Các biến thể Unicode cũng được gộp: chữ toàn chiều rộng, chữ trong vòng tròn, chữ in đậm kiểu toán học, chữ ghép. Ngoài ra đ tính là d, ß là ss, ς cuối từ là σ, và ký tự định dạng vô hình bị bỏ. | Một câu quá dài, nhiều ý | Không áp dụng (tài liệu) |
-| A4 | README.vi.md:97 | ...mỗi mục 200 ký tự (dữ liệu dài hơn bị cắt khi đọc, và sửa danh sách chủ đề sẽ ghi bản đã cắt trở lại). | ...mỗi mục 200 ký tự. Dữ liệu dài hơn bị cắt khi đọc; nếu bạn sửa danh sách chủ đề, bản đã cắt được ghi lại. | Câu 200 ký tự có ngoặc dài | Không áp dụng (tài liệu) |
+| A3 | docs/GUIDE.vi.md:55 | Biến thể độ rộng và kiểu chữ (chữ toàn chiều rộng, chữ trong vòng tròn hoặc in đậm toán học, chữ ghép) cũng được gộp, đ tính là d, ß là ss, ς cuối từ là σ, và ký tự định dạng vô hình bị bỏ. | Các biến thể Unicode cũng được gộp: chữ toàn chiều rộng, chữ trong vòng tròn, chữ in đậm kiểu toán học, chữ ghép. Ngoài ra đ tính là d, ß là ss, ς cuối từ là σ, và ký tự định dạng vô hình bị bỏ. | Một câu quá dài, nhiều ý | Không áp dụng (tài liệu) |
+| A4 | docs/GUIDE.vi.md:97 | ...mỗi mục 200 ký tự (dữ liệu dài hơn bị cắt khi đọc, và sửa danh sách chủ đề sẽ ghi bản đã cắt trở lại). | ...mỗi mục 200 ký tự. Dữ liệu dài hơn bị cắt khi đọc; nếu bạn sửa danh sách chủ đề, bản đã cắt được ghi lại. | Câu 200 ký tự có ngoặc dài | Không áp dụng (tài liệu) |
 
 Nguồn của A1 đến A4: docs/vi-wording-proposals.md, mục 1, 2, 6, 8.
 
@@ -38,10 +38,10 @@ Không cần đổi: DNS, VPN, OK, số nhiều (đọc chấp nhận được).
 
 | Mục | Thay đổi | Chỗ |
 |---|---|---|
-| Chạm thay bấm | "không bấm được" thành "không chạm được" | app/src/main/res/values-vi/strings.xml, chuỗi cert_admin_hint (khớp README.vi.md) |
-| Câu vướng | "không đọc được được giữ nguyên" thành "không đọc được sẽ được giữ nguyên" | README.vi.md:97 |
+| Chạm thay bấm | "không bấm được" thành "không chạm được" | app/src/main/res/values-vi/strings.xml, chuỗi cert_admin_hint (khớp docs/GUIDE.vi.md) |
+| Câu vướng | "không đọc được được giữ nguyên" thành "không đọc được sẽ được giữ nguyên" | docs/GUIDE.vi.md:97 |
 | Chạm thay bấm | "không bấm gì" thành "không chạm gì" | docs/RC_CHECKLIST.vi.md:82 |
-| Giữ nguyên | "bấm" cho phím hệ thống (Space, Back) | README.vi.md:45, docs/RC_CHECKLIST.vi.md:80-82 |
+| Giữ nguyên | "bấm" cho phím hệ thống (Space, Back) | docs/GUIDE.vi.md:45, docs/RC_CHECKLIST.vi.md:80-82 |
 
 Ghim bằng DocViApplyTest. Mục A và B ở trên vẫn chờ quyết định.
 
@@ -85,17 +85,17 @@ Quy tắc đề xuất: đặt trạng thái hoặc hành động trước, bỏ
 
 Nếu đổi, các chỗ phải đổi theo (đọc bằng grep, chưa chạy test):
 - app/src/main/res/values/strings.xml và values-vi/strings.xml (6 chuỗi).
-- README.vi.md trích alert_noalarm_title (DocViUiQuotesTest dòng 16), docs/RC_CHECKLIST.vi.md trích alert_stopped_title (dòng 18), và bản EN tương ứng nếu có. Phải dùng cùng cụm chữ.
+- docs/GUIDE.vi.md trích alert_noalarm_title (DocViUiQuotesTest dòng 16), docs/RC_CHECKLIST.vi.md trích alert_stopped_title (dòng 18), và bản EN tương ứng nếu có. Phải dùng cùng cụm chữ.
 - NotifTextPinTest: độ dài tiêu đề 5..32 và tối đa 40 (các đề xuất đều thỏa); docs/NOTIFICATIONS.md dòng 52 ghi "dài nhất 28 ký tự EN, 24 VI" cần cập nhật.
 - Ghim: NotifL10nTest chỉ kiểm tiêu đề có đủ ở hai ngôn ngữ.
 
-## F. Đọc lại README.vi.md như người Việt
+## F. Đọc lại docs/GUIDE.vi.md như người Việt
 
-Chỉ thêm tài liệu, không sửa README.vi.md hay chuỗi nào. Đọc toàn bộ 181 dòng của README.vi.md trên nền chuỗi z20. Chưa có nhánh z21 hay bản ghép r48/r49 trên origin, nên số dòng có thể lệch sau premerge; mỗi mục ghi kèm đoạn chữ để tìm lại. Chưa chạy gradle.
+Chỉ thêm tài liệu, không sửa docs/GUIDE.vi.md hay chuỗi nào. Đọc toàn bộ 181 dòng của docs/GUIDE.vi.md trên nền chuỗi z20. Chưa có nhánh z21 hay bản ghép r48/r49 trên origin, nên số dòng có thể lệch sau premerge; mỗi mục ghi kèm đoạn chữ để tìm lại. Chưa chạy gradle.
 
 Điều đã ổn: thuật ngữ khớp bảng đã chốt (bộ lọc, chứng chỉ, chủ đề, Chạm, ứng dụng, watchdog (bộ canh chừng) ở lần dùng đầu, Trình tiết kiệm dữ liệu, Chặn kết nối không dùng VPN, Sử dụng DNS bảo mật, Thông tin xác thực người dùng). Không còn "bấm" ngoài phím hệ thống, không còn "app". Mục A1 đến A4 ở trên vẫn chờ, không lặp lại ở đây.
 
-Về việc sửa: DocParityTest so README.vi.md với README.md theo loại dòng, số và đoạn trong dấu backtick. Các đề xuất dưới đây chỉ đổi lời tiếng Việt, không đổi số, dấu backtick hay cụm trong dấu nháy kép, nên không cần đổi bản EN. Chưa chạy test.
+Về việc sửa: DocParityTest so docs/GUIDE.vi.md với docs/GUIDE.md theo loại dòng, số và đoạn trong dấu backtick. Các đề xuất dưới đây chỉ đổi lời tiếng Việt, không đổi số, dấu backtick hay cụm trong dấu nháy kép, nên không cần đổi bản EN. Chưa chạy test.
 
 ### Nên sửa (người đọc dễ vấp)
 
@@ -128,7 +128,7 @@ Không đổi: các đoạn chứa tên mục của Samsung và Pixel bằng ti�
 
 ## F. Quét thống nhất values-vi/strings.xml
 
-Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.xml, đối chiếu README.vi.md và bản EN. Gradle chưa chạy. Mọi đề xuất chờ the owner (hoặc Main theo ủy quyền); "pin" là test hoặc tài liệu trích đúng chữ nên phải đổi cùng.
+Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.xml, đối chiếu docs/GUIDE.vi.md và bản EN. Gradle chưa chạy. Mọi đề xuất chờ the owner (hoặc Main theo ủy quyền); "pin" là test hoặc tài liệu trích đúng chữ nên phải đổi cùng.
 
 Ảnh README "-en": đã mở `docs/screenshots/dark-home-en.jpg` và `dark-topics-en.jpg`. Cả hai hiện chữ tiếng Anh ("Filter is off", "Turn filter on", "Hide page elements", "Block by keyword", "Topics", "Presets", "Programming", "Show only", "Add topic"). Chú thích "(giao diện tiếng Anh)" ở lượt trước đúng. Ảnh cũ: màn chính còn hàng "HTTPS certificate" và "Topics 0", khác bản hiện tại; README đã ghi ảnh chụp trước các thay đổi.
 
@@ -136,10 +136,10 @@ Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.
 
 | # | Chuỗi | Hiện tại | Đề xuất | Lý do và pin |
 |---|---|---|---|---|
-| F1a | reset_filters | Đặt lại bộ lọc | Đặt lại danh sách lọc | "bộ lọc" khắp app là cả dịch vụ lọc (Bật bộ lọc, Bộ lọc đang bật). Nút này xóa danh sách lọc đã tải (README dòng 50 nói vậy). EN cũng mơ hồ ("Reset filters"), nên đổi cả EN nếu muốn khớp. Pin: README.vi.md dòng 50 (đầu đề đậm và đường dẫn), docs/RC_CHECKLIST.vi.md nếu có. |
+| F1a | reset_filters | Đặt lại bộ lọc | Đặt lại danh sách lọc | "bộ lọc" khắp app là cả dịch vụ lọc (Bật bộ lọc, Bộ lọc đang bật). Nút này xóa danh sách lọc đã tải (README dòng 50 nói vậy). EN cũng mơ hồ ("Reset filters"), nên đổi cả EN nếu muốn khớp. Pin: docs/GUIDE.vi.md dòng 50 (đầu đề đậm và đường dẫn), docs/RC_CHECKLIST.vi.md nếu có. |
 | F1b | filters_reset_done | Đã đặt lại bộ lọc | Đã đặt lại danh sách lọc | Như trên. |
 | F1c | filters_updated | Đã cập nhật bộ lọc | Đã cập nhật danh sách lọc | Như trên; màn có tiêu đề "Danh sách lọc" (filters_title). |
-| F1d | status_json_skipped | Bỏ qua lọc: %1$d phản hồi | Phản hồi chưa được lọc: %1$d | "Bỏ qua lọc" nghe như hành động; cùng kiểu với status_page_skipped "Trang hiển thị chưa được lọc: %1$d". Pin: README.vi.md dòng 105 trích nguyên, docs/RELEASE_NOTES_1.0.vi.md dòng 44 (nếu trích), StatusSkippedTest (chỉ chú thích). |
+| F1d | status_json_skipped | Bỏ qua lọc: %1$d phản hồi | Phản hồi chưa được lọc: %1$d | "Bỏ qua lọc" nghe như hành động; cùng kiểu với status_page_skipped "Trang hiển thị chưa được lọc: %1$d". Pin: docs/GUIDE.vi.md dòng 105 trích nguyên, docs/RELEASE_NOTES_1.0.vi.md dòng 44 (nếu trích), StatusSkippedTest (chỉ chú thích). |
 
 ### F2. Nhỏ, nên cân nhắc
 
@@ -156,7 +156,7 @@ Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.
 - Từ: chứng chỉ (không lẫn "giấy chứng nhận"), chủ đề, từ khóa, kênh, ứng dụng (không "app"), trình duyệt, cảnh báo/thông báo. Không có "nhật ký" trong chuỗi giao diện (chỉ README, mục Quyền riêng tư).
 - status_doh_hint giữ “Automatic” bằng tiếng Anh có chủ ý (ViWalkApplyTest B1, theo trình đơn Chrome); không phải lỗi.
 - Câu trần không dấu chấm cuối (vpn_denied, vpn_failed, attn_proxy, t_ignored_reason, a11y_*) trùng với EN, là nhãn ngắn. Giữ.
-- Dấu nháy trong strings.xml đều là “ ” (không lẫn nháy thẳng). README.vi.md lẫn hai kiểu (dòng 15, 28, 111 dùng “ ”, các dòng khác dùng " "); DocViStringsTest đọc nháy thẳng, nên không đề xuất đổi.
+- Dấu nháy trong strings.xml đều là “ ” (không lẫn nháy thẳng). docs/GUIDE.vi.md lẫn hai kiểu (dòng 15, 28, 111 dùng “ ”, các dòng khác dùng " "); DocViStringsTest đọc nháy thẳng, nên không đề xuất đổi.
 - "Ẩn chat trực tiếp" (t_hideChat) khác "trò chuyện" ở tên nhóm (blocks_group_comments): "Chat trực tiếp" là chữ YouTube tiếng Việt dùng, tên nhóm là chữ chung. Giữ.
 - "máy" (strings, "trên máy này") và "điện thoại" (README dòng 3): cả hai đúng, không đổi.
 - Chữ hoa đầu câu: mọi câu đủ ý đều viết hoa; chữ thường chỉ ở a11y_expanded/a11y_collapsed (đọc kèm tên) và sau dấu phẩy/hai chấm. Tên công tắc có chữ hoa giữa câu ("Trang chủ", "Kênh đăng ký") là tên riêng của mục, xem F2a.
@@ -191,9 +191,9 @@ Chỉ báo, không đổi chuỗi nào. Đọc cả 211 dòng values-vi/strings.
 - G2c đã chọn và đã áp: topic_syntax_hint VI nay là "^ để khớp đầu tiêu đề hoặc tên kênh". EN giữ nguyên.
 - G2d, G2e giữ.
 
-## H. Đọc README.vi.md lần cuối (như học sinh 16 tuổi)
+## H. Đọc docs/GUIDE.vi.md lần cuối (như học sinh 16 tuổi)
 
-Chỉ thêm tài liệu, không sửa README.vi.md. Lý do: chưa có bản README ghép (z21, r64) trên origin, nên dòng sẽ lệch sau khi ghép; mỗi mục ghi kèm đoạn chữ để tìm lại. Đọc bản trên nhánh hiện tại (182 dòng). Gradle chưa chạy. Đếm "câu" bằng script: cắt ở dấu chấm, hai chấm, chấm phẩy; bỏ đoạn trong backtick và bảng.
+Chỉ thêm tài liệu, không sửa docs/GUIDE.vi.md. Lý do: chưa có bản README ghép (z21, r64) trên origin, nên dòng sẽ lệch sau khi ghép; mỗi mục ghi kèm đoạn chữ để tìm lại. Đọc bản trên nhánh hiện tại (182 dòng). Gradle chưa chạy. Đếm "câu" bằng script: cắt ở dấu chấm, hai chấm, chấm phẩy; bỏ đoạn trong backtick và bảng.
 
 Đã ổn: các mục E1 đến E15 đã áp (bước 1 đến 6 ngắn, một việc mỗi bước, tên nút lấy đúng chữ trong ứng dụng). Không có từ chưa giải thích ở phần cài đặt: "watchdog (bộ canh chừng)", "relay" và "chunked" có giải nghĩa ở lần dùng đầu.
 
@@ -213,7 +213,7 @@ Các câu trên 35 chữ ở dòng 95, 97, 99, 101, 103, 105, 113, 117, 139, 155
 
 ### H6. Đã áp trên README ghép r64 (bản Main gửi)
 
-H1 đến H4 đã áp lên README.vi.md ghép, chỉ tách câu trong cùng một dòng, nên số dòng, số và đoạn backtick giữ nguyên so với README.md (EN không đổi). Khác với H1 ở trên: không tách thành gạch đầu dòng (đổi số dòng, phải sửa cả EN); tách bằng "Tiếp đến là" và pin DocHomeOrderTest nay kiểm thứ tự sáu ghi chú bằng vị trí trong câu. Thêm hai chỗ mới của bản ghép: bước 4 Pin (câu 54 chữ về lần khởi động lại, tách thành ba câu: 5 phút, 1 phút khi bật "Chặn kết nối không dùng VPN", vài giây) và dòng Trạng thái ("nó được đẩy lên nhóm này..." thành câu riêng "Mục cuối được đẩy lên nhóm này từ nhóm bên dưới."). Cũng áp sửa "filters.json version 13" thành "phiên bản 13" của đợt quét từ ngữ. Còn giữ: dòng 25 (đường dẫn menu), 59, 61, và các đoạn tham khảo kỹ thuật.
+H1 đến H4 đã áp lên docs/GUIDE.vi.md ghép, chỉ tách câu trong cùng một dòng, nên số dòng, số và đoạn backtick giữ nguyên so với docs/GUIDE.md (EN không đổi). Khác với H1 ở trên: không tách thành gạch đầu dòng (đổi số dòng, phải sửa cả EN); tách bằng "Tiếp đến là" và pin DocHomeOrderTest nay kiểm thứ tự sáu ghi chú bằng vị trí trong câu. Thêm hai chỗ mới của bản ghép: bước 4 Pin (câu 54 chữ về lần khởi động lại, tách thành ba câu: 5 phút, 1 phút khi bật "Chặn kết nối không dùng VPN", vài giây) và dòng Trạng thái ("nó được đẩy lên nhóm này..." thành câu riêng "Mục cuối được đẩy lên nhóm này từ nhóm bên dưới."). Cũng áp sửa "filters.json version 13" thành "phiên bản 13" của đợt quét từ ngữ. Còn giữ: dòng 25 (đường dẫn menu), 59, 61, và các đoạn tham khảo kỹ thuật.
 
 ## I. Đọc chuỗi lỗi, cảnh báo, ghi chú trạng thái (như học sinh lớp 11)
 
@@ -225,7 +225,7 @@ Kết quả: không có chuỗi nào sai rõ ràng hoặc khó hiểu, nên khô
 
 | # | Chuỗi | Hiện tại | Đề xuất có thể | Vì sao không áp |
 |---|---|---|---|---|
-| I1 | attn_proxy | Phát hiện proxy Wi-Fi: YouTube không được lọc | Wi-Fi này dùng proxy nên YouTube không được lọc. Hãy đổi mạng. | "proxy" chưa giải thích và không có bước tiếp theo, nhưng câu này được trích nguyên văn trong README.vi.md và docs; đổi phải sửa cả EN, README và các test ghim. Giữ, vì đã có đoạn "Proxy Wi-Fi" trong README giải thích. |
+| I1 | attn_proxy | Phát hiện proxy Wi-Fi: YouTube không được lọc | Wi-Fi này dùng proxy nên YouTube không được lọc. Hãy đổi mạng. | "proxy" chưa giải thích và không có bước tiếp theo, nhưng câu này được trích nguyên văn trong docs/GUIDE.vi.md và docs; đổi phải sửa cả EN, README và các test ghim. Giữ, vì đã có đoạn "Proxy Wi-Fi" trong README giải thích. |
 | I2 | status_ech | %d kết nối dùng ECH nên không được lọc. | thêm một câu giải thích ECH | Dòng trạng thái kỹ thuật cho người muốn biết chi tiết; ECH đã có trong GLOSSARY. Giữ. |
 | I3 | attn_lockdown, attn_battery | không có bước tiếp theo | Giữ | Chạm dòng đó mở đúng cài đặt; README mục 6 và RC_CHECKLIST mô tả. |
 
@@ -236,7 +236,7 @@ Test: ViErrorMessagesTest ghim cho cả 50 chuỗi: tiêu đề alert <= 5 chữ
 
 Đi theo thứ tự người dùng gặp: màn 1 Cho phép thông báo (nút "Cho phép", "Để sau"), màn 2 Cài chứng chỉ (nút "Mở cài đặt", "Để sau"), màn 3 Bật bộ lọc (nút "Bật", khi bị từ chối có "Thử lại" và "Mở cài đặt VPN"), màn 4 Giữ ứng dụng chạy nền (nút "Mở cài đặt pin", "Để sau"), màn 5 Xong rồi (nút "Xong"). Thanh tiến độ có 4 vạch (màn 5 không tính).
 
-So với README.vi.md (mục Cài đặt), RC_CHECKLIST.vi.md và device-checks.vi.md:
+So với docs/GUIDE.vi.md (mục Cài đặt), RC_CHECKLIST.vi.md và device-checks.vi.md:
 - Số bước: README nói "bốn bước", RC_CHECKLIST nói thanh tiến độ 4 bước. Khớp. Giao diện không có chữ "Bước N / M" (không có chuỗi nào như vậy), và RC_CHECKLIST đã ghi rõ điều đó. Không có tài liệu nào hứa một dòng như thế.
 - Thứ tự: README liệt kê "cho phép thông báo, cài chứng chỉ, bật bộ lọc, giữ ứng dụng chạy"; khớp tiêu đề màn 1 đến 4 (màn 4 tiêu đề đầy đủ là "Giữ ứng dụng chạy nền", README rút gọn). Các mục đánh số 2 Chứng chỉ, 3 VPN, 4 Pin cũng đúng thứ tự màn 2, 3, 4. Mục 5 DNS bảo mật không có màn trong trình hướng dẫn, đúng.
 - Tên nút: README ghi đường dẫn "Chứng chỉ > Cài chứng chỉ trong cài đặt" (hàng ở Màn hình chính), khớp setup_cert và cert_install_settings. "Không hạn chế" khớp setup_b4.
@@ -248,7 +248,7 @@ Không có chỗ nào sai, nên không sửa tài liệu hay chuỗi.
 | # | Chỗ | Ghi nhận | Vì sao không áp |
 |---|---|---|---|
 | J1 | README mục 3 và 4 | Không nêu tên nút trong trình hướng dẫn ("Bật", "Mở cài đặt pin"); README mô tả bằng việc ("Bật bộ lọc", "Nút mở trang thông tin ứng dụng"). | Thiếu chứ không sai. Thêm tên nút phải sửa README EN cùng dòng để giữ parity. the owner quyết. |
-| J2 | README.vi.md dòng 45, docs/device-checks.vi.md (các dòng 18 đến 101) | Vẫn dùng "bấm" ("bấm Dừng", "bấm Bật bộ lọc"), trong khi GLOSSARY chọn "Chạm". | Ngoài phạm vi màn Setup, và nhiều test ghim chữ trong các dòng đó. the owner quyết có đổi hàng loạt không. |
+| J2 | docs/GUIDE.vi.md dòng 45, docs/device-checks.vi.md (các dòng 18 đến 101) | Vẫn dùng "bấm" ("bấm Dừng", "bấm Bật bộ lọc"), trong khi GLOSSARY chọn "Chạm". | Ngoài phạm vi màn Setup, và nhiều test ghim chữ trong các dòng đó. the owner quyết có đổi hàng loạt không. |
 
 Test: ViSetupFlowDocTest ghim thứ tự 4 bước README với setup_t1 đến t4, thứ tự các mục 2, 3, 4, đường dẫn "Chứng chỉ > Cài chứng chỉ trong cài đặt", số bước (4, không có "Bước N"), và tên 6 nút.
 
@@ -267,13 +267,13 @@ Tài liệu phải sửa theo vì d66d9f25 thêm chuỗi "Bước N trên 4" th�
 
 Test: ViA11ySpokenTest ghim 17 chuỗi: setup_step_of đúng dạng và đúng thứ tự tham số trong SetupScreen, mỗi chuỗi <= 12 chữ, không có ký tự đọc dở (/ & ~ ≈ → > < | * _ ^ …), không có "bấm", "app", viết tắt, không dùng các từ GLOSSARY đã thay (khoá, chứng nhận, chủ điểm).
 
-## L. README.vi.md cho người mới (học sinh lớp 11, chưa biết VPN hay chứng chỉ)
+## L. docs/GUIDE.vi.md cho người mới (học sinh lớp 11, chưa biết VPN hay chứng chỉ)
 
-Chỉ báo thiếu và đề xuất đoạn văn, không sửa README (mỗi đoạn mới cần bản EN cùng dòng để giữ parity). Mọi khẳng định bên dưới có nguồn: dòng README.vi.md (bản có H1 đến H4) hoặc mã nguồn, ghi rõ trong cột cuối. Chỗ không có nguồn thì ghi "chưa có nguồn" và không đề xuất câu khẳng định.
+Chỉ báo thiếu và đề xuất đoạn văn, không sửa README (mỗi đoạn mới cần bản EN cùng dòng để giữ parity). Mọi khẳng định bên dưới có nguồn: dòng docs/GUIDE.vi.md (bản có H1 đến H4) hoặc mã nguồn, ghi rõ trong cột cuối. Chỗ không có nguồn thì ghi "chưa có nguồn" và không đề xuất câu khẳng định.
 
 ### 20 câu hỏi và README.vi trả lời được câu nào
 
-Số dòng trong bảng này là của README.vi.md trước khi thêm mục "Hỏi nhanh" (mục đó thêm 7 dòng từ dòng 20, nên các dòng từ 20 trở đi nay lớn hơn 7). Các đề xuất L-P1 đến L-P4 đã được viết thành mục "Hỏi nhanh" (bốn câu: mật khẩu, tắt, biết đang chạy, chứng chỉ).
+Số dòng trong bảng này là của docs/GUIDE.vi.md trước khi thêm mục "Hỏi nhanh" (mục đó thêm 7 dòng từ dòng 20, nên các dòng từ 20 trở đi nay lớn hơn 7). Các đề xuất L-P1 đến L-P4 đã được viết thành mục "Hỏi nhanh" (bốn câu: mật khẩu, tắt, biết đang chạy, chứng chỉ).
 
 | # | Câu hỏi của người mới | README.vi trả lời? | Dòng và trích | Nguồn / ghi chú |
 |---|---|---|---|---|
@@ -315,7 +315,7 @@ Chỉ những câu có nguồn. Vị trí gợi ý: một mục ngắn "Hỏi nh
 
 Không đề xuất đoạn cho câu 12, 16, 17, 20 vì chưa có nguồn. Cần the owner quyết: có thêm "chưa đo mức hao pin và độ chậm" (câu 12), "không cần root" (câu 16, suy ra từ các bước cài), và có nói gì về điều khoản YouTube (câu 20) hay không.
 
-Test: ViNewcomerReadmeTest ghim bảng đủ 20 dòng, các trích dẫn (README.vi.md còn đúng các câu ở dòng 3, 24, 30, 35, 79, 87, 134, 153, 157, 167 và bảng còn trích chúng), và các dữ kiện mã dùng làm nguồn (isTarget chỉ youtube.com, nút Tắt bộ lọc và Dừng, chuỗi vpn_running, home_pages_filtered).
+Test: ViNewcomerReadmeTest ghim bảng đủ 20 dòng, các trích dẫn (docs/GUIDE.vi.md còn đúng các câu ở dòng 3, 24, 30, 35, 79, 87, 134, 153, 157, 167 và bảng còn trích chúng), và các dữ kiện mã dùng làm nguồn (isTarget chỉ youtube.com, nút Tắt bộ lọc và Dừng, chuỗi vpn_running, home_pages_filtered).
 
 
 ## T. Bốn chuỗi VI vượt trần ở cỡ chữ 2.0: đề xuất chữ ngắn hơn và dòng knownOver (chưa áp)
@@ -336,9 +336,9 @@ Cả bốn đề xuất xuống bằng hoặc dưới trần ở 360dp và 320dp
 ### T2. Những gì mỗi đề xuất đổi (so nghĩa, thuật ngữ)
 
 - T1 setup_b4: bỏ "tự" ("không tự tắt" thành "không tắt"). Nghĩa gần như giữ nguyên; thuật ngữ giữ ("Không hạn chế", "YTFocus"). Đây là chữ cũ trước G2b: docs/vi-proposals.md mục G (G2b) ghi the owner đã chọn thêm "tự" (53 ký tự), nên T1 là quay lại bản cũ, the owner quyết. Nếu giữ "tự" thì dùng dòng knownOver ở T4.
-- T2 home_private_dns_strict: bỏ câu "YTFocus cho nó đi qua." Mất thông tin "ứng dụng đã cho DNS riêng tư đi qua" (người dùng không còn thấy lời trấn an đó); các chữ README.vi.md:82 trích ("DNS riêng tư đang dùng tên máy chủ.") và đoạn cuối mà ViApplyFStringsTest.kt:25 đòi ("Nếu trang không tải, hãy đặt DNS riêng tư về Tự động.") vẫn đúng. Chưa tìm được cách ngắn hơn mà giữ cả câu bỏ đó và xuống 5 dòng ở 320dp: các bản thử giữ "YTFocus cho qua" vẫn ra 6 dòng ở 320dp.
+- T2 home_private_dns_strict: bỏ câu "YTFocus cho nó đi qua." Mất thông tin "ứng dụng đã cho DNS riêng tư đi qua" (người dùng không còn thấy lời trấn an đó); các chữ docs/GUIDE.vi.md:82 trích ("DNS riêng tư đang dùng tên máy chủ.") và đoạn cuối mà ViApplyFStringsTest.kt:25 đòi ("Nếu trang không tải, hãy đặt DNS riêng tư về Tự động.") vẫn đúng. Chưa tìm được cách ngắn hơn mà giữ cả câu bỏ đó và xuống 5 dòng ở 320dp: các bản thử giữ "YTFocus cho qua" vẫn ra 6 dòng ở 320dp.
 - T3 home_no_pages_warn: "Nếu trang chưa được lọc" thành "Nếu trang chưa lọc"; "kiểm tra xem chứng chỉ đã cài chưa (trang Chứng chỉ)" thành "kiểm tra chứng chỉ ở trang Chứng chỉ". Mất ý "đã cài hay chưa" (người đọc vẫn mở trang Chứng chỉ sẽ thấy trạng thái). Thuật ngữ "chứng chỉ", "Chứng chỉ", "trang" giữ nguyên. Không thấy test nào pin nguyên văn chuỗi này.
-- T4 home_canary: "trên nhiều trang" thành "ở nhiều trang"; "Một số video có thể chưa được lọc" thành "Một số có thể chưa lọc". Nghĩa giữ. Chuỗi này được trích nguyên văn ở docs/RELEASE_NOTES_1.0.vi.md dòng 13, nên phải đổi cả dòng đó (README.vi.md:141 chỉ nói chung, không trích). EN không đổi.
+- T4 home_canary: "trên nhiều trang" thành "ở nhiều trang"; "Một số video có thể chưa được lọc" thành "Một số có thể chưa lọc". Nghĩa giữ. Chuỗi này được trích nguyên văn ở docs/RELEASE_NOTES_1.0.vi.md dòng 13, nên phải đổi cả dòng đó (docs/GUIDE.vi.md:141 chỉ nói chung, không trích). EN không đổi.
 - Các bản thử khác đã loại vì vẫn vượt trần ở 320dp: bỏ "xem" mà giữ "đã cài chưa" (T3), bỏ "video" mà giữ "được lọc" (T4), giữ "YTFocus cho qua" (T2).
 
 ### T3. setup_b4@vi: kết luận từ đo chữ
@@ -389,7 +389,7 @@ Kết luận: không có lỗi chắc chắn nào, nên không có bước đỏ
 
 ## V. Rà thuật ngữ và trích dẫn trong tài liệu VI
 
-Đo bằng `python3 tools/vi-doc-quotes.py` trên README.vi.md, RELEASE_NOTES_1.0.vi.md, RELEASE_NOTES_1.39.vi.md, KNOWN_LIMITS.vi.md và RC_CHECKLIST.vi.md. `node tools/vi-doc-quotes-test.js` ghim kết quả và so bảng này với đầu ra của script.
+Đo bằng `python3 tools/vi-doc-quotes.py` trên docs/GUIDE.vi.md, RELEASE_NOTES_1.0.vi.md, RELEASE_NOTES_1.39.vi.md, KNOWN_LIMITS.vi.md và RC_CHECKLIST.vi.md. `node tools/vi-doc-quotes-test.js` ghim kết quả và so bảng này với đầu ra của script.
 
 Đã sửa (lỗi chắc chắn, bước đỏ trước d6521b48): RELEASE_NOTES_1.39.vi.md dòng 26 và 27 trích ba tên cảnh báo sai chuỗi trong values-vi: "Thiếu trình duyệt hỗ trợ" thành "Thiếu trình duyệt", "Mạng này không có IPv4" thành "Không có IPv4", "Mạng đang bị chặn" thành "Mạng bị chặn". Sửa cả tools/release-notes-gen.py (nguồn sinh tài liệu), bản EN không đổi, số dòng không đổi (56).
 
@@ -397,12 +397,12 @@ Kết luận: không có lỗi chắc chắn nào, nên không có bước đỏ
 |---|---|---|
 | V1 | Trích dẫn tên giao diện lệch chuỗi values-vi (so từng cặp EN-VI cùng dòng) | 0:  |
 | V2 | Trích dẫn gần giống nhưng không đúng chuỗi nào (độ giống từ 0,85, bỏ ngoại lệ) | 0:  |
-| V3 | Câu dài hơn 40 từ (không tính bảng, mã và phần trích) | 53: README.vi.md 16, RELEASE_NOTES_1.0.vi.md 15, RELEASE_NOTES_1.39.vi.md 1, KNOWN_LIMITS.vi.md 15, RC_CHECKLIST.vi.md 6 |
-| V4 | “bấm” ngoài mã và phần trích (bảng thuật ngữ: Chạm) | README.vi.md 1, KNOWN_LIMITS.vi.md 1, RC_CHECKLIST.vi.md 2 |
+| V3 | Câu dài hơn 40 từ (không tính bảng, mã và phần trích) | 53: docs/GUIDE.vi.md 16, RELEASE_NOTES_1.0.vi.md 15, RELEASE_NOTES_1.39.vi.md 1, KNOWN_LIMITS.vi.md 15, RC_CHECKLIST.vi.md 6 |
+| V4 | “bấm” ngoài mã và phần trích (bảng thuật ngữ: Chạm) | docs/GUIDE.vi.md 1, KNOWN_LIMITS.vi.md 1, RC_CHECKLIST.vi.md 2 |
 | V5 | “app” viết nguyên trong văn VI (bảng thuật ngữ: ứng dụng) | RELEASE_NOTES_1.39.vi.md 1 |
-| V6 | “relay” không kèm “Bộ chuyển tiếp” (bảng thuật ngữ: Bộ chuyển tiếp (relay)) | README.vi.md 2, RELEASE_NOTES_1.0.vi.md 1, RELEASE_NOTES_1.39.vi.md 1, KNOWN_LIMITS.vi.md 2 |
+| V6 | “relay” không kèm “Bộ chuyển tiếp” (bảng thuật ngữ: Bộ chuyển tiếp (relay)) | docs/GUIDE.vi.md 2, RELEASE_NOTES_1.0.vi.md 1, RELEASE_NOTES_1.39.vi.md 1, KNOWN_LIMITS.vi.md 2 |
 
-Ghi chú: V1 đếm sau khi sửa nên phải là 0 khi test xanh; bảng trên là kết quả hiện tại. Test Kotlin DocViStringsTest chỉ quét README.vi.md, RELEASE_NOTES_1.0.vi.md và RC_CHECKLIST.vi.md nên không bắt được lỗi ở RELEASE_NOTES_1.39.vi.md; script này quét cả năm tệp. Trích "Kết quả không liên quan" (RELEASE_NOTES_1.0.vi.md dòng 47) khác tên công tắc thật "Ẩn kết quả không liên quan" nhưng nằm trong danh sách ngoại lệ có chủ ý của test; EN cũng viết "Unrelated results", nên đổi cả hai là quyết định của the owner (V-d).
+Ghi chú: V1 đếm sau khi sửa nên phải là 0 khi test xanh; bảng trên là kết quả hiện tại. Test Kotlin DocViStringsTest chỉ quét docs/GUIDE.vi.md, RELEASE_NOTES_1.0.vi.md và RC_CHECKLIST.vi.md nên không bắt được lỗi ở RELEASE_NOTES_1.39.vi.md; script này quét cả năm tệp. Trích "Kết quả không liên quan" (RELEASE_NOTES_1.0.vi.md dòng 47) khác tên công tắc thật "Ẩn kết quả không liên quan" nhưng nằm trong danh sách ngoại lệ có chủ ý của test; EN cũng viết "Unrelated results", nên đổi cả hai là quyết định của the owner (V-d).
 
 Không có xung đột "bộ lọc" và "danh sách lọc" chắc chắn. Một chỗ cần xem: RELEASE_NOTES_1.39.vi.md dòng 31 viết "Lần làm mới bộ lọc" cho việc tải lại danh sách (thông báo đọc là "Filters updated").
 
@@ -410,13 +410,13 @@ Không có xung đột "bộ lọc" và "danh sách lọc" chắc chắn. Một 
 
 | # | Trước | Sau | Lý do |
 |---|---|---|---|
-| V-a | README.vi.md 96: "ứng dụng trong hồ sơ công việc không được lọc bởi YTFocus cài ở hồ sơ cá nhân" | "YTFocus cài ở hồ sơ cá nhân không lọc được ứng dụng trong hồ sơ công việc" | Câu bị động "được lọc bởi" là dịch sát cấu trúc tiếng Anh; câu chủ động ngắn hơn và rõ ai làm gì. |
+| V-a | docs/GUIDE.vi.md 96: "ứng dụng trong hồ sơ công việc không được lọc bởi YTFocus cài ở hồ sơ cá nhân" | "YTFocus cài ở hồ sơ cá nhân không lọc được ứng dụng trong hồ sơ công việc" | Câu bị động "được lọc bởi" là dịch sát cấu trúc tiếng Anh; câu chủ động ngắn hơn và rõ ai làm gì. |
 | V-b | KNOWN_LIMITS.vi.md 19: "Nếu hệ thống giết tiến trình của app sau khi bấm Bắt đầu lần đầu" | "Nếu hệ thống tắt tiến trình của ứng dụng sau lần chạm Bắt đầu đầu tiên" | "giết" dịch sát "kill", "app" trái bảng thuật ngữ, "bấm" trái bảng thuật ngữ (Chạm). Tiêu đề mục "Tiến trình bị giết" đổi theo thành "Tiến trình bị tắt". |
 | V-c | RELEASE_NOTES_1.39.vi.md 31: "Lần làm mới bộ lọc thành công ... là vùng live lịch sự" | "Lần làm mới danh sách lọc thành công ... được đọc ở mức không ngắt lời (polite)" | "vùng live lịch sự" dịch sát "polite live region", khó hiểu với người đọc VI; "bộ lọc" sai khái niệm, đây là danh sách lọc. |
 | V-d | RELEASE_NOTES_1.0.vi.md 47 và EN: "Kết quả không liên quan" / "Unrelated results" | "Ẩn kết quả không liên quan" / "Hide unrelated results" | Khớp tên công tắc thật; cần bỏ mục ngoại lệ trong DocViStringsTest.kt. |
 | V-e | "bấm" trong 8 chỗ, "app" trong 2, "Relay" không kèm "Bộ chuyển tiếp" trong 6 | "chạm" (nút, dòng) hoặc "nhấn" (phím); "ứng dụng"; "Bộ chuyển tiếp (relay)" ở lần đầu mỗi tệp | Theo bảng thuật ngữ. Phím Space và Tab là bàn phím, nên "nhấn" hợp hơn "chạm". |
 
-Câu dài trên 40 từ (V3) không đề xuất tách hàng loạt: phần lớn là mục kỹ thuật một dòng; nếu muốn, bắt đầu từ README.vi.md dòng 39, 102 và 108.
+Câu dài trên 40 từ (V3) không đề xuất tách hàng loạt: phần lớn là mục kỹ thuật một dòng; nếu muốn, bắt đầu từ docs/GUIDE.vi.md dòng 39, 102 và 108.
 
 ## W. Rà thuật ngữ, dấu câu, số nhiều, đơn vị trong chuỗi app (values-vi)
 
@@ -526,7 +526,7 @@ Quét RELEASE_NOTES_1.39, RELEASE_NOTES_1.0, README, KNOWN_LIMITS tìm câu ki�
 
 Đã vá (lệch chắc chắn): RELEASE_NOTES_1.39 dòng 38 (EN+VI) và RELEASE_NOTES_1.0 dòng 15, 49 (EN+VI). Không đổi chuỗi ứng dụng.
 
-Chưa vá, chờ the owner: (Z-a) README dòng 31 'Cài chứng chỉ trong cài đặt mở trình cài': trên Android 11+ nút chỉ lưu PEM và mở Cài đặt bảo mật, trình cài thật chỉ dùng ở Android 10 trở xuống; đề xuất 'mở Cài đặt bảo mật (trình cài ở Android 10 trở xuống)'. README.vi.md đã đóng băng, bản VI phải suy ra từ z21; có test ghim (ViReadmeEdApplyTest, DocParityTest). (Z-b) README dòng 145 'Chrome và Cromite không làm vậy' (ECH): không có nguồn trong repo, có thể đã cũ.
+Chưa vá, chờ the owner: (Z-a) README dòng 31 'Cài chứng chỉ trong cài đặt mở trình cài': trên Android 11+ nút chỉ lưu PEM và mở Cài đặt bảo mật, trình cài thật chỉ dùng ở Android 10 trở xuống; đề xuất 'mở Cài đặt bảo mật (trình cài ở Android 10 trở xuống)'. docs/GUIDE.vi.md đã đóng băng, bản VI phải suy ra từ z21; có test ghim (ViReadmeEdApplyTest, DocParityTest). (Z-b) README dòng 145 'Chrome và Cromite không làm vậy' (ECH): không có nguồn trong repo, có thể đã cũ.
 
 ## AA. Câu doc về hành vi Android/Chrome từ nguồn ngoài
 
@@ -545,13 +545,13 @@ Chưa vá, chờ the owner: (Z-a) README dòng 31 'Cài chứng chỉ trong cài
 
 Đã vá bản EN (nguồn bác bỏ): README dòng 31 (nút cài chứng chỉ: Android 11+ mở Cài đặt bảo mật, trình cài chỉ Android 10 trở xuống) và dòng 145 (Chrome bật ECH mặc định từ Chrome 117, nên câu 'Chrome và Cromite không làm vậy' sai). BROWSERS.md dòng 7 cập nhật ECH. Không có nguồn chính thức trên developer.android.com cho hạn chế Android 11; nguồn là Google Issue Tracker và hai bài thứ cấp.
 
-README.vi.md KHÔNG sửa (đóng băng). Đề xuất VI, cần suy từ z21: dòng 31 '(Chứng chỉ > Cài chứng chỉ trong cài đặt mở Cài đặt bảo mật của Android trên Android 11 trở lên, và trình cài trên Android 10 trở xuống)'; dòng 145 'Chrome có thể dùng ECH (mặc định bật từ Chrome 117), nên bộ lọc xóa khóa ECH khỏi câu trả lời DNS và thường trình duyệt không có khóa để dùng.' Hiện EN và VI lệch ở hai dòng này.
+docs/GUIDE.vi.md KHÔNG sửa (đóng băng). Đề xuất VI, cần suy từ z21: dòng 31 '(Chứng chỉ > Cài chứng chỉ trong cài đặt mở Cài đặt bảo mật của Android trên Android 11 trở lên, và trình cài trên Android 10 trở xuống)'; dòng 145 'Chrome có thể dùng ECH (mặc định bật từ Chrome 117), nên bộ lọc xóa khóa ECH khỏi câu trả lời DNS và thường trình duyệt không có khóa để dùng.' Hiện EN và VI lệch ở hai dòng này.
 
 Chưa vá, chờ the owner: (AA-a) README dòng 118 'Unrestricted data usage' (Pixel): trang Google ghi menu 'Unrestricted data'; đề xuất làm mềm hoặc bỏ tên chính xác. (AA-b) Cromite và ECH: issue Cromite #1358, #2965 (mở) cho thấy ECH gắn với DoH; chưa đủ để viết gì về Cromite nên câu mới chỉ nói Chrome.
 
-AA đã áp vào README.vi.md (dòng 31 và 145, giữ 189 dòng, khớp EN). AA-a: tìm thêm nguồn ngày 2026-12-08; chỉ có trang Google Pixel https://support.google.com/pixelphone/answer/7055392 ("Network & internet > Data Saver > Unrestricted data") và một blog bên thứ ba (totaltech.blog) nhắc nhãn "Unrestricted data usage" trong "Mobile data & Wi-Fi" của App info. Không có nguồn Android chính thức cho nhãn "Unrestricted data usage" hay "Unrestricted mobile data usage" (Android 15), nên không vá; đề xuất làm mềm README dòng 118 thành "bật Unrestricted data (tên có thể khác theo máy)", chờ the owner.
+AA đã áp vào docs/GUIDE.vi.md (dòng 31 và 145, giữ 189 dòng, khớp EN). AA-a: tìm thêm nguồn ngày 2026-12-08; chỉ có trang Google Pixel https://support.google.com/pixelphone/answer/7055392 ("Network & internet > Data Saver > Unrestricted data") và một blog bên thứ ba (totaltech.blog) nhắc nhãn "Unrestricted data usage" trong "Mobile data & Wi-Fi" của App info. Không có nguồn Android chính thức cho nhãn "Unrestricted data usage" hay "Unrestricted mobile data usage" (Android 15), nên không vá; đề xuất làm mềm README dòng 118 thành "bật Unrestricted data (tên có thể khác theo máy)", chờ the owner.
 
-AB. E3 và E4 trong chuỗi z21: ViReadmeEdApplyTest.e3e4CertAndSamsung đỏ vì README.vi.md (giống z21) chưa áp E3/E4 (đã áp ở chuỗi a94c597b). Câu E3 gốc "...để mở trình cài:" lỗi thời sau mục AA (nút mở Cài đặt bảo mật trên Android 11+). Đã đổi test và README.vi.md dòng 31 sang: "Android bắt buộc bạn tự cài, một lần. Trong ứng dụng, chạm Chứng chỉ > Cài chứng chỉ trong cài đặt: trên Android 11 trở lên nút mở Cài đặt bảo mật của Android, trên Android 10 trở xuống nút mở trình cài:" (cấu trúc E3, nội dung theo AA). E4 áp nguyên (dòng 30). Test cũ không nới: thêm not("để mở trình cài:").
+AB. E3 và E4 trong chuỗi z21: ViReadmeEdApplyTest.e3e4CertAndSamsung đỏ vì docs/GUIDE.vi.md (giống z21) chưa áp E3/E4 (đã áp ở chuỗi a94c597b). Câu E3 gốc "...để mở trình cài:" lỗi thời sau mục AA (nút mở Cài đặt bảo mật trên Android 11+). Đã đổi test và docs/GUIDE.vi.md dòng 31 sang: "Android bắt buộc bạn tự cài, một lần. Trong ứng dụng, chạm Chứng chỉ > Cài chứng chỉ trong cài đặt: trên Android 11 trở lên nút mở Cài đặt bảo mật của Android, trên Android 10 trở xuống nút mở trình cài:" (cấu trúc E3, nội dung theo AA). E4 áp nguyên (dòng 30). Test cũ không nới: thêm not("để mở trình cài:").
 
 ## AC. Duyệt EN/VI từng dòng: README, KNOWN_LIMITS, RELEASE_NOTES_1.0, RC_CHECKLIST
 
@@ -559,12 +559,12 @@ Công cụ: tools/doc-audit.py (--flags, --table, --wrong). Mỗi cặp dòng đ
 
 | Dòng | Máy báo | Lý do (đã đọc) |
 |---|---|---|
-| README.md:15 | trích: EN 0 VI 1 | VI viết “Thêm từ YouTube” trong ngoặc kép cong, EN không có ngoặc |
-| README.md:62 | trích: EN 2 VI 1 | EN hai chuỗi trích, VI gộp thành một (thông báo kết quả đã ẩn viết thường) |
-| README.md:84 | trích: EN 3 VI 4 | VI thêm ngoặc kép quanh tên hàng Trạng thái |
-| README.md:106 | số: EN ['100', '200', '200', '200', '2000', '2000', '2000', '20000', '256'] VI ['100', '101', '200', '200', '200', '2000', '2000', '2000', '20000', '256'] | VI đếm số 101 trong 'Chủ đề thứ 101'; EN viết '101st' (cùng ý) |
-| README.md:118 | trích: EN 4 VI 3 | EN bốn tên trích, VI ba: tên Samsung thứ hai được dịch thay vì trích (đề xuất AC-a) |
-| README.md:152 | số: EN [] VI ['101'] | EN '101st', VI 'thứ 101' |
+| docs/GUIDE.md:15 | trích: EN 0 VI 1 | VI viết “Thêm từ YouTube” trong ngoặc kép cong, EN không có ngoặc |
+| docs/GUIDE.md:62 | trích: EN 2 VI 1 | EN hai chuỗi trích, VI gộp thành một (thông báo kết quả đã ẩn viết thường) |
+| docs/GUIDE.md:84 | trích: EN 3 VI 4 | VI thêm ngoặc kép quanh tên hàng Trạng thái |
+| docs/GUIDE.md:106 | số: EN ['100', '200', '200', '200', '2000', '2000', '2000', '20000', '256'] VI ['100', '101', '200', '200', '200', '2000', '2000', '2000', '20000', '256'] | VI đếm số 101 trong 'Chủ đề thứ 101'; EN viết '101st' (cùng ý) |
+| docs/GUIDE.md:118 | trích: EN 4 VI 3 | EN bốn tên trích, VI ba: tên Samsung thứ hai được dịch thay vì trích (đề xuất AC-a) |
+| docs/GUIDE.md:152 | số: EN [] VI ['101'] | EN '101st', VI 'thứ 101' |
 | docs/KNOWN_LIMITS.md:14 | số: EN ['000', '1000'] VI ['1000'] | 1,000,000 và 1.000.000 là cùng một số |
 | docs/KNOWN_LIMITS.md:17 | số: EN ['128', '24', '256', '32', '32', '64', '96'] VI ['128', '24', '256', '32', '32', '64', '65', '96'] | VI nêu 65 (=64+1), EN viết '65th' bằng chữ |
 | docs/KNOWN_LIMITS.md:52 | trích: EN 0 VI 1 | VI thêm một chuỗi trích |
@@ -584,27 +584,27 @@ Công cụ: tools/doc-audit.py (--flags, --table, --wrong). Mỗi cặp dòng đ
 - AC-d. KNOWN_LIMITS.md dòng 58 và KNOWN_LIMITS.vi.md dòng 58 đều chứa chữ 'EN:' và 'VI:' (một khối hai ngôn ngữ nằm trong cả hai tài liệu), nên người đọc EN thấy tiếng Việt và ngược lại. Đề xuất mỗi bản chỉ giữ ngôn ngữ của nó.
 - AC-e. README dòng 48 (Trạng thái): EN nhóm hai có 'certificate expiring or expired'; VI nêu 'chứng chỉ sắp hết hạn' và giải thích riêng 'mục cuối được đẩy lên nhóm này'. Cùng ý; bị ghim bởi DocHomeOrderTest và ViReadmeHApplyTest.
 - AC-f. README dòng 31: VI dùng hai câu (cấu trúc E3), EN dùng ngoặc đơn. Cùng ý, khác cấu trúc.
-- AC-g (quan trọng). ViReadmeEdApplyTest còn đỏ theo đọc code ở E1, E2, E5, E6 đến E9, E15 (không chỉ E3, E4): README.vi.md của chuỗi z21 chưa áp các sửa chữ đó (ví dụ README.vi.md dòng 40 vẫn là 'DNS riêng của hệ thống' trong khi mọi chỗ khác và EN dùng 'DNS riêng tư'/'Private DNS'; dòng 64 vẫn là 'Ẩn thắng Chỉ hiện'). Chúng là sửa chữ đã được the owner duyệt, ghim bằng test, và chưa áp được bằng cherry-pick vì a94c597b nằm trên chuỗi README cũ (182 dòng). Cần một việc riêng: áp E1, E2, E5-E9, E15 lên README.vi.md hiện tại.
+- AC-g (quan trọng). ViReadmeEdApplyTest còn đỏ theo đọc code ở E1, E2, E5, E6 đến E9, E15 (không chỉ E3, E4): docs/GUIDE.vi.md của chuỗi z21 chưa áp các sửa chữ đó (ví dụ docs/GUIDE.vi.md dòng 40 vẫn là 'DNS riêng của hệ thống' trong khi mọi chỗ khác và EN dùng 'DNS riêng tư'/'Private DNS'; dòng 64 vẫn là 'Ẩn thắng Chỉ hiện'). Chúng là sửa chữ đã được the owner duyệt, ghim bằng test, và chưa áp được bằng cherry-pick vì a94c597b nằm trên chuỗi README cũ (182 dòng). Cần một việc riêng: áp E1, E2, E5-E9, E15 lên docs/GUIDE.vi.md hiện tại.
 
-AD. Áp E1, E2, E5 đến E9, E15 lên README.vi.md (189 dòng, khớp EN). Tất cả theo đúng chữ the owner đã duyệt trong mục E, trừ hai chỗ theo EN hiện tại:
+AD. Áp E1, E2, E5 đến E9, E15 lên docs/GUIDE.vi.md (189 dòng, khớp EN). Tất cả theo đúng chữ the owner đã duyệt trong mục E, trừ hai chỗ theo EN hiện tại:
 - E2 (bước 4 Pin): bản duyệt viết "khoảng cách tăng dần tới 10 phút", bỏ các số 1, 2, 4, 8. EN hiện nêu "grow from 1 to 2, 4, 8 and then 10 minutes" và DocParityTest, readme-timing-pin ghim các số đó, nên VI giữ "khoảng cách tăng từ 1 phút lên 2, 4, 8 rồi 10 phút (mỗi phút khi bật \"Chặn kết nối không dùng VPN\")". ViReadmeEdApplyTest.e2 đổi theo (thêm not("tăng dần tới 10 phút")).
 - Ghim cũ "tối đa 5 phút sau (tối đa 1 phút khi bật" (DocParityTest.watchdogTimes, doc-sim.py, readme-timing-pin-test.js) đổi sang "chậm nhất 5 phút sau. Khi bật \"Chặn kết nối không dùng VPN\", chậm nhất 1 phút". Số vẫn do Watchdog.kt quyết định (readme-timing-pin xanh 10/10).
 - E15: chữ theo test đã duyệt ("Nếu danh sách loại không có \"Chứng chỉ CA\", hãy chọn loại chứng chỉ CA."), không dùng "Cơ quan chứng nhận" (chưa xác nhận trên máy thật). EN nói "CA / Certificate authority"; VI không nêu vế sau.
 - E1: DNS riêng tư của Android. E5: hai nơi cùng "Ẩn được ưu tiên hơn Chỉ hiện." E6, E7, E8, E9 đúng như bảng E.
-Số câu dài hơn 40 từ trong README.vi.md giảm 17 xuống 15 (dòng V3 cập nhật).
+Số câu dài hơn 40 từ trong docs/GUIDE.vi.md giảm 17 xuống 15 (dòng V3 cập nhật).
 
 AE. Tên nút, nhãn, thông báo trong tài liệu so với strings.xml (tools/strings-quotes.py, kiểm bằng tools/strings-quotes-test.js).
 Phạm vi: 5 cặp tài liệu (README, RELEASE_NOTES_1.0, RELEASE_NOTES_1.39, KNOWN_LIMITS, RC_CHECKLIST). Bản VI so với values-vi, bản EN so với values; thông báo trong trang YouTube lấy từ app/src/main/assets/injection.js (cặp vi ? 'A' : 'B'). Một trích dẫn gần giống một chuỗi (độ giống từ 0,88 sau khi bỏ dấu và hoa thường, hoặc đúng đầu hoặc cuối chuỗi theo từ, hoặc cùng các từ khác thứ tự) thì phải trùng từng ký tự: dấu, hoa thường, ngoặc bên trong, không thêm dấu chấm, chỉ dấu cách thường. Giữ chỗ N, số hoặc <tên>; (s) là s số nhiều. Còn kiểm ngoặc cân và chỉ dùng "..." hoặc “...”.
 Kết quả: 1 lỗi thật, 0 lỗi ở bản VI. docs/RC_CHECKLIST.md:64 viết "filter stopped", chuỗi EN là "YTFocus filter stopped" (alert_stopped_title); bản VI "Bộ lọc đã dừng" đã đúng. Đã sửa EN.
 vi-doc-quotes.py bỏ sót (thử bằng đột biến trên 26 ca, 15 ca không bắt được):
-- Không kiểm tài liệu EN (chỉ dùng EN để tìm khóa): sai hoa thường, thêm chữ, đổi chữ trong README.md và các tài liệu EN đều qua.
+- Không kiểm tài liệu EN (chỉ dùng EN để tìm khóa): sai hoa thường, thêm chữ, đổi chữ trong docs/GUIDE.md và các tài liệu EN đều qua.
 - norm() gộp khoảng trắng và bỏ dấu chấm, dấu hai chấm cuối: thêm dấu chấm, hai dấu cách, dấu cách không ngắt (NBSP) đều qua.
 - Chỉ so khi VI và EN cùng dòng có cùng số trích; lệch số thì cả dòng bị bỏ qua.
 - Ngoặc ‘…’, «…», thiếu ngoặc đóng không bị bắt.
 - Thông báo trong injection.js (ví dụ "Video không khả dụng") không có nguồn nên phải để trong danh sách ngoại lệ.
 Giữ nguyên vi-doc-quotes.py (còn dùng cho bảng V). Danh sách ngoại lệ của strings-quotes.py chỉ gồm chữ của Android, Cromite, Samsung, tên chung ("starts with") và ba tên công tắc chờ the owner:
 - AE-a: "Kết quả không liên quan" (VI) và "Unrelated results" (EN) bỏ chữ Ẩn/Hide của chuỗi t_hideInapt ("Ẩn kết quả không liên quan", "Hide unrelated results"); EN "More from YouTube" bỏ "Hide" của t_hideMoreFromYouTube (VI “Thêm từ YouTube” đã đúng chuỗi). Đề xuất: giữ, vì đó là tên công tắc nói theo kiểu danh từ, hoặc đổi cả hai bản sang tên đầy đủ.
-- AE-b (the owner duyệt, đã áp; kiểm bằng tools/readme-quotes-test.js): README.vi.md:62 viết "thông báo kết quả đã ẩn" không trích, còn thông báo thật là "Kết quả đã bị ẩn" (injection.js:595); EN trích "Results hidden". Đề xuất: VI trích "Kết quả đã bị ẩn".
+- AE-b (the owner duyệt, đã áp; kiểm bằng tools/readme-quotes-test.js): docs/GUIDE.vi.md:62 viết "thông báo kết quả đã ẩn" không trích, còn thông báo thật là "Kết quả đã bị ẩn" (injection.js:595); EN trích "Results hidden". Đề xuất: VI trích "Kết quả đã bị ẩn".
 Chưa phủ: tên không đặt trong ngoặc (đường dẫn Màn hình chính > Chứng chỉ > Cài chứng chỉ, tên in đậm) và chuỗi chỉ gần giống dưới 0,88 mà không trùng đầu hoặc cuối. Số trích EN và VI lệch ở 9 dòng được in ra ở dạng INFO; doc-audit (mục AC) đã giải thích từng dòng.
 
 AF. Vá các đột biến còn bỏ sót của kiểm trích dẫn (tools/strings-quotes.py, tools/vi-doc-quotes.py --wrong).
@@ -684,7 +684,7 @@ Tóm tắt: 40 chuỗi, 24 OK, 13 Sửa (D5, D7, D12, D13, D17, D26, D27, D29, D
 AG. Đường dẫn trong ứng dụng không đặt trong ngoặc (tools/strings-quotes.py, hàm crumbs).
 Đường dẫn bắt đầu bằng "Home >" (VI "Màn hình chính >") phải gồm các bước đúng từng chữ với chuỗi app (ví dụ Chứng chỉ > Cài chứng chỉ, Ngôn ngữ > Đặt lại danh sách lọc). Một bước kết thúc bằng dấu câu hoặc lời văn (trong cài đặt, mở, xóa, đếm, "hàng", "row") thì đường dẫn dừng ở đó. Đường dẫn của Android (Cài đặt > Bảo mật > ...) không kiểm, vì chuỗi nằm ngoài ứng dụng.
 Kết quả: 0 lỗi trên 10 đường dẫn VI và 11 đường dẫn EN. strings-quotes-test.js làm hỏng từng bước của 7 đường dẫn mỗi ngôn ngữ (hoa thường, sai chữ, thêm chữ, bỏ dấu, tên khác) và đòi bắt được cả 5 kiểu.
-README.vi.md:31 viết "chạm Chứng chỉ > Cài chứng chỉ" không có "Màn hình chính" ở đầu nên không được kiểm (EN dòng 31 có "Home >"); đề xuất AG-a: thêm "Màn hình chính >" cho giống EN. the owner quyết, chưa sửa.
+docs/GUIDE.vi.md:31 viết "chạm Chứng chỉ > Cài chứng chỉ" không có "Màn hình chính" ở đầu nên không được kiểm (EN dòng 31 có "Home >"); đề xuất AG-a: thêm "Màn hình chính >" cho giống EN. the owner quyết, chưa sửa.
 ## G. Từ khóa ngắn trong ô từ khóa (chỉ đề xuất)
 Đo trên 863 tiêu đề tiếng Việt thật (tests/dom-regression/corpus/vi-titles-20261207.tsv, kết quả: tests/dom-regression/vi-keyword-real-corpus-results.txt). Từ khóa thường (không có `=`) khớp theo chuỗi con, nên từ ngắn ẩn rất nhiều: `ai` ẩn 205/863 (24%, vì "hai", "mai", "bài", "đại"...) trong khi `=ai` chỉ ẩn 7; `đ` ẩn 568/863 (66%) trong khi `=đ` ẩn 3. Ứng dụng không cảnh báo (kiểm tra ở filters-publish-check chỉ áp cho list đăng, không cho ô của người dùng).
 Đề xuất: khi người dùng thêm từ khóa thường dưới 3 chữ (đếm sau khi bỏ dấu), hiện một dòng gợi ý "Từ này ngắn nên sẽ khớp cả trong từ khác. Dùng =ai để chỉ khớp nguyên từ." Cần chuỗi mới EN và VI, nên là quyết định của the owner. Không tự thêm. Tiêu chuẩn đang dùng ở cổng list: thường tối thiểu 3 ký tự, `=` hoặc `^` tối thiểu 2.
@@ -813,16 +813,16 @@ Từ docs/ADD_TOPIC_SILENT_LIMIT.md. Có hai cách sửa chạm im lặng không
 
 | chỗ | hiện tại | đề xuất | lý do |
 Đã đối chiếu và ĐÚNG (có bằng chứng):
-- `filters_reset_done` "Filters reset" / "Đã đặt lại danh sách lọc", `reset_filters`, `filters_updated`: thao tác này xóa danh sách đã tải và quay về danh sách đóng gói (README.md dòng 50, `resetKeepingCopy` trong FilterList.kt), nên "danh sách lọc" đúng, và khớp `filters_title` "Danh sách lọc". "Bộ lọc" chỉ dùng cho dịch vụ (`alert_stopped_title`, `notif_channel_*`, `attn_*`): nhất quán.
+- `filters_reset_done` "Filters reset" / "Đã đặt lại danh sách lọc", `reset_filters`, `filters_updated`: thao tác này xóa danh sách đã tải và quay về danh sách đóng gói (docs/GUIDE.md dòng 50, `resetKeepingCopy` trong FilterList.kt), nên "danh sách lọc" đúng, và khớp `filters_title` "Danh sách lọc". "Bộ lọc" chỉ dùng cho dịch vụ (`alert_stopped_title`, `notif_channel_*`, `attn_*`): nhất quán.
 - `setup_b3`: VI thêm "về VPN trên máy"; không sai nghĩa. `Chạm OK` đúng thuật ngữ.
-- `setup_b4`, `setup_allow_unrestricted`, `alert_lockdown_*`, `alert_ipv6_*`, `cert_remove`, `cert_admin_hint`, `cert_cromite_hint` (nghĩa; phần dấu ” đã ở đề xuất riêng), `topic_syntax_hint`: đúng nghĩa. `^` ở topic_syntax_hint VI nói "tiêu đề hoặc tên kênh": khớp bảng README.vi.md dòng 60 (ô từ khóa); chỉ mục kênh bỏ `^` (README dòng 155), không liên quan chuỗi này.
+- `setup_b4`, `setup_allow_unrestricted`, `alert_lockdown_*`, `alert_ipv6_*`, `cert_remove`, `cert_admin_hint`, `cert_cromite_hint` (nghĩa; phần dấu ” đã ở đề xuất riêng), `topic_syntax_hint`: đúng nghĩa. `^` ở topic_syntax_hint VI nói "tiêu đề hoặc tên kênh": khớp bảng docs/GUIDE.vi.md dòng 60 (ô từ khóa); chỉ mục kênh bỏ `^` (README dòng 155), không liên quan chuỗi này.
 - Chuỗi lỗi chủ đề và từ khóa (`kw_warn_glued_bang`, `kw_warn_exclusion_only`, `kw_warn_double_marker`, `kw_truncated`, `topic_on_disabled`, `topic_deleted`): không đổi so với z15, đọc lại thấy đúng nghĩa; "ngoại lệ" dùng nhất quán cho "exclusion" trong các `kw_warn_*`.
 - Thiếu `#one` trong VI (`home_cert_expiring`, `attn_cert_expiring`, `status_n_more`, `status_ech`): đúng, tiếng Việt chỉ có `other`.
 
 Sai nghĩa có bằng chứng (1):
 | # | Khóa | EN | VI hiện tại | Vấn đề | Đề xuất |
 |---|---|---|---|---|---|
-| 1 | `attn_data_saver` | Data Saver may block YTFocus. | Trình tiết kiệm dữ liệu chặn YTFocus. | Mất "may": VI khẳng định chặn. README.md/README.vi.md dòng 120 nói "có thể chặn", và `attn_battery` cùng cặp dùng "có thể dừng". | Trình tiết kiệm dữ liệu có thể chặn YTFocus. |
+| 1 | `attn_data_saver` | Data Saver may block YTFocus. | Trình tiết kiệm dữ liệu chặn YTFocus. | Mất "may": VI khẳng định chặn. docs/GUIDE.md / docs/GUIDE.vi.md dòng 120 nói "có thể chặn", và `attn_battery` cùng cặp dùng "có thể dừng". | Trình tiết kiệm dữ liệu có thể chặn YTFocus. |
 
 Lệch nhẹ (liệt kê để the owner chọn; chưa coi là sai):
 | # | Khóa | Vấn đề | Đề xuất |
@@ -962,6 +962,6 @@ Không đổi, ghi lại để khỏi hỏi lại:
 | Auto-restart | tự bật lại | strings.xml (alert_noalarm_title) |
 | Subscriptions (YouTube) | Kênh đăng ký | strings.xml (t_hideSubscriptions) |
 
-Cập nhật sau khi kiểm máy: #2 đã có nhãn thật (xem hàng #2). #3 đã có nhãn Cromite tiếng Việt thật và đề xuất cũ của #3 đã được thay (xem hàng #3). Cùng lỗi nhãn nằm trong README.vi.md dòng 100 (“chọn Tự động”, dòng này nói về DNS bảo mật của trình duyệt) và README.md dòng 100 (“choose Automatic”, EN, chưa kiểm nhãn EN). Dòng 40 và 82 (DNS riêng tư của Android: Tắt hoặc Tự động) là mục khác và không nằm trong lỗi này.
+Cập nhật sau khi kiểm máy: #2 đã có nhãn thật (xem hàng #2). #3 đã có nhãn Cromite tiếng Việt thật và đề xuất cũ của #3 đã được thay (xem hàng #3). Cùng lỗi nhãn nằm trong docs/GUIDE.vi.md dòng 100 (“chọn Tự động”, dòng này nói về DNS bảo mật của trình duyệt) và docs/GUIDE.md dòng 100 (“choose Automatic”, EN, chưa kiểm nhãn EN). Dòng 40 và 82 (DNS riêng tư của Android: Tắt hoặc Tự động) là mục khác và không nằm trong lỗi này.
 
-Hệ quả cho tài liệu (không nằm trong đề xuất chuỗi ứng dụng, chờ Main quyết): nhãn cũ “Chặn kết nối không dùng VPN” đang dùng trong README.vi.md (4 chỗ), device-checks.vi.md, RELEASE_NOTES_1.0.vi.md, RELEASE_NOTES_1.39.vi.md (và tools/release-notes-gen.py), RC_CHECKLIST.vi.md, KNOWN_LIMITS.vi.md, hai hàng của GLOSSARY.vi.md, label-check.md, vi-walk.md, vi-doc-claims-audit.md, và được ghim trong nhiều test: Kotlin (ReadmeFaqTest, DocParityTest, ViWalkTest, ViReadmeHApplyTest, LabelApplyTest, DocViStringsTest, DocTermsTest, ViDeviceChecksDocTest) và tools (doc-sim.py, vi-doc-quotes.py, strings-quotes.py, readme-quotes-test.js, e-series-test.js). Đổi nhãn là một lượt sửa có RED trước, đồng thời ở docs, test và danh sách ngoại lệ.
+Hệ quả cho tài liệu (không nằm trong đề xuất chuỗi ứng dụng, chờ Main quyết): nhãn cũ “Chặn kết nối không dùng VPN” đang dùng trong docs/GUIDE.vi.md (4 chỗ), device-checks.vi.md, RELEASE_NOTES_1.0.vi.md, RELEASE_NOTES_1.39.vi.md (và tools/release-notes-gen.py), RC_CHECKLIST.vi.md, KNOWN_LIMITS.vi.md, hai hàng của GLOSSARY.vi.md, label-check.md, vi-walk.md, vi-doc-claims-audit.md, và được ghim trong nhiều test: Kotlin (ReadmeFaqTest, DocParityTest, ViWalkTest, ViReadmeHApplyTest, LabelApplyTest, DocViStringsTest, DocTermsTest, ViDeviceChecksDocTest) và tools (doc-sim.py, vi-doc-quotes.py, strings-quotes.py, readme-quotes-test.js, e-series-test.js). Đổi nhãn là một lượt sửa có RED trước, đồng thời ở docs, test và danh sách ngoại lệ.

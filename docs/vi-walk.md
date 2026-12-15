@@ -1,12 +1,12 @@
 # Duyệt chuỗi tiếng Việt theo thứ tự màn hình
 
-Nền: 99113ed1 (z20: 642691a6) (z18 + label-apply). Duyệt toàn bộ values-vi/strings.xml cạnh values/strings.xml, README.vi.md, RELEASE_NOTES_1.0.vi.md, RC_CHECKLIST.vi.md, KNOWN_LIMITS.vi.md. Chưa chạy gradle, chưa nghe/xem trên máy. Độ dài là mô hình Pillow (Inter 13sp, cột 256dp là màn 320dp, hệ số chữ 1.0 và 2.0), lệch khoảng 3% cao.
+Nền: 99113ed1 (z20: 642691a6) (z18 + label-apply). Duyệt toàn bộ values-vi/strings.xml cạnh values/strings.xml, docs/GUIDE.vi.md, RELEASE_NOTES_1.0.vi.md, RC_CHECKLIST.vi.md, KNOWN_LIMITS.vi.md. Chưa chạy gradle, chưa nghe/xem trên máy. Độ dài là mô hình Pillow (Inter 13sp, cột 256dp là màn 320dp, hệ số chữ 1.0 và 2.0), lệch khoảng 3% cao.
 
 ## A. Đã sửa (chắc chắn, có pin trong ViWalkTest)
 
 | # | Chỗ | Trước | Sau | Lý do |
 |---|---|---|---|---|
-| A1 | README.vi.md mục 5 và đoạn "DNS ... trong trình duyệt" | "DNS an toàn", "Tắt Secure DNS", "Sử dụng DNS an toàn", "nhà cung cấp DNS an toàn riêng" | "DNS bảo mật", "Tắt DNS bảo mật", "Sử dụng DNS bảo mật", "nhà cung cấp DNS bảo mật riêng" | Ứng dụng nói "DNS bảo mật bị chặn" (StringsNamingTest pin). Menu Chrome tiếng Việt là "Sử dụng DNS bảo mật" (Chrome Help, support.google.com/chrome/answer/10468685?hl=vi). README gọi bằng ba tên khác nhau. |
+| A1 | docs/GUIDE.vi.md mục 5 và đoạn "DNS ... trong trình duyệt" | "DNS an toàn", "Tắt Secure DNS", "Sử dụng DNS an toàn", "nhà cung cấp DNS an toàn riêng" | "DNS bảo mật", "Tắt DNS bảo mật", "Sử dụng DNS bảo mật", "nhà cung cấp DNS bảo mật riêng" | Ứng dụng nói "DNS bảo mật bị chặn" (StringsNamingTest pin). Menu Chrome tiếng Việt là "Sử dụng DNS bảo mật" (Chrome Help, support.google.com/chrome/answer/10468685?hl=vi). README gọi bằng ba tên khác nhau. |
 | A2 | KNOWN_LIMITS.vi.md dòng 12 | "Chặn kết nối khi không có VPN" | "Chặn các đường kết nối không qua VPN" | Thuật ngữ đã chốt (README.vi, RC_CHECKLIST.vi, DocTermsTest). |
 
 Không sửa strings.xml trong cây vá này (chữ trong ứng dụng là quyết định của the owner).
@@ -75,7 +75,7 @@ Chuỗi VI dài hơn 2 dòng ở cỡ chữ 1.0 (mô hình). Các chuỗi có gi
 - Không có placeholder lệch giữa EN và VI (pair.py kiểm %d, %s, %1$d...).
 - Không có chuỗi VI nào còn là bản EN chưa dịch (trừ các nhãn trong dấu ngoặc kép đã nêu ở B1 và B7).
 - Số nhiều: VI chỉ có "other", đúng quy tắc tiếng Việt.
-- Các trích dẫn nhãn ứng dụng trong README.vi.md, RELEASE_NOTES_1.0.vi.md, RC_CHECKLIST.vi.md khớp strings.xml, trừ A1 và A2 đã sửa (kiểm bằng script so khớp chuỗi trong ngoặc kép).
+- Các trích dẫn nhãn ứng dụng trong docs/GUIDE.vi.md, RELEASE_NOTES_1.0.vi.md, RC_CHECKLIST.vi.md khớp strings.xml, trừ A1 và A2 đã sửa (kiểm bằng script so khớp chuỗi trong ngoặc kép).
 
 ## E. Chưa kiểm
 
@@ -85,7 +85,7 @@ Chưa xem màn hình thật; chưa nghe TalkBack; chưa kiểm nhãn YouTube ti�
 
 | Mục | Thay đổi | Pin |
 |---|---|---|
-| B1 | VI status_doh_hint, cert_cromite_hint và README.vi.md dòng 28: “Use secure DNS” thành “Sử dụng DNS bảo mật” (Chrome Help vi). “Automatic” giữ tiếng Anh trong ngoặc kép. EN giữ “Use secure DNS”. ViTerminologyTest.secureDnsLabelHasOneSpellingAndIsQuoted sửa cùng lúc: EN đòi nhãn Anh, VI đòi nhãn Việt, và không chuỗi VI nào còn “Use secure DNS”. | ViWalkApplyTest.vietnameseNamesChromesVietnameseSecureDnsLabel; ViTerminologyTest |
+| B1 | VI status_doh_hint, cert_cromite_hint và docs/GUIDE.vi.md dòng 28: “Use secure DNS” thành “Sử dụng DNS bảo mật” (Chrome Help vi). “Automatic” giữ tiếng Anh trong ngoặc kép. EN giữ “Use secure DNS”. ViTerminologyTest.secureDnsLabelHasOneSpellingAndIsQuoted sửa cùng lúc: EN đòi nhãn Anh, VI đòi nhãn Việt, và không chuỗi VI nào còn “Use secure DNS”. | ViWalkApplyTest.vietnameseNamesChromesVietnameseSecureDnsLabel; ViTerminologyTest |
 | B2 | alert_lockdown_text VI kết thúc "...và tắt mục chặn." | lockdownAlertEndsWithAWholePhrase |
 | B3 | Giữ "Chỉ hiện: N". | không đổi |
 | B5 | "Nếu được hỏi, hãy đặt khóa màn hình trước." ở setup_cert_steps, setup_cert_steps_14, ca_steps_honor (VI). | screenLockReminderIsWorded_theSameInBothCertificateSteps |

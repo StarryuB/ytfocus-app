@@ -7,7 +7,7 @@ const R=process.argv[2]||path.join(__dirname,'..');
 const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
 let fails=0;const ck=(n,c)=>{if(c)console.log('ok   '+n);else{fails++;console.log('FAIL '+n);}};
 const strings=p=>{const o={};for(const m of rd(p).matchAll(/<string name="([^"]+)">([\s\S]*?)<\/string>/g))o[m[1]]=m[2].replace(/\\'/g,"'").replace(/&amp;/g,'&');return o;};
-const L={en:{s:strings('app/src/main/res/values/strings.xml'),readme:'README.md',home:'Home',row:/ row$/},vi:{s:strings('app/src/main/res/values-vi/strings.xml'),readme:'README.vi.md',home:'Màn hình chính',row:/^hàng /}};
+const L={en:{s:strings('app/src/main/res/values/strings.xml'),readme:'docs/GUIDE.md',home:'Home',row:/ row$/},vi:{s:strings('app/src/main/res/values-vi/strings.xml'),readme:'docs/GUIDE.vi.md',home:'Màn hình chính',row:/^hàng /}};
 const home=rd('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt'),sett=rd('app/src/main/java/com/ytfocus/app/ui/SettingsScreen.kt');
 // 1. Home rows, in code order (the main screen body: from PageScaffold("YTFocus") to the next top-level fun)
 const a=home.indexOf('PageScaffold("YTFocus")'),b=home.indexOf('\nfun BlocksPage');

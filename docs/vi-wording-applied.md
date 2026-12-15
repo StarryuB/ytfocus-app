@@ -6,16 +6,16 @@ Chỉ đổi từ thay thế, không đổi nghĩa, không thêm hay sửa chu�
 
 | Mục | File | Trước | Sau | Số chỗ |
 |---|---|---|---|---|
-| #4 | README.vi.md | (bấm vào mở cài đặt thông báo) | (chạm để mở cài đặt thông báo) | 1 |
-| #14 | README.vi.md | không bấm được | không chạm được | 1 |
-| #12 | README.vi.md | bộ canh chừng sẽ khởi động lại | watchdog (bộ canh chừng) sẽ khởi động lại | 1 |
-| #12 | README.vi.md | của bộ canh chừng. | của watchdog. | 1 |
-| #12 | README.vi.md | bật lại bộ canh chừng. | bật lại watchdog. | 1 |
-| #12 | README.vi.md | dịch vụ, bộ canh chừng, số liệu | dịch vụ, watchdog, số liệu | 1 |
-| #12 | README.vi.md | (bộ canh chừng) và | (watchdog) và | 1 |
-| #13 | README.vi.md | **Filter list.** | **Danh sách lọc (filter list).** | 1 |
-| #7 | README.vi.md | Game và Drama và câu view (Ẩn) | Game, Drama và câu view (Ẩn) | 1 |
-| #9 | README.vi.md | ngân sách bộ nhớ | hạn mức bộ nhớ | 2 |
+| #4 | docs/GUIDE.vi.md | (bấm vào mở cài đặt thông báo) | (chạm để mở cài đặt thông báo) | 1 |
+| #14 | docs/GUIDE.vi.md | không bấm được | không chạm được | 1 |
+| #12 | docs/GUIDE.vi.md | bộ canh chừng sẽ khởi động lại | watchdog (bộ canh chừng) sẽ khởi động lại | 1 |
+| #12 | docs/GUIDE.vi.md | của bộ canh chừng. | của watchdog. | 1 |
+| #12 | docs/GUIDE.vi.md | bật lại bộ canh chừng. | bật lại watchdog. | 1 |
+| #12 | docs/GUIDE.vi.md | dịch vụ, bộ canh chừng, số liệu | dịch vụ, watchdog, số liệu | 1 |
+| #12 | docs/GUIDE.vi.md | (bộ canh chừng) và | (watchdog) và | 1 |
+| #13 | docs/GUIDE.vi.md | **Filter list.** | **Danh sách lọc (filter list).** | 1 |
+| #7 | docs/GUIDE.vi.md | Game và Drama và câu view (Ẩn) | Game, Drama và câu view (Ẩn) | 1 |
+| #9 | docs/GUIDE.vi.md | ngân sách bộ nhớ | hạn mức bộ nhớ | 2 |
 | #9 | docs/RELEASE_NOTES_1.0.vi.md | ngân sách bộ nhớ | hạn mức bộ nhớ | 1 |
 | #11 | docs/RELEASE_NOTES_1.0.vi.md | Sau 3 lần kết nối an toàn thất bại | Sau 3 lần bắt tay TLS thất bại | 2 |
 | #10 | docs/RELEASE_NOTES_1.0.vi.md | nêu tên lớp của chúng | nêu tên class CSS của chúng | 1 |
@@ -24,7 +24,7 @@ Chỉ đổi từ thay thế, không đổi nghĩa, không thêm hay sửa chu�
 
 ## Cố ý chưa đổi (đổi cấu trúc câu, không phải thay từ: để the owner quyết)
 
-- A1 RELEASE_NOTES_1.0.vi.md exact alarm (tách hai ý), A2 bỏ câu lặp dòng 15, B6 README.vi.md tách câu biến thể Unicode, B8 tách câu 200 ký tự.
+- A1 RELEASE_NOTES_1.0.vi.md exact alarm (tách hai ý), A2 bỏ câu lặp dòng 15, B6 docs/GUIDE.vi.md tách câu biến thể Unicode, B8 tách câu 200 ký tự.
 
 - Giữ: "bấm" cho phím và nút hệ thống (Space, Back, `bấm space` trong kiểm Telex) theo mục C14; "Settings" trong các đường dẫn menu tiếng Anh (Settings > Security ...), vì đó là tên menu trên máy tiếng Anh; C12 chọn "watchdog" theo quy ước giữ thuật ngữ tiếng Anh, lần đầu ghi kèm "(bộ canh chừng)".
 

@@ -28,7 +28,7 @@ class ViDocsWordingSweepTest {
     }
 
     @Test fun listVersionIsPhienBan() {
-        assertTrue(file("README.vi.md").contains("filters.json phiên bản "+fv) && !file("README.vi.md").contains("filters.json version"))
+        assertTrue(file("docs/GUIDE.vi.md").contains("filters.json phiên bản "+fv) && !file("docs/GUIDE.vi.md").contains("filters.json version"))
         val n = file("docs/RELEASE_NOTES_1.0.vi.md")
         assertTrue(n.contains("trong bản này là phiên bản "+fv) && !n.contains("là version "))
     }

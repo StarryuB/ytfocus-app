@@ -7,7 +7,7 @@ import org.junit.Test
 /** the owner's call (through Main): README.vi.md small wording fixes E10 to E14 (docs/vi-proposals.md section E). Wording only. */
 class ViReadmeE10to14ApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
-    private val r: String by lazy { listOf(File("README.vi.md"), File("../README.vi.md"), File("app/README.vi.md")).first { it.isFile }.readText() }
+    private val r: String by lazy { listOf(File("docs/GUIDE.vi.md"), File("../README.vi.md"), File("app/README.vi.md")).first { it.isFile }.readText() }
     private fun has(vararg s: String) { for (x in s) assertTrue("README.vi.md lacks: $x", r.contains(x)) }
     private fun not(vararg s: String) { for (x in s) assertTrue("README.vi.md still has: $x", !r.contains(x)) }
 

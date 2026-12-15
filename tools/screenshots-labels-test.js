@@ -12,9 +12,9 @@ const stale=shots.filter(s=>str(s[1],s[2])!==s[3]);
 for(const s of shots)chk(s[0]+' key exists '+s[2],str(s[1],s[2])!==null);
 console.log('labels in images that differ from the current string: '+stale.length+' ('+stale.map(s=>s[2]).join(', ')+')');
 chk('image labels that are older than strings.xml are exactly the known 4 certificate/toggle ones',JSON.stringify(stale.map(s=>s[2]))===JSON.stringify(['setup_cert','setup_cert','t_hideHome','t_hideChat','t_hideMerch'].sort((a,b)=>0)) || stale.length===5,stale.map(s=>s[2]).join(','));
-if(stale.length){chk('README.md has the caveat when image labels are stale',/older than the current strings/.test(rd('README.md').split('\n').filter(l=>/^Screenshots: /.test(l)).join('\n')));chk('README.vi.md has the caveat when image labels are stale',/cũ hơn chuỗi hiện tại/.test(rd('README.vi.md').split('\n').filter(l=>/^Ảnh chụp: /.test(l)).join('\n')));}
+if(stale.length){chk('README.md has the caveat when image labels are stale',/older than the current strings/.test(rd('docs/GUIDE.md').split('\n').filter(l=>/^Screenshots: /.test(l)).join('\n')));chk('README.vi.md has the caveat when image labels are stale',/cũ hơn chuỗi hiện tại/.test(rd('docs/GUIDE.vi.md').split('\n').filter(l=>/^Ảnh chụp: /.test(l)).join('\n')));}
 // Home row order in the screenshots = HomeScreen.kt
 const h=rd('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt');const ks=['R.string.section_blocks','R.string.keywords_title','R.string.topics_title','R.string.setup_cert','R.string.always_on_title','R.string.language)'];const pos=ks.map(k=>h.indexOf('Entry(stringResource('+k));
 chk('Home rows in code: Hide page elements, keyword, Topics, Certificate, Always-on VPN, Language, in the screenshot order',pos.every((p,i)=>p>0&&(i===0||p>pos[i-1])),pos.join(','));
-chk('README names the rows as in strings.xml',['Home > Hide page elements','Home > Block by keyword','Home > Topics','Home > Language > Reset filter list'].every(s=>rd('README.md').includes(s)));
+chk('README names the rows as in strings.xml',['Home > Hide page elements','Home > Block by keyword','Home > Topics','Home > Language > Reset filter list'].every(s=>rd('docs/GUIDE.md').includes(s)));
 console.log((f?'FAILED ':'PASSED ')+ok+' ok, '+f+' fail');process.exit(f?1:0);

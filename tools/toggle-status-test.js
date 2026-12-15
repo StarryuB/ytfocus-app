@@ -55,7 +55,7 @@ for(const r of rows){
  if(nl){ck('notes count '+nl[1]+' == rows without a real element '+syn.length,+nl[1]===syn.length);ck('notes names == rows without a real element',nl[2].split(', ').sort().join()===syn.slice().sort().join());}
  ck('notes point to docs/CAPTURES_WANTED.md',D.includes('docs/CAPTURES_WANTED.md')&&fs.existsSync('docs/CAPTURES_WANTED.md'));}
 const on=fields.filter(f=>f[1]).length;
-const m1=rd('README.md').match(/(\d+) toggles, (\d+) on by default/),m2=rd('README.vi.md').match(/(\d+) công tắc, (\d+) bật sẵn/);
+const m1=rd('docs/GUIDE.md').match(/(\d+) toggles, (\d+) on by default/),m2=rd('docs/GUIDE.vi.md').match(/(\d+) công tắc, (\d+) bật sẵn/);
 ck('README.md states "N toggles, M on by default"',!!m1);ck('README.vi.md states "N công tắc, M bật sẵn"',!!m2);
 ck('README.md '+(m1&&m1.slice(1,3))+' == Config '+TF.length+'/'+on,!!m1&&+m1[1]===TF.length&&+m1[2]===on);
 ck('README.vi.md '+(m2&&m2.slice(1,3))+' == Config '+TF.length+'/'+on,!!m2&&+m2[1]===TF.length&&+m2[2]===on);

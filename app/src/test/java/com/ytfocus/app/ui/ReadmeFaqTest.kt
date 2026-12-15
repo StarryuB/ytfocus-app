@@ -16,27 +16,27 @@ class ReadmeFaqTest {
     }
 
     @Test fun bothReadmesHaveTheSectionAtTheSameLine() {
-        assertEquals(file("README.md").lines().indexOf("## Quick questions"), file("README.vi.md").lines().indexOf("## Hỏi nhanh"))
-        val en = file("README.md").lines(); assertTrue(en[en.indexOf("## Quick questions") - 2].startsWith("- ") && en[en.indexOf("## Quick questions") + 7] == "## Install")
+        assertEquals(file("docs/GUIDE.md").lines().indexOf("## Quick questions"), file("docs/GUIDE.vi.md").lines().indexOf("## Hỏi nhanh"))
+        val en = file("docs/GUIDE.md").lines(); assertTrue(en[en.indexOf("## Quick questions") - 2].startsWith("- ") && en[en.indexOf("## Quick questions") + 7] == "## Install")
     }
 
     @Test fun fourAnswersInTheSameOrder() {
-        val en = faq("README.md", "## Quick questions"); val vi = faq("README.vi.md", "## Hỏi nhanh")
+        val en = faq("docs/GUIDE.md", "## Quick questions"); val vi = faq("docs/GUIDE.vi.md", "## Hỏi nhanh")
         assertEquals(4, en.size); assertEquals(4, vi.size)
         assertEquals(listOf("**Does the app read my passwords?**", "**How do I turn it off?**", "**How do I know it is working?**", "**Which sites can the certificate be used for?**"), en.map { it.substringAfter("- ").substringBefore("** ") + "**" })
         assertEquals(listOf("**Ứng dụng có đọc mật khẩu của tôi không?**", "**Tắt thế nào?**", "**Sao biết đang chạy?**", "**Chứng chỉ dùng được cho trang nào?**"), vi.map { it.substringAfter("- ").substringBefore("** ") + "**" })
     }
 
     @Test fun noJargonNoBranchNames() {
-        for ((p, h) in listOf("README.md" to "## Quick questions", "README.vi.md" to "## Hỏi nhanh")) for (l in faq(p, h)) {
-            assertTrue(l, !l.contains("Name Constraints") && !l.contains("OpenSSL") && !l.contains("SNI") && !Regex("(?<!\\w)(lane|bấm|app)(?!\\w)").containsMatchIn(if (p == "README.md") l.replace("app", "") else l))
+        for ((p, h) in listOf("docs/GUIDE.md" to "## Quick questions", "docs/GUIDE.vi.md" to "## Hỏi nhanh")) for (l in faq(p, h)) {
+            assertTrue(l, !l.contains("Name Constraints") && !l.contains("OpenSSL") && !l.contains("SNI") && !Regex("(?<!\\w)(lane|bấm|app)(?!\\w)").containsMatchIn(if (p == "docs/GUIDE.md") l.replace("app", "") else l))
             for (s in l.split(Regex("(?<=[.!?:]) "))) assertTrue("sentence too long: $s", s.split(" ").size <= 40)
         }
     }
 
     @Test fun quotedNamesAreTheAppsOwn() {
         val en = file("src/main/res/values/strings.xml"); val vi = file("src/main/res/values-vi/strings.xml")
-        val e = faq("README.md", "## Quick questions").joinToString("\n"); val v = faq("README.vi.md", "## Hỏi nhanh").joinToString("\n")
+        val e = faq("docs/GUIDE.md", "## Quick questions").joinToString("\n"); val v = faq("docs/GUIDE.vi.md", "## Hỏi nhanh").joinToString("\n")
         for ((k, a, b) in listOf(Triple("stop_filter", "Turn filter off", "Tắt bộ lọc"), Triple("stop_vpn", "Stop", "Dừng"), Triple("notif_title", "YTFocus is filtering YouTube", "YTFocus đang lọc YouTube"), Triple("vpn_running", "Filter is on", "Bộ lọc đang bật"))) {
             assertTrue(k, en.contains("name=\"$k\">$a<") && vi.contains("name=\"$k\">$b<")); assertTrue("\"$a\"", e.contains("\"$a\"")); assertTrue("\"$b\"", v.contains("\"$b\""))
         }

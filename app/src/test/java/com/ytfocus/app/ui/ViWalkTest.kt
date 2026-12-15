@@ -13,7 +13,7 @@ import org.junit.Test
 class ViWalkTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
-    private val readme = file("README.vi.md")
+    private val readme = file("docs/GUIDE.vi.md")
     private val limits = file("docs/KNOWN_LIMITS.vi.md")
 
     @Test fun secureDnsHasOneVietnameseNameInTheReadme() {

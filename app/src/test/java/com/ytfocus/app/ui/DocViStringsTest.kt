@@ -18,7 +18,7 @@ class DocViStringsTest {
     private val exceptions = setOf("Chặn các đường kết nối không qua VPN", "Sử dụng nhà cung cấp dịch vụ hiện tại của bạn", "Video không khả dụng", "Kết quả đã bị ẩn", "không có địa chỉ", "chưa kiểm chứng", "Kết quả không liên quan", "bước N trên 3", "Bước N trong 3", "Bước 2 trong 3")
 
     @Test fun everyQuotedViewPhraseIsAnAppString() {
-        for (p in listOf("README.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")) file(p).lines().forEachIndexed { i, raw ->
+        for (p in listOf("docs/GUIDE.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")) file(p).lines().forEachIndexed { i, raw ->
             val line = raw.replace(Regex("`[^`]*`"), "")
             for (m in Regex("\"([^\"]+)\"").findAll(line)) {
                 val q = norm(m.groupValues[1].replace("<tên>", "%1\$s")).trimEnd('.', ':')

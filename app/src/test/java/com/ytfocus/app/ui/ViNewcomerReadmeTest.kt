@@ -9,7 +9,7 @@ import org.junit.Test
 class ViNewcomerReadmeTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
-    private val readme get() = file("README.vi.md")
+    private val readme get() = file("docs/GUIDE.vi.md")
     private val sectionL get() = file("docs/vi-proposals.md").substringAfter("## L. README.vi.md cho người mới").substringBefore("\n## ")
 
     @Test fun tableHasTwentyRows() {

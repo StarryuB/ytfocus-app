@@ -7,7 +7,7 @@ Also checked: quote marks balanced, only straight "..." or curly “...” used,
 import re,sys,os,html,difflib,unicodedata
 args=sys.argv[1:]; root=args[args.index("--root")+1] if "--root" in args else "."
 P=lambda p:os.path.join(root,p)
-PAIRS=[("README.vi.md","README.md"),("docs/RELEASE_NOTES_1.0.vi.md","docs/RELEASE_NOTES_1.0.md"),("docs/RELEASE_NOTES_1.39.vi.md","docs/RELEASE_NOTES_1.39.md"),("docs/KNOWN_LIMITS.vi.md","docs/KNOWN_LIMITS.md"),("docs/RC_CHECKLIST.vi.md","docs/RC_CHECKLIST.md")]
+PAIRS=[("docs/GUIDE.vi.md","docs/GUIDE.md"),("docs/RELEASE_NOTES_1.0.vi.md","docs/RELEASE_NOTES_1.0.md"),("docs/RELEASE_NOTES_1.39.vi.md","docs/RELEASE_NOTES_1.39.md"),("docs/KNOWN_LIMITS.vi.md","docs/KNOWN_LIMITS.md"),("docs/RC_CHECKLIST.vi.md","docs/RC_CHECKLIST.md")]
 # Quoted on purpose but not app strings: Android, Cromite, YouTube and file texts, short examples (same idea as DocViStringsTest)
 EXTERNAL={"Chặn các đường kết nối không qua VPN","Use your current service provider","Sử dụng nhà cung cấp dịch vụ hiện tại của bạn","Block connections without VPN","Chứng chỉ CA","CA certificate","YTFocus CA","Cài đặt chứng chỉ","Install a certificate","Sử dụng DNS bảo mật","Use secure DNS","Sử dụng dữ liệu không hạn chế","Sử dụng dữ liệu di động không bị hạn chế","Unrestricted data usage","Unrestricted mobile data usage","Allowed to use data while Data saver is on","Allow app while Data saver on","Boot and update","không có địa chỉ","no address","chưa kiểm chứng","not verified","hide playlists","ẩn playlist","starts with",
  # AE-b pending (the owner): toggle names quoted without the Hide/Ẩn verb

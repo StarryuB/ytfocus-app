@@ -8,7 +8,7 @@ import org.junit.Test
 class ViReadmeHApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
-    private val vi get() = file("README.vi.md")
+    private val vi get() = file("docs/GUIDE.vi.md")
     private val fv get() = Regex("\"version\"\\s*:\\s*(\\d+)").find(file("filters/filters.json"))!!.groupValues[1]
 
     @Test fun statusSentencesAreSplit() {

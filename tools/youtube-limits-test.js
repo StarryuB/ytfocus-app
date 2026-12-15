@@ -48,12 +48,12 @@ function check(en, vi, readmeEn, readmeVi) {
 let fail = 0;
 const ck = (n, ok) => { if (!ok) { fail++; console.log('FAIL', n); } else console.log('ok', n); };
 
-const bad = check(rd('docs/KNOWN_LIMITS.md'), rd('docs/KNOWN_LIMITS.vi.md'), rd('README.md'), rd('README.vi.md'));
+const bad = check(rd('docs/KNOWN_LIMITS.md'), rd('docs/KNOWN_LIMITS.vi.md'), rd('docs/GUIDE.md'), rd('docs/GUIDE.vi.md'));
 bad.forEach(b => console.log('FAIL', b));
 ck('all three feature lines present in EN and VI, tail counts equal, README rows present', bad.length === 0);
 
 // mutation self-test: the checker must catch a missing EN line, a missing VI line and a tail drift
-const en0 = rd('docs/KNOWN_LIMITS.md'), vi0 = rd('docs/KNOWN_LIMITS.vi.md'), re0 = rd('README.md'), rv0 = rd('README.vi.md');
+const en0 = rd('docs/KNOWN_LIMITS.md'), vi0 = rd('docs/KNOWN_LIMITS.vi.md'), re0 = rd('docs/GUIDE.md'), rv0 = rd('docs/GUIDE.vi.md');
 ck('mutation: dropped EN nocookie line is caught', check(en0.replace(EN_LINES[0], 'x'), vi0, re0, rv0).length > 0);
 ck('mutation: dropped VI cast line is caught', check(en0, vi0.replace(VI_LINES[1], 'x'), re0, rv0).length > 0);
 ck('mutation: a VI-only extra tail line is caught', check(en0, vi0.replace(/(## Đường đi[^\n]*\n)/, '$1- extra\n'), re0, rv0).length > 0);

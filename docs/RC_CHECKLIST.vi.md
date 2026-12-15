@@ -6,7 +6,7 @@ Vai trò: điều phối viên build và ký APK. Chủ danh sách lọc giữ k
 
 ## 1. Đóng băng
 - [ ] Một commit trên main là bản RC. Ghi `git rev-parse HEAD`: SHA đó là thứ mọi bước sau tham chiếu tới.
-- [ ] `git status --short` rỗng trên máy build. Không còn [ngoặc vuông] nào trong README.md, README.vi.md, docs/RELEASE_NOTES_1.0.md (chạy `grep -n '\['` trên từng file và đọc các dòng trùng).
+- [ ] `git status --short` rỗng trên máy build. Không còn [ngoặc vuông] nào trong docs/GUIDE.md, docs/GUIDE.vi.md, docs/RELEASE_NOTES_1.0.md (chạy `grep -n '\['` trên từng file và đọc các dòng trùng).
 
 ## 2. Test (mỗi lần một gradle, ít nhất 3,8 GB RAM trống)
 - [ ] `bash tools/run-full-tests.sh`. Kỳ vọng `BUILD SUCCESSFUL`, rồi dòng `JVM <số test> 0 0`, rồi `FULLDONE`. Cố ý dùng `--rerun-tasks --no-build-cache`.

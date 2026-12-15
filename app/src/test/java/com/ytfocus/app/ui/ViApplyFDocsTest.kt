@@ -10,7 +10,7 @@ class ViApplyFDocsTest {
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
 
     @Test fun readmeResetAndSkipped() {
-        val r = file("README.vi.md")
+        val r = file("docs/GUIDE.vi.md")
         assertTrue(r.contains("**Đặt lại danh sách lọc**: Màn hình chính > Ngôn ngữ > Đặt lại danh sách lọc xóa danh sách đã tải và quay về danh sách đóng gói trong ứng dụng."))
         assertTrue(r.contains("\"Phản hồi chưa được lọc: N\" cho các phản hồi JSON") && !r.contains("Bỏ qua lọc") && !r.contains("Đặt lại bộ lọc"))
     }

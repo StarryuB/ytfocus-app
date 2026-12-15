@@ -16,9 +16,9 @@ class ViWalkApplyTest {
     @Test fun vietnameseNamesChromesVietnameseSecureDnsLabel() {
         assertEquals("Nếu “Sử dụng DNS bảo mật” trong trình duyệt đặt nhà cung cấp tùy chỉnh, hãy tắt hoặc chọn “Automatic”.", res("values-vi", "status_doh_hint"))
         assertTrue(res("values-vi", "cert_cromite_hint").contains("Tắt “Sử dụng DNS bảo mật” trong Quyền riêng tư và bảo mật."))
-        assertTrue(file("README.vi.md").contains("Tắt “Sử dụng DNS bảo mật” trong Quyền riêng tư và bảo mật."))
+        assertTrue(file("docs/GUIDE.vi.md").contains("Tắt “Sử dụng DNS bảo mật” trong Quyền riêng tư và bảo mật."))
         assertFalse(file("src/main/res/values-vi/strings.xml").contains("Use secure DNS"))
-        assertFalse(file("README.vi.md").contains("Use secure DNS"))
+        assertFalse(file("docs/GUIDE.vi.md").contains("Use secure DNS"))
         assertTrue("English keeps Chrome's English label", res("values", "status_doh_hint").contains("Use secure DNS"))
     }
 

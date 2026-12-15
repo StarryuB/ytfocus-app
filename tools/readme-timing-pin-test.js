@@ -43,7 +43,7 @@ function check(c, en, vi) {
 let fail = 0, pass = 0;
 const ok = (n, c) => { if (c) { pass++; console.log('ok', n); } else { fail++; console.log('FAIL', n); } };
 const C = loadConsts();
-const EN = item4(rd('README.md'), '4. **Battery.**'), VI = item4(rd('README.vi.md'), '4. **Pin.**');
+const EN = item4(rd('docs/GUIDE.md'), '4. **Battery.**'), VI = item4(rd('docs/GUIDE.vi.md'), '4. **Pin.**');
 console.log('constants', JSON.stringify(C), 'backoff min', backoff(C).join(','));
 const real = check(C, EN, VI); real.forEach(x => console.log('  ' + x));
 ok('README item 4 EN+VI match Watchdog.kt / RebuildGate.kt', real.length === 0);

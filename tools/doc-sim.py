@@ -46,13 +46,13 @@ try:
     m = re.search(r'knownLimitsList\(\) = compare\("docs/KNOWN_LIMITS.md", "docs/KNOWN_LIMITS.vi.md", upTo = (\d+)\)', t)
     if m: KL = int(m.group(1))
 except FileNotFoundError: pass
-compare('Parity.readme', 'README.md', 'README.vi.md')
+compare('Parity.readme', 'docs/GUIDE.md', 'docs/GUIDE.vi.md')
 compare('Parity.releaseNotes', 'docs/RELEASE_NOTES_1.0.md', 'docs/RELEASE_NOTES_1.0.vi.md')
 compare('Parity.rcChecklist', 'docs/RC_CHECKLIST.md', 'docs/RC_CHECKLIST.vi.md')
 compare('Parity.knownLimitsList(upTo=%d)' % KL, 'docs/KNOWN_LIMITS.md', 'docs/KNOWN_LIMITS.vi.md', KL)
 check('Parity.knownLimitsViSaysTheRestIsEnglishOnly', 'chỉ có bản tiếng Anh: [docs/KNOWN_LIMITS.md](KNOWN_LIMITS.md)' in read('docs/KNOWN_LIMITS.vi.md'))
-check('Parity.readmeViPointsToTheKnownLimitsFiles', '[docs/KNOWN_LIMITS.vi.md](docs/KNOWN_LIMITS.vi.md) (English: [docs/KNOWN_LIMITS.md](docs/KNOWN_LIMITS.md))' in read('README.vi.md'))
-en, vi = by_prefix('README.md', '4. **Battery.**'), by_prefix('README.vi.md', '4. **Pin.**')  # FAQ item 4, found by its start, not its line number
+check('Parity.readmeViPointsToTheKnownLimitsFiles', '[KNOWN_LIMITS.vi.md](KNOWN_LIMITS.vi.md) (English: [KNOWN_LIMITS.md](KNOWN_LIMITS.md))' in read('docs/GUIDE.vi.md'))
+en, vi = by_prefix('docs/GUIDE.md', '4. **Battery.**'), by_prefix('docs/GUIDE.vi.md', '4. **Pin.**')  # FAQ item 4, found by its start, not its line number
 check('Parity.watchdogTimes', 'up to 5 minutes later (up to 1 minute with' in en and 'chậm nhất 5 phút sau. Khi bật' in vi and 'lần thử đầu sau khoảng một phút' not in vi, vi[:80])
 en, vi = by_prefix('docs/KNOWN_LIMITS.md', '- **Large bodies.**'), by_prefix('docs/KNOWN_LIMITS.vi.md', '- **Nội dung lớn.**')
 check('Parity.largeBodies', 'never refused for its size' in en and 'a third when the heap is under 128 MiB' in en and 'không bao giờ bị từ chối vì kích thước' in vi and 'một phần ba heap khi dưới 128 MiB' in vi and 'Content-Length trên 1 MiB' in vi and 'không được lọc' not in vi, '(Large bodies item of each KNOWN_LIMITS)')
@@ -65,16 +65,16 @@ def res(xmlpath, k, en):
     return s.replace('\\"', '"') if en else s
 # ---- DocViUiQuotesTest
 VX = 'src/main/res/values-vi/strings.xml'
-for p, k in [('README.vi.md', 'attn_proxy'), ('README.vi.md', 'alert_noalarm_title'), ('docs/RELEASE_NOTES_1.0.vi.md', 'browser_get'),
+for p, k in [('docs/GUIDE.vi.md', 'attn_proxy'), ('docs/GUIDE.vi.md', 'alert_noalarm_title'), ('docs/RELEASE_NOTES_1.0.vi.md', 'browser_get'),
              ('docs/RC_CHECKLIST.vi.md', 'vpn_denied'), ('docs/RC_CHECKLIST.vi.md', 'alert_stopped_title'), ('docs/RC_CHECKLIST.vi.md', 't_hideInaptShelves')]:
     v = res(VX, k, False)
     check('ViUiQuotes.quoted', v is not None and v in read(p), '%s must quote %s as "%s"' % (p, k, v))
-for p in ('README.vi.md', 'docs/RELEASE_NOTES_1.0.vi.md', 'docs/RC_CHECKLIST.vi.md'):
+for p in ('docs/GUIDE.vi.md', 'docs/RELEASE_NOTES_1.0.vi.md', 'docs/RC_CHECKLIST.vi.md'):
     for s in ["VPN permission denied", "Block connections without VPN", "Get Chrome", "filter stopped", "Chặn kết nối khi không có VPN", "Ẩn shelf không phù hợp", "không đặt được báo thức", "YouTube chưa được lọc"]:
         check('ViUiQuotes.stale', s not in read(p), '%s still says "%s"' % (p, s))
 # ---- DocEnUiQuotesTest
 EX = 'src/main/res/values/strings.xml'
-rd = read('README.md')
+rd = read('docs/GUIDE.md')
 for k in ["t_hideMoreFromYouTube", "t_hideChannelBar", "t_hideInaptShelves", "t_redirectHomeToSubs"]:
     v = res(EX, k, True); check('EnUiQuotes.toggleNames', v is not None and v in rd, 'README lacks %s = %s' % (k, v))
 for k in ["blocks_group_feed", "blocks_group_watch", "blocks_group_comments", "blocks_group_promos", "blocks_group_app"]:
@@ -84,7 +84,7 @@ kt = res(EX, 'kw_truncated', True)
 if kt is None: check('EnUiQuotes.kwTruncated', False, 'kw_truncated missing')
 else:
     kt = kt.replace('%1$d', '2000').replace('%2$d', '200'); check('EnUiQuotes.kwTruncated', kt in read('docs/device-checks.md') and kt in read('docs/RC_CHECKLIST.md'), kt[:60])
-for p in ["README.md", "docs/RELEASE_NOTES_1.0.md", "docs/RC_CHECKLIST.md", "docs/device-checks.md", "docs/HEX-DESIGN.md", "docs/KNOWN_LIMITS.md", "docs/toggle-status.md"]:
+for p in ["docs/GUIDE.md", "docs/RELEASE_NOTES_1.0.md", "docs/RC_CHECKLIST.md", "docs/device-checks.md", "docs/HEX-DESIGN.md", "docs/KNOWN_LIMITS.md", "docs/toggle-status.md"]:
     for s in ["Tap again to delete", "Wait 6 seconds", "YTFocus-CA.pem", "Deleted: ", "Open Subscriptions instead of Home", "Hide channel and Subscribe button", '"More from YouTube" on the desktop site', "too many lines"]:
         check('EnUiQuotes.stale', s not in read(p), '%s still says "%s"' % (p, s))
 check('EnUiQuotes.certName', 'YTFocus-CA-' in read('src/main/java/com/ytfocus/app/proxy/CaInstall.kt') and 'YTFocus-CA-<hash>.pem' in rd)
@@ -112,7 +112,7 @@ known = set()
 for s in strs: known.add(norm(s)); known.add(norm(s.replace('%1$d', '2000').replace('%2$d', '200')))
 DIA = re.compile('[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]', re.I)
 EXC = {"Chặn các đường kết nối không qua VPN", "Sử dụng nhà cung cấp dịch vụ hiện tại của bạn", "Video không khả dụng", "Kết quả đã bị ẩn", "không có địa chỉ", "chưa kiểm chứng", "Kết quả không liên quan", "bước N trên 3", "Bước N trong 3", "Bước 2 trong 3"}
-for p in ("README.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md"):
+for p in ("docs/GUIDE.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md"):
     for i, raw in enumerate(lines(p)):
         line = re.sub(r'`[^`]*`', '', raw)
         for m in re.finditer(r'"([^"]+)"', line):
@@ -123,13 +123,13 @@ m = find(r'name="topic_deleted">(.*?)</string>', vx)
 check('ViStrings.deletedAndUndo', bool(m) and m.group(1) == 'Đã xóa %1$s' and 'Đã xóa <tên>' in read('docs/RC_CHECKLIST.vi.md') and 'Đã xóa:' not in read('docs/RC_CHECKLIST.vi.md'))
 check('ViStrings.videoUnavailable', 'Video không khả dụng' in read('src/main/assets/injection.js'))
 # ---- DocViWordingTest
-vdocs = ("README.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")
+vdocs = ("docs/GUIDE.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")
 allv = '\n'.join(read(p) for p in vdocs)
-check('ViWording.oneNameForTheWatchdog', len(re.findall(r'\(watchdog\)', allv)) == 1 and 'bộ canh chừng (watchdog)' in read('README.vi.md') and 'watchdog (bộ canh chừng)' not in allv, 'count=%d' % len(re.findall(r'\(watchdog\)', allv)))
+check('ViWording.oneNameForTheWatchdog', len(re.findall(r'\(watchdog\)', allv)) == 1 and 'bộ canh chừng (watchdog)' in read('docs/GUIDE.vi.md') and 'watchdog (bộ canh chừng)' not in allv, 'count=%d' % len(re.findall(r'\(watchdog\)', allv)))
 for p in vdocs:
     for s in ["bấm vào", "không bấm được", "ngân sách", "kết nối an toàn", "tên lớp của chúng", "Game và Drama", "**Filter list.**", "Cài chứng chỉ qua Settings", "Home feed đã đăng nhập"]:
         check('ViWording.staleWordsAreGone', s not in read(p), '%s still says "%s"' % (p, s))
-rv, nv = read('README.vi.md'), read('docs/RELEASE_NOTES_1.0.vi.md')
+rv, nv = read('docs/GUIDE.vi.md'), read('docs/RELEASE_NOTES_1.0.vi.md')
 check('ViWording.replacementsArePresent', 'chạm để mở cài đặt thông báo' in rv and '**Danh sách lọc (filter list).**' in rv and 'bắt tay TLS thất bại' in nv and 'hạn mức bộ nhớ' in nv)
 # ---- DocTogglesTest
 cfg = src('inject/FilterConfig.kt')
@@ -142,23 +142,23 @@ for d in ('values', 'values-vi'):
     check('Toggles.toggleStringsAreTheFieldsPlusTwoNotes', {'t_' + f for f in fields} == keys, '%s: diff %s' % (d, sorted({'t_' + f for f in fields} ^ keys)))
 check('Toggles.noDuplicates', len(fields) == len(set(fields)))
 n = len(fields)
-for p in ("README.md", "docs/RELEASE_NOTES_1.0.md"):
+for p in ("docs/GUIDE.md", "docs/RELEASE_NOTES_1.0.md"):
     for m in re.finditer(r'(\d+) (toggles|switches)', read(p)): check('Toggles.docsSayTheRealCount', int(m.group(1)) == n, '%s: %s (real %d)' % (p, m.group(0), n))
-for p in ("README.vi.md", "docs/RELEASE_NOTES_1.0.vi.md"):
+for p in ("docs/GUIDE.vi.md", "docs/RELEASE_NOTES_1.0.vi.md"):
     for m in re.finditer(r'(\d+) công tắc', read(p)): check('Toggles.docsSayTheRealCount', int(m.group(1)) == n, '%s: %s (real %d)' % (p, m.group(0), n))
-check('Toggles.onByDefault', ('%d toggles, %d on by default' % (n, defon)) in read('README.md') and ('%d công tắc, %d bật sẵn' % (n, defon)) in read('README.vi.md'), 'real %d/%d' % (n, defon))
-for p in ("README.md", "README.vi.md"):
+check('Toggles.onByDefault', ('%d toggles, %d on by default' % (n, defon)) in read('docs/GUIDE.md') and ('%d công tắc, %d bật sẵn' % (n, defon)) in read('docs/GUIDE.vi.md'), 'real %d/%d' % (n, defon))
+for p in ("docs/GUIDE.md", "docs/GUIDE.vi.md"):
     h = [l for l in lines(p) if l.startswith('## ')]; check('Toggles.eachReadmeHeadingOnce', len(set(h)) == len(h), p)
-for d, p in (('values', 'README.md'), ('values-vi', 'README.vi.md')):
+for d, p in (('values', 'docs/GUIDE.md'), ('values-vi', 'docs/GUIDE.vi.md')):
     m = find(r'name="cert_cromite_hint">(.*?)</string>', read('src/main/res/%s/strings.xml' % d), re.S)
     check('Toggles.cromiteHint', bool(m) and m.group(1).replace('\\"', '"') in read(p), p)
 # ---- DocTermsTest
-for p in ("README.md", "docs/HEX-DESIGN.md", "README.vi.md", "docs/RC_CHECKLIST.vi.md", "docs/RELEASE_NOTES_1.0.vi.md"):
+for p in ("docs/GUIDE.md", "docs/HEX-DESIGN.md", "docs/GUIDE.vi.md", "docs/RC_CHECKLIST.vi.md", "docs/RELEASE_NOTES_1.0.vi.md"):
     t = read(p).replace("Chặn các đường kết nối không qua VPN", "")
     for s in ["HTTPS certificate", "Chứng chỉ HTTPS", "DNS-over-HTTPS blocked", "không dùng VPN", "Open settings to install", "màn Chứng chỉ"]:
         check('Terms.noStaleLabels', s not in t, '%s still says "%s"' % (p, s))
-check('Terms.certificateRow', 'Home > Certificate > Install certificate in settings' in read('README.md') and 'Chứng chỉ > Cài chứng chỉ trong cài đặt' in read('README.vi.md'))
-for p in ("README.vi.md", "docs/RC_CHECKLIST.vi.md", "docs/RELEASE_NOTES_1.0.vi.md"):
+check('Terms.certificateRow', 'Home > Certificate > Install certificate in settings' in read('docs/GUIDE.md') and 'Chứng chỉ > Cài chứng chỉ trong cài đặt' in read('docs/GUIDE.vi.md'))
+for p in ("docs/GUIDE.vi.md", "docs/RC_CHECKLIST.vi.md", "docs/RELEASE_NOTES_1.0.vi.md"):
     prose = ' '.join(x for i, x in enumerate(read(p).split('`')) if i % 2 == 0)
     m = re.search(r'(?<![/\w-])[Aa]pp(?![/\w-]|\.\w)', prose, re.A)  # Kotlin \w is ASCII only
     check('Terms.viProseSaysUngDungNotApp', m is None, '%s says app: %s' % (p, prose[max(0, m.start() - 20):m.end() + 20] if m else ''))
@@ -215,10 +215,10 @@ order = re.findall(r'([A-Z_]+)\(2\)', em.group(1)) if em else []
 ix = order.index if order else None
 check('HomeOrder.codeOrder', bool(order) and ix('CANARY') < ix('CERT_EXPIRING') < ix('BATTERY_LIMIT') and ix('NOTIF_OFF') < ix('PROXY'))
 _vi_terms = ['chứng chỉ sắp hết hạn', 'giới hạn pin', 'Trình tiết kiệm dữ liệu', 'DNS riêng tư dùng tên máy chủ', 'thông báo đang tắt', 'phát hiện proxy Wi-Fi']
-_vi_idx = [read('README.vi.md').find(t) for t in _vi_terms]
-check('HomeOrder.readme', 'no YouTube page filtered yet, YouTube may have changed its layout, certificate expiring or expired, battery limit, Data Saver, Private DNS uses a hostname, notifications off' in read('README.md') and all(i >= 0 for i in _vi_idx) and _vi_idx == sorted(_vi_idx) and 'attnTier(a: Attn, certExpired: Boolean): Int = if (a == Attn.CERT_EXPIRING && certExpired) 1' in hm)
+_vi_idx = [read('docs/GUIDE.vi.md').find(t) for t in _vi_terms]
+check('HomeOrder.readme', 'no YouTube page filtered yet, YouTube may have changed its layout, certificate expiring or expired, battery limit, Data Saver, Private DNS uses a hostname, notifications off' in read('docs/GUIDE.md') and all(i >= 0 for i in _vi_idx) and _vi_idx == sorted(_vi_idx) and 'attnTier(a: Attn, certExpired: Boolean): Int = if (a == Attn.CERT_EXPIRING && certExpired) 1' in hm)
 # ---- README claims vs code (r62). Each check reads the constant from the code and the sentence from README.md.
-rdm = read('README.md'); rdv = read('README.vi.md')
+rdm = read('docs/GUIDE.md'); rdv = read('docs/GUIDE.vi.md')
 # every double-quoted phrase in README.md is a values/strings.xml text, an injection.js text, or a listed non-app name
 exs = read(EX)
 enstrs = [norm(m.group(1).replace("\\'", "'").replace('\\"', '"').replace('\\n', '\n')) for m in re.finditer(r'<(?:string|item)[^>]*>(.*?)</(?:string|item)>', exs, re.S)]
@@ -283,7 +283,7 @@ check('ReadmeRuntime.workProfile', 'addAllowedApplication(pkg)' in vsrc and 'Thi
 # ---- NotDeviceChecked pins (r65): every anchor is still in its source line, and no matching source line is left out
 ndc = read('docs/NOT_DEVICE_CHECKED.md')
 ndrows = [l.split('|')[1:4] for l in ndc.split('\n') if l.startswith('| ') and not l.startswith('| Source') and l.count('|') >= 4]
-ndsrc = {'README.md': 'README.md', 'KNOWN_LIMITS.md': 'docs/KNOWN_LIMITS.md', 'RELEASE_NOTES_1.0.md': 'docs/RELEASE_NOTES_1.0.md'}
+ndsrc = {'docs/GUIDE.md': 'docs/GUIDE.md', 'KNOWN_LIMITS.md': 'docs/KNOWN_LIMITS.md', 'RELEASE_NOTES_1.0.md': 'docs/RELEASE_NOTES_1.0.md'}
 for a, b, c in ndrows:
     a, b = a.strip(), b.strip()
     check('NotDeviceChecked.anchor', a in ndsrc and any(b in l for l in lines(ndsrc[a])), '%s: "%s" not found' % (a, b[:50]))

@@ -10,7 +10,7 @@ class DocEnApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
     private fun res(dir: String, key: String) = Regex("""name="$key">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).find(file("src/main/res/$dir/strings.xml"))!!.groupValues[1]
-    private val readme = file("README.md")
+    private val readme = file("docs/GUIDE.md")
     private val notes = file("docs/RELEASE_NOTES_1.0.md")
 
     @Test fun grayedOut() {
@@ -30,7 +30,7 @@ class DocEnApplyTest {
         assertEquals("Trình tiết kiệm dữ liệu có thể chặn YTFocus.", res("values-vi", "attn_data_saver"))
         assertTrue(file("docs/RELEASE_NOTES_1.0.vi.md").contains("hiện \"Trình tiết kiệm dữ liệu có thể chặn YTFocus.\""))
         val bare = Regex("""(?<!Trình )(?<!trình )tiết kiệm dữ liệu""", RegexOption.IGNORE_CASE)
-        for (p in listOf("README.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")) assertTrue("$p: ${bare.find(file(p))?.value}", !bare.containsMatchIn(file(p)))
+        for (p in listOf("docs/GUIDE.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")) assertTrue("$p: ${bare.find(file(p))?.value}", !bare.containsMatchIn(file(p)))
     }
 
     @Test fun togglesNotSwitches() {

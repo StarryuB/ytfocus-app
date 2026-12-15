@@ -15,11 +15,11 @@ class ReadmeProfileModelTest {
     private fun f(name: String) = listOf(File(name), File("../$name"), File("app/$name")).first { it.isFile }.readText()
 
     @Test fun profileModelBothLanguages() {
-        for (n in listOf("work profile", "second Android user", "Private Space", "dual-app clone")) assertTrue("README.md: $n", f("README.md").contains(n))
-        for (n in listOf("hồ sơ công việc", "người dùng Android thứ hai", "Không gian riêng tư", "nhân đôi")) assertTrue("README.vi.md: $n", f("README.vi.md").contains(n))
+        for (n in listOf("work profile", "second Android user", "Private Space", "dual-app clone")) assertTrue("README.md: $n", f("docs/GUIDE.md").contains(n))
+        for (n in listOf("hồ sơ công việc", "người dùng Android thứ hai", "Không gian riêng tư", "nhân đôi")) assertTrue("README.vi.md: $n", f("docs/GUIDE.vi.md").contains(n))
     }
     @Test fun incognitoBothLanguages() {
-        assertTrue(f("README.md").contains("Incognito tabs are filtered"))
-        assertTrue(f("README.vi.md").contains("tab ẩn danh được lọc như tab thường"))
+        assertTrue(f("docs/GUIDE.md").contains("Incognito tabs are filtered"))
+        assertTrue(f("docs/GUIDE.vi.md").contains("tab ẩn danh được lọc như tab thường"))
     }
 }

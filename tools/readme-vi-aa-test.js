@@ -1,5 +1,5 @@
 const fs=require('fs');
-const en=fs.readFileSync('README.md','utf8').split('\n'), vi=fs.readFileSync('README.vi.md','utf8').split('\n');
+const en=fs.readFileSync('docs/GUIDE.md','utf8').split('\n'), vi=fs.readFileSync('docs/GUIDE.vi.md','utf8').split('\n');
 let bad=[];
 const at=(a,re,n)=>{const m=a.filter(l=>re.test(l));if(m.length!==1){bad.push(n+': expected 1 line starting with '+re+', found '+m.length);return ''}return m[0]};
 const enC=at(en,/^2\. \*\*Certificate\./,'EN cert item'),viC=at(vi,/^2\. \*\*Chứng chỉ\./,'VI cert item');

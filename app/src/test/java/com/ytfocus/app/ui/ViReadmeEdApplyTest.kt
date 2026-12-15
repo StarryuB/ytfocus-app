@@ -7,7 +7,7 @@ import org.junit.Test
 /** the owner's call (through Main): clear wording fixes in README.vi.md (docs/vi-proposals.md section E: E1 to E9, E15) and the new VI notification titles in its two quotes. Wording only: numbers, code spans and quoted phrases are the ones the EN README has. */
 class ViReadmeEdApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
-    private val r: String by lazy { listOf(File("README.vi.md"), File("../README.vi.md"), File("app/README.vi.md")).first { it.isFile }.readText() }
+    private val r: String by lazy { listOf(File("docs/GUIDE.vi.md"), File("../README.vi.md"), File("app/README.vi.md")).first { it.isFile }.readText() }
     private fun has(vararg s: String) { for (x in s) assertTrue("README.vi.md lacks: $x", r.contains(x)) }
     private fun not(vararg s: String) { for (x in s) assertTrue("README.vi.md still has: $x", !r.contains(x)) }
 

@@ -29,7 +29,7 @@ const ALLOW = {
 };
 const allowed = new Set([].concat(...Object.values(ALLOW)));
 const used = new Set();
-for (const [readme, res] of [['README.md', 'app/src/main/res/values/strings.xml'], ['README.vi.md', 'app/src/main/res/values-vi/strings.xml']]) {
+for (const [readme, res] of [['docs/GUIDE.md', 'app/src/main/res/values/strings.xml'], ['docs/GUIDE.vi.md', 'app/src/main/res/values-vi/strings.xml']]) {
   const S = strings(res), blob = S.all.join('\n'), exact = new Set(S.all);
   R(readme).split('\n').forEach((line, i) => {
     const q = norm(line).split('"');
@@ -45,13 +45,13 @@ for (const [readme, res] of [['README.md', 'app/src/main/res/values/strings.xml'
     ok((norm(line).split('"').length - 1) % 2 === 0, readme + ':' + (i + 1) + ' odd number of double quotes (a pair is unclosed)');
   });
 }
-for (const t of allowed) ok(used.has(t) || R('README.md').includes(t) || R('README.vi.md').includes(t), 'ALLOW entry no longer in a README (remove it)', JSON.stringify(t));
+for (const t of allowed) ok(used.has(t) || R('docs/GUIDE.md').includes(t) || R('docs/GUIDE.vi.md').includes(t), 'ALLOW entry no longer in a README (remove it)', JSON.stringify(t));
 // Toggle bullet: groups and order from HomeScreen.kt
 const home = R('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt');
 const groups = [...home.matchAll(/R\.string\.(blocks_group_\w+) to listOf\(([^)]*)\)/g)].map(m => [m[1], [...m[2].matchAll(/"(\w+)"/g)].map(x => x[1])]);
 ok(groups.length === 5, 'HomeScreen.kt has 5 toggle groups', String(groups.length));
 const total = groups.reduce((a, g) => a + g[1].length, 0);
-for (const [readme, res, marker] of [['README.md', 'values', '- **Hide page elements**'], ['README.vi.md', 'values-vi', '- **Ẩn thành phần trang**']]) {
+for (const [readme, res, marker] of [['docs/GUIDE.md', 'values', '- **Hide page elements**'], ['docs/GUIDE.vi.md', 'values-vi', '- **Ẩn thành phần trang**']]) {
   const S = strings('app/src/main/res/' + res + '/strings.xml').by, line = R(readme).split('\n').find(l => l.startsWith(marker));
   ok(!!line, readme + ' has the toggle bullet'); if (!line) continue;
   ok(line.includes(total + (readme.endsWith('vi.md') ? ' công tắc' : ' toggles')), readme + ' toggle count is ' + total);
@@ -68,8 +68,8 @@ for (const [readme, res, marker] of [['README.md', 'values', '- **Hide page elem
 }
 // Pin: README "Secure DNS in the browser" names the real automatic-mode label, not "Automatic"/"Tự động" (those are Android Private DNS words).
 {
-  const en = R('README.md').split('\n').find(l => l.startsWith('**Secure DNS in the browser.**')) || '';
-  const vi = R('README.vi.md').split('\n').find(l => l.startsWith('**DNS bảo mật trong trình duyệt.**')) || '';
+  const en = R('docs/GUIDE.md').split('\n').find(l => l.startsWith('**Secure DNS in the browser.**')) || '';
+  const vi = R('docs/GUIDE.vi.md').split('\n').find(l => l.startsWith('**DNS bảo mật trong trình duyệt.**')) || '';
   ok(en.includes('choose "Use your current service provider"'), 'README.md secure-DNS line names the real label');
   ok(vi.includes('chọn "Sử dụng nhà cung cấp dịch vụ hiện tại của bạn"'), 'README.vi.md secure-DNS line names the real label');
   ok(!/choose Automatic/.test(en) && !/chọn Tự động/.test(vi), 'secure-DNS line no longer says Automatic / Tự động');

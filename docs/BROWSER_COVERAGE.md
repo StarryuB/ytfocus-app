@@ -40,7 +40,7 @@ Custom Tabs vs WebView: a Custom Tab runs inside the browser's own package, so a
 
 ## README vs code
 
-README.md:96 and README.vi.md:96 ("Supported browsers" / "Trình duyệt được hỗ trợ") name exactly the five ALLOWED packages, say the YouTube app is not filtered, and say Samsung Internet, Brave, Edge, Firefox, Opera, Vivaldi "and any other browser" connect directly, not through the VPN. README.vi.md:135 repeats the split. All of this matches Browsers.ALLOWED and the addAllowedApplication call. Kiwi is not named; "any other browser" covers it. No README statement is wrong or missing against the code, so this change carries no RED test.
+docs/GUIDE.md:96 and docs/GUIDE.vi.md:96 ("Supported browsers" / "Trình duyệt được hỗ trợ") name exactly the five ALLOWED packages, say the YouTube app is not filtered, and say Samsung Internet, Brave, Edge, Firefox, Opera, Vivaldi "and any other browser" connect directly, not through the VPN. docs/GUIDE.vi.md:135 repeats the split. All of this matches Browsers.ALLOWED and the addAllowedApplication call. Kiwi is not named; "any other browser" covers it. No README statement is wrong or missing against the code, so this change carries no RED test.
 Pins around this: BrowserListTest (the ALLOWED set, manifest <queries>, browser_missing text in both languages, the rig-not-stock strings in docs/BROWSERS.md), DocReadmeTest (both READMEs name every ALLOWED package), PrivateDnsBrowsersTest:173 (both READMEs mention Opera and Vivaldi).
 
 ## Not verified

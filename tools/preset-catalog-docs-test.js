@@ -2,7 +2,7 @@
 // There is no per-preset channel list: presets carry keywords only (Preset(id, show, keywords)).
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const R=p=>fs.readFileSync(path.join(root,p),'utf8');
-const kt=R('app/src/main/java/com/ytfocus/app/inject/Presets.kt'),readme=R('README.md'),en=R('app/src/main/res/values/strings.xml');
+const kt=R('app/src/main/java/com/ytfocus/app/inject/Presets.kt'),readme=R('docs/GUIDE.md'),en=R('app/src/main/res/values/strings.xml');
 const J=JSON.parse(R('filters/filters.json')).presets;
 let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 const P=[...kt.matchAll(/Preset\("(\w+)",\s*(true|false),\s*listOf\(([\s\S]*?)\)\)/g)].map(m=>({id:m[1],show:m[2]==='true',kws:[...m[3].matchAll(/"([^"]*)"/g)].map(x=>x[1])}));

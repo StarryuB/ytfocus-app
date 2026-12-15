@@ -11,14 +11,14 @@ class ReadmeStringSyncTest {
     private fun s(dir: String, k: String) = Regex("name=\"$k\">(.*?)</string>").find(file("src/main/res/$dir/strings.xml"))!!.groupValues[1]
 
     @Test fun readmesUseTheRealStrings() {
-        for ((readme, dir) in listOf("README.md" to "values", "README.vi.md" to "values-vi")) {
+        for ((readme, dir) in listOf("docs/GUIDE.md" to "values", "docs/GUIDE.vi.md" to "values-vi")) {
             val r = file(readme)
             for (k in listOf("reset_filters", "alert_stopped_title", "alert_noalarm_title")) assertTrue("$readme does not name $k: ${s(dir, k)}", r.contains(s(dir, k)))
         }
     }
 
     @Test fun theOldVietnameseNamesAreGone() {
-        val r = file("README.vi.md")
+        val r = file("docs/GUIDE.vi.md")
         assertTrue(!r.contains("Đặt lại bộ lọc") && !r.contains("Bộ lọc YTFocus đã dừng") && !r.contains("Tự bật lại đang tắt"))
     }
 }

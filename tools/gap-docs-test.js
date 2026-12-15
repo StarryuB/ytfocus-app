@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const R={en:read('README.md'),vi:read('README.vi.md')};
+const R={en:read('docs/GUIDE.md'),vi:read('docs/GUIDE.vi.md')};
 const home=read('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt');
 const sEn=read('app/src/main/res/values/strings.xml'),sVi=read('app/src/main/res/values-vi/strings.xml');
 let fail=0;const ok=(c,m)=>{if(!c){console.log('FAIL '+m);fail++}else console.log('ok '+m)};

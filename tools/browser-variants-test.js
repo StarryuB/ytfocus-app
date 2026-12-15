@@ -25,7 +25,7 @@ const str = R('app/src/main/res/values/strings.xml');
 const bm = (str.match(/<string name="browser_missing">([^<]*)<\/string>/) || [])[1] || '';
 ok('browser_missing names the Chrome variants and Cromite', bm.includes('Chrome (stable, Beta, Dev, Canary)') && bm.includes('Cromite'));
 
-const rd = R('README.md'), rv = R('README.vi.md');
+const rd = R('docs/GUIDE.md'), rv = R('docs/GUIDE.vi.md');
 ok('README EN: only Chrome and Cromite are filtered', rd.includes('Only Chrome (stable, Beta, Dev, Canary) and Cromite are filtered. Brave, Edge, Firefox, Samsung Internet and the YouTube app are not.'));
 ok('README VI: same claim', rv.includes('Chỉ Chrome (bản thường, Beta, Dev, Canary) và Cromite được lọc. Brave, Edge, Firefox, Samsung Internet và ứng dụng YouTube thì không.'));
 

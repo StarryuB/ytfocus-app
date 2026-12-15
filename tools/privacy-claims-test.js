@@ -10,7 +10,7 @@ function check(name, cond, detail) { if (cond) { ok++; console.log('ok   ' + nam
 function walk(d, out = []) { for (const e of fs.readdirSync(path.join(root, d), { withFileTypes: true })) { const p = d + e.name; if (e.isDirectory()) walk(p + '/', out); else if (p.endsWith('.kt')) out.push(p); } return out; }
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'\\])\/\/.*$/gm, '$1');
 const files = walk(J), src = Object.fromEntries(files.map(f => [f, rd(f)])), code = Object.fromEntries(files.map(f => [f, strip(src[f])]));
-const readme = rd('README.md');
+const readme = rd('docs/GUIDE.md');
 // 1. Permissions: exactly this set, and README names each group
 const man = rd('app/src/main/AndroidManifest.xml');
 const perms = [...man.matchAll(/<uses-permission android:name="android\.permission\.(\w+)"/g)].map(m => m[1]).sort();

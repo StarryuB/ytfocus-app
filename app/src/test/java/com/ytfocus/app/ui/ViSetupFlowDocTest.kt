@@ -14,7 +14,7 @@ class ViSetupFlowDocTest {
     private val titles get() = (1..5).map { s("setup_t$it") }
 
     @Test fun readmeListsTheThreeStepsInWizardOrder() {
-        val line = file("README.vi.md").lines().first { it.startsWith("1. Cài APK") }
+        val line = file("docs/GUIDE.vi.md").lines().first { it.startsWith("1. Cài APK") }
         val m = Regex("Trình hướng dẫn có ba bước: (.*)\\.$").find(line)!!.groupValues[1].split(", ")
         assertEquals(3, m.size)
         for (i in 0 until 3) assertTrue("step ${i + 1}: '${m[i]}' vs '${titles[i]}'", titles[i].lowercase().startsWith(m[i]))
@@ -22,7 +22,7 @@ class ViSetupFlowDocTest {
     }
 
     @Test fun readmeSectionsFollowTheWizard() {
-        val r = file("README.vi.md")
+        val r = file("docs/GUIDE.vi.md")
         val at = listOf("2. **Chứng chỉ.**", "3. **VPN.**", "4. **Pin.**").map { r.indexOf(it) }
         assertTrue(at.all { it > 0 } && at == at.sorted())
         assertTrue(r.contains("${s("setup_cert")} > ${s("cert_install_settings")}: trên Android 11 trở lên nút mở"))

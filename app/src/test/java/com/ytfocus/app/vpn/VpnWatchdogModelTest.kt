@@ -71,7 +71,7 @@ class VpnWatchdogModelTest {
     }
 
     @Test fun theDocsStateTheHealthyServiceKillWindowAsFiveMinutes() {
-        val readme = doc("README.md", "../README.md")
+        val readme = doc("docs/GUIDE.md", "../README.md")
         val battery = readme.lineSequence().first { it.startsWith("4. **Battery.**") }
         assertTrue("README battery paragraph must say a killed healthy service can be off for up to 5 minutes (60 s with lockdown): $battery", battery.contains("up to 5 minutes"))
         assertFalse("the first try is not always about a minute: a healthy service's next tick is 5 min away", battery.contains("the first try is about a minute later"))

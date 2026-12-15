@@ -9,7 +9,7 @@ const R = path.join(__dirname, '..'), CHECKER = process.env.CHECKER || 'tools/st
 const JOBS = Math.max(1, Number(process.env.SQ_JOBS || 4));
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'sq-'));
 const cpf = p => { fs.mkdirSync(path.dirname(path.join(T, p)), { recursive: true }); fs.copyFileSync(path.join(R, p), path.join(T, p)); };
-['README.md', 'README.vi.md', 'app/src/main/res/values/strings.xml', 'app/src/main/res/values-vi/strings.xml', 'app/src/main/assets/injection.js', CHECKER].forEach(cpf); cpf('tools/strings-quotes.py');
+['docs/GUIDE.md', 'docs/GUIDE.vi.md', 'app/src/main/res/values/strings.xml', 'app/src/main/res/values-vi/strings.xml', 'app/src/main/assets/injection.js', CHECKER].forEach(cpf); cpf('tools/strings-quotes.py');
 fs.readdirSync(path.join(R, 'docs')).filter(f => f.endsWith('.md')).forEach(f => cpf('docs/' + f));
 const rd = p => fs.readFileSync(path.join(T, p), 'utf8');
 const checkerArgs = CHECKER.includes('vi-doc-quotes') ? ['--wrong'] : [];
@@ -24,8 +24,8 @@ const un = s => s.replace(/&apos;|\\'/g, "'").replace(/\\"|&quot;/g, '"').replac
 function strings(v) { const x = rd(`app/src/main/res/${v}/strings.xml`), o = new Set(); for (const m of x.matchAll(/<(string|item)[^>]*>([^<]*)<\/\1>/g)) o.add(un(m[2])); return o; }
 function inj(vi) { const o = new Set(); for (const m of rd('app/src/main/assets/injection.js').matchAll(/vi \? '((?:[^'\\]|\\.)*)' : (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)) o.add(vi ? m[1] : (m[2] || m[3])); return o; }
 const SETS = { vi: new Set([...strings('values-vi'), ...inj(true)]), en: new Set([...strings('values'), ...inj(false)]) };
-const FILES = { vi: ['README.vi.md', 'docs/RELEASE_NOTES_1.0.vi.md', 'docs/RELEASE_NOTES_1.39.vi.md', 'docs/KNOWN_LIMITS.vi.md', 'docs/RC_CHECKLIST.vi.md'],
-                en: ['README.md', 'docs/RELEASE_NOTES_1.0.md', 'docs/RELEASE_NOTES_1.39.md', 'docs/KNOWN_LIMITS.md', 'docs/RC_CHECKLIST.md'] };
+const FILES = { vi: ['docs/GUIDE.vi.md', 'docs/RELEASE_NOTES_1.0.vi.md', 'docs/RELEASE_NOTES_1.39.vi.md', 'docs/KNOWN_LIMITS.vi.md', 'docs/RC_CHECKLIST.vi.md'],
+                en: ['docs/GUIDE.md', 'docs/RELEASE_NOTES_1.0.md', 'docs/RELEASE_NOTES_1.39.md', 'docs/KNOWN_LIMITS.md', 'docs/RC_CHECKLIST.md'] };
 function cands(lang) { const o = []; for (const f of FILES[lang]) rd(f).split('\n').forEach((l, i) => { const l2 = l.replace(/`[^`]*`/g, '');
   for (const m of l2.matchAll(/“([^”]+)”|"([^"\n]+)"/g)) { const q = m[1] || m[2]; if (q.length >= 8 && SETS[lang].has(q) && !o.some(c => c.f === f && c.q === q)) o.push({ f, n: i, q, curly: !!m[1] }); } }); return o; }
 const nfd = s => s.normalize('NFD');
@@ -54,8 +54,8 @@ async function main() {
         lines[c.n] = nl; r.n++; jobs.push({ row: r, file: c.f, content: lines.join('\n') }); } };
     Object.entries(MUT).forEach(([k, f]) => tryMut(k, f, false)); Object.entries(STYLE).forEach(([k, f]) => tryMut(k, f, true)); }
   // app paths "Home > A > B": every step after Home is an app string; damage one step at a time
-  const STEPS = { vi: ['README.vi.md', ' > ', ['Cài chứng chỉ', 'Chứng chỉ', 'Chủ đề', 'Ẩn thành phần trang', 'Chặn theo từ khóa', 'Đặt lại danh sách lọc', 'Trạng thái']],
-                  en: ['README.md', ' > ', ['Install certificate', 'Certificate', 'Topics', 'Hide page elements', 'Block by keyword', 'Reset filter list', 'Status']] };
+  const STEPS = { vi: ['docs/GUIDE.vi.md', ' > ', ['Cài chứng chỉ', 'Chứng chỉ', 'Chủ đề', 'Ẩn thành phần trang', 'Chặn theo từ khóa', 'Đặt lại danh sách lọc', 'Trạng thái']],
+                  en: ['docs/GUIDE.md', ' > ', ['Install certificate', 'Certificate', 'Topics', 'Hide page elements', 'Block by keyword', 'Reset filter list', 'Status']] };
   const BM = { 'path step case': x => x[0].toLowerCase() + x.slice(1), 'path step wrong letter': x => x.slice(0, 1) + 'x' + x.slice(2), 'path step extra letter': x => x + 's',
                'path step drop accent': x => { const d = [...x].findIndex(c => nfd(c)[0] !== c); return d < 0 ? null : x.slice(0, d) + nfd(x[d])[0] + x.slice(d + 1); }, 'path step wrong name': x => 'Cài đặt' };
   for (const lang of ['vi', 'en']) { const [f, , steps] = STEPS[lang]; const orig = rd(f);

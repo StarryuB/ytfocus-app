@@ -8,8 +8,8 @@ import java.io.File
 class DocTermsTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun doc(p: String) = listOf(File("../$p"), File(p)).first { it.isFile }.readText()
-    private val en = listOf("README.md", "docs/HEX-DESIGN.md")
-    private val vi = listOf("README.vi.md", "docs/RC_CHECKLIST.vi.md", "docs/RELEASE_NOTES_1.0.vi.md")
+    private val en = listOf("docs/GUIDE.md", "docs/HEX-DESIGN.md")
+    private val vi = listOf("docs/GUIDE.vi.md", "docs/RC_CHECKLIST.vi.md", "docs/RELEASE_NOTES_1.0.vi.md")
 
     @Test fun noStaleLabels() {
         val stale = listOf("HTTPS certificate", "Chứng chỉ HTTPS", "DNS-over-HTTPS blocked", "không dùng VPN", "Open settings to install", "màn Chứng chỉ")
@@ -17,8 +17,8 @@ class DocTermsTest {
     }
 
     @Test fun certificateRowHasItsRealTitleAndButton() {
-        assertTrue(doc("README.md").contains("Home > Certificate > Install certificate in settings"))
-        assertTrue(doc("README.vi.md").contains("Chứng chỉ > Cài chứng chỉ trong cài đặt"))
+        assertTrue(doc("docs/GUIDE.md").contains("Home > Certificate > Install certificate in settings"))
+        assertTrue(doc("docs/GUIDE.vi.md").contains("Chứng chỉ > Cài chứng chỉ trong cài đặt"))
     }
 
     @Test fun viProseSaysUngDungNotApp() {

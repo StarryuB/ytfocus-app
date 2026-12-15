@@ -10,12 +10,12 @@ import java.io.File
 class DocViWordingTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
-    private val docs = listOf("README.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")
+    private val docs = listOf("docs/GUIDE.vi.md", "docs/RELEASE_NOTES_1.0.vi.md", "docs/RC_CHECKLIST.vi.md")
 
     @Test fun oneNameForTheWatchdog() {
         val all = docs.joinToString("\n") { file(it) }
         assertEquals("English gloss only at the first mention", 1, Regex("\\(watchdog\\)").findAll(all).count())
-        assertTrue(file("README.vi.md").contains("bộ canh chừng (watchdog)"))
+        assertTrue(file("docs/GUIDE.vi.md").contains("bộ canh chừng (watchdog)"))
         assertFalse(all.contains("watchdog (bộ canh chừng)"))
     }
 
@@ -25,7 +25,7 @@ class DocViWordingTest {
     }
 
     @Test fun replacementsArePresent() {
-        assertTrue(file("README.vi.md").contains("chạm để mở cài đặt thông báo") && file("README.vi.md").contains("**Danh sách lọc (filter list).**"))
+        assertTrue(file("docs/GUIDE.vi.md").contains("chạm để mở cài đặt thông báo") && file("docs/GUIDE.vi.md").contains("**Danh sách lọc (filter list).**"))
         assertTrue(file("docs/RELEASE_NOTES_1.0.vi.md").contains("bắt tay TLS thất bại") && file("docs/RELEASE_NOTES_1.0.vi.md").contains("hạn mức bộ nhớ"))
     }
 }

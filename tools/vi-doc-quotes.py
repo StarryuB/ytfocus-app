@@ -3,7 +3,7 @@
 Usage (repo root): python3 tools/vi-doc-quotes.py [--table|--wrong]
 --wrong prints only quotes that are certainly not the app's string; --table prints the rows of docs/vi-proposals.md section V. Exit 1 when --wrong finds any."""
 import re,sys,difflib,unicodedata
-FS=["README.vi.md","docs/RELEASE_NOTES_1.0.vi.md","docs/RELEASE_NOTES_1.39.vi.md","docs/KNOWN_LIMITS.vi.md","docs/RC_CHECKLIST.vi.md"]
+FS=["docs/GUIDE.vi.md","docs/RELEASE_NOTES_1.0.vi.md","docs/RELEASE_NOTES_1.39.vi.md","docs/KNOWN_LIMITS.vi.md","docs/RC_CHECKLIST.vi.md"]
 def load(v):
     x=open(f"app/src/main/res/{v}/strings.xml",encoding="utf-8").read(); d={}
     for m in re.finditer(r'<(?:string|plurals) name="([^"]+)"[^>]*>(.*?)</(?:string|plurals)>',x,re.S):
@@ -17,7 +17,7 @@ fold=lambda s:"".join(c for c in unicodedata.normalize("NFD",s.lower().replace("
 EXC={"Chặn các đường kết nối không qua VPN","Video không khả dụng","không có địa chỉ","chưa kiểm chứng","Kết quả không liên quan","bước N trên 4","Bước N trong 4","Bước 2 trong 4"}
 def quotes(l):
     l=re.sub(r"`[^`]*`","",l); return [m[1] or m[2] for m in re.finditer(r"“([^”]+)”|\"([^\"\n]+)\"",l)]
-def en_of(f): return "README.md" if f=="README.vi.md" else f.replace(".vi.md",".md")
+def en_of(f): return "docs/GUIDE.md" if f=="docs/GUIDE.vi.md" else f.replace(".vi.md",".md")
 wrong=[]; near=[]
 for f in FS:
     vi=open(f,encoding="utf-8").read().split("\n"); en=open(en_of(f),encoding="utf-8").read().split("\n")

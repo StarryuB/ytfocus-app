@@ -32,7 +32,7 @@ class DocParityTest {
         }
     }
 
-    @Test fun readme() = compare("README.md", "README.vi.md")
+    @Test fun readme() = compare("docs/GUIDE.md", "docs/GUIDE.vi.md")
     @Test fun releaseNotes() = compare("docs/RELEASE_NOTES_1.0.md", "docs/RELEASE_NOTES_1.0.vi.md")
     @Test fun rcChecklist() = compare("docs/RC_CHECKLIST.md", "docs/RC_CHECKLIST.vi.md")
     @Test fun knownLimitsList() = compare("docs/KNOWN_LIMITS.md", "docs/KNOWN_LIMITS.vi.md", upTo = 21)
@@ -43,13 +43,13 @@ class DocParityTest {
     }
 
     @Test fun readmeViPointsToTheKnownLimitsFiles() {
-        val vi = lines("README.vi.md").joinToString("\n")
+        val vi = lines("docs/GUIDE.vi.md").joinToString("\n")
         assertTrue(vi.contains("[docs/KNOWN_LIMITS.vi.md](docs/KNOWN_LIMITS.vi.md) (English: [docs/KNOWN_LIMITS.md](docs/KNOWN_LIMITS.md))"))
     }
 
     /** The watchdog text agrees with the code: first restart at the next check, up to 5 minutes (RUNNING_MS), 1 minute with the lockdown on, gaps up to 10 minutes (MAX_MS). */
     @Test fun watchdogTimesAreTheSameInBothReadmes() {
-        val en = lines("README.md").first { it.contains("up to 5 minutes later") }; val vi = lines("README.vi.md").first { it.contains("chậm nhất 5 phút sau") }
+        val en = lines("docs/GUIDE.md").first { it.contains("up to 5 minutes later") }; val vi = lines("docs/GUIDE.vi.md").first { it.contains("chậm nhất 5 phút sau") }
         assertTrue(en, en.contains("up to 5 minutes later (up to 1 minute with"))
         assertTrue(vi, vi.contains("chậm nhất 5 phút sau. Khi bật \"Chặn các đường kết nối không qua VPN\", chậm nhất 1 phút"))
         assertTrue(vi, !vi.contains("lần thử đầu sau khoảng một phút"))
@@ -65,7 +65,7 @@ class DocParityTest {
 
     /** A service that ends itself restarts after 3 s the first time (RebuildGate.RESTART_MS); a crash that repeats uses the watchdog back-off (CrashRestart.delayMs). Both READMEs say it that way. */
     @Test fun crashRestartIsTheFirstTimeOnly() {
-        val en = lines("README.md").first { it.contains("restarts within a few seconds") }; val vi = lines("README.vi.md").first { it.contains("khoảng cách tăng từ 1 phút lên 2, 4, 8 rồi 10 phút") }
+        val en = lines("docs/GUIDE.md").first { it.contains("restarts within a few seconds") }; val vi = lines("docs/GUIDE.vi.md").first { it.contains("khoảng cách tăng từ 1 phút lên 2, 4, 8 rồi 10 phút") }
         assertTrue(en, en.contains("restarts within a few seconds") && en.contains("the gaps grow from 1 to 2, 4, 8 and then 10 minutes"))
         assertTrue(vi, vi.contains("bộ lọc chạy lại sau vài giây") && vi.contains("khoảng cách tăng từ 1 phút lên 2, 4, 8 rồi 10 phút"))
     }
