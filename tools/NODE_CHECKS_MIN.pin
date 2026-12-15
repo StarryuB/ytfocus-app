@@ -1,2 +1,2 @@
-# floor measured 2026-12-09, full run on rig-a at cb4fd0b7, OK 318
-318
+# floor measured 2026-12-09, full run on rig-a at cb4fd0b7, OK 318; counted at 326 on 2026-12-15 (318 + 3 dom-corpus entries + 5 added since the 12-09 run)
+326
