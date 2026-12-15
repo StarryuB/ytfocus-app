@@ -92,10 +92,15 @@ def render_shorts(sid):
     ).format(nxt=nxt, prev=prev, sid=sid, c=c, t=t)
     return HEAD.format(title=t + " - YouTube") + body
 
+SITE = os.path.join(ROOT, "site")
+
+
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+
     def log_message(self, fmt, *a):
         sys.stderr.write("MIRROR %s\n" % (fmt % a))
+
     def _send(self, code, body, ctype):
         b = body.encode("utf-8") if isinstance(body, str) else body
         self.send_response(code)
@@ -104,34 +109,34 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(b)
+
+    def _file(self, path, ctype):
+        with open(path, "rb") as fh:
+            self._send(200, fh.read(), ctype)
+
     def do_GET(self):
         p = self.path.split("?")[0]
         if p in ("/generate_204", "/gen_204"):
-            self.send_response(204); self.send_header("Content-Length", "0"); self.end_headers(); return
-        if p in ("/", "/index", "/feed/trending"):
-            return self._send(200, render_home(), "text/html; charset=utf-8")
-        if p == "/shorts":
-            return self._send(302, "", "text/html")
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if p in ("/", "/index", "/feed/trending") or p.startswith("/watch"):
+            return self._file(os.path.join(SITE, "home.html"), "text/html; charset=utf-8")
         if p.startswith("/shorts/"):
-            sid = p[len("/shorts/"):].strip("/")
-            if sid in [s[0] for s in SHORTS]:
-                return self._send(200, render_shorts(sid), "text/html; charset=utf-8")
-            return self._send(404, "not found", "text/plain")
-        if p.startswith("/thumbs/") and p.endswith(".jpg"):
-            f = os.path.join(ROOT, p.lstrip("/"))
-            if os.path.isfile(f):
-                with open(f, "rb") as fh:
-                    return self._send(200, fh.read(), "image/jpeg")
-            return self._send(404, "no thumb", "text/plain")
-        if p in ("/site.css", "/site.js", "/shorts.js"):
-            f = os.path.join(ROOT, p.lstrip("/"))
-            if os.path.isfile(f):
-                ct = "text/css" if p.endswith(".css") else "application/javascript"
-                with open(f, "rb") as fh:
-                    return self._send(200, fh.read(), ct)
-        if p.startswith("/watch"):
-            return self._send(200, render_home(), "text/html; charset=utf-8")
+            sid = p[len("/shorts/"):].strip("/")[:1].upper()
+            f = os.path.join(SITE, "shorts_%s.html" % sid)
+            if sid and os.path.isfile(f):
+                return self._file(f, "text/html; charset=utf-8")
+            return self._send(404, "no short", "text/plain")
+        f = os.path.join(SITE, p.lstrip("/"))
+        if os.path.isfile(f) and os.path.abspath(f).startswith(SITE):
+            ext = os.path.splitext(f)[1].lower()
+            ct = {".jpg": "image/jpeg", ".png": "image/png", ".css": "text/css",
+                  ".js": "application/javascript", ".html": "text/html; charset=utf-8"}.get(ext, "application/octet-stream")
+            return self._file(f, ct)
         return self._send(404, "not found", "text/plain")
+
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 443
