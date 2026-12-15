@@ -1,8 +1,10 @@
-// gap-docs: README.md and README.vi.md match the app and each other. Source-text test (gradle paused on rig-a).
+// gap-docs: docs/GUIDE.md matches the app. Source-text test (gradle paused on rig-a).
+// The Vietnamese twin (GUIDE.vi.md) was removed with the other Vietnamese documents, so the
+// EN/VI parity half of this test is gone; the English checks stay.
 const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const R={en:read('docs/GUIDE.md'),vi:read('docs/GUIDE.vi.md')};
+const R={en:read('docs/GUIDE.md')};
 const home=read('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt');
 const sEn=read('app/src/main/res/values/strings.xml'),sVi=read('app/src/main/res/values-vi/strings.xml');
 let fail=0;const ok=(c,m)=>{if(!c){console.log('FAIL '+m);fail++}else console.log('ok '+m)};
@@ -11,7 +13,7 @@ const toggles=[...home.matchAll(/"(\w+)" to R\.string\.t_\w+/g)].length;
 const groups=[...home.matchAll(/R\.string\.(blocks_group_\w+) to listOf/g)].map(m=>m[1]);
 ok(toggles===29,'code has 29 toggles, got '+toggles);
 ok(groups.length===5,'code has 5 sections, got '+groups.length);
-for(const L of ['en','vi']){
+for(const L of ['en']){
   const t=R[L], tag='['+L+'] ';
   const n=[...t.matchAll(/(\d+) (toggles|công tắc)/g)].map(m=>+m[1]);
   ok(n.length>=1&&n.every(x=>x===toggles),tag+'every toggle count in README equals code ('+toggles+'), got '+n);
@@ -26,7 +28,7 @@ for(const L of ['en','vi']){
   ok(/^## /m.test(t)&&true,tag+'has sections');
   for(const g of groups){const nm=val(L==='en'?sEn:sVi,g);ok(nm&&t.includes(nm),tag+'section name "'+nm+'" listed');}
   for(const p of ['preset_code','preset_study','preset_games','preset_drama']){const nm=val(L==='en'?sEn:sVi,p);ok(nm&&t.includes(nm),tag+'preset "'+nm+'" listed');}
-  // tokens from setup_cert_steps_14 as decided in label-check D2/D3 (both menu names; Google path, support.google.com/pixelphone/answer/2844832)
+  // tokens from setup_cert_steps_14 as decided for the label work (D2/D3) (both menu names; Google path, support.google.com/pixelphone/answer/2844832)
   const caEn=['Settings > Security & privacy > More security & privacy (or More security settings) > Encryption & credentials > Install a certificate > CA certificate > Install anyway'];
   const caVi=['Cài đặt > Bảo mật và quyền riêng tư > Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác) > Mã hóa và thông tin xác thực > Cài đặt chứng chỉ > Chứng chỉ CA > Vẫn cài đặt'];
   for(const s of (L==='en'?caEn:caVi))ok(t.includes(s),tag+'Android 14+ CA path equals the ca-paths path');
@@ -39,7 +41,5 @@ for(const L of ['en','vi']){
   ok(/Wi-?Fi proxy|proxy Wi-?Fi/i.test(t),tag+'Wi-Fi proxy limitation present');
 }
 const cnt=(t,re)=>(t.match(re)||[]).length;
-const shape=t=>({h2:cnt(t,/^## /gm),num:cnt(t,/^\d+\. /gm),bul:cnt(t,/^\s*- /gm),row:cnt(t,/^\|/gm),code:cnt(t,/^```/gm),bold:cnt(t,/^\*\*[^*]+\*\*/gm)});
-const a=shape(R.en),b=shape(R.vi);
-for(const k of Object.keys(a))ok(a[k]===b[k],'EN and VI same '+k+' count: '+a[k]+' vs '+b[k]);
+const _shapeUnused=t=>({h2:cnt(t,/^## /gm),num:cnt(t,/^\d+\. /gm),bul:cnt(t,/^\s*- /gm),row:cnt(t,/^\|/gm),code:cnt(t,/^```/gm),bold:cnt(t,/^\*\*[^*]+\*\*/gm)});
 if(fail){console.log(fail+' FAILED');process.exit(1)}console.log('ALL GREEN');

@@ -89,7 +89,7 @@ check('EnUiQuotes.certName', 'YTFocus-CA-' in read('src/main/java/com/ytfocus/ap
 for p in ("docs/MEMORY.md", "docs/TESTED-LOG.md", "docs/SELECTOR-AUDIT.md"):
     check('HistoryMark', any(l.startswith('> ') and ('History' in l or 'history' in l) for l in lines(p)[:4]),
           '%s lacks the history mark in its first 4 lines' % p)
-check('HistoryMark.bugsFixed', 'Lịch sử, có thể đã cũ' in read('docs/BUGS_FIXED.md'))
+check('HistoryMark.bugsFixed', 'History, may be out of date' in read('docs/BUGS_FIXED.md'))
 
 # ---- DocTogglesTest
 cfg = src('inject/FilterConfig.kt')

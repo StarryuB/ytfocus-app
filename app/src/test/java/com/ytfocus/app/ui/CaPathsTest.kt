@@ -6,7 +6,7 @@ import java.io.File
 
 /**
  * lane/ca-paths. Sources (primary): Pixel Phone Help "Add & remove certificates" (support.google.com/pixelphone/answer/2844832):
- * Android 14+ path is Settings > Security & privacy > More security & privacy (Pixel) or More security settings (Android 13, Samsung) > Encryption & credentials > Install a certificate (AOSP has both strings; see docs/label-check.md);
+ * Android 14+ path is Settings > Security & privacy > More security & privacy (Pixel) or More security settings (Android 13, Samsung) > Encryption & credentials > Install a certificate (AOSP has both strings);
  * developer.android.com UserManager.DISALLOW_CONFIG_CREDENTIALS: an admin can disallow configuring user credentials.
  * Not sourced (stay unverified): Samsung, Xiaomi, Honor, Android 11-13 menu names, the "CA certificate" and "Install anyway" labels.
  * RED: setup_cert_steps_14 starts at "More security & privacy" instead of Security & privacy > More security settings; no admin hint exists. NOT run.
