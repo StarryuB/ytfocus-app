@@ -138,6 +138,16 @@ object JsonFilter {
                 Regex("(^|[^\\p{L}\\p{N}\\p{M}])([^\\p{L}\\p{N}\\p{M}]|$)")
             else null
         }
+        /** The rule in the box's own syntax but already normalised: "=phrase", "^phrase" or "phrase", then " !ex" per
+            exclusion (" !=" for a whole-word one). The page splits it without normalising anything again, and it is the
+            same length as the line the user typed, so the injected config does not grow (docs/KEYWORD-MEMORY.md). */
+        internal fun canonical(): String {
+            val sb = StringBuilder(phrase.length + 8 * excl.size)
+            if (mode == 1) sb.append('=') else if (mode == 2) sb.append('^')
+            sb.append(phrase)
+            for (e in excl) { sb.append(" !"); if (e.word) sb.append('='); sb.append(e.text) }
+            return sb.toString()
+        }
         fun matches(normText: String): Boolean {
             val hit = when (mode) {
                 1 -> if (wordRe != null) wordRe.containsMatchIn(normText) else wordHit(phrase, normText)
@@ -384,6 +394,21 @@ object JsonFilter {
             if (byTopic) topicHit = true
             return byKw || byTopic
         }
+    }
+
+    /** The page config's parsed keyword list: one entry per rule, [mode, phrase, excl text, excl word flag, ...].
+        Same normalisation the matcher uses (Kw), so the page never parses a line twice.
+        `chan` is the channel-list transform: the name is matched as a whole word (see injection.js chanLine). */
+    internal fun packForPage(lines: List<String>, chan: Boolean): org.json.JSONArray {
+        /* a JSONArray of canonical lines (see Kw.canonical), flagged by Config's "kwp": the field keeps the type every reader expects */
+        val arr = org.json.JSONArray()
+        for (raw in lines) {
+            val line = if (chan) "=" + raw.trim().trimStart('=', '^') else raw
+            val kw = Kw(line)
+            if (kw.phrase.isEmpty()) continue
+            arr.put(kw.canonical())
+        }
+        return arr
     }
 
     /** A lockup kind whose channel the filter models (VIDEO/PLAYLIST/COURSE row 0); any other renderer is judged on the page channel. */
