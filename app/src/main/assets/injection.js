@@ -124,7 +124,7 @@
   var preHideT = 0;
   function preHideShorts() {
     /* runs before the rules are packed (line ~226), so it reads the raw list on that first call and the count after */
-    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (kws ? kws.n : (CFG.keywords ? CFG.keywords.length : 0)) > 0;
+    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (kws ? kws.n : (CFG.keywords ? (CFG.keywords.l ? CFG.keywords.l.length : CFG.keywords.length) : 0)) > 0;
     if (!on) { root.classList.remove('ytf-shorts-check'); return; }
     if (root.classList.contains('ytf-shorts-check')) return;
     root.classList.add('ytf-shorts-check');
@@ -202,7 +202,23 @@
   /* The list the page matches with is packed instead of one object per line: a box can hold 2000 lines and the objects
      cost about 2 KB each (docs/KEYWORD-MEMORY.md). Only the phrases stay strings; the mode and the exclusions go into
      typed arrays. anyOf still takes a plain array of parseKw results, which the vectors and the fuzzers build. */
+  /* A list from the app is {p:1, l:[...]}: one canonical line per rule, already normalised, so the page only splits it.
+     A list from a hand-built config, a fixture or a vector is an array of raw lines and goes through parseKw. */
+  function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord) {
+    var s = String(line), seg = s.split(' !'), head = seg[0], m = 0, j, e, w;
+    if (head.charAt(0) === '=') { m = 1; head = head.slice(1); }
+    else if (head.charAt(0) === '^') { m = 2; head = head.slice(1); }
+    if (!head) return;
+    mode.push(m); txt.push(head);
+    exStart.push(exTxt.length); exCnt.push(seg.length - 1);
+    for (j = 1; j < seg.length; j++) { e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1); if (!e) continue; exTxt.push(e); exWord.push(w ? 1 : 0); }
+  }
   function packRules(lines, chan) {
+    if (lines && lines.p === 1) {
+      var parsed = lines.l || [], pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
+      for (var q = 0; q < parsed.length; q++) canonicalRule(parsed[q], pm, pt, pe, ps, pc, pw);
+      return { n: pt.length, txt: pt, mode: Uint8Array.from(pm), exTxt: pe, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw) };
+    }
     var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
     for (i = 0; i < a.length; i++) {
       if (Array.isArray(a[i])) {
