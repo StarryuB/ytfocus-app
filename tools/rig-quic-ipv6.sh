@@ -94,6 +94,10 @@ netlog_protocols() {
   echo "quic_entries=$q http1_entries=$h forced_flag=$f"
 }
 
+# The address a name resolves to on this device: the shared-address case is only exercised when the two names
+# really land on one address, so the harness measures that instead of assuming it.
+resolve4() { sh_ "ping -c 1 -W 1 $1" | sed -n 's/^PING [^(]*(\{0,1\}\([0-9][0-9.]*\))\?.*/\1/p' | head -1; }
+
 row() { printf '%s\n' "| $1 | $2 | $3 | $4 | $5 |"; printf '%s\n' "| $1 | $2 | $3 | $4 | $5 |" >> "$OUT"; }
 
 before=$(quic_sockets)
@@ -105,10 +109,21 @@ case "$SCENARIO" in
     row "QUIC forced to youtube.com" "$PKG" "keyword visible: $seen" "udp443 before=$before after=$after; $proto" "$v"
     ;;
   shared)
-    force_quic; open_url "https://www.google.com"; open_url "$URL"
-    seen=$(ui_has_keyword); after=$(quic_sockets); proto=$(netlog_protocols)
-    if [ "$seen" = "yes" ]; then v="LEAK (page still there)"; else v="filtered"; fi
-    row "QUIC after a shared Google frontend was learned as another site" "$PKG" "keyword visible: $seen" "udp443 before=$before after=$after; $proto" "$v"
+    yhost=$(printf '%s' "$URL" | sed -e 's#^[a-zA-Z]*://##' -e 's#/.*##' -e 's#:.*##')
+    gip=$(resolve4 www.google.com); yip=$(resolve4 "$yhost")
+    if [ -z "$gip" ] || [ -z "$yip" ]; then
+      row "QUIC after a shared Google frontend was learned as another site" "$PKG" "not measured" "could not resolve on the device: google.com=$gip $yhost=$yip" "NOT MEASURED: no address pair to compare"
+    elif [ "$gip" != "$yip" ]; then
+      row "QUIC after a shared Google frontend was learned as another site" "$PKG" "not exercised" "google.com=$gip $yhost=$yip: different addresses" "NOT APPLICABLE: the two names do not share an address on this network, so the shared-address case was not run"
+    else
+      force_quic; open_url "https://www.google.com"; open_url "$URL"
+      seen=$(ui_has_keyword); after=$(quic_sockets); proto=$(netlog_protocols)
+      q=$(printf '%s' "$proto" | sed -n 's/.*quic_entries=\([0-9]*\).*/\1/p')
+      if [ "$seen" = "yes" ] && [ "${q:-0}" -gt 0 ]; then v="LEAK: the page is there and the netlog shows QUIC to the shared address"
+      elif [ "$seen" = "yes" ]; then v="LEAK, over TCP: the page is there and the netlog shows no QUIC, so the filter did not hide it"
+      else v="no leak: the keyword is gone from the page"; fi
+      row "QUIC after a shared Google frontend was learned as another site" "$PKG" "keyword visible: $seen (google.com=$gip $yhost=$yip: one shared address)" "udp443 before=$before after=$after; $proto" "$v"
+    fi
     ;;
   ipv6)
     if [ "$IPV6_N" -eq 0 ]; then
