@@ -354,7 +354,7 @@ object HexPixel {
         val buttonCap = button?.let { capOf(it, ink, 110) } ?: 0
 
         return Measured(
-            density, page, sheet, ink, quiet = status?.let { inkColor(img, it, bgOf(it)) } ?: ink, rule,
+            density, page, sheet, ink, status?.let { inkColor(img, it, bgOf(it)) } ?: ink, rule,
             cards, gaps, pitches, radius, titleCap, rowCap, statusCap, buttonCap, button, buttonRadius,
             title?.let { stroke(img, it, bgOf(it), titleCap) } ?: 0.0,
             rowLine?.let { stroke(img, it, sheet, rowCap) } ?: 0.0,
