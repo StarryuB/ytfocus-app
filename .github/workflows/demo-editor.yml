@@ -1,0 +1,194 @@
+name: Demo editor
+# Cuts the demo out of a recording run's artifact: trims the waiting, joins the
+# scenes in the requested order, encodes 720x1280 under the size budget, runs
+# frame QA, reads the titles back out of the finished video, and then publishes
+# the result (or the diagnostics if it failed) to the demo/editor-out branch so
+# it can be picked up without downloading artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Recording run id to edit. Leave empty to take the newest demo/mirror run that has an artifact."
+        required: false
+        default: ""
+      artifact:
+        description: "Artifact name (default ytfocus-demo-<run_id>)"
+        required: false
+        default: ""
+      budget_mb:
+        description: "Maximum size of the final mp4, in MB"
+        required: false
+        default: "14"
+      plan:
+        description: "Scene plan: demo-editor/plan.demo.json (one continuous capture + marker screenshots) or demo-editor/plan.per-beat.json (one clip per beat)"
+        required: false
+        default: "demo-editor/plan.demo.json"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      OUT_BRANCH: demo/editor-out
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: App screenshots from the browser-capture branch
+        run: |
+          set -ux
+          # the app's own screens live in demo-mirror/appshots on the recording branch
+          for br in demo/web2 demo/web-record demo/mirror; do
+            if git fetch --depth 1 origin "$br" 2>/dev/null; then
+              if git checkout FETCH_HEAD -- demo-mirror/appshots 2>/dev/null; then
+                echo "appshots from $br"
+                ls -la demo-mirror/appshots | head -6
+                exit 0
+              fi
+            fi
+          done
+          echo "appshots not fetched (the plan may not need them)"
+      - name: Tools
+        run: |
+          set -eux
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || {
+            sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
+          command -v tesseract >/dev/null || sudo apt-get install -y -qq tesseract-ocr || true
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+          python3 -V
+          python3 -m pip install --quiet --break-system-packages numpy pillow \
+            || python3 -m pip install --quiet numpy pillow
+          python3 -c "import numpy, PIL; print('numpy', numpy.__version__, 'pillow', PIL.__version__)"
+          tesseract --version | head -1 || true
+
+      - name: Resolve the recording run
+        run: |
+          set -eux
+          RID="${{ inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID=$(gh api "repos/$REPO/actions/runs?per_page=40" \
+              --jq '[.workflow_runs[] | select(.head_branch|startswith("demo/mirror")) | select(.status=="completed") | select(.conclusion=="success") | .id] | .[0]')
+          fi
+          [ -n "$RID" ] || { echo "no recording run found"; exit 1; }
+          NAME="${{ inputs.artifact }}"
+          [ -n "$NAME" ] || NAME="ytfocus-demo-$RID"
+          PLAN_FILE="${{ inputs.plan || 'demo-editor/plan.demo.json' }}"
+          PLANSTEM=$(basename "$PLAN_FILE" .json)
+          echo "RUN_ID=$RID" >> "$GITHUB_ENV"
+          echo "ARTIFACT=$NAME" >> "$GITHUB_ENV"
+          echo "PLAN_FILE=$PLAN_FILE" >> "$GITHUB_ENV"
+          echo "PLANSTEM=$PLANSTEM" >> "$GITHUB_ENV"
+          mkdir -p "out/$PLANSTEM"
+          echo "editing run $RID, artifact $NAME, plan $PLAN_FILE -> out/$PLANSTEM"
+
+      - name: Fetch the recording artifact
+        run: |
+          set -eux
+          rm -rf raw && mkdir -p raw out
+          gh run download "$RUN_ID" --repo "$REPO" -n "$ARTIFACT" -D raw
+          find raw -type f | sort | head -60
+          du -sh raw
+
+      - name: Cut, order, encode
+        run: |
+          set -ux
+          mapfile -t RAWS < <(find raw \( -name '*.mp4' -o -name '*.webm' \) -size +20k | sort)
+          if [ "${#RAWS[@]}" -gt 1 ]; then
+            echo "several mp4s in the artifact, using all of them in name order:"
+            ls -l "${RAWS[@]}" | head -8
+          fi
+          echo "raws: ${RAWS[*]:-none}"
+          if [ "${#RAWS[@]}" -eq 0 ]; then echo "no usable mp4 in the artifact"; exit 1; fi
+          SHOTS=$(dirname "${RAWS[0]}")
+          echo "shots dir: $SHOTS"
+          ARGS=(); for r in "${RAWS[@]}"; do ARGS+=(--raw "$r"); done
+          python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
+            --plan "$PLAN_FILE" --dry-run > /tmp/dry.log 2>&1
+          DRY=$?; cat /tmp/dry.log; [ $DRY -eq 0 ] || exit $DRY
+          python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
+            --plan "$PLAN_FILE" --out "out/$PLANSTEM/demo-final.mp4" \
+            --budget-mb "${{ inputs.budget_mb || '14' }}" > /tmp/cut.log 2>&1
+          CUT=$?; cat /tmp/cut.log; exit $CUT
+
+      - name: Frame QA
+        run: |
+          set -eux
+          D="out/$PLANSTEM"
+          python3 demo-editor/qa.py --video "$D/demo-final.mp4" \
+            --timeline "$D/demo-final.mp4.json" --report "$D/demo-final.qa.json" \
+            --sheet "$D/demo-final.flags.png" --scenes-sheet "$D/demo-final.scenes.png" \
+            > /tmp/qa.log 2>&1 || true
+          python3 demo-editor/compare.py --video "$D/demo-final.mp4" \
+            --timeline "$D/demo-final.mp4.json" --out "$D/home-compare.png" \
+            >> /tmp/qa.log 2>&1 || true
+          cat /tmp/qa.log
+
+      - name: Read the titles back
+        run: |
+          set -eux
+          D="out/$PLANSTEM"
+          if [ -f demo-editor/verify_titles.py ] && [ -f demo-editor/expect.titles.json ]; then
+            python3 demo-editor/verify_titles.py --video "$D/demo-final.mp4" \
+              --timeline "$D/demo-final.mp4.json" --expect demo-editor/expect.titles.json \
+              --report "$D/demo-final.titles.json" > /tmp/titles.log 2>&1 || true
+            cat /tmp/titles.log
+          else
+            echo "verify_titles.py or expect.titles.json missing; skipped"
+          fi
+
+      - name: Publish to ${{ env.OUT_BRANCH }}
+        if: always()
+        run: |
+          set -ux
+          {
+            echo "run_id: $RUN_ID"
+            echo "artifact: $ARTIFACT"
+            echo "workflow run: $GITHUB_RUN_ID"
+            echo "--- raw files"
+            find raw -type f 2>/dev/null | sort | head -60
+            echo "--- ffprobe of the raw"
+            for f in $(find raw -name '*.mp4' 2>/dev/null | head -3); do
+              echo "== $f"; ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,avg_frame_rate -of default=nw=1 "$f" || true
+            done
+            echo "--- dry run"
+            cat /tmp/dry.log 2>/dev/null || true
+            echo "--- cut"
+            cat /tmp/cut.log 2>/dev/null || true
+            echo "--- qa"
+            cat /tmp/qa.log 2>/dev/null || true
+            echo "--- titles"
+            cat /tmp/titles.log 2>/dev/null || true
+            echo "--- final"
+            for f in out/*/demo-final.mp4; do
+              [ -f "$f" ] || continue
+              echo "== $f"
+              ffprobe -v error -count_frames -show_entries format=duration,size \
+                -show_entries stream=width,height,nb_read_frames -of default=nw=1 "$f" || true
+            done
+          } > out/diagnostics.txt
+          # publish the inputs too: the raw recording is a few MB, and having it in
+          # the branch means the cut can be inspected and redone without an artifact
+          RAW=$(find raw -name '*.mp4' | head -1)
+          if [ -n "$RAW" ]; then cp -f "$RAW" out/raw-demo.mp4; fi
+          find raw -name 'm-*.png' -exec cp -f {} out/ \; 2>/dev/null || true
+          find raw -name 'log.txt' -exec cp -f {} out/run-log.txt \; 2>/dev/null || true
+          find raw -name 'ui-*.xml' -exec cp -f {} out/ \; 2>/dev/null || true
+          du -sh out; ls -la out | head -40
+          git config user.email "demo-editor@users.noreply.github.com"
+          git config user.name "demo editor"
+          git checkout -B "$OUT_BRANCH"
+          git add -f out
+          git commit -m "demo editor: recording run $RUN_ID (workflow run $GITHUB_RUN_ID)" || echo "nothing to commit"
+          git push -f origin "HEAD:$OUT_BRANCH"
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ytfocus-demo-final-${{ github.run_id }}
+          path: out/**
+          if-no-files-found: warn
