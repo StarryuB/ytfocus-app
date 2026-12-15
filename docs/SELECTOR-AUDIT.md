@@ -316,27 +316,28 @@ Only committed fixtures (tests/dom-regression/fixtures, tools/fixtures). Uncommi
 
 | toggle | selector | committed matches | verdict |
 |---|---|---|---|
-| hideMixes | `ytd-radio-renderer` | 0 | (c) KEEP — 0 matches in the 61 committed captures; another capture is needed |
-| hideMixes | `ytd-compact-radio-renderer` | 0 | (c) KEEP — 0 matches in the 61 committed captures; another capture is needed |
-| hideMixes | `ytm-radio-renderer` | 0 | (c) KEEP — 0 matches in the 61 committed captures; another capture is needed |
+| hideMixes | `ytd-radio-renderer` | 0 | (c) KEEP — 0 matches in the 65 committed captures; another capture is needed |
+| hideMixes | `ytd-compact-radio-renderer` | 0 | (c) KEEP — 0 matches in the 65 committed captures; another capture is needed |
+| hideMixes | `ytm-radio-renderer` | 0 | (c) KEEP — 0 matches in the 65 committed captures; another capture is needed |
 | hideMixes | `ytm-compact-radio-renderer` | m-search.html.gz:1, search-results-mix-mobile.html.gz:1 | MOBILE-MATCH |
 | hideMixes | `.ytf-mix-page ytd-playlist-panel-renderer` | home-desktop.html.gz:1, search-ads-desktop.html.gz:1, search-mixcards-desktop.html.gz:1, trending-desktop.html.gz:1, watch-comments-desktop.html.gz:1, watch-endscreen-desktop.html.gz:1, watch-fundraiser-desktop.html.gz:1, watch-mix-real-desktop.html.gz:1, watch-tickets-desktop.html.gz:1, desktop-channel-videos.html.gz:1, desktop-playlist.html.gz:1, desktop-results.html.gz:1, desktop-watch-mix.html.gz:1, watch-live-desktop.html.gz:1, watch-mix-desktop.html.gz:1, watch-player-desktop.html.gz:1 | DESKTOP-ONLY (mobile not measured) |
 | hideMixes | `.ytf-mix-page ytm-playlist-panel-renderer` | watch-mix-dom.html:1, watch-playlist-panel-mobile.html.gz:1 | MOBILE-MATCH |
 | hidePlaylist | `ytd-playlist-panel-renderer` | home-desktop.html.gz:1, search-ads-desktop.html.gz:1, search-mixcards-desktop.html.gz:1, trending-desktop.html.gz:1, watch-comments-desktop.html.gz:1, watch-endscreen-desktop.html.gz:1, watch-fundraiser-desktop.html.gz:1, watch-mix-real-desktop.html.gz:1, watch-tickets-desktop.html.gz:1, desktop-channel-videos.html.gz:1, desktop-playlist.html.gz:1, desktop-results.html.gz:1, desktop-watch-mix.html.gz:1, watch-live-desktop.html.gz:1, watch-mix-desktop.html.gz:1, watch-player-desktop.html.gz:1 | DESKTOP-ONLY (mobile not measured) |
 | hidePlaylist | `ytm-playlist-panel-renderer` | watch-mix-dom.html:1, watch-playlist-panel-mobile.html.gz:1 | MOBILE-MATCH |
-| hidePlaylist | `ytm-app panel-container` | channel-shorts.html.gz:1, channel-videos-real.html.gz:1, channel-videos.html.gz:1, channel.html.gz:1, home.html.gz:1, kw6-ja-neko.html.gz:1, kw6-ja-pet.html.gz:1, kw6-ko-dongmul.html.gz:1, kw6-ko-goyangi.html.gz:1, kw6-vi-hoc.html.gz:1, kw6-vi-toan.html.gz:1, kw6-watch-vi-toan.html.gz:1, kw6-zh-gequ.html.gz:1, kw6-zh-yinyue.html.gz:1, m-search.html.gz:1, playlist-m-PLFgquLn.html.gz:1, playlist-m-cont-s0.html.gz:1, playlist-m-cont-s1.html.gz:1, playlist-m-cont-s2.html.gz:1, search.html.gz:1, shorts.html.gz:1, subscriptions.html.gz:1, watch-mobile-comments.html.gz:1, watch-playlist-hydrated.html.gz:1, watch.html.gz:1, channel-videos-mobile.html.gz:1, search-results-channel-card-mobile.html.gz:1, search-results-mix-mobile.html.gz:1, search-results-mobile.html.gz:1, search-results-playlist-mobile.html.gz:1, watch-live-mobile.html.gz:1, watch-mix-dom.html:1, watch-mix-mobile.html.gz:1, watch-playlist-panel-mobile.html.gz:1, watch-rel-dom.html:1 | MOBILE-MATCH |
+| hidePlaylist | `ytm-app panel-container` | channel-shorts.html.gz:1, channel-videos-real.html.gz:1, channel-videos.html.gz:1, channel.html.gz:1, embed-m.html.gz:1, home.html.gz:1, kw6-ja-neko.html.gz:1, kw6-ja-pet.html.gz:1, kw6-ko-dongmul.html.gz:1, kw6-ko-goyangi.html.gz:1, kw6-vi-hoc.html.gz:1, kw6-vi-toan.html.gz:1, kw6-watch-vi-toan.html.gz:1, kw6-zh-gequ.html.gz:1, kw6-zh-yinyue.html.gz:1, m-search-shorts.html.gz:1, m-search.html.gz:1, playlist-m-PLFgquLn.html.gz:1, playlist-m-cont-s0.html.gz:1, playlist-m-cont-s1.html.gz:1, playlist-m-cont-s2.html.gz:1, search.html.gz:1, shorts.html.gz:1, subscriptions.html.gz:1, watch-mobile-comments.html.gz:1, watch-playlist-hydrated.html.gz:1, watch.html.gz:1, channel-videos-mobile.html.gz:1, search-results-channel-card-mobile.html.gz:1, search-results-mix-mobile.html.gz:1, search-results-mobile.html.gz:1, search-results-playlist-mobile.html.gz:1, watch-live-mobile.html.gz:1, watch-mix-dom.html:1, watch-mix-mobile.html.gz:1, watch-playlist-panel-mobile.html.gz:1, watch-rel-dom.html:1 | MOBILE-MATCH |
 | hideMerch | `ytd-merch-shelf-renderer` | watch-live-desktop.html.gz:1 | DESKTOP-ONLY (mobile not measured) |
 | hideMerch | `ytd-ticket-shelf-renderer` | watch-comments-desktop.html.gz:1, watch-tickets-desktop.html.gz:1 | DESKTOP-ONLY (mobile not measured) |
-| hideMerch | `ytd-ticket-event-renderer` | 0 | (c) KEEP — 0 matches in the 61 committed captures; another capture is needed |
+| hideMerch | `ytd-ticket-event-renderer` | 0 | (c) KEEP — 0 matches in the 65 committed captures; another capture is needed |
 | hideMerch | `#offer-module` | home-desktop.html.gz:1, search-ads-desktop.html.gz:1, search-mixcards-desktop.html.gz:1, trending-desktop.html.gz:1, watch-comments-desktop.html.gz:1, watch-endscreen-desktop.html.gz:1, watch-fundraiser-desktop.html.gz:1, watch-mix-real-desktop.html.gz:1, watch-tickets-desktop.html.gz:1, desktop-channel-videos.html.gz:1, desktop-playlist.html.gz:1, desktop-results.html.gz:1, desktop-watch-mix.html.gz:1, watch-live-desktop.html.gz:1, watch-mix-desktop.html.gz:1, watch-player-desktop.html.gz:1 | DESKTOP-ONLY (mobile not measured) |
-| hideMerch | `ytd-offer-module-renderer` | 0 | (c) KEEP — 0 matches in the 61 committed captures; another capture is needed |
-| hideMerch | `ytm-merch-shelf-renderer` | 0 | (c) KEEP — 0 matches in the 61 committed captures; another capture is needed |
+| hideMerch | `ytd-offer-module-renderer` | 0 | (c) KEEP — 0 matches in the 65 committed captures; another capture is needed |
+| hideMerch | `ytm-merch-shelf-renderer` | 0 | (c) KEEP — 0 matches in the 65 committed captures; another capture is needed |
 | hideMerch | `ytd-engagement-panel-section-list-renderer[target-id^="shopping_panel"]` | watch-live-desktop.html.gz:2 | DESKTOP-ONLY (mobile not measured) |
 
 Radio selectors, measured 2026-12-14 on two real pages: `ytd-radio-renderer`, `ytd-compact-radio-renderer`, `ytm-radio-renderer` — 0 matches on watch-mix-real-desktop.html.gz (Mix panel open, 25 items) and 0 on search-mixcards-desktop.html.gz (a desktop results page for a query that used to return Mix cards: 0 radio renderers, 7 yt-lockup-view-model cards). Kept as (c): no confirmed replacement rule, only the absence of the element on the pages captured so far.
 
 Mix panel, four cases on watch-mix-real-desktop.html.gz: `ytd-playlist-panel-renderer` matches 1; with no class it is visible (1); with `ytf-hide-mixes` alone still visible (1), because the rule also needs `ytf-mix-page`; with `ytf-hide-mixes` + `ytf-mix-page` hidden (1 of 1); removing `ytf-mix-page` shows it again (1). The row above counts it with the class on `<html>`, the state a real Mix page is in.
 <!-- containers-sweep:end -->
+
 
 
 <!-- mobile-evidence:begin -->
@@ -355,7 +356,7 @@ mobile = a fixture without "desktop" in its name. Rank = how visible the row is 
 | 7 | hideSubscriptions | 8 | 1 | 3 | MOBILE PARTIAL |
 | 8 | hideExplore | 7 | 0 | 2 | DESKTOP ONLY |
 | 9 | hideEndscreen | 12 | 0 | 9 | DESKTOP ONLY |
-| 10 | hideEndcards | 6 | 0 | 6 | DESKTOP ONLY |
+| 10 | hideEndcards | 6 | 2 | 4 | MOBILE PARTIAL |
 | 11 | hidePlaylist | 3 | 2 | 1 | MOBILE PARTIAL |
 | 12 | hideMixes | 6 | 1 | 0 | MOBILE PARTIAL |
 | 13 | hideActionBar | 4 | 3 | 1 | MOBILE PARTIAL |
@@ -381,4 +382,5 @@ mobile = a fixture without "desktop" in its name. Rank = how visible the row is 
 7. hideHeader, hideSidebar, hideNotifications: https://m.youtube.com/ after opening the menu/guide; https://m.youtube.com/feed/notifications
 8. hideChat, hideMerch, hideFundraiser: mobile watch of a live with chat/merch (live-nasa hits a bot check on the rig; another live URL is needed); https://m.youtube.com/@MKBHD/store
 <!-- mobile-evidence:end -->
+
 
