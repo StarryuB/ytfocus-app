@@ -76,6 +76,11 @@ printf '10.0.2.2 youtube.com\n10.0.2.2 m.youtube.com\n10.0.2.2 www.youtube.com\n
 adb push "$OUT/hosts" /data/local/tmp/hosts >/dev/null
 adb shell 'mount --bind /data/local/tmp/hosts /system/etc/hosts 2>&1; echo "--- hosts now:"; cat /system/etc/hosts'
 say "host reachability from the device: $(adb shell 'ping -c1 -W2 10.0.2.2' 2>&1 | tail -1)"
+say "DNS view of m.youtube.com from the device: $(adb shell 'ping -c1 -W2 m.youtube.com' 2>&1 | head -1)"
+# Every outbound TLS connection goes to the mirror, whatever the resolver says. This is what makes the
+# stand-in reachable: the app resolves youtube.com itself before it opens the upstream connection.
+adb shell 'iptables -t nat -F OUTPUT 2>/dev/null; iptables -t nat -A OUTPUT -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:443; echo "--- nat OUTPUT:"; iptables -t nat -L OUTPUT -n 2>&1 | head -6'
+say "TLS to the mirror through the rule: $(adb shell 'echo | openssl s_client -connect 1.1.1.1:443 -servername m.youtube.com 2>/dev/null | grep -m1 subject=' 2>&1)"
 
 step "3. install YTFocus (debug build) + VPN consent"
 adb install -r -g "$APK" 2>&1 | tail -2
@@ -129,6 +134,13 @@ for i in 1 2 3; do
   if tap_text 'Accept & continue|No thanks|Got it|Use without an account|Turn on sync|Next'; then sleep 5; else break; fi
 done
 sleep 3; shot chrome-2; dump_ui chrome2
+
+step "9a. put the filter in the off state the video starts from"
+adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1; sleep 3
+tap_text 'Turn filter off' || true
+sleep 5; shot pre-off; dump_ui pre-off
+adb shell am start -a android.intent.action.VIEW -d 'https://m.youtube.com/' -p $BROWSER >/dev/null 2>&1
+sleep 8; shot pre-home; dump_ui pre-home
 
 step "9. RECORD"
 adb shell rm -f /sdcard/demo.mp4

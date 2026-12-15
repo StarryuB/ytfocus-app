@@ -70,16 +70,12 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
           script: bash demo-mirror/run.sh
 
-      - name: Compress the recording
+      - name: Recording size
         if: always()
         run: |
           set -x
           ls -l out/ || true
-          if [ -s out/demo-raw.mp4 ]; then
-            ffmpeg -y -i out/demo-raw.mp4 -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart -an out/demo.mp4 2>&1 | tail -5
-            ls -l out/demo.mp4
-            ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,nb_frames -of default=nw=1 out/demo.mp4
-          fi
+          ls -l out/demo-raw.mp4 || true
 
       - name: Upload demo artifacts
         if: always()

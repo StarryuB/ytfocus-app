@@ -106,6 +106,8 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(b)
     def do_GET(self):
         p = self.path.split("?")[0]
+        if p in ("/generate_204", "/gen_204"):
+            self.send_response(204); self.send_header("Content-Length", "0"); self.end_headers(); return
         if p in ("/", "/index", "/feed/trending"):
             return self._send(200, render_home(), "text/html; charset=utf-8")
         if p == "/shorts":
