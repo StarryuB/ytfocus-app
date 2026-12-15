@@ -83,6 +83,10 @@ const PAGES=[
   {page:'feed',kind:'desktop',fixture:'tests/dom-regression/fixtures/home-desktop.html.gz',url:'https://www.youtube.com/',kw:'the'},
   {page:'feed',kind:'mobile',fixture:'tests/dom-regression/fixtures/subscriptions.html.gz',url:'https://m.youtube.com/feed/subscriptions',kw:'the'},
   {page:'feed',kind:'desktop',fixture:'tests/dom-regression/fixtures/trending-desktop.html.gz',url:'https://www.youtube.com/feed/trending',kw:'claude'},
+  /* mobile home WITH cards: lands with the corpus lane (head 289f940, base 582b2ba). Until the file is in the tree the
+     sweep skips it and lists it as pending, so the rest of the matrix is still measured; the moment it is committed the
+     same line measures it (no other change) and tools/page-surface-test.js asks for a regenerated pin. */
+  {page:'feed',kind:'mobile',fixture:'tests/dom-corpus/pages/home/home-root-m20-c65881a6.html.gz',url:'https://m.youtube.com/',kw:''},
 ];
 
 function load(html,url,cfg){
@@ -166,6 +170,7 @@ const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').repla
 async function run(){
   const rows=[];
   for(const P of PAGES){
+    if(!fs.existsSync(path.join(root,P.fixture))){rows.push({fixture:path.basename(P.fixture),page:pageOf(P.url),kind:P.kind,url:P.url,skipped:true,toggles:{},kw:{}});continue;}
     const html=raw(P.fixture),page=pageOf(P.url);
     const w0=load(html,P.url,OFF);await new Promise(r=>setTimeout(r,200));
     const pageHiddenSet=new Set();{

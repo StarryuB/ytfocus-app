@@ -8,6 +8,8 @@
    Usage: NODE_PATH=<jsdom> node tools/page-surface-test.js */
 const {run}=require('./page-surface-sweep.js');
 /* [family, hidden by this toggle, hidden by YouTube itself] per toggle, per capture; [cards, should hide, hidden] for the keyword run */
+/* a capture the sweep lists but this tree does not have yet; empty once the file is committed */
+const PENDING=['home-root-m20-c65881a6.html.gz'];
 const PIN=[
  {
   "fixture": "watch.html.gz",
@@ -981,8 +983,13 @@ const PIN=[
   let fail=0;
   const ok=(c,m)=>{if(!c){console.log('FAIL '+m);fail++;}};
   const rows=await run();
-  ok(rows.length===PIN.length,'capture count '+rows.length+' == pinned '+PIN.length);
-  const byName=Object.fromEntries(rows.map(r=>[r.fixture,r]));
+  /* captures listed in the sweep but not yet committed to this tree (the corpus lane's mobile home with cards) */
+  const pending=rows.filter(r=>r.skipped).map(r=>r.fixture);
+  ok(JSON.stringify(pending)===JSON.stringify(PENDING),
+     'pending captures '+JSON.stringify(pending)+' == documented '+JSON.stringify(PENDING));
+  const measured=rows.filter(r=>!r.skipped);
+  ok(measured.length===PIN.length,'capture count '+measured.length+' == pinned '+PIN.length);
+  const byName=Object.fromEntries(measured.map(r=>[r.fixture,r]));
   let toggleRows=0, inScope=0, hidden=0, pageHidden=0, kwCards=0, kwWant=0, kwHidden=0;
   for(const p of PIN){
     const r=byName[p.fixture];
