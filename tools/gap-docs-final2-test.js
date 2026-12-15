@@ -12,8 +12,8 @@ const gv=(ci.match(/gradle-version:\s*([\d.]+)/)||[])[1]||'8.14.3';
 ck('no wrapper in repo (README says so)',!fs.existsSync(path.join(R,'gradlew'))&&!fs.existsSync(path.join(R,'gradle/wrapper')));
 const sdk=(rd('app/build.gradle.kts').match(/compileSdk\s*=\s*(\d+)/)||[])[1];
 const vals=(p,k)=>(rd(p).match(new RegExp('name="'+k+'">([^<]*)<'))||[])[1].replace(/\\"/g,'"');
-for(const [f,lang,vs] of [['README.md','en','values'],['README.vi.md','vi','values-vi']]){
-  const t=rd(f);const b=t.slice(t.search(/^## (Build|Build từ)/m));
+for(const [f,lang,vs] of [['docs/GUIDE.md','en','values']]){
+  const t=rd(f);const b=t.slice(t.search(/^## Build/m));
   const s='app/src/main/res/'+vs+'/strings.xml';
   ck(f+' build: gradle '+gv,b.includes(gv));
   ck(f+' build: JDK 17',/JDK 17/.test(b)&&!/JDK 21/.test(b));
@@ -22,10 +22,10 @@ for(const [f,lang,vs] of [['README.md','en','values'],['README.vi.md','vi','valu
   ck(f+' build: says gradlew is missing',/gradlew/.test(b));
   ck(f+' build: sdk.dir / ANDROID_HOME',/sdk\.dir/.test(b)&&/ANDROID_HOME/.test(b));
   ck(f+' build: commands',/gradle assembleDebug/.test(b)&&/gradle testDebugUnitTest/.test(b));
-  const i=t.search(/^4\. \*\*(Battery|Pin)\./m);const st=t.slice(i,t.indexOf('\n5.',i));
-  ck(f+' step4: 10 minutes',/10 (minutes|phút)/.test(st));
-  ck(f+' step4: 20 seconds',/20 (seconds|giây)/.test(st));
+  const i=t.search(/^4\. \*\*Battery\./m);const st=t.slice(i,t.indexOf('\n5.',i));
+  ck(f+' step4: 10 minutes',/10 minutes/.test(st));
+  ck(f+' step4: 20 seconds',/20 seconds/.test(st));
   for(const k of ['notif_channel_alerts','alert_stopped_title','alert_noalarm_title','alert_consent_title'])ck(f+' step4 names '+k,st.includes(vals(s,k)));
-  ck(f+' no "within about a minute" claim',!/within about a minute|trong khoảng một phút\.?$/m.test(st));
+  ck(f+' no "within about a minute" claim',!/within about a minute/m.test(st));
 }
 console.log(fail?fail+' FAILED':'ALL GREEN');process.exit(fail?1:0);

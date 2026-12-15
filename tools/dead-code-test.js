@@ -1,4 +1,4 @@
-// dead-code: alwaysOnNote() and the strings nobody uses are gone; README quotes the text the app really shows; every string is referenced from main (or is on the known-unused list).
+// dead-code: alwaysOnNote() and the strings nobody uses are gone; the guide quotes the text the app really shows; every string is referenced from main (or is on the known-unused list).
 const fs=require('fs'),path=require('path');const R=path.join(__dirname,'..');
 let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}};
 const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
@@ -15,8 +15,7 @@ for(const k of ['always_on_lockdown_stopped','home_cert_unknown','bg_battery_not
 }
 const att=(v)=>(rd('app/src/main/res/'+v+'/strings.xml').match(/name="attn_lockdown">([^<]*)</)||[])[1];
 const item6=t=>{const i=t.search(/^6\. \*\*/m);return t.slice(i,t.indexOf('\n7.',i));};
-ck('README.md item 6 quotes the text the app shows ('+att('values')+')',item6(rd('README.md')).includes('"'+att('values')+'"'));
-ck('README.vi.md item 6 quotes the text the app shows ('+att('values-vi')+')',item6(rd('README.vi.md')).includes('"'+att('values-vi')+'"'));
+ck('README.md item 6 quotes the text the app shows ('+att('values')+')',item6(rd('docs/GUIDE.md')).includes('"'+att('values')+'"'));
 // every string and plural is referenced from main (no allow-list)
 const known=new Set([]);
 let checked=0;

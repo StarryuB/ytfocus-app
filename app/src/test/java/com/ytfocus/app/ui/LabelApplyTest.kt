@@ -7,15 +7,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * the owner's decisions on docs/label-check.md (D1 to D7). Sources: AOSP Settings strings (res/values and res/values-vi, android-11 to 15),
- * Pixel Phone Help "Add & remove certificates", Samsung pages listed in docs/label-check.md. Nothing was seen on a device.
+ * the owner's label decisions (D1 to D7). Sources: AOSP Settings strings (res/values and res/values-vi, android-11 to 15),
+ * Pixel Phone Help "Add & remove certificates", Samsung pages listed in the label work. Nothing was seen on a device.
  */
 class LabelApplyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun file(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
     private fun res(dir: String, key: String) = Regex("""name="$key">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).find(file("src/main/res/$dir/strings.xml"))!!.groupValues[1]
-    private val readme = file("README.md")
-    private val readmeVi = file("README.vi.md")
+    private val readme = file("docs/GUIDE.md")
 
     /** D1: step 4 opens App info (where "Unrestricted" is, as the Home button does); the battery optimization list is only the fallback. */
     @Test fun stepFourOpensAppInfoFirstAndTheBatteryListAsFallback() {
@@ -30,7 +29,7 @@ class LabelApplyTest {
         assertTrue(block.indexOf("skippedBattery = true") > list)
     }
 
-    /** D2: both menu names, in EN and VI, on Android 14 and later. */
+    /** D2: both menu names, on Android 14 and later. */
     @Test fun androidFourteenStepsNameBothMenus() {
         val en = res("values", "setup_cert_steps_14")
         assertTrue(en, en.contains("More security &amp; privacy (or More security settings), Encryption &amp; credentials"))
@@ -38,21 +37,12 @@ class LabelApplyTest {
         val vi = res("values-vi", "setup_cert_steps_14")
         assertTrue(vi, vi.contains("Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác), Mã hóa và thông tin xác thực"))
         assertTrue(readme, readme.contains("Security & privacy > More security & privacy (or More security settings) > Encryption & credentials"))
-        assertTrue(readmeVi, readmeVi.contains("Bảo mật và quyền riêng tư > Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác) > Mã hóa và thông tin xác thực"))
     }
 
-    /** D3, D4: Android's own Vietnamese labels. */
+    /** D3, D4: the app's own labels for the same items. */
     @Test fun vietnameseUsesAndroidsOwnLabels() {
-        for (t in listOf(res("values-vi", "setup_cert_steps_14"), readmeVi)) assertFalse(t, Regex("""(?<!Chế độ )cài đặt bảo mật khác""", RegexOption.IGNORE_CASE).containsMatchIn(t))
         assertEquals("Để gỡ: Mã hóa và thông tin xác thực, rồi Thông tin xác thực người dùng, rồi YTFocus CA, rồi Gỡ.", res("values-vi", "cert_remove"))
-        assertTrue(readmeVi.contains("Mã hóa và thông tin xác thực > Thông tin xác thực người dùng, rồi gỡ"))
-        assertFalse(readmeVi.contains("xác thực của người dùng"))
         assertFalse(file("src/main/res/values-vi/strings.xml").contains("xác thực của người dùng"))
-    }
-
-    /** D5: the agreed term stays. */
-    @Test fun blockConnectionsTermStays() {
-        assertTrue(readmeVi.contains("Chặn các đường kết nối không qua VPN"))
     }
 
     /** D6: Samsung's name for the installer is in the failure text. */
@@ -65,7 +55,6 @@ class LabelApplyTest {
     /** D7 and D1 in the README: Pixel and Samsung names. */
     @Test fun readmeNamesTheRealDataSaverAndBatteryLabels() {
         assertTrue(readme.contains("\"Unrestricted data usage\"") && readme.contains("\"Unrestricted mobile data usage\"") && readme.contains("\"Allowed to use data while Data saver is on\""))
-        assertTrue(readmeVi.contains("“Sử dụng dữ liệu không hạn chế”") && readmeVi.contains("“Allowed to use data while Data saver is on”"))
         /* item 4 was shortened (readme-item4): the info-page / battery-optimization fallback wording is no longer in the READMEs, so only the system labels above are pinned */
     }
 }

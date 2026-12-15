@@ -1,7 +1,7 @@
-// The release-notes generator must reproduce the committed docs/RELEASE_NOTES_1.39.md and .vi.md byte for byte.
+// The release-notes generator must reproduce the committed docs/RELEASE_NOTES_1.39.md byte for byte. (The Vietnamese twin was removed with the other Vietnamese documents; the generator writes English only now.)
 // Runs tools/release-notes-gen.py in a temp directory (the repo is not touched) and compares. A mutation (one changed character in the generator input) must turn it red.
 const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
-const R = path.join(__dirname, '..'), N = ['docs/RELEASE_NOTES_1.39.md', 'docs/RELEASE_NOTES_1.39.vi.md'];
+const R = path.join(__dirname, '..'), N = ['docs/RELEASE_NOTES_1.39.md'];
 const run = gen => {
   const T = fs.mkdtempSync(path.join(os.tmpdir(), 'rng-')); fs.mkdirSync(path.join(T, 'docs'));
   const g = path.join(T, 'gen.py'); fs.writeFileSync(g, gen);

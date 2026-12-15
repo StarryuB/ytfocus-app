@@ -46,13 +46,13 @@ if f"limited to {const('MAX_BYTES'):,} bytes" not in kl: bad.append(f'{K}: filte
 if f"grows past {mib(const('MAX_CHUNKED'))} is not held in memory" not in kl: bad.append(f'{K}: chunked cap {mib(const("MAX_CHUNKED"))} missing')
 if f"HTML page over {mib(const('MAX_REWRITE'))}" not in kl or f"JSON answer over {mib(const('MAX_REWRITE_JSON'))}" not in kl: bad.append(f'{K}: rewrite caps')
 if f"Undo lasts {const('WINDOW_MS') // 1000} seconds" not in kl: bad.append(f'{K}: undo window')
-for p in sorted(glob.glob('docs/*.md')) + ['README.md', 'README.vi.md', 'TESTING.md']:
+for p in sorted(glob.glob('docs/*.md')) + ['docs/GUIDE.md', 'TESTING.md']:
     for i, l in enumerate(doc(p), 1):
         if re.search(r'\blanes?\b|lane[/-]', l, re.I): bad.append(f'{p}:{i}: names a lane')
         if '\u2014' in l and p in ('docs/THREADS.md', 'docs/TIMEOUTS.md', 'docs/KNOWN_LIMITS.md', 'docs/RESTART_PATHS.md'): bad.append(f'{p}:{i}: em dash')
 # internal names stay out of the user-facing docs and the release docs (EN and VI)
-USER_DOCS = ['README.md', 'README.vi.md', 'RELEASING.md', 'docs/KNOWN_LIMITS.md', 'docs/KNOWN_LIMITS.vi.md', 'docs/RC_CHECKLIST.md', 'docs/RC_CHECKLIST.vi.md'] + sorted(glob.glob('docs/RELEASE_NOTES_*.md'))
-RIG_FREE = ["README.md", "README.vi.md", "docs/KNOWN_LIMITS.md", "docs/KNOWN_LIMITS.vi.md", "docs/RELEASE_NOTES_1.0.md", "docs/RELEASE_NOTES_1.0.vi.md"]
+USER_DOCS = ['docs/GUIDE.md', 'RELEASING.md', 'docs/KNOWN_LIMITS.md', 'docs/RC_CHECKLIST.md'] + sorted(glob.glob('docs/RELEASE_NOTES_*.md'))
+RIG_FREE = ["docs/GUIDE.md", "docs/KNOWN_LIMITS.md", "docs/RELEASE_NOTES_1.0.md"]
 for p in USER_DOCS:
     for i, l in enumerate(doc(p), 1):
         if re.search(r'\bcoordinator\b', l, re.I): bad.append(f'{p}:{i}: internal role name (coordinator); say who builds and signs the APK')
@@ -82,7 +82,7 @@ JSON_MIB = const_in('Http1.kt', 'MAX_REWRITE_JSON') // (1024 * 1024)
 RUN_MIN = const_in('Watchdog.kt', 'RUNNING_MS') // 60000
 DOWN_S = const_in('Watchdog.kt', 'INTERVAL_MS') // 1000
 HISTORY = re.compile(r'was \d|when this was measured|(?-i:Measured on)|was measured|from the older|từng ghi|before mem|after mem|History|Lịch sử|Lone .* before|\(was |it was ', re.I)
-docs_all = sorted(glob.glob('docs/*.md')) + ['README.md', 'README.vi.md', 'TESTING.md']
+docs_all = sorted(glob.glob('docs/*.md')) + ['docs/GUIDE.md', 'TESTING.md']
 for p in docs_all:
     for i2, l in enumerate(doc(p), 1):
         w = f'{p}:{i2}:'
@@ -96,7 +96,7 @@ for p in docs_all:
             if int(n) != HTML_MIB: bad.append(f'{w} HTML cap says {n} MiB, MAX_REWRITE is {HTML_MIB} MiB')
         for n in re.findall(r'MAX_REWRITE_JSON (\d+) MiB', l) + re.findall(r'JSON answer over (\d+) MiB', l) + re.findall(r'(?<![\d.,])(\d+) MiB (?:for|với) JSON', l):
             if int(n) != JSON_MIB: bad.append(f'{w} JSON cap says {n} MiB, MAX_REWRITE_JSON is {JSON_MIB} MiB')
-        if p not in ('docs/vi-proposals.md', 'docs/vi-wording-proposals.md', 'docs/vi-doc-claims-audit.md') and not re.search(r'Doze', l) and re.search(r'alarm|watchdog|restart timer', l, re.I):
+        if not re.search(r'Doze', l) and re.search(r'alarm|watchdog|restart timer', l, re.I):
             for n, u in re.findall(r'(?:every|mỗi) (\d+) ?(min|minutes?|phút|s|seconds?|giây)\b', l):
                 secs = int(n) * (60 if u in ('min', 'minute', 'minutes', 'phút') else 1)
                 ok_run = secs == RUN_MIN * 60

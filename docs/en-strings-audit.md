@@ -1,12 +1,12 @@
 # English strings, README and release notes: audit
 
-Read on fefe9776: app/src/main/res/values/strings.xml (EN, with values-vi side by side), README.md, docs/RELEASE_NOTES_1.0.md. Behavior claims were checked against code (Config.isIgnored, KeywordText.MAX_LINES and MAX_LINE_CHARS, CA validity and warning days). Gradle has not been run: every result is by reading and by aspell (en_US) plus grep.
+Read on fefe9776: app/src/main/res/values/strings.xml (EN, with values-vi side by side), docs/GUIDE.md, docs/RELEASE_NOTES_1.0.md. Behavior claims were checked against code (Config.isIgnored, KeywordText.MAX_LINES and MAX_LINE_CHARS, CA validity and warning days). Gradle has not been run: every result is by reading and by aspell (en_US) plus grep.
 
 ## Fixed (pinned by DocEnSpellingTest)
 
 | Where | Was | Now |
 |---|---|---|
-| README.md:140 | "is not recognised there" | "is not recognized there" (all other text is US spelling) |
+| docs/GUIDE.md:140 | "is not recognised there" | "is not recognized there" (all other text is US spelling) |
 
 ## Checked, no error
 
@@ -18,13 +18,13 @@ Read on fefe9776: app/src/main/res/values/strings.xml (EN, with values-vi side b
 
 | # | Where | Now | Proposal | Why |
 |---|---|---|---|---|
-| 1 | strings.xml cert_admin_hint; README.md:27 | "greyed out" | "grayed out" | British spelling next to US spelling everywhere else. It is a user-visible string, so listed only |
+| 1 | strings.xml cert_admin_hint; docs/GUIDE.md:27 | "greyed out" | "grayed out" | British spelling next to US spelling everywhere else. It is a user-visible string, so listed only |
 | 2 | strings.xml topics_only | "Only: %1$d" | "Only show: %1$d" (as preset_only_show) | VI says "Chỉ hiện: %1$d", EN drops the verb and reads as a bare label |
 | 3 | strings.xml setup_b4 | "So Android does not stop the filter." | add what to choose, as VI does: "Choose Unrestricted so Android does not stop the filter." | VI says "Chọn Không hạn chế để Android giữ ứng dụng" and EN gives no instruction. The button right below is setup_allow_unrestricted, so EN works, but the two differ in meaning |
 | 4 | strings.xml attn_data_saver | EN "Data Saver may block YTFocus." | VI "Trình tiết kiệm dữ liệu có thể chặn." has no YTFocus | VI is shorter than EN; README.vi calls it "Tiết kiệm dữ liệu" while the string says "Trình tiết kiệm dữ liệu": one name in both |
 | 5 | strings.xml topic_syntax_hint | "Prefix = for a whole word, ^ for starts with." | "Prefix = for a whole word, ^ for a title that starts with it." | "for starts with" is not a phrase |
-| 6 | strings.xml t_showOnChannels | "Show-only on channel pages" | needs the owner: the hyphen reads as a noun. VI "Chỉ hiện trên trang kênh" | meaning depends on what the toggle does (README.md:59) |
-| 7 | README.md, RELEASE_NOTES | "toggles" (README, 2) and "switches" (README 4, notes 2) for the same 29 controls | pick one | Same thing under two names. DocTogglesTest and DocClaimsTest may pin one of them: check before changing |
+| 6 | strings.xml t_showOnChannels | "Show-only on channel pages" | needs the owner: the hyphen reads as a noun. VI "Chỉ hiện trên trang kênh" | meaning depends on what the toggle does (docs/GUIDE.md:59) |
+| 7 | docs/GUIDE.md, RELEASE_NOTES | "toggles" (README, 2) and "switches" (README 4, notes 2) for the same 29 controls | pick one | Same thing under two names. DocTogglesTest and DocClaimsTest may pin one of them: check before changing |
 | 8 | RELEASE_NOTES lines 15 and 49 | "After 3 failed secure connections in 5 minutes" | "After 3 failed TLS handshakes in 5 minutes" | The VI notes already say "bắt tay TLS"; "secure connections" is vague |
 | 9 | Terms | "Always-on VPN" (title) and "Block connections without VPN" (Android's name) | keep both | They are two different Android settings; README and notes use each name for the right one. Consistent |
 | 10 | Terms | "CA certificate" (Android's menu label), "certificate" (everywhere else), "YTFocus CA" (the name shown in the user credentials list) | keep | Each is used for a different thing. Consistent |
@@ -33,10 +33,10 @@ Read on fefe9776: app/src/main/res/values/strings.xml (EN, with values-vi side b
 
 | # | Change | Pin |
 |---|---|---|
-| 1 | cert_admin_hint EN and README.md:27: "greyed out" to "grayed out" | DocEnApplyTest.grayedOut |
+| 1 | cert_admin_hint EN and docs/GUIDE.md:27: "greyed out" to "grayed out" | DocEnApplyTest.grayedOut |
 | 3 | setup_b4 says the same in EN and VI, from the real flow: the step-4 button opens Android's battery settings (ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), so the body tells what to set there. EN "Set YTFocus to Unrestricted so Android does not stop it." VI "Đặt YTFocus là Không hạn chế để Android không tắt." (README and README.vi already say Unrestricted / Không hạn chế). Which label the Android version shows in that list was not checked on a device | DocEnApplyTest.stepFourBodyIsTheSameInBothLanguages |
-| 4 | VI attn_data_saver "Trình tiết kiệm dữ liệu có thể chặn YTFocus."; README.vi.md says "Trình tiết kiệm dữ liệu" in both places (DocHomeOrderTest follows) | DocEnApplyTest.dataSaverHasOneNameAndNamesYtfocus (ViTerminologyTest already pins the name in strings) |
-| 7 | "toggles" for the 29 controls in README.md and RELEASE_NOTES_1.0.md. "button or switch" (README:45) stays, it is Android's switch widget | DocEnApplyTest.togglesNotSwitches |
+| 4 | VI attn_data_saver "Trình tiết kiệm dữ liệu có thể chặn YTFocus."; docs/GUIDE.md says "Trình tiết kiệm dữ liệu" in both places (DocHomeOrderTest follows) | DocEnApplyTest.dataSaverHasOneNameAndNamesYtfocus (ViTerminologyTest already pins the name in strings) |
+| 7 | "toggles" for the 29 controls in docs/GUIDE.md and RELEASE_NOTES_1.0.md. "button or switch" (README:45) stays, it is Android's switch widget | DocEnApplyTest.togglesNotSwitches |
 | 8 | RELEASE_NOTES lines 15 and 49: "failed TLS handshakes" | DocEnApplyTest.tlsHandshakes |
 
 Kept as they are (the owner): 5 (topic_syntax_hint), 6 (t_showOnChannels).

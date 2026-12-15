@@ -39,8 +39,8 @@ const cfg = rd(J + 'inject/FilterConfig.kt');
 const ctor = cfg.slice(cfg.indexOf('data class Config'));
 const decl = [...ctor.matchAll(/^\s*val (\w+): Boolean = (true|false),?/gm)];
 const toggles = decl.length, defOn = decl.filter(m => m[2] === 'true').length;
-pinNum('toggle count', toggles, [['README.md', { unit: 'toggles' }], ['README.vi.md', { unit: 'công tắc' }], ['docs/RELEASE_NOTES_1.0.md', { unit: 'toggles' }], ['docs/en-docs-audit.md', { unit: 'toggles' }]]);
-pinNum('default-on count', defOn, [['README.md', { unit: 'on by default' }], ['README.vi.md', { unit: 'bật sẵn' }], ['docs/en-docs-audit.md', { unit: 'default-on' }]]);
+pinNum('toggle count', toggles, [['docs/GUIDE.md', { unit: 'toggles' }], ['docs/RELEASE_NOTES_1.0.md', { unit: 'toggles' }], ['docs/en-docs-audit.md', { unit: 'toggles' }]]);
+pinNum('default-on count', defOn, [['docs/GUIDE.md', { unit: 'on by default' }], ['docs/en-docs-audit.md', { unit: 'default-on' }]]);
 // Limits
 const flows = codeNum(J + 'vpn/TcpBridge.kt', /MAX_FLOWS = (\d+)/);
 const tunnels = codeNum(J + 'proxy/SlowGuards.kt', /MAX_TUNNELS = (\d+)/);
@@ -48,7 +48,7 @@ const mitm = codeNum(J + 'proxy/SlowGuards.kt', /MAX_MITM_SESSIONS = (\d+)/);
 const udp = codeNum(J + 'vpn/YtVpnService.kt', /MAX_UDP_FLOWS = (\d+)/);
 const dnsT = codeNum(J + 'vpn/YtVpnService.kt', /DNS_THREADS = (\d+)/);
 const dnsQ = codeNum(J + 'vpn/YtVpnService.kt', /DNS_QUEUE = (\d+)/);
-pinNum('MAX_FLOWS', flows, [['docs/MEMORY.md', { id: 'MAX_FLOWS' }], ['docs/THREADS.md', { id: 'MAX_FLOWS' }], ['README.md', { unit: 'handler threads' }], ['README.vi.md', { unit: 'luồng xử lý' }]]);
+pinNum('MAX_FLOWS', flows, [['docs/MEMORY.md', { id: 'MAX_FLOWS' }], ['docs/THREADS.md', { id: 'MAX_FLOWS' }], ['docs/GUIDE.md', { unit: 'handler threads' }]]);
 pinNum('MAX_TUNNELS', tunnels, [['docs/MEMORY.md', { id: 'MAX_TUNNELS' }], ['docs/THREADS.md', { id: 'MAX_TUNNELS' }]]);
 pinNum('MAX_MITM_SESSIONS', mitm, [['docs/MEMORY.md', { id: 'MAX_MITM_SESSIONS' }]]);
 pinNum('MAX_UDP_FLOWS', udp, [['docs/MEMORY.md', { id: 'MAX_UDP_FLOWS' }], ['docs/THREADS.md', { id: 'MAX_UDP_FLOWS' }]]);
@@ -56,9 +56,9 @@ pinNum('DNS threads', dnsT, [['docs/MEMORY.md', { unit: 'threads', anchor: 'DNS'
 pinNum('DNS queue', dnsQ, [['docs/MEMORY.md', { unit: 'queued|queue', anchor: 'DNS' }]]);
 if (tunnels !== null && mitm !== null) { const h = codeNum(J + 'proxy/SlowGuards.kt', /MAX_HANDLER_THREADS = MAX_TUNNELS \+ MAX_MITM_SESSIONS \+ (\d+)/); if (h !== null) pinNum('MAX_HANDLER_THREADS', tunnels + mitm + h, [['docs/MEMORY.md', { id: 'MAX_HANDLER_THREADS' }], ['docs/THREADS.md', { id: 'MAX_HANDLER_THREADS' }]]); }
 // Topics and keyword lines
-pinNum('MAX_TOPICS', codeNum(J + 'inject/Topics.kt', /MAX_TOPICS = (\d+)/), [['README.md', { unit: 'topics' }], ['README.vi.md', { unit: 'chủ đề' }]]);
+pinNum('MAX_TOPICS', codeNum(J + 'inject/Topics.kt', /MAX_TOPICS = (\d+)/), [['docs/GUIDE.md', { unit: 'topics' }]]);
 const lines = codeNum(J + 'inject/KeywordText.kt', /MAX_LINES = (\d+)/);
-pinNum('MAX_LINES', lines, [['README.md', { unit: 'lines' }], ['README.vi.md', { unit: 'dòng' }], ['docs/RC_CHECKLIST.md', { unit: 'lines' }], ['docs/RC_CHECKLIST.vi.md', { unit: 'dòng' }], ['docs/device-checks.md', { unit: 'lines' }]]);
+pinNum('MAX_LINES', lines, [['docs/GUIDE.md', { unit: 'lines' }], ['docs/RC_CHECKLIST.md', { unit: 'lines' }], ['docs/device-checks.md', { unit: 'lines' }]]);
 // Budgets
 const mib = 1024 * 1024;
 const body = rd(J + 'proxy/Http1.kt'), bb = body.match(/object BodyBudget[\s\S]{0,600}?var LIMIT = (\d+)L \* 1024/), tb = body.match(/object TailBudget[\s\S]{0,600}?var LIMIT = (\d+)L \* 1024/);
@@ -71,7 +71,7 @@ pinNum('MAX_REWRITE_JSON MiB', codeNum(J + 'proxy/Http1.kt', /MAX_REWRITE_JSON =
 const rb = codeNum(J + 'vpn/RebuildGate.kt', /RESTART_MS = ([\d_]+)L/);
 if (rb !== null) pinNum('rebuild restart seconds', rb / 1000, [['docs/RESTART_PATHS.md', { unit: 's', anchor: 'rebuild' }]]);
 const run = codeNum(J + 'vpn/Watchdog.kt', /RUNNING_MS = (\d+) \* 60_000L/);
-pinNum('watchdog running tick minutes', run, [['README.md', { unit: 'minutes?', anchor: 'watchdog' }], ['README.vi.md', { unit: 'phút', anchor: 'watchdog' }], ['docs/RISKS.md', { unit: 'minutes?', anchor: 'watchdog' }]]);
+pinNum('watchdog running tick minutes', run, [['docs/GUIDE.md', { unit: 'minutes?', anchor: 'watchdog' }], ['docs/RISKS.md', { unit: 'minutes?', anchor: 'watchdog' }]]);
 const lk = codeNum(J + 'vpn/Watchdog.kt', /INTERVAL_MS = ([\d_]+)L/);
 if (lk !== null) pinNum('watchdog down/lockdown interval seconds', lk / 1000, [['docs/RISKS.md', { unit: 's', anchor: 'lockdown' }]]);
 const dnsMs = codeNum(J + 'vpn/DnsUpstream.kt', /totalMs: Long = (\d+)/);

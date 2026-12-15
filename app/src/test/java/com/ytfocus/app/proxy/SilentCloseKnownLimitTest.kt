@@ -7,7 +7,7 @@ import java.io.File
 
 /**
  * A browser that drops the socket during the handshake without a certificate alert is NOT counted as a rejection (pinned by ytf-FaultReviewTest.socketClosedMidHandshakeIsNotARejection,
- * docs/fault-paths-expected.md). No primary source in the repo says what Chrome or Cromite do with an untrusted CA, so the code stays and the limit is written down, EN and VI.
+ * docs/fault-paths-expected.md). No primary source in the repo says what Chrome or Cromite do with an untrusted CA, so the code stays and the limit is written down.
  * RED: neither KNOWN_LIMITS file has the line. NOT compiled, NOT run.
  */
 class SilentCloseKnownLimitTest {
@@ -17,12 +17,9 @@ class SilentCloseKnownLimitTest {
 
     @Test fun enAndViEachHaveOneSilentCloseLine() {
         assertEquals(1, line(doc("KNOWN_LIMITS.md"), "**Untrusted certificate, silent close.**").size)
-        assertEquals(1, line(doc("KNOWN_LIMITS.vi.md"), "**Chứng chỉ chưa tin, đóng im lặng.**").size)
     }
     @Test fun lineMentionsTheRealCodePathAndTheNotChecked() {
         val en = line(doc("KNOWN_LIMITS.md"), "silent close").joinToString()
         assertTrue(en.contains("certificate alert") && en.lowercase().contains("not checked"))
-        val vi = line(doc("KNOWN_LIMITS.vi.md"), "đóng im lặng").joinToString()
-        assertTrue(vi.lowercase().contains("chưa kiểm"))
     }
 }

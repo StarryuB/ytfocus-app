@@ -21,7 +21,7 @@ function run(args){const r=cp.spawnSync(process.execPath,[GATE].concat(args),{en
 const base=['--private-sha','0'.repeat(40),'--public-sha','1'.repeat(40)];
 
 // 1 clean tree: nothing planted, one .gz with harmless text
-const clean=tree('clean',{'README.md':'# snapshot\n\nNothing here.\n','filters/a.txt':'version 14\n',
+const clean=tree('clean',{'docs/GUIDE.md':'# snapshot\n\nNothing here.\n','filters/a.txt':'version 14\n',
   'tests/fixtures/ok.html.gz':zlib.gzipSync(Buffer.from('<html><body>ok</body></html>\n'))});
 let r=run(['--tree',clean].concat(base));
 ok(r.code===0&&/GATE PASS/.test(r.out),'a clean tree exits 0 with GATE PASS (exit '+r.code+')');

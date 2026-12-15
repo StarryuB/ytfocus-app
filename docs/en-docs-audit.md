@@ -1,10 +1,10 @@
 # EN docs vs code (base z12 8247200b)
 
-Read from the code and values/strings.xml, not run (no gradle). Quoted UI strings were extracted from README.md, RELEASE_NOTES_1.0.md and docs/*.md and matched against values/strings.xml, then against the sources.
+Read from the code and values/strings.xml, not run (no gradle). Quoted UI strings were extracted from docs/GUIDE.md, RELEASE_NOTES_1.0.md and docs/*.md and matched against values/strings.xml, then against the sources.
 
 ## Fixed (certain: wrong name, file name or behaviour)
-- README.md:15: "Hide \"More from YouTube\" on the desktop site" is not the label (t_hideMoreFromYouTube = "Hide More from YouTube"); "Hide channel and Subscribe button" is "Hide channel and Subscribe" (t_hideChannelBar). All 29 names now match.
-- README.md:24-26: the certificate file is YTFocus-CA-<hash>.pem (CaInstall.fileName), not YTFocus-CA.pem (that is only the fallback when the CA cannot be read).
+- docs/GUIDE.md:15: "Hide \"More from YouTube\" on the desktop site" is not the label (t_hideMoreFromYouTube = "Hide More from YouTube"); "Hide channel and Subscribe button" is "Hide channel and Subscribe" (t_hideChannelBar). All 29 names now match.
+- docs/GUIDE.md:24-26: the certificate file is YTFocus-CA-<hash>.pem (CaInstall.fileName), not YTFocus-CA.pem (that is only the fallback when the CA cannot be read).
 - docs/RC_CHECKLIST.md:75: "Deleted: <name>" is "Deleted <name>" (topic_deleted = "Deleted %1$s").
 - docs/device-checks.md: delete-topic lines (two) described a two-tap "Tap again to delete" and a 6 s timer; the code deletes at once and shows Undo for 5 s (TopicsUi.WINDOW_MS). The keywords line quoted "too many lines"; the note is kw_truncated.
 - docs/HEX-DESIGN.md:66: "Open Subscriptions instead of Home" is "Open Subscriptions as Home" (t_redirectHomeToSubs).
@@ -15,5 +15,5 @@ Read from the code and values/strings.xml, not run (no gradle). Quoted UI string
 
 ## Not checked
 - Gradle 8.14.3 (no wrapper in the repo, cannot read the version from it).
-- Order of the Home notes (README.md:41), the "1 hour after a failed try" retry, docs/MEMORY.md, SELECTOR-AUDIT, BUGS_FIXED, TESTED-LOG (history files).
+- Order of the Home notes (docs/GUIDE.md:41), the "1 hour after a failed try" retry, docs/MEMORY.md, SELECTOR-AUDIT, BUGS_FIXED, TESTED-LOG (history files).
 - Chrome flag names in docs/BROWSERS.md (external).

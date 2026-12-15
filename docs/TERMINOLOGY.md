@@ -4,7 +4,7 @@ One English term, one Vietnamese term, used the same way in every string. The st
 
 How it is enforced: `node tools/terminology-test.js`. For every string (and plural item) that has the same key in both languages, if the English text contains the English term, the Vietnamese text must contain the Vietnamese term. A string that breaks this fails the test unless it is listed in `tools/terminology-exceptions.pin` with a reason. A listed exception that stops breaking the rule also fails, so the list cannot go stale.
 
-Adding a string: use the terms below on both sides. For a new term that will come back, add a row here and a line in `TERMS` in the test, with a sample key. The Vietnamese explanations of each term are in `docs/GLOSSARY.vi.md`.
+Adding a string: use the terms below on both sides. For a new term that will come back, add a row here and a line in `TERMS` in the test, with a sample key. The Vietnamese explanations of each term are in `docs/TERMINOLOGY.md`.
 
 | English | Vietnamese | Sample key | Example (EN / VI) |
 |---|---|---|---|

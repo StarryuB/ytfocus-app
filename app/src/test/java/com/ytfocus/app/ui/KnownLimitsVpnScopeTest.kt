@@ -11,7 +11,6 @@ class KnownLimitsVpnScopeTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun text(p: String) = listOf(File(p), File("../$p"), File("app/$p")).first { it.isFile }.readText()
     private val en by lazy { text("docs/KNOWN_LIMITS.md") }
-    private val vi by lazy { text("docs/KNOWN_LIMITS.vi.md") }
 
     @Test fun englishListsTheProfileScope() {
         val l = en.lines().firstOrNull { it.startsWith("- **Work profile and other users.**") }
@@ -22,14 +21,6 @@ class KnownLimitsVpnScopeTest {
         val l = en.lines().firstOrNull { it.startsWith("- **Another VPN app.**") }
         assertNotNull("another VPN bullet", l)
         assertTrue(l!!, l.contains("does not start again by itself") && l.contains("\"Turn filter on\"") && l.contains("\"YTFocus filter stopped\""))
-    }
-    @Test fun vietnameseHasBothBulletsInTheSameOrder() {
-        val iw = vi.lines().indexOfFirst { it.startsWith("- **H\u1ed3 s\u01a1 c\u00f4ng vi\u1ec7c v\u00e0 ng\u01b0\u1eddi d\u00f9ng kh\u00e1c.**") }
-        val iv = vi.lines().indexOfFirst { it.startsWith("- **\u1ee8ng d\u1ee5ng VPN kh\u00e1c.**") }
-        assertTrue("both vi bullets", iw >= 0 && iv > iw)
-        val ew = en.lines().indexOfFirst { it.startsWith("- **Work profile and other users.**") }
-        val ev = en.lines().indexOfFirst { it.startsWith("- **Another VPN app.**") }
-        assertEquals(ew, iw); assertEquals(ev, iv)
     }
     @Test fun theyComeAfterTheComparedPart() {
         assertTrue(en.lines().indexOfFirst { it.startsWith("- **Work profile and other users.**") } >= 20)

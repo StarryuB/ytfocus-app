@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat ink field behind the launcher mark. Same value as values/colors.xml page/ink pair;
+     kept as its own drawable so the icon does not depend on a theme colour. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#191C20"/>
+</shape>

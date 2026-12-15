@@ -222,10 +222,13 @@ def sync_places(root, version, code, changelog_section_text, notes_en):
     write_text(rc, s)
     written.append(rc)
 
+    # The Vietnamese checklist and the RC_STATUS log were removed from the repo; a tree that still has
+    # them gets them bumped, a tree without them moves on.
     rcvi = os.path.join(root, "docs", "RC_CHECKLIST.vi.md")
-    s = re.sub(r"\(\d+\.\d+ là \d+\)", "(%s là %d)" % (version, code), read_text(rcvi), count=1)
-    write_text(rcvi, s)
-    written.append(rcvi)
+    if os.path.exists(rcvi):
+        s = re.sub(r"\(\d+\.\d+ là \d+\)", "(%s là %d)" % (version, code), read_text(rcvi), count=1)
+        write_text(rcvi, s)
+        written.append(rcvi)
 
     rcs = os.path.join(root, "docs", "RC_STATUS.md")
     s = re.sub(
@@ -278,16 +281,17 @@ def check(root):
     elif int(m.group(1)) != code or m.group(2) != name:
         bad.append("RC_CHECKLIST.md says versionCode %s at %s, build says %d at %s" % (m.group(1), m.group(2), code, name))
     p = os.path.join(root, "docs", "RC_CHECKLIST.vi.md")
-    m = re.search(r"\((\d+\.\d+) là (\d+)\)", read_text(p)) if os.path.exists(p) else None
-    if not m:
-        bad.append('RC_CHECKLIST.vi.md has no "(V là N)"')
-    elif m.group(1) != name or int(m.group(2)) != code:
-        bad.append("RC_CHECKLIST.vi.md says %s là %s, build says %s / %d" % (m.group(1), m.group(2), name, code))
+    if os.path.exists(p):
+        m = re.search(r"\((\d+\.\d+) là (\d+)\)", read_text(p))
+        if not m:
+            bad.append('RC_CHECKLIST.vi.md has no "(V là N)"')
+        elif m.group(1) != name or int(m.group(2)) != code:
+            bad.append("RC_CHECKLIST.vi.md says %s là %s, build says %s / %d" % (m.group(1), m.group(2), name, code))
     p = os.path.join(root, "docs", "RC_STATUS.md")
     m = re.search(r"hiện versionCode (\d+), versionName ([\d.]+)", read_text(p)) if os.path.exists(p) else None
-    if not m:
+    if os.path.exists(p) and not m:
         bad.append('RC_STATUS.md has no "hiện versionCode N, versionName V"')
-    elif int(m.group(1)) != code or m.group(2) != name:
+    elif m and (int(m.group(1)) != code or m.group(2) != name):
         bad.append("RC_STATUS.md says %s / %s, build says %d / %s" % (m.group(1), m.group(2), code, name))
     for b in bad:
         print("FAIL " + b)

@@ -56,7 +56,7 @@ What the app does:
 
 Fail mode: open. While the process is dead the browser goes direct and nothing is filtered. No alert is posted while it is down, because nothing is running to post one (docs/RESTART_PATHS.md, row 3).
 
-How the user recovers: open the app (it re-arms the restart, `MainActivity.kt:112 (rearmDelayMs)`, `Watchdog.kt:234 (rearmDelayMs)`), or wait up to 5 minutes. To make it rare: set the app's battery use to Unrestricted (README.md, "Battery").
+How the user recovers: open the app (it re-arms the restart, `MainActivity.kt:112 (rearmDelayMs)`, `Watchdog.kt:234 (rearmDelayMs)`), or wait up to 5 minutes. To make it rare: set the app's battery use to Unrestricted (docs/GUIDE.md, "Battery").
 
 Gap: force-stop from Settings, with Always-on off and the app never opened again, stays off and silent. Android gives the app no callback. Not fixable in the app (docs/RESTART_PATHS.md, row 5).
 
