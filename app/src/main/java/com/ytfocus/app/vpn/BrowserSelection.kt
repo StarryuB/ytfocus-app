@@ -35,6 +35,13 @@ object BrowserSelection {
         return pkg in base && base.size > 1
     }
 
+    /** Whether the picker's switch for [pkg] can be flipped at all. Turning a browser ON is always allowed; the only
+     *  switch that is held is the last one that is on (off would leave the filter covering nothing). The rig on
+     *  2026-12-15 caught the earlier rule (on, or more than one chosen) greying out an OFF browser whenever it was the
+     *  only one left on the phone: after switching Vivaldi off, its own switch could not switch it back on. */
+    fun rowEnabled(chosen: Set<String>?, installed: List<String>, pkg: String): Boolean =
+        if (pkg in effective(chosen, installed)) canTurnOff(chosen, installed, pkg) else true
+
     /** The tun must be rebuilt when the covered set changes: a browser was installed, removed, enabled, disabled, or the user flipped a row. */
     fun needsRebuild(established: Set<String>, now: Set<String>): Boolean = established != now
 }

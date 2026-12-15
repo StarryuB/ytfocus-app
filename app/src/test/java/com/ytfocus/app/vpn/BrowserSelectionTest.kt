@@ -68,6 +68,16 @@ class BrowserSelectionTest {
         assertFalse("not on", BrowserSelection.canTurnOff(setOf(chrome), installed, brave))
     }
 
+    /** Rig 2026-12-15: after switching Vivaldi off, the page greyed its own switch out (one chosen browser), so it could
+     *  not be switched back on. A browser that is off must always be flippable; only the last one that is ON is held. */
+    @Test fun anOffBrowserCanAlwaysBeTurnedBackOn() {
+        assertTrue("off, one other on", BrowserSelection.rowEnabled(setOf(chrome), installed, brave))
+        assertTrue("off, nothing else installed", BrowserSelection.rowEnabled(setOf(chrome), listOf(chrome), brave))
+        assertTrue("on, another one on too", BrowserSelection.rowEnabled(setOf(chrome, brave), installed, chrome))
+        assertFalse("on and the only one", BrowserSelection.rowEnabled(setOf(chrome), installed, chrome))
+        assertTrue("never chosen: every installed one is on and there are two", BrowserSelection.rowEnabled(null, installed, chrome))
+    }
+
     @Test fun storedChoiceRoundTripsAndIgnoresBlankLines() {
         val s = BrowserSelection.encode(setOf(chrome, brave))
         assertEquals(setOf(chrome, brave), BrowserSelection.decode(s))

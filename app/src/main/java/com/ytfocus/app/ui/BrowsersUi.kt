@@ -43,8 +43,9 @@ fun BrowsersPage(back: () -> Unit) {
                         title = Browsers.byPkg(pkg)?.label ?: pkg,
                         note = null,
                         on = on,
-                        /* the last one on stays on: turning it off would leave the filter covering nothing */
-                        enabled = on || chosen.size > 1,
+                        /* a browser that is off can always be turned on; the last one that is on stays on (off would leave
+                           the filter covering nothing) */
+                        enabled = BrowserSelection.rowEnabled(chosen, installed, pkg),
                         disabledReason = stringResource(R.string.browsers_last_one),
                         change = {
                             val next = BrowserSelection.toggle(chosen, installed, pkg, it)
