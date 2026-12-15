@@ -10,7 +10,9 @@ pass=0; fail=0; skip=0; failed=""
 run() { # name command...
   name=$1; shift
   out=$("$@" 2>&1); rc=$?
-  if [ $rc -eq 0 ]; then pass=$((pass+1)); echo "PASS  $name  $(printf '%s' "$out" | tail -1 | cut -c1-110)"; else
+  if [ $rc -eq 3 ] && printf '%s\n' "$out" | grep -q '^SKIPPED:'; then
+    skip=$((skip+1)); echo "SKIPPED  $name  $(printf '%s\n' "$out" | grep '^SKIPPED:' | head -1 | cut -c1-150)"
+  elif [ $rc -eq 0 ]; then pass=$((pass+1)); echo "PASS  $name  $(printf '%s' "$out" | tail -1 | cut -c1-110)"; else
     fail=$((fail+1)); failed="$failed $name"
     echo "FAIL  $name (exit $rc)"; printf '%s\n' "$out" | tail -6 | sed 's/^/      /'
   fi
@@ -19,8 +21,8 @@ skip_gate() { # name why
   skip=$((skip+1)); echo "SKIPPED  $1 ($2)"
 }
 # Gates that cannot run on the public snapshot, with the reason. One line each: name|why.
-SKIP_HERE="changelog-truth|the public snapshot is one squashed commit, so every SHA CHANGELOG.md cites is gone from the history; run it in the private tree, where the commits exist
-changelog-truth-self-test.py|its baseline assertion needs the same commits as changelog-truth"
+# (empty: a gate that cannot run here reports it itself, with exit 3 and a SKIPPED: line)
+SKIP_HERE=""
 skips_for() { # name -> why, or empty
   printf '%s\n' "$SKIP_HERE" | while IFS='|' read -r n w; do [ "$n" = "$1" ] && printf '%s' "$w"; done
 }
@@ -46,8 +48,8 @@ run jvm-list-check.py          python3 tools/jvm-list-check.py
 run jvm-list-check-self-test.py python3 tools/jvm-list-check.py --self-test
 run coverage-map-self-test.py  python3 tools/coverage-map.py --self-test
 run coverage-map.py            python3 tools/coverage-map.py --check
-maybe_skip changelog-truth || run changelog-truth.py python3 tools/changelog-truth.py
-maybe_skip changelog-truth-self-test.py || run changelog-truth-self-test.py python3 tools/changelog-truth.py --self-test
+run changelog-truth.py python3 tools/changelog-truth.py
+run changelog-truth-self-test.py python3 tools/changelog-truth.py --self-test
 echo "PY-GATES pass=$pass fail=$fail skipped=$skip"
 [ $fail -eq 0 ] || { echo "PY-GATES FAILED:$failed"; exit 1; }
 echo "PY-GATES OK"

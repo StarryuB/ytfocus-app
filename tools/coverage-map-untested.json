@@ -1,12 +1,39 @@
 [
-"data/Settings.kt:backupSnapshot",
-"data/SettingsBackup.kt:migrate",
-"data/SettingsBackup.kt:readSettings",
-"data/SettingsBackupIo.kt:appVersion",
-"data/SettingsBackupIo.kt:beforeImportName",
-"data/SettingsBackupIo.kt:exportedAt",
-"data/SettingsBackupIo.kt:fileName",
-"data/SettingsBackupIo.kt:readPicked",
-"data/SettingsBackupIo.kt:writeToDownloads",
+{
+"entry": "data/Settings.kt:backupSnapshot",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackup.kt:migrate",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackup.kt:readSettings",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:appVersion",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:beforeImportName",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:exportedAt",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:fileName",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:readPicked",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:writeToDownloads",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
 "vpn/YtVpnService.kt:activateVpnAllowed"
 ]

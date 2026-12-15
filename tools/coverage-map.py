@@ -82,8 +82,17 @@ if '--self-test' in sys.argv:
     assert any('also recorded' in b for b in problems(nf, base | {'proxy/A.kt:newFunction'}, sk)), 'in both lists is refused'
     assert any('newFunction' in b for b in problems(nf, base, [{'entry': 'proxy/A.kt:otherName', 'why': why}])), 'a skip covers only its own entry'
     print('coverage-map self-test: ok'); sys.exit(0)
+def load_base():
+    """[entry, ...] or [{"entry": ..., "why": ...}]: an entry may carry the reason it is only indirectly
+    covered, so the next reader does not take it for "no test at all"."""
+    raw = json.load(open(os.path.join(ROOT, 'tools', 'coverage-map-untested.json')))
+    out = {}
+    for e in raw:
+        if isinstance(e, dict): out[e.get('entry')] = e.get('why') or ''
+        else: out[e] = ''
+    return out
 if '--check' in sys.argv:
-    base = set(json.load(open(os.path.join(ROOT, 'tools', 'coverage-map-untested.json'))))
+    reasons = load_base(); base = set(reasons)
     bad = problems(files, base, load_skip())
     for b in bad: print('FAIL ' + b)
     print('coverage-map: %s (%d main files, %d recorded)' % ('FAILED (%d)' % len(bad) if bad else 'ok', len(files), len(base)))
