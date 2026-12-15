@@ -124,6 +124,32 @@ class SelectorHealthTest {
         assertTrue("the newest survives", files.any { it.name == "containers-h12.html" })
     }
 
+    private fun mask(n: Int, f: (Int) -> Boolean): ByteArray {
+        val b = ByteArray((n + 7) / 8)
+        for (i in 0 until n) if (f(i)) b[i / 8] = (b[i / 8].toInt() or (1 shl (i % 8))).toByte()
+        return b
+    }
+
+    @Test fun filterListAuditLearnsAPageTypeThenNoticesWhatStoppedMatching() {
+        SelectorHealth.FilterListAudit.reset()
+        /* the first page of a kind only teaches the baseline: nothing is stale yet */
+        SelectorHealth.FilterListAudit.report("search", 20, mask(20) { true }, 1_000L)
+        assertEquals(20, SelectorHealth.FilterListAudit.baseline("search"))
+        assertEquals(0, SelectorHealth.FilterListAudit.stale("search"))
+        /* a third of the known-good selectors stop matching: under the 30% line, still quiet */
+        SelectorHealth.FilterListAudit.report("search", 20, mask(20) { it >= 6 }, 2_000L)
+        assertEquals(0, SelectorHealth.FilterListAudit.stale("search"))
+        /* half of them: over the line, and the count is what stopped matching */
+        SelectorHealth.FilterListAudit.report("search", 20, mask(20) { it % 2 == 0 }, 3_000L)
+        assertEquals(10, SelectorHealth.FilterListAudit.stale("search"))
+        /* another kind of page has its own baseline and is unaffected */
+        assertEquals(0, SelectorHealth.FilterListAudit.stale("watch"))
+        SelectorHealth.FilterListAudit.report("watch", 20, mask(20) { false }, 4_000L)
+        assertEquals(0, SelectorHealth.FilterListAudit.stale("watch"))   /* under MIN_BASELINE: not judged */
+        SelectorHealth.FilterListAudit.reset()
+        assertEquals(0, SelectorHealth.FilterListAudit.stale("search"))
+    }
+
     @Test fun withoutADirectoryNothingIsWritten() {
         SelectorHealth.init(File(tmp.root, "no-such-dir/not-a-dir.txt").also { it.parentFile.mkdirs(); it.writeText("x") })
         assertNull(SelectorHealth.dir())

@@ -201,6 +201,10 @@
         <item quantity="one">Phản hồi chưa được lọc: %1$d</item>
         <item quantity="other">Phản hồi chưa được lọc: %1$d</item>
     </plurals>
+    <plurals name="status_selectors_stale">
+        <item quantity="one">%1$d selector không còn khớp</item>
+        <item quantity="other">%1$d selector không còn khớp</item>
+    </plurals>
     <string name="a11y_expanded">đã mở rộng</string>
     <string name="a11y_collapsed">đã thu gọn</string>
     <string name="vpn_try_again">Thử lại</string>

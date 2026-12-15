@@ -498,6 +498,7 @@ internal fun HomeNoticeLabel(n: HomeNotice, ev: InjectEvidence.Snapshot, dns: Pr
         HomeNotice.PAGE_SKIPPED -> Label(stringResource(R.string.status_page_skipped, ev.pageSkipped), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
         HomeNotice.JSON_SKIPPED -> Label(nbspAfterNumber(pluralStringResource(R.plurals.status_json_skipped, ev.skipped, ev.skipped)), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
         HomeNotice.DOH_BLOCKED -> Label(stringResource(R.string.status_doh_blocked, ev.dohBlocked) + "\n" + stringResource(R.string.status_doh_hint), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
+        HomeNotice.SEL_STALE -> Label(pluralStringResource(R.plurals.status_selectors_stale, ev.selDead, ev.selDead), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
         HomeNotice.CA -> {}
     }
 }

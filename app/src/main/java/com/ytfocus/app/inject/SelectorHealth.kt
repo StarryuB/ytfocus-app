@@ -12,6 +12,42 @@ import java.time.Instant
  *
  *  Parsing and the store are plain JVM code, so both are testable without Android; [init] is the only place that needs a directory. */
 object SelectorHealth {
+
+    /** The filter list, per kind of page: which selectors have ever matched there, and how many of those stopped matching on the last
+     *  page of that kind. A single page never matches the whole list (a search page has no comments block), so the comparison is
+     *  always "this kind of page used to match this selector, this one does not any more". */
+    object FilterListAudit {
+        /** More than this share of a page type's known-good selectors matching nothing is worth a line on the Status page. */
+        const val STALE_RATIO = 0.3
+        /** A page type needs at least this many known-good selectors before its ratio means anything. */
+        const val MIN_BASELINE = 10
+
+        private class Type(val ever: java.util.BitSet = java.util.BitSet(), var total: Int = 0, var dead: Int = 0, var at: Long = 0L)
+
+        private val types = LinkedHashMap<String, Type>()
+
+        /** One audit from the page script: the selectors that matched, as a base64 bitmask over the list order. */
+        @Synchronized fun report(page: String, total: Int, mask: ByteArray, now: Long) {
+            if (total !in 1..10_000 || page !in setOf("home", "feed", "search", "watch", "other")) return
+            val t = types.getOrPut(page) { Type() }
+            t.total = total
+            t.at = now
+            val matched = java.util.BitSet()
+            for (i in 0 until total) if (i / 8 < mask.size && (mask[i / 8].toInt() shr (i % 8) and 1) == 1) matched.set(i)
+            t.ever.or(matched)
+            val known = t.ever.cardinality()
+            val gone = known - matched.cardinality()
+            /* under the gate, or under the ratio: nothing worth a line */
+            t.dead = if (known < MIN_BASELINE || gone <= known * STALE_RATIO) 0 else gone
+        }
+
+        /** Selectors this kind of page used to match and does not any more; 0 while the baseline is still too small to mean anything. */
+        @Synchronized fun stale(page: String): Int = types[page]?.dead ?: 0
+        @Synchronized fun staleNow(now: Long): Int = types.values.sumOf { t -> if (now - t.at < InjectEvidence.SEL_AUDIT_TTL_MS) t.dead else 0 }
+        @Synchronized fun baseline(page: String): Int = types[page]?.ever?.cardinality() ?: 0
+        @Synchronized fun reset() = types.clear()
+    }
+
     /** Bumped when the query the page script sends changes: an older page's report is ignored instead of being misread. */
     const val SCHEMA = 1
     /** The page script caps its sample at 24 KiB and the proxy reads a request body up to SMALL_BODY (32 KiB) into memory. */

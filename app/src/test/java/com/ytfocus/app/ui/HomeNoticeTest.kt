@@ -59,7 +59,7 @@ class HomeNoticeTest {
                 when (it) {
                     HomeNotice.CA -> ca; HomeNotice.NO_PAGES -> warn; HomeNotice.CANARY -> canary
                     HomeNotice.PRIVATE_DNS -> dns; HomeNotice.PAGES_FILTERED -> pages && !warn
-                    HomeNotice.NOTIF_OFF, HomeNotice.PAGE_SKIPPED, HomeNotice.JSON_SKIPPED, HomeNotice.DOH_BLOCKED -> false
+                    HomeNotice.NOTIF_OFF, HomeNotice.PAGE_SKIPPED, HomeNotice.JSON_SKIPPED, HomeNotice.DOH_BLOCKED, HomeNotice.SEL_STALE -> false
                 }
             }
             assertEquals("mask $mask", want, got)

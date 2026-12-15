@@ -1746,6 +1746,44 @@
     }
   }
 
+  /* ---------- filter-list selector audit ----------
+     The hiding selectors live in filters.json, which the app downloads: they can go stale exactly like the ones in this file, and
+     nothing would notice, because a selector that matches nothing hides nothing. Once per page load, after the page has settled, every
+     selector in the list is asked whether it matches anything at all; when more than 30% match nothing, the Status page says so.
+     It runs on a timer, never inside a sweep, so the scan path costs exactly what it did before. It never repairs a selector and never
+     turns one off: the number is the whole output. */
+  var SA_RATIO = 0.3, SA_MIN = 10, saDone = false, saTimer = 0;
+  function selAudit() {
+    if (saDone || !SEL || typeof SEL !== 'object') return;
+    saDone = true;
+    var total = 0, bytes = [], cur = 0, n = 0;
+    for (var g in SEL) {
+      if (!Object.prototype.hasOwnProperty.call(SEL, g)) continue;
+      var l = SEL[g];
+      if (!Array.isArray(l)) continue;
+      for (var i = 0; i < l.length; i++) {
+        if (typeof l[i] !== 'string' || l[i] === '') continue;
+        var hit = true;
+        try { hit = !!document.querySelector(l[i]); } catch (e) { hit = true; }   /* an unparsable entry is dropped by okSel, not stale */
+        if (hit) cur |= 1 << (total & 7);
+        total++;
+        if ((total & 7) === 0) { bytes.push(cur); cur = 0; }
+      }
+    }
+    if (cur || bytes.length === 0) bytes.push(cur);
+    if (total < SA_MIN) return;
+    var b64 = '';
+    try { b64 = btoa(String.fromCharCode.apply(null, bytes)); } catch (e) { return; }
+    /* the page does not decide what is stale: it sends which selectors matched, and the app compares that with what the same kind of
+       page used to match. A single page never matches the whole list (a search page has no comments block), so a per-page ratio would
+       fire on every healthy page. */
+    try { navigator.sendBeacon('/__ytf_selaudit?t=' + total + '&pg=' + hlPageType() + '&m=' + b64); } catch (e) { /* no beacon support */ }
+  }
+  function scheduleSelAudit() {
+    if (saTimer || saDone) return;
+    saTimer = setTimeout(function () { saTimer = 0; try { selAudit(); } catch (e) { /* a broken page must not break the filter */ } }, 2500);
+  }
+
   var sweepErrors = 0, sweepLastErr = '';
   /* A throw anywhere in a sweep must not stop the sweep silently: log it (bounded, deduped by message) and let the next
      sweep try again. The body used to run unwrapped, so one failing DOM call skipped every stage after it. */
@@ -1923,10 +1961,12 @@
     mo.observe(document.body || document.documentElement, {
       childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title', 'href', 'class']
     });
+    scheduleSelAudit();
     window.addEventListener('yt-navigate-finish', function () {
       autoplayDone = false; autoplayTries = 0; autoplayStart = 0;
       canaryZero = 0; canarySent = false; canaryCleared = false; canaryAt = 0;   /* a SPA never reloads: every page gets its own canary */
       hlReset();                                                              /* and its own selector-health ledger */
+      saDone = false; scheduleSelAudit();                                     /* and its own filter-list audit */
       sweep();
     });
     window.addEventListener('yt-page-data-updated', sweep);
