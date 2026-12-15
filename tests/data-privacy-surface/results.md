@@ -1,58 +1,58 @@
 # data-and-privacy-surface-audit
 
-Nền: z20 (53e443c1eff268281dde1a11434ef99a5c7f0ab8). Pin: `tools/data-privacy-surface-test.js` (40 PASS, 7 mutation), bổ sung cho privacy-sweep-test.js và gap-privacy-test.js (host, Dbg, export, analytics, backup đã có sẵn ở đó). Kotlin không sửa: NOT COMPILED, NOT RUN.
-Kết quả: không có lỗi mã chắc (không log URL/từ khóa, không quyền thừa). Một chỗ README thiếu đã được bổ sung: xem "Quyết định đã áp dụng".
+Base: z20 (53e443c1eff268281dde1a11434ef99a5c7f0ab8). Pin: `tools/data-privacy-surface-test.js` (40 PASS, 7 mutation), on top of privacy-sweep-test.js and gap-privacy-test.js (host, Dbg, export, analytics and backup are already covered there). No Kotlin changed: NOT COMPILED, NOT RUN.
+Result: no definite code defect (no URL or keyword in a log, no extra permission). One gap in the README was filled: see "Decisions applied".
 
-## App ra mạng ở đâu (ngoài proxy chuyển tiếp)
+## Where the app goes on the network (outside the forwarding proxy)
 
-| Đường | Máy chủ | Gửi gì | Nguồn |
+| Path | Server | What it sends | Source |
 |---|---|---|---|
-| Tải filter list + chữ ký | raw.githubusercontent.com, cdn.jsdelivr.net | GET, không query string; header duy nhất app đặt: If-None-Match (ETag do chính máy chủ cấp) | FilterList.kt |
-| Dự phòng | api.github.com (commit mới nhất), rồi jsdelivr theo SHA | GET, không query, không token | FilterSources.kt |
-| DNS | 8.8.8.8, 1.1.1.1, rồi DNS của mạng | tên miền, không mã hóa (README đã nói) | YtVpnService.kt |
-| Chuyển tiếp trình duyệt | site mà trình duyệt gọi | nội dung trình duyệt, không lưu | proxy |
-| DoH | không có client; DohBlock chỉ chặn | | DohBlock.kt |
-| Mở trình duyệt/Play | play.google.com chỉ qua Intent ACTION_VIEW | không socket của app | HomeScreen/SetupScreen |
+| Filter list and signature download | raw.githubusercontent.com, cdn.jsdelivr.net | GET, no query string; the only header the app sets is If-None-Match (an ETag the server itself issued) | FilterList.kt |
+| Fallback | api.github.com (latest commit), then jsdelivr by SHA | GET, no query, no token | FilterSources.kt |
+| DNS | 8.8.8.8, 1.1.1.1, then the network's own DNS | host names, unencrypted (the README says so) | YtVpnService.kt |
+| Browser forwarding | whatever site the browser calls | browser content, not stored | proxy |
+| DoH | no client; DohBlock only blocks | | DohBlock.kt |
+| Opening a browser or Play | play.google.com only through an ACTION_VIEW intent | no socket of the app's own | HomeScreen/SetupScreen |
 
-Không có analytics, crash report, Authorization, Cookie, User-Agent đặt tay (pin).
+No analytics, no crash report, no Authorization, Cookie or hand-set User-Agent (pinned).
 
-## Log và thông báo
+## Logs and notifications
 
-| Mục | Kết quả |
+| Item | Result |
 |---|---|
-| Log nhắc host/SNI/IP:port/gói trình duyệt | chỉ qua Dbg (chỉ bản debug), đã pin ở gap-privacy-test.js |
-| Log thô (Log.x) kèm Throwable | chỉ trong YtVpnService.kt (vòng đời dịch vụ, thông báo, alarm), không có trong proxy/ và inject/ (nơi exception có thể chứa host) |
-| Log thô trong proxy/ và inject/ | chỉ 2 dòng Certs.kt: số đếm và tên class |
-| Từ khóa, chủ đề, kênh trong log | không có (đã pin ở gap-privacy-test.js) |
-| Thông báo (title/text/bigText) | chỉ từ getString(tài nguyên chuỗi); không SubText, Ticker, Toast |
+| Log lines naming a host/SNI/IP:port/browser package | through Dbg only (debug builds only), pinned in gap-privacy-test.js |
+| Raw log (Log.x) with a Throwable | only in YtVpnService.kt (service lifecycle, notifications, alarms), none in proxy/ and inject/ (where an exception can hold a host) |
+| Raw log in proxy/ and inject/ | only 2 lines in Certs.kt: counts and class names |
+| Keywords, topics, channels in a log | none (pinned in gap-privacy-test.js) |
+| Notifications (title/text/bigText) | only from getString(a string resource); no SubText, Ticker or Toast |
 
-## File trên máy
+## Files on the device
 
-| Vị trí | Nội dung | Có từ khóa/lịch sử? |
+| Location | Content | Keywords or history? |
 |---|---|---|
-| filesDir/datastore/ytfocus_prefs.preferences_pb | cài đặt, từ khóa, chủ đề | CÓ (đúng chỗ, riêng tư, loại khỏi backup) |
-| filesDir/datastore/ytfocus_prefs.corrupt-<ms> (tối đa 3) | bản sao file bị hỏng | CÓ, nếu file hỏng chứa từ khóa (xem dưới) |
-| filesDir/ca (key.der, cert.der) | CA riêng của máy | không |
-| filesDir/filters/* | filter list đã ký, etag, mốc thời gian | không |
-| cacheDir/filters-undo | bản filter list trước | không |
-| SharedPreferences: watchdog, always-on, ngôn ngữ, cờ setup | cờ, đếm, ngôn ngữ | không (pin: các file đó không nhắc keyword/topic/channel) |
-| Lịch sử xem, URL, tiêu đề video | không có file nào | không |
+| filesDir/datastore/ytfocus_prefs.preferences_pb | settings, keywords, topics | YES (the right place, private, excluded from backup) |
+| filesDir/datastore/ytfocus_prefs.corrupt-<ms> (at most 3) | copy of a damaged file | YES, if the damaged file held keywords (see below) |
+| filesDir/ca (key.der, cert.der) | the device's own CA | no |
+| filesDir/filters/* | the signed filter list, etag, timestamps | no |
+| cacheDir/filters-undo | the previous filter list | no |
+| SharedPreferences: watchdog, always-on, language, setup flags | flags, counts, language | no (pinned: those files never name a keyword, topic or channel) |
+| Watch history, URLs, video titles | no file holds them | no |
 
-Ghi file chỉ ở FilterList.kt, Certs.kt, Settings.kt (pin). Backup: allowBackup=false và data_extraction_rules loại mọi domain khỏi cloud backup và device transfer.
+Files are written only in FilterList.kt, Certs.kt and Settings.kt (pinned). Backup: allowBackup=false and data_extraction_rules exclude every domain from cloud backup and device transfer.
 
-## Quyền khai báo và dùng (9 quyền, mỗi quyền có nơi dùng trong code)
+## Permissions declared and used (9, each with a place in the code that uses it)
 
-INTERNET (FilterList, ServerSocket), ACCESS_NETWORK_STATE (ConnectivityManager), FOREGROUND_SERVICE + 2 loại (systemExempted, specialUse), POST_NOTIFICATIONS (Notification.Builder), USE_EXACT_ALARM + SCHEDULE_EXACT_ALARM (maxSdk 32, canScheduleExactAlarms), RECEIVE_BOOT_COMPLETED. Không quyền thừa.
+INTERNET (FilterList, ServerSocket), ACCESS_NETWORK_STATE (ConnectivityManager), FOREGROUND_SERVICE + 2 types (systemExempted, specialUse), POST_NOTIFICATIONS (Notification.Builder), USE_EXACT_ALARM + SCHEDULE_EXACT_ALARM (maxSdk 32, canScheduleExactAlarms), RECEIVE_BOOT_COMPLETED. No extra permission.
 
-## So với README Privacy
+## Against the README Privacy section
 
-Khớp: filter list, DNS, backup, log, không crash report, quyền. Đã pin thêm: "các yêu cầu không mang từ khóa, cài đặt hay id" đúng (chỉ If-None-Match, là ETag máy chủ cấp, giống nhau cho mọi người dùng cùng phiên bản list).
+Matches: filter list, DNS, backup, logging, no crash report, permissions. Newly pinned: "the requests carry no keyword, setting or id" holds (only If-None-Match, a server-issued ETag, the same for every user on the same list version).
 
-## Quyết định đã áp dụng
+## Decisions applied
 
-1. Bản sao corrupt: README Privacy (EN và VI, cùng dòng) nói thêm: khi tệp cài đặt hỏng, ứng dụng giữ tối đa 3 bản sao có thể chứa từ khóa. Không đổi mã. RED-first thật: pin README trong tools/data-privacy-surface-test.js chạy trước khi sửa README, FAIL 3 (2 README + file docs), sau khi sửa PASS 40. Số dòng README EN và VI không đổi (DocParityTest so từng dòng; chưa chạy Kotlin test, chỉ chạy các test JS tài liệu: gap-docs, gap-docs-final, gap-docs-final2, gap-privacy, doc_consistency, đều qua).
-2. USE_EXACT_ALARM và Google Play: xem docs/EXACT_ALARM_PLAY_POLICY.md (có link nguồn). Tóm tắt: Play chỉ cho quyền này với app báo thức/hẹn giờ/lịch có thông báo sự kiện; watchdog VPN không thuộc hai ví dụ đó, nên trên Play là rủi ro bị từ chối (đọc theo văn bản chính sách, không phải quyết định của Google). Bản phát hành hiện là APK ký trực tiếp (RELEASING.md không có bước đưa lên Play), nên chính sách Play không áp dụng và quyền được cấp lúc cài trên Android 13+. Nếu lên Play: bỏ USE_EXACT_ALARM, giữ SCHEDULE_EXACT_ALARM bỏ giới hạn API 32 (mã đã có canScheduleExactAlarms, nghe đổi quyền, và dự phòng inexact). Chưa làm thay đổi đó.
+1. The corrupt copy: README Privacy says so: when the settings file is damaged, the app keeps up to 3 copies that can hold keywords. No code changed. A real RED-first: the README pin in tools/data-privacy-surface-test.js ran before the README change, FAIL 3 (2 README checks and the doc file), PASS 40 after. The README line count did not change (DocParityTest compares line by line; the Kotlin tests were not run, only the doc checks: gap-docs, gap-docs-final, gap-docs-final2, gap-privacy, doc_consistency, all green).
+2. USE_EXACT_ALARM and Google Play: see docs/EXACT_ALARM_PLAY_POLICY.md (with source links). In short: Play grants this permission only to alarm clock, timer and calendar apps that post event notifications; a VPN watchdog is neither of those examples, so on Play it is a rejection risk (read from the policy text, not a Google decision). The current release is a directly signed APK (RELEASING.md has no Play upload step), so the Play policy does not apply and the permission is granted at install time on Android 13+. On Play: drop USE_EXACT_ALARM, keep SCHEDULE_EXACT_ALARM without the API 32 cap (the code already has canScheduleExactAlarms, listens for the permission change and falls back to an inexact alarm). That change is not made.
 
-## Chưa kiểm
+## Not checked
 
-Chạy thật; logcat của bản release trên máy thật; header thật Android thêm (User-Agent mặc định); có bản sao corrupt nào trên máy người dùng không.
+A real run; the logcat of a release build on a real phone; the headers Android adds by itself (a default User-Agent); whether any corrupt copy exists on a user's device.

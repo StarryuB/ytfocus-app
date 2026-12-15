@@ -1,4 +1,4 @@
-// Pins behaviour claims in README.md / README.vi.md (menus, buttons, times, order of notes, presets, Android versions) to the Kotlin code and assets.
+// Pins behaviour claims in docs/GUIDE.md (menus, buttons, times, order of notes, presets, Android versions) to the Kotlin code and assets.
 // Run from the repo root: node tools/readme-claims-test.js. Text only. Android menu names (Settings > ...) are NOT checkable here; the ones from strings.xml are.
 const fs = require('fs'), path = require('path');
 const root = process.cwd();
@@ -7,13 +7,13 @@ const J = 'app/src/main/java/com/ytfocus/app/';
 let fail = 0, ok = 0;
 function check(name, cond, detail) { if (cond) { ok++; console.log('ok   ' + name); } else { fail++; console.log('FAIL ' + name + (detail ? ': ' + detail : '')); } }
 function num(file, re) { const m = rd(J + file).match(re); if (!m) { check('code constant ' + file + ' ' + re, false, 'pattern not found'); return null; } return Number(m[1].replace(/[_,]/g, '')); }
-const en = rd('README.md'), vi = rd('README.vi.md'), xml = rd('app/src/main/res/values/strings.xml');
+const en = rd('docs/GUIDE.md'), xml = rd('app/src/main/res/values/strings.xml');
 const res = k => { const m = xml.match(new RegExp('<string name="' + k + '"[^>]*>([\\s\\S]*?)</string>')); return m ? m[1].replace(/\\n/g, '\n').replace(/&amp;/g, '&') : null; };
 // Certificate steps by Android version
 const sdk = num('proxy/CaInstall.kt', /needsMoreSecuritySettings\(sdk: Int\): Boolean = sdk >= (\d+)/);
 const minSdk = 30; // build.gradle.kts minSdk 30 (Android 11); checked against the file when the tree has it
 if (fs.existsSync(path.join(root, 'app/build.gradle.kts'))) check('minSdk is 30 (Android 11)', /minSdk = 30\b/.test(rd('app/build.gradle.kts')));
-if (sdk) { const ver = sdk - 20; check('README: Android ' + ver + ' and newer uses the More security path', en.includes('Android ' + ver + ' and newer: Settings > Security & privacy > More security & privacy')); check('README: Android 11 to ' + (ver - 1) + ' uses the older path', en.includes('Android 11 to ' + (ver - 1) + ': Encryption & credentials > Install a certificate > CA certificate > Install anyway')); check('README.vi: Android 11 đến ' + (ver - 1), vi.includes('Android 11 đến ' + (ver - 1) + ':')); }
+if (sdk) { const ver = sdk - 20; check('README: Android ' + ver + ' and newer uses the More security path', en.includes('Android ' + ver + ' and newer: Settings > Security & privacy > More security & privacy')); check('README: Android 11 to ' + (ver - 1) + ' uses the older path', en.includes('Android 11 to ' + (ver - 1) + ': Encryption & credentials > Install a certificate > CA certificate > Install anyway')); }
 const s14 = res('setup_cert_steps_14') || '', s11 = res('setup_cert_steps') || '';
 check('Android 14+ path in README equals setup_cert_steps_14', ['Security & privacy', 'More security & privacy', 'More security settings', 'Encryption & credentials', 'Install a certificate', 'CA certificate', 'Install anyway'].every(p => s14.includes(p) && en.includes(p)));
 check('Android 11-13 path in README equals setup_cert_steps', ['Encryption & credentials', 'Install a certificate', 'CA certificate', 'Install anyway'].every(p => s11.includes(p)));

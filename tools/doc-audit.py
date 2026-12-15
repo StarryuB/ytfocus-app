@@ -2,7 +2,9 @@
 """EN/VI line-by-line audit of user docs: numbers, code spans, quoted names, negation, hedges, objects.  --flags prints flagged pairs; --wrong exits 1 for certain breaks (numbers/code spans/quotes/line kinds)."""
 import re,sys,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent
-PAIRS=[("README.md","README.vi.md"),("docs/KNOWN_LIMITS.md","docs/KNOWN_LIMITS.vi.md"),("docs/RELEASE_NOTES_1.0.md","docs/RELEASE_NOTES_1.0.vi.md"),("docs/RC_CHECKLIST.md","docs/RC_CHECKLIST.vi.md")]
+# The Vietnamese documents were removed from the repo, so there is no pair left to compare. The list stays
+# so the audit comes back the day a second language returns; an empty list is printed, never passed over.
+PAIRS=[]
 DROP_VI={"docs/KNOWN_LIMITS.vi.md":["Các phần kỹ thuật phía sau"]}  # extra VI intro line (reported separately), found by its start so lines added above do not move it
 CUT={"docs/KNOWN_LIMITS.md":"## Measured on real captures","docs/KNOWN_LIMITS.vi.md":"## Measured on real captures"}  # the technical tail is EN-only notes (the VI intro line says so); only the user-facing limits above it are paired
 def L(p):
@@ -32,7 +34,7 @@ nums=lambda s:sorted(_n(m) for m in re.findall(r"(?<![\w.`/-])\d+(?:[.,]\d+)?(?!
 code=lambda s:sorted(re.findall(r"`([^`]+)`",s))
 quo=lambda s:re.findall(r"\"([^\"]+)\"|“([^”]+)”",s)
 def kind(s): return (s[:1] if s.startswith(("#","|","-")) else "")+("N" if re.match(r"\d+\.",s) else "")
-ALLOW={('README.md','- **Hide page elemen'):"VI viết “Thêm từ YouTube” trong ngoặc kép cong, EN không có ngoặc",('README.md','4. **A warning under'):"VI thêm ngoặc kép quanh tên hàng Trạng thái",("README.md","**Size limits.**"):"VI đếm số 101 trong 'Chủ đề thứ 101'; EN viết '101st' (cùng ý)",("README.md","**Data Saver.**"):"EN bốn tên trích, VI ba: tên Samsung thứ hai được dịch thay vì trích (đề xuất AC-a)",("README.md","- A 101st topic is refused"):"EN '101st', VI 'thứ 101'",('docs/KNOWN_LIMITS.md','- **Filter list.** A'):"1,000,000 và 1.000.000 là cùng một số",('docs/KNOWN_LIMITS.md','- **Many connections'):"VI nêu 65 (=64+1), EN viết '65th' bằng chữ",('docs/KNOWN_LIMITS.md','Effect on the filter'):'VI thêm một chuỗi trích',('docs/RELEASE_NOTES_1.0.md',"- Home's Status page"):"VI đặt tên hàng Trạng thái trong ngoặc kép",('docs/RELEASE_NOTES_1.0.md','- The 29 toggles are'):"VI thêm tên công tắc 'Kết quả không liên quan' trong ngoặc; bỏ tên mã hideInaptShelves (đề xuất AC-b)",('docs/RELEASE_NOTES_1.0.md','- If the certificate'):"VI bỏ câu 'Home shows Not trusted by the browser': đã duyệt A2, còn ở dòng 15",('docs/RC_CHECKLIST.md','- [ ] `git status --'):"khác nhau chỉ ở dấu cách trong mã",('docs/RC_CHECKLIST.md','- [ ] `bash tools/run-ful'):"VI dịch chỗ giữ chỗ <tests> thành <số test>",('docs/RC_CHECKLIST.md','- [ ] GitHub release'):"EN trích tên mục 'Not verified on a real phone' của RELEASE_NOTES_1.0 trong ngoặc kép; VI không đặt ngoặc vì ViStrings chỉ cho trích chuỗi của app",('docs/RC_CHECKLIST.md','- [ ] Update over an'):"VI thêm tên công tắc trong ngoặc kép",('docs/RC_CHECKLIST.md','- [ ] Home, Always-o'):"VI nêu đúng tên ghi chú trong ngoặc kép; EN không",('docs/RELEASE_NOTES_1.0.md','- A channel page whose'):"VI đặt từ khóa tìm kiếm “music” trong ngoặc kép, EN không đặt"}
+ALLOW={('docs/GUIDE.md','- **Hide page elemen'):"VI viết “Thêm từ YouTube” trong ngoặc kép cong, EN không có ngoặc",('docs/GUIDE.md','4. **A warning under'):"VI thêm ngoặc kép quanh tên hàng Trạng thái",("docs/GUIDE.md","**Size limits.**"):"VI đếm số 101 trong 'Chủ đề thứ 101'; EN viết '101st' (cùng ý)",("docs/GUIDE.md","**Data Saver.**"):"EN bốn tên trích, VI ba: tên Samsung thứ hai được dịch thay vì trích (đề xuất AC-a)",("docs/GUIDE.md","- A 101st topic is refused"):"EN '101st', VI 'thứ 101'",('docs/KNOWN_LIMITS.md','- **Filter list.** A'):"1,000,000 và 1.000.000 là cùng một số",('docs/KNOWN_LIMITS.md','- **Many connections'):"VI nêu 65 (=64+1), EN viết '65th' bằng chữ",('docs/KNOWN_LIMITS.md','Effect on the filter'):'VI thêm một chuỗi trích',('docs/RELEASE_NOTES_1.0.md',"- Home's Status page"):"VI đặt tên hàng Trạng thái trong ngoặc kép",('docs/RELEASE_NOTES_1.0.md','- The 29 toggles are'):"VI thêm tên công tắc 'Kết quả không liên quan' trong ngoặc; bỏ tên mã hideInaptShelves (đề xuất AC-b)",('docs/RELEASE_NOTES_1.0.md','- If the certificate'):"VI bỏ câu 'Home shows Not trusted by the browser': đã duyệt A2, còn ở dòng 15",('docs/RC_CHECKLIST.md','- [ ] `git status --'):"khác nhau chỉ ở dấu cách trong mã",('docs/RC_CHECKLIST.md','- [ ] `bash tools/run-ful'):"VI dịch chỗ giữ chỗ <tests> thành <số test>",('docs/RC_CHECKLIST.md','- [ ] GitHub release'):"EN trích tên mục 'Not verified on a real phone' của RELEASE_NOTES_1.0 trong ngoặc kép; VI không đặt ngoặc vì ViStrings chỉ cho trích chuỗi của app",('docs/RC_CHECKLIST.md','- [ ] Update over an'):"VI thêm tên công tắc trong ngoặc kép",('docs/RC_CHECKLIST.md','- [ ] Home, Always-o'):"VI nêu đúng tên ghi chú trong ngoặc kép; EN không",('docs/RELEASE_NOTES_1.0.md','- A channel page whose'):"VI đặt từ khóa tìm kiếm “music” trong ngoặc kép, EN không đặt"}
 def audit(a,b):
     out=[]
     n=min(len(a),len(b))
@@ -51,6 +53,7 @@ def audit(a,b):
     return out
 if __name__=="__main__":
     bad=0
+    if not PAIRS: print("doc-audit: no EN/VI pair left (the Vietnamese documents were removed): nothing to compare")
     for en,vi in PAIRS:
         a,b=L(en),L(vi)
         print(f"## {en} ({len(a)}) / {vi} ({len(b)})") if "--table" not in sys.argv else None

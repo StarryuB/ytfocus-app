@@ -1,4 +1,5 @@
-// Pins the numbers in docs/KNOWN_LIMITS.md and docs/KNOWN_LIMITS.vi.md to the Kotlin constants. Run from the repo root: node tools/known-limits-test.js
+// Pins the numbers in docs/KNOWN_LIMITS.md to the Kotlin constants. (The Vietnamese twin was removed with the
+// other Vietnamese documents.) Run from the repo root: node tools/known-limits-test.js
 // Text only, no build. Heap-tier values are computed here from the same formulas as HeapCap.cap, TcpBridge.flowLimit and TcpBridge.upWindow.
 const fs = require('fs'), path = require('path');
 const root = process.cwd();
@@ -8,10 +9,10 @@ let fail = 0, ok = 0;
 function check(name, cond, detail) { if (cond) { ok++; console.log('ok   ' + name); } else { fail++; console.log('FAIL ' + name + (detail ? ': ' + detail : '')); } }
 function num(file, re) { const m = rd(J + file).match(re); if (!m) { check('code constant ' + file + ' ' + re, false, 'pattern not found'); return null; } return Number(m[1].replace(/[_,]/g, '')); }
 const MiB = 1024 * 1024;
-const DOCS = { en: rd('docs/KNOWN_LIMITS.md'), vi: rd('docs/KNOWN_LIMITS.vi.md') };
+const DOCS = { en: rd('docs/KNOWN_LIMITS.md') };
 function pin(name, value, en, vi) {
   if (value === null || Number.isNaN(value)) return;
-  for (const [lang, make] of [['en', en], ['vi', vi]]) { if (!make) continue; const p = make(value); check(name + ' = ' + value + ' in KNOWN_LIMITS' + (lang === 'vi' ? '.vi' : '') + '.md', DOCS[lang].includes(p), 'expected the text: ' + p); }
+  for (const [lang, make] of [['en', en]]) { if (!make) continue; const p = make(value); check(name + ' = ' + value + ' in KNOWN_LIMITS.md', DOCS[lang].includes(p), 'expected the text: ' + p); }
 }
 // DoH list sizes
 const doh = rd(J + 'vpn/DohBlock.kt').replace(/\/\*[\s\S]*?\*\//g, '');

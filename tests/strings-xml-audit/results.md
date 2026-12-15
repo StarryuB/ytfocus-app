@@ -14,7 +14,7 @@ Phạm vi: `values/strings.xml` (195 mục) và `values-vi/strings.xml` (191 m�
 | Placeholder lẫn kiểu hoặc hai placeholder thường | không |
 | Ký tự lạ (điều khiển, NBSP, zero-width, thay thế, hai dấu cách, dấu cách đầu/cuối, nháy đơn chưa escape, & trần) | không |
 | Không phải ASCII trong EN | chỉ language_vi và topic_syntax_hint (chữ Việt có chủ đích) |
-| Nháy cong “ ” | không có trong EN; 10 chuỗi VI dùng (cùng kiểu README.vi.md), không phải lỗi |
+| Nháy cong “ ” | không có trong EN; 10 chuỗi VI dùng (cùng kiểu docs/GUIDE.md), không phải lỗi |
 | VI giống hệt EN | chỉ app_name và language_en (đúng ý) |
 | Giá trị EN trùng nhau | cert_title và setup_cert ("Certificate"), vpn_try_again và retry_action ("Try again"), và hai dạng của status_n_more: trùng chữ, không phải lỗi (chưa xét từng chỗ dùng) |
 

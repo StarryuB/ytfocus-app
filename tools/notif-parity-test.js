@@ -51,7 +51,8 @@ ck('NOTIFICATIONS.md row 2: certificate variant opens the Certificate page and s
 ck('NOTIFICATIONS.md lock screen: ids 2 to 8 private, id 1 secret (code)', /ids 2 to 8 use private visibility/.test(nd) && /Id 1 is secret/.test(nd));
 ck('NOTIFICATIONS.md: only id 1 has a button (the Stop button)', /Stop button/.test(rowOf(1)));
 // README item 4
-for (const [f, L, S] of [['README.md', 'EN', EN], ['README.vi.md', 'VI', VI]]) {
+// The Vietnamese twin of the guide was removed with the other Vietnamese documents; the guide is pinned once.
+for (const [f, L, S] of [['docs/GUIDE.md', 'EN', EN]]) {
   const line = rd(f).split('\n').find(l => l.startsWith('4. **')) || '';
   for (const id of [2, 3, 4, 5, 6, 7, 8]) ck(f + ' item 4 names alert ' + id + ' title', line.includes('"' + S[model[id].title] + '"'));
   ck(f + ' item 4: the "Network is blocked" alert opens VPN settings, not the app (code: ACTION_VPN_SETTINGS)', model[5].tap === 'vpn' && line.includes('"' + S[model[5].title] + '" ' + (L === 'EN' ? 'opens VPN settings' : 'mở cài đặt VPN')));

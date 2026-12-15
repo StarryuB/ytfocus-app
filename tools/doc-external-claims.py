@@ -27,7 +27,7 @@ ROWS = [
 ]
 def wrong():
     bad = []
-    r = rd("README.md").split("\n")
+    r = rd("docs/GUIDE.md").split("\n")
     if "opens the installer)" in r[30] and "Android 10" not in r[30]: bad.append("README:31 says it opens the installer with no Android version")
     if "Chrome and Cromite do not do this" in r[144]: bad.append("README:145 says Chrome and Cromite do not use ECH")
     if "ECH/QUIC in Chrome: not verified from a primary source" in rd("docs/BROWSERS.md"): bad.append("BROWSERS:7 ECH still 'not verified'")

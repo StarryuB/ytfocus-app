@@ -51,28 +51,28 @@ const pkgLogs=all(/Log\.[diwev]\(TAG, "[^"]*\$pkg/).filter(x=>x.f.endsWith('vpn/
 ok(pkgLogs.length===0,'browser package name is not logged through raw Log in YtVpnService');
 ok(/Dbg\.init\(/.test(read('app/src/main/java/com/ytfocus/app/vpn/YtVpnService.kt'))&&/Dbg\.init\(/.test(read('app/src/main/java/com/ytfocus/app/MainActivity.kt')),'Dbg.init is called from the service and the activity');
 // 6. README Privacy
-const R={en:read('README.md'),vi:read('README.vi.md')};
+const R={en:read('docs/GUIDE.md')};
 const sec=(t,h)=>{const i=t.indexOf(h);if(i<0)return '';const rest=t.slice(i+h.length);const j=rest.search(/^## /m);return j<0?rest:rest.slice(0,j)};
-const P={en:sec(R.en,'## Privacy'),vi:sec(R.vi,'## Quyền riêng tư')};
+const P={en:sec(R.en,'## Privacy')};
 // 5c. gap-privacy3: SwallowLog and the DNS relay failure line go through Dbg; no raw Log line names a host, sni, url or ip
 ok(raw('proxy/SwallowLog.kt').length===0,'SwallowLog has no direct Log call (exception text can hold a host)');
 ok(all(/dns relay failed/).every(x=>/Dbg\./.test(x.l)),'"dns relay failed" line goes through Dbg');
 const hostRaw=all(/\b(android\.util\.)?Log\.[diwev]\(/).filter(x=>/\bhost\b|\bsni\b|\burl\b|hostAddress|\$ipStr|\$dst/i.test(x.l));
 ok(hostRaw.length===0,'no raw Log call names a host, sni, url or ip, offenders: '+hostRaw.map(b=>b.f+':'+b.i).join(','));
-for(const L of ['en','vi'])ok(!/that I found|mà tôi tìm thấy/.test(P[L]),'['+L+'] Privacy has no hedge "that I found"');
+for(const L of ['en'])ok(!/that I found/.test(P[L]),'['+L+'] Privacy has no hedge "that I found"');
 
-for(const L of ['en','vi']){const p=P[L],tag='['+L+'] ';
+for(const L of ['en']){const p=P[L],tag='['+L+'] ';
  ok(p.length>200,tag+'Privacy section present');
  for(const h of HOSTS.slice(0,3))ok(p.includes(h),tag+'Privacy names '+h);
  ok(/8\.8\.8\.8/.test(p)&&/1\.1\.1\.1/.test(p),tag+'Privacy names the two DNS upstreams');
  ok(/allowBackup/.test(p),tag+'Privacy states backup setting');
  ok(/logcat/.test(p),tag+'Privacy states logging goes to logcat');
- ok(/Each time you open the app|Mỗi lần bạn mở (app|ứng dụng)/.test(p),tag+'Privacy says the list is also checked on app open (MainActivity refresh(force = true))');
- ok(/one logger|một bộ ghi duy nhất/.test(p)&&!/Timber/.test(p),tag+'Privacy says proxy messages go through one debug-only logger and does not name the removed Timber');
- ok(!/Release builds keep these lines|Bản phát hành vẫn giữ các dòng này/.test(p),tag+'Privacy no longer says release builds keep host lines');
+ ok(/Each time you open the app/.test(p),tag+'Privacy says the list is also checked on app open (MainActivity refresh(force = true))');
+ ok(/one logger/.test(p)&&!/Timber/.test(p),tag+'Privacy says proxy messages go through one debug-only logger and does not name the removed Timber');
+ ok(!/Release builds keep these lines/.test(p),tag+'Privacy no longer says release builds keep host lines');
  ok(/debug|gỡ lỗi/i.test(p),tag+'Privacy says host lines are debug builds only');
 }
 const cnt=(t,re)=>(t.match(re)||[]).length;
-ok(cnt(P.en,/^- /gm)===cnt(P.vi,/^- /gm)&&cnt(P.en,/^- /gm)>=6,'Privacy EN and VI same bullet count: '+cnt(P.en,/^- /gm)+' vs '+cnt(P.vi,/^- /gm));
-ok(/(network's own|your current network|mạng hiện tại|DNS của mạng)/.test(R.en+R.vi)&&/network's own|your current network/.test(R.en)&&/mạng hiện tại|DNS của mạng/.test(R.vi),'DNS paragraph names the network DNS fallback in EN and VI');
+ok(cnt(P.en,/^- /gm)>=6,'Privacy still has its bullets: '+cnt(P.en,/^- /gm));
+ok(/network's own|your current network/.test(R.en),'DNS paragraph names the network DNS fallback');
 if(fail){console.log(fail+' FAILED');process.exit(1)}console.log('ALL GREEN');

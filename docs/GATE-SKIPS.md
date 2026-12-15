@@ -19,7 +19,6 @@ Last measured on the merged tree af876c7e (Kotlin not compiled or run; counts ar
 | `app/src/test/java/com/ytfocus/app/proxy/ProxyRelayBenchTest.kt` | 1 | valid | Opt-in throughput bench, runs only with YTF_BENCH set. Not a correctness test. |
 | `app/src/test/java/com/ytfocus/app/proxy/TlsEdgeOracleTest.kt` | 2 | valid | Assume on the TLS protocol versions this JVM supports (a protocol the JDK lacks cannot be tested). The reason is printed inline. |
 | `app/src/test/java/com/ytfocus/app/inject/FileWritersHostileTest.kt` | 2 | valid | Skips when the process is root, because root ignores file permissions. The build machine runs as a normal user (rig-a: uid 1000), so they run there. |
-| `app/src/test/java/com/ytfocus/app/work/SettingsStoreHostileTest.kt` | 3 | valid | Same root and permission check for read-only directories and files. Runs on the normal-user build machine. |
 | `app/src/test/java/com/ytfocus/app/proposal/SilentCasesProposalRedTest.kt` | 3 | enable | Three @Ignore: proposal pins for the silent Add topic / failed prefs write cases; they stay off until the owner approves the new string, then the GREEN change removes the @Ignore. |
 | `app/src/test/java/com/ytfocus/app/proposal/HomeKeywordsSaveFailureRedTest.kt` | 1 | enable | One @Ignore: proposal pin for docs/HOME_KEYWORDS_BOX_STATES.md (a failed keyword write must reach the screen); it stays off until the owner approves the new string. |
 | `app/src/test/java/com/ytfocus/app/inject/ContinuationReplayTest.kt` | 2 | valid | Assume the rig-only continuation capture directory (and the watch-related capture subdirectory) is present (override -Dytf.continuation.capture=PATH); the reason is printed inline and the tests run unchanged where the fixture exists. |
@@ -31,7 +30,6 @@ Last measured on the merged tree af876c7e (Kotlin not compiled or run; counts ar
 
 | File | Sites | Class | Why, and what to do |
 | --- | --- | --- | --- |
-| `tools/vi-over-ceiling-test.js` | 1 | valid | Prints SKIPPED: when Pillow with raqm is missing; `tools/run-parity.sh` counts it as skipped, never as a pass. Install Pillow with raqm to run the line-count part. |
 | `tools/vi-length-risk-test.js` | 1 | valid | Prints SKIPPED: when Pillow is not installed (vi-length-risk.py imports it); `tools/run-parity.sh` counts it as skipped, never as a pass, and `PARITY_STRICT_SKIP=1` (run-rc.sh) makes it a failure. Install Pillow to run it. |
 | `tools/parity-skip-ok-test.js` | 1 | valid | Pins the SKIPPED: contract itself; its skip site is the pattern text it checks, not a real skip. |
 | `tools/run-parity-skips-test.js` | 1 | valid | Same: pins the runner skip counting; the site is pattern text. |

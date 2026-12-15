@@ -11,7 +11,7 @@ class DocHistoryMarkTest {
 
     @Test fun historyDocsAreMarked() {
         for (p in listOf("docs/MEMORY.md", "docs/TESTED-LOG.md", "docs/SELECTOR-AUDIT.md")) assertTrue("$p lacks the history mark", file(p).lines().take(4).any { it.startsWith("> ") && (it.contains("History") || it.contains("history")) })
-        assertTrue(file("docs/BUGS_FIXED.md").contains("Lịch sử, có thể đã cũ"))
+        assertTrue(file("docs/BUGS_FIXED.md").contains("History, may be out of date"))
     }
 
     @Test fun memoryDocConstantsMatchTheCode() {
@@ -24,6 +24,6 @@ class DocHistoryMarkTest {
         assertTrue(file("src/main/java/com/ytfocus/app/vpn/TcpBridge.kt").contains("MAX_FLOWS = 256"))
         val v = file("src/main/java/com/ytfocus/app/vpn/YtVpnService.kt")
         assertTrue(v.contains("MAX_UDP_FLOWS = 64") && v.contains("DNS_THREADS = 8") && v.contains("DNS_QUEUE = 32"))
-        assertTrue(file("docs/BUGS_FIXED.md").contains("nay là 6 MiB") && file("docs/BUGS_FIXED.md").contains("nay là 256"))
+        assertTrue(file("docs/BUGS_FIXED.md").contains("is now 6 MiB") && file("docs/BUGS_FIXED.md").contains("is now 256"))
     }
 }
