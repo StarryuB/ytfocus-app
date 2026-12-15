@@ -220,4 +220,18 @@
     <string name="filters_updated">Filter list was updated</string>
     <string name="filters_title">Filter list</string>
     <string name="home_cert_expired">Certificate expired.</string>
+    <string name="backup_export">Save settings to a file</string>
+    <string name="backup_import">Load settings from a file</string>
+    <string name="backup_reset">Reset all settings</string>
+    <string name="backup_reset_confirm">Confirm reset</string>
+    <string name="backup_reset_note">Everything goes back to defaults</string>
+    <string name="backup_exported">Saved %1$s</string>
+    <string name="backup_export_failed">Could not save the file</string>
+    <string name="backup_imported">Settings loaded</string>
+    <string name="backup_imported_old">Settings loaded from version %1$d</string>
+    <string name="backup_import_failed">That file is not a YTFocus backup</string>
+    <string name="backup_import_newer">That backup is from a newer YTFocus</string>
+    <string name="backup_import_damaged">That backup is damaged</string>
+    <string name="backup_import_too_large">That file is too large</string>
+    <string name="backup_reset_done">Settings are back to defaults</string>
 </resources>

@@ -59,11 +59,42 @@ jobs:
         with:
           gradle-version: 8.14.3
           cache-read-only: false
+      # Robolectric fetches android-all-instrumented jars from Maven on every run; caching them keeps
+      # a Maven outage from turning into a red build. The key carries the Robolectric version from
+      # app/build.gradle.kts, so a version bump starts a fresh cache instead of serving stale jars.
+      - name: Cache Robolectric jars
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository/org/robolectric
+            ~/.cache/robolectric
+          key: robolectric-4.14.1-${{ runner.os }}-v1
+          restore-keys: |
+            robolectric-4.14.1-${{ runner.os }}-
       - name: Unit tests (JVM only, no assemble, no signing)
         env:
           # wall-clock bounds in tests (Slow.ms) scale with this; the 2-core runner is ~30% slower than the dev box (HostileKwTest 1M keyword: 5.2 s vs budget 4 s)
           YTF_SLOW_FACTOR: '2'
-        run: gradle testDebugUnitTest --no-daemon --build-cache --stacktrace
+        shell: bash
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            gradle testDebugUnitTest --no-daemon --build-cache --stacktrace 2>&1 | tee "/tmp/unit-$attempt.log"
+            rc=${PIPESTATUS[0]}
+            if [ "$rc" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -q "Failed to fetch maven artifact" "/tmp/unit-$attempt.log"; then
+              exit "$rc"
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Maven dropped a Robolectric jar on all three attempts"
+              exit "$rc"
+            fi
+            echo "::warning::Maven dropped a Robolectric jar; attempt $attempt of 3 failed, waiting 60 s before trying again"
+            sleep 60
+          done
+          exit 1
       - name: Test reports
         if: always()
         uses: actions/upload-artifact@v4

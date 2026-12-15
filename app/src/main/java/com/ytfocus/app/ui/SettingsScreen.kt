@@ -67,5 +67,8 @@ fun SettingsScreen(back: () -> Unit, pick: (String) -> Unit, openTopics: () -> U
         Card {
             Entry(stringResource(R.string.reset_filters), value = "", action = { if (!undoOpen) scope.launch(Dispatchers.IO) { val kept = com.ytfocus.app.inject.Filters.resetKeepingCopy(ctx); if (kept) { undoEnd = android.os.SystemClock.elapsedRealtime() + TopicUndo.windowMs(ctx, TopicUndo.WINDOW_MS); undoOpen = true } } }, mod = Modifier.focusRequester(resetFocus))
         }
+        /* Backup and restore: its own card file, so this page keeps the row order and the single live region its audits pin.
+           Below Reset, not between the language rows and Reset: A11ySweep13Test pins that nothing opens in that gap. */
+        BackupCard(pick)
     }
 }
