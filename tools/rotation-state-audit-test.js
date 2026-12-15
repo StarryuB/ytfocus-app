@@ -40,7 +40,8 @@ T('every plain var-by-remember is a pinned ephemeral (live reading, poll tick, f
   const pinned = {
     'CertScreen.kt': ['tick'],
     'FocusRing.kt': ['armed'],
-    'HomeScreen.kt': ['alwaysOn','armed','bgRestricted','dns','down','ech','echHits','ev','evidence','filtersBad','filtersKnown','kwFocusedNow','lockdown','notifOn','pausedNow','privateDns','proxyHits','restrictBackgroundStatus','restrictBg','tryHeld'],   // kwFocusedNow: the restore retry already landed the cursor in THIS composition; a recreate starts it again, so losing it is fine
+    'HomeScreen.kt': ['alwaysOn','armed','bgRestricted','browserCount','dns','down','ech','echHits','ev','evidence','filtersBad','filtersKnown','kwFocusedNow','lockdown','notifOn','pausedNow','privateDns','proxyHits','restrictBackgroundStatus','restrictBg','tryHeld'],   // kwFocusedNow: the restore retry already landed the cursor in THIS composition; a recreate starts it again, so losing it is fine
+    'BrowsersUi.kt': ['chosen'],   // the picker's working set, seeded from BrowserPrefs on every composition: a recreate re-reads the stored set, so losing it is fine
     'SettingsScreen.kt': ['toReset','undoHeld'],
     'SetupScreen.kt': ['keyUsed','snap','tick'],
     'TopicsUi.kt': ['boxCoords','expired','fieldSize','focusedNow','pendingText','refocus','undo','undoHeld'],   // focusedNow: the restore retry already landed the cursor in THIS composition; a recreate starts it again, so losing it is fine. fieldSize: the box's measured size, taken again on the first layout after a recreate, so losing it is fine. boxCoords: the request probe's reading, this box's own layout coordinates written by onGloballyPositioned and only read inside the log line, taken again on the first layout after a recreate

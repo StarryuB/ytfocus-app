@@ -138,6 +138,16 @@ object JsonFilter {
                 Regex("(^|[^\\p{L}\\p{N}\\p{M}])([^\\p{L}\\p{N}\\p{M}]|$)")
             else null
         }
+        /** The rule in the box's own syntax but already normalised: "=phrase", "^phrase" or "phrase", then " !ex" per
+            exclusion (" !=" for a whole-word one). The page splits it without normalising anything again, and it is the
+            same length as the line the user typed, so the injected config does not grow (docs/KEYWORD-MEMORY.md). */
+        internal fun canonical(): String {
+            val sb = StringBuilder(phrase.length + 8 * excl.size)
+            if (mode == 1) sb.append('=') else if (mode == 2) sb.append('^')
+            sb.append(phrase)
+            for (e in excl) { sb.append(" !"); if (e.word) sb.append('='); sb.append(e.text) }
+            return sb.toString()
+        }
         fun matches(normText: String): Boolean {
             val hit = when (mode) {
                 1 -> if (wordRe != null) wordRe.containsMatchIn(normText) else wordHit(phrase, normText)
@@ -347,6 +357,11 @@ object JsonFilter {
     fun isChannelPath(path: String): Boolean =
         Regex("^/(@[^/?#]+|channel/|c/|user/)").containsMatchIn(path)
 
+    /** A channel name as the whitelist compares it: normalised like every other text, whitespace collapsed, and the suffixes a
+        channel name carries on YouTube dropped (" - Topic", "VEVO"). A name that is empty after that is not a name. */
+    internal val WHITE_SUFFIX = Regex("(?:\\s*[-\u2013\u2014]\\s*topic|\\s*vevo)$")
+    fun whiteName(raw: String): String = WHITE_SUFFIX.replace(norm(raw).trim(), "").trim()
+
     class Blocker(cfg: Config, exemptShow: Boolean = false, /** the channel a channel page's own videos belong to; see channelPageName */ val pageChannel: String = "") {
         private fun kws(l: List<String>) = l.map { Kw(it) }.filter { it.phrase.isNotEmpty() }
         private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^')) }.filter { it.phrase.isNotEmpty() }
@@ -354,11 +369,17 @@ object JsonFilter {
         val hideCh = chans(cfg.hideChannels)
         val showKw = if (exemptShow) emptyList() else kws(cfg.showKeywords)
         val showCh = if (exemptShow) emptyList() else chans(cfg.showChannels)
+        /** Channel whitelist: only the channels named here stay. Empty list = the mode does nothing (an empty box must not blank the page). */
+        val white = cfg.whitelist.map { whiteName(it) }.filter { it.isNotEmpty() }.toSet()
+        val whiteOn = cfg.whitelistOn && white.isNotEmpty()
         val showActive = showKw.isNotEmpty() || showCh.isNotEmpty()
         val exempt = exemptShow
-        val active = hideKw.isNotEmpty() || hideCh.isNotEmpty() || showActive
+        /* the whitelist is a rule of its own: with no keywords it must still be asked about every card */
+        val active = hideKw.isNotEmpty() || hideCh.isNotEmpty() || showActive || whiteOn
         /** In-place edits that are not a whole-element removal (e.g. the Mix hero of a search card): the tree changed, so it must be re-serialised. */
         @JvmField var edited = 0
+        /** A card dropped only because its channel is not on the whitelist (counted apart from the keyword hits). */
+        @JvmField var whiteHit = false
         /** Why cards were dropped: a hide keyword/channel ("kw") or a Show-only topic that nothing matched ("topic").
             The empty-state page names the filter that really hid the results (the owner 2026-12-10: it blamed the keyword filter for a topic). */
         @JvmField var kwHit = false
@@ -382,8 +403,27 @@ object JsonFilter {
             val byTopic = showActive && !(showKw.any { kw(it) } || (channel.isNotEmpty() && showCh.any { it.matches(channel) }))
             if (byKw) kwHit = true
             if (byTopic) topicHit = true
-            return byKw || byTopic
+            /* the whitelist never guesses: a card whose channel this filter cannot name stays (better a leak than hiding a
+               channel the user wanted to watch) */
+            val byWhite = whiteOn && channel.isNotEmpty() && whiteName(channel).let { it.isNotEmpty() && it !in white }
+            if (byWhite) whiteHit = true
+            return byKw || byTopic || byWhite
         }
+    }
+
+    /** The page config's parsed keyword list: one entry per rule, [mode, phrase, excl text, excl word flag, ...].
+        Same normalisation the matcher uses (Kw), so the page never parses a line twice.
+        `chan` is the channel-list transform: the name is matched as a whole word (see injection.js chanLine). */
+    internal fun packForPage(lines: List<String>, chan: Boolean): org.json.JSONArray {
+        /* a JSONArray of canonical lines (see Kw.canonical), flagged by Config's "kwp": the field keeps the type every reader expects */
+        val arr = org.json.JSONArray()
+        for (raw in lines) {
+            val line = if (chan) "=" + raw.trim().trimStart('=', '^') else raw
+            val kw = Kw(line)
+            if (kw.phrase.isEmpty()) continue
+            arr.put(kw.canonical())
+        }
+        return arr
     }
 
     /** A lockup kind whose channel the filter models (VIDEO/PLAYLIST/COURSE row 0); any other renderer is judged on the page channel. */
@@ -951,8 +991,15 @@ object JsonFilter {
             val cut = emptyStreakStep(root, jsonText, removed)
             if (markRemoved && removed > 0) {
                 root.put("ytfRemoved", removed)
-                /* the empty state names the cause, so a Show-only topic is not reported as a keyword (the owner 2026-12-10) */
-                if (bl.kwHit || bl.topicHit) root.put("ytfRemovedCause", if (bl.kwHit && bl.topicHit) "both" else if (bl.kwHit) "kw" else "topic")
+                /* the empty state names the cause, so a Show-only topic is not reported as a keyword (the owner 2026-12-10).
+                   The whitelist is a cause of its own: "whitelist" alone, or joined with "+" when several rules cut this
+                   document, so a whitelist hide is never reported as a keyword hide ("both" keeps its kw+topic meaning). */
+                if (bl.kwHit || bl.topicHit || bl.whiteHit) {
+                    val why = listOfNotNull(
+                        "kw".takeIf { bl.kwHit }, "topic".takeIf { bl.topicHit }, "whitelist".takeIf { bl.whiteHit }
+                    )
+                    root.put("ytfRemovedCause", if (why.size == 1) why[0] else if (why == listOf("kw", "topic")) "both" else why.joinToString("+"))
+                }
             }
             /* nothing removed: give back the original text untouched (no re-serialisation, key order and escapes stay) */
             Outcome(if (removed == 0 && !cut && bl.edited == 0) jsonText else try { serialize(root) } catch (e: org.json.JSONException) {

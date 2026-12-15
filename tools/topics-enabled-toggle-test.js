@@ -11,7 +11,7 @@ chk(/fun patch\(f: \(Topic\) -> Topic\) = scope\.launch \{ Settings\.updateTopic
 const rb=tp.slice(tp.indexOf('fun replaceById'),tp.indexOf('fun replaceById')+420);
 chk(!/atCap|MAX_TOPICS/.test(rb),'replaceById has no cap check: a toggle works at 100 topics');
 chk(/enabled = t\.enabled \|\| t\.keywords\.isNotEmpty\(\) \|\| t\.channels\.isNotEmpty\(\)/.test(ui),'switch is locked only for turning ON a topic with no lines (can always turn off)');
-chk(/Topics\.compile\(c\.copy\(keywords = kw\), Topics\.fromJson\(p\.str\(TOPICS\)\)\)/.test(st)&&/flow\.collect \{ pause = 250L; apply\(it\) \}/.test(st),'each stored change re-compiles and is applied by followConfig (no restart)');
+chk(/Topics\.compile\(c\.copy\(keywords = kw, whitelist = wl\), Topics\.fromJson\(p\.str\(TOPICS\)\)\)/.test(st)&&/flow\.collect \{ pause = 250L; apply\(it\) \}/.test(st),'each stored change re-compiles and is applied by followConfig (no restart)');
 chk(!/Switch|Toggle\(/.test(ui.slice(ui.indexOf('fun TopicsPage'),ui.indexOf('fun TopicEditPage'))),'the list screen has no switch; it shows "Off" from the stored topic');
 chk(/if \(t\.enabled\) "›" else stringResource\(R\.string\.topic_off\)/.test(ui),'list row reads enabled from the same stored list as the editor');
 // flip sequence: final state equals the last absolute write, filter lists follow

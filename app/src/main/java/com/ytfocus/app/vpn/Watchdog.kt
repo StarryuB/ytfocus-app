@@ -53,7 +53,7 @@ object Watchdog {
         private val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         override var shown: Boolean
             get() = SafePrefs.bool(p, CA_ALERTED, false)
-            set(v) { p.edit().putBoolean(CA_ALERTED, v).commit() }
+            set(v) { flagWrite(p, CA_ALERTED, v) }
     }
 
     private const val ALERTED = "alerted"
@@ -69,7 +69,7 @@ object Watchdog {
         private val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         override var shown: Boolean
             get() = SafePrefs.bool(p, ALERTED, false)
-            set(v) { p.edit().putBoolean(ALERTED, v).commit() }
+            set(v) { flagWrite(p, ALERTED, v) }
     }
 
     private const val LOCKDOWN_ALERTED = "lockdown_alerted"
@@ -78,7 +78,7 @@ object Watchdog {
         private val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         override var shown: Boolean
             get() = SafePrefs.bool(p, LOCKDOWN_ALERTED, false)
-            set(v) { p.edit().putBoolean(LOCKDOWN_ALERTED, v).commit() }
+            set(v) { flagWrite(p, LOCKDOWN_ALERTED, v) }
     }
 
     private const val IPV6_ALERTED = "ipv6_alerted"
@@ -87,7 +87,7 @@ object Watchdog {
         private val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         override var shown: Boolean
             get() = SafePrefs.bool(p, IPV6_ALERTED, false)
-            set(v) { p.edit().putBoolean(IPV6_ALERTED, v).commit() }
+            set(v) { flagWrite(p, IPV6_ALERTED, v) }
     }
 
     private const val NOALARM_ALERTED = "noalarm_alerted"
@@ -96,7 +96,7 @@ object Watchdog {
         private val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         override var shown: Boolean
             get() = SafePrefs.bool(p, NOALARM_ALERTED, false)
-            set(v) { p.edit().putBoolean(NOALARM_ALERTED, v).commit() }
+            set(v) { flagWrite(p, NOALARM_ALERTED, v) }
     }
 
     /** A start that worked also records the user choice as on ([USER_ON]): the only ways to be running are a Start, an
@@ -293,6 +293,12 @@ internal object WatchdogInterval {
 
 /** The tick that finds the service running resets the down counter every minute: write (a synchronous disk commit) only when the stored value differs. */
 internal fun downWriteNeeded(stored: Int, next: Int): Boolean = stored != next
+
+/** Same rule for the episode flags: the healthy tick clears two of them every 5 minutes, and a SharedPreferences commit is a synchronous file write, so a set to the value already stored must not write (2 commits per tick is 576 a day for nothing; see docs/BATTERY_WAKEUPS.md). */
+internal fun flagWriteNeeded(stored: Boolean, next: Boolean): Boolean = stored != next
+internal fun flagWrite(p: android.content.SharedPreferences, key: String, v: Boolean) {
+    if (flagWriteNeeded(SafePrefs.bool(p, key, false), v)) p.edit().putBoolean(key, v).commit()
+}
 
 /** A start the user asked for (app Start button): it ends a down episode. A watchdog start, a sticky restart (null intent) and Always-on do not. */
 internal object ArmPolicy {

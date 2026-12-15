@@ -10,8 +10,8 @@ let bad=0;
 const ck=(n,ok,extra)=>{if(!ok){bad++;console.log('FAIL '+n+(extra!==undefined?' ('+extra+')':''));}};
 const r=run();
 const found=r.reduce((a,x)=>a+x.goneFound,0), hidden=r.reduce((a,x)=>a+x.goneHidden,0);
-ck('34 pages carry a header piece', r.length===34, r.length);  /* +5 captures on 2026-12-14: trending-desktop, watch-tickets-desktop, home-desktop, search-ad-slot, search-mixcards-desktop */
-ck('43 header pieces found', found===43, found);
+ck('36 pages carry a header piece', r.length===36, r.length);  /* +5 captures on 2026-12-14: trending-desktop, watch-tickets-desktop, home-desktop, search-ad-slot, search-mixcards-desktop */
+ck('46 header pieces found', found===46, found);
 ck('every header piece hidden with the toggle on', hidden===found, hidden+'/'+found);
 ck('every page keeps its search input visible', r.every(x=>x.searchFound>0 && x.searchHidden===0), JSON.stringify(r.filter(x=>x.searchHidden>0).map(x=>x.page)));
 ck('mobile: the top bar itself is never hidden', r.every(x=>!x.per['ytm-mobile-topbar-renderer']), 'n/a');

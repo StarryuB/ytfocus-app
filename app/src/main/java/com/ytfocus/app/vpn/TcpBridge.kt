@@ -96,7 +96,7 @@ class TcpBridge(
         /* before and after come from the one atomic subtract: two separate reads let arrivals in between hide the reopening */
         val q = f.queued.addAndGet(-c.size)
         /* the window was (nearly) shut and has reopened: tell the client, or it waits for its persist timer */
-        if (TcpUtil.reopensWindow(q, c.size, 2 * MSS) && !f.dead) sendAck(f)
+        if (TcpUtil.reopensWindow(q, c.size, upWindow(), 2 * MSS) && !f.dead) sendAck(f)
     }
 
     private fun key(cPort: Int, sIp: Int, sPort: Int): Long =
@@ -163,7 +163,7 @@ class TcpBridge(
 
         if (flags and F_RST != 0) {
             /* only an RST inside the receive window counts: a late one from an earlier connection on the same ports must not kill this one */
-            if (f != null && TcpUtil.rstInWindow(seq, f.rcvNxt)) { logD("tcp flow ${f.sPort} client RST"); kill(f) }
+            if (f != null && TcpUtil.rstInWindow(seq, f.rcvNxt, upWindow().toLong())) { logD("tcp flow ${f.sPort} client RST"); kill(f) }   /* the flow's window, not the 64 KiB constant: at a 96 MiB heap it is 24576, and an RST beyond it is stale */
             return
         }
         if (flags and F_SYN != 0 && flags and F_FIN != 0) return   /* SYN+FIN is not a connection attempt */

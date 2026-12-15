@@ -18,8 +18,8 @@ ck('model: a commit after returning is written normally',run([...tl,'commit abcd
 // committed-only predicate
 ck('committed means composition == null',/v\.composition == null/.test(ic));
 ck('both fields feed the debounce only when committed',/keywords = t; if \(c\) kwCommitted = t/.test(hs)&&/kw = v; if \(c\) saveText/.test(tu)&&/ch = v; if \(c\) saveText/.test(tu)&&/name = v; if \(c\)/.test(tu));
-ck('the box keeps the IME value unchanged (tfv = it, no rewrite, no visualTransformation)',(hs.match(/tfv = it;/g)||[]).length===1&&(tu.match(/tfv = it;/g)||[]).length===1&&!/visualTransformation/.test(hs+tu));
-ck('autocorrect off and no password keyboard type on both boxes (it would break Telex/VNI)',(hs+tu).match(/autoCorrectEnabled = false/g).length===2&&!/KeyboardType\.(Password|VisiblePassword|Ascii)/.test(hs+tu));
+ck('the box keeps the IME value unchanged (tfv = it, no rewrite, no visualTransformation)',(hs.match(/tfv = it;/g)||[]).length===2&&(tu.match(/tfv = it;/g)||[]).length===1&&!/visualTransformation/.test(hs+tu));
+ck('autocorrect off and no password keyboard type on both boxes (it would break Telex/VNI)',(hs+tu).match(/autoCorrectEnabled = false/g).length===3&&!/KeyboardType\.(Password|VisiblePassword|Ascii)/.test(hs+tu));
 // ON_STOP must cancel the pending debounce before it flushes
 ck('Home: ON_STOP clears kwCommitted before flushing the latest text',/ON_STOP\) \{ kwCommitted = null; scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ keywords\?\.let \{ Settings\.setKeywords\(ctx, it\) \} \} \}/.test(hs));
 ck('ImeCommit has pendingAfterFlush (clears only through the model)',/fun <T> pendingAfterFlush\(\): T\? = null/.test(ic));

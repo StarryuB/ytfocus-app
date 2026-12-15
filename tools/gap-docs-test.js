@@ -9,14 +9,17 @@ const home=read('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt');
 const sEn=read('app/src/main/res/values/strings.xml'),sVi=read('app/src/main/res/values-vi/strings.xml');
 let fail=0;const ok=(c,m)=>{if(!c){console.log('FAIL '+m);fail++}else console.log('ok '+m)};
 const val=(s,n)=>{const m=s.match(new RegExp('name="'+n+'">(.*?)</string>','s'));return m?m[1].replace(/\\"/g,'"'):null};
+/* the Home label map covers 29 toggles; whitelistOn is switched on its own page and uses its label there */
 const toggles=[...home.matchAll(/"(\w+)" to R\.string\.t_\w+/g)].length;
 const groups=[...home.matchAll(/R\.string\.(blocks_group_\w+) to listOf/g)].map(m=>m[1]);
-ok(toggles===29,'code has 29 toggles, got '+toggles);
+ok(toggles===29,'the Home label map has 29 toggles (whitelistOn is switched on its own page), got '+toggles);
 ok(groups.length===5,'code has 5 sections, got '+groups.length);
 for(const L of ['en']){
   const t=R[L], tag='['+L+'] ';
   const n=[...t.matchAll(/(\d+) (toggles|công tắc)/g)].map(m=>+m[1]);
-  ok(n.length>=1&&n.every(x=>x===toggles),tag+'every toggle count in README equals code ('+toggles+'), got '+n);
+  /* the app's toggle count (Config.TOGGLE_FIELDS), which is one more than the Home label map: whitelistOn lives on its own page */
+  const cfgN=[...read('app/src/main/java/com/ytfocus/app/inject/FilterConfig.kt').match(/val TOGGLE_FIELDS = listOf\(([\s\S]*?)\n        \)/)[1].matchAll(/"(\w+)"/g)].length;
+  ok(n.length>=1&&n.every(x=>x===cfgN),tag+'every toggle count in README equals code ('+cfgN+'), got '+n);
   const bullets=t.split('\n').filter(l=>/^- \*\*(Hide page elements|Ẩn thành phần trang)\*\*/.test(l));
   ok(bullets.length===1,tag+'exactly one "Hide page elements" bullet, got '+bullets.length);
   const lines=t.split('\n').filter(l=>l.length>60);

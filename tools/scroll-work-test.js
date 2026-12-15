@@ -8,7 +8,7 @@
    queried the whole document on every mutation; now 851 (18.5).
    Gate: at most 2.5 nodes per card per round + 300 for A, 1.8 per card + 200 for B, and at most 95 container queries. The bounds use the card count the DOM ends up with, because a cloned card carries nested containers.
    Usage: NODE_PATH=<jsdom> node tools/scroll-work-test.js */
-const fs=require('fs'),path=require('path'),zlib=require('zlib');
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),cp=require('child_process');
 const {JSDOM}=require('jsdom');
 const root=path.join(__dirname,'..');
 const sel=JSON.parse(fs.readFileSync(path.join(root,'filters','filters.json'),'utf8')).selectors;
@@ -75,12 +75,25 @@ async function steady(target){
     qsa_calls_per_round:+(c.calls/ROUNDS).toFixed(1),qsa_nodes_per_round:Math.round(c.nodes/ROUNDS)};
   w.close();return out;
 }
+/* A red here is easy to misread: the same probe on a tree that still carries the pre-1.0 injection.js gives the
+   pre-batching numbers (about 8x). Name the tree and which injection.js it holds, so a wrong tree cannot pass for a
+   regression in the code. Measured 2026-12-15: 1.0 (37f508a, 7bb7323, f0ca305) 348 / 858 / 2473 / 929, old dev tree
+   4dfce92 2886 / 8195. */
+function treeStamp(){
+  let sha='unknown';
+  try{sha=cp.execSync('git rev-parse --short HEAD',{cwd:root,stdio:['ignore','pipe','ignore']}).toString().trim();}catch(e){}
+  let inj='';
+  try{inj=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');}catch(e){return sha+' | injection.js unreadable';}
+  return sha+(inj.indexOf('beginEmptied')<0
+    ?' | injection.js has no beginEmptied: this tree carries the pre-1.0 injection.js, so these are the old tree numbers, not a regression'
+    :' | injection.js is the 1.0 one (beginEmptied present)');
+}
 (async()=>{
   let ok=true;
   const check=(r,maxNodes)=>{
     const pass=r.qsa_nodes_per_round<=maxNodes && r.qsa_calls_per_round<=MAX_QSA_CALLS;
     console.log(JSON.stringify(r)+'  (max nodes '+maxNodes+', max calls '+MAX_QSA_CALLS+')  '+(pass?'PASS':'FAIL'));
-    if(!pass) ok=false;
+    if(!pass){ok=false;console.log('  tree: '+treeStamp());}
   };
   for(const t of SIZES){const r=await continuation(t); check(r, Math.round(2.5*r.cards+300));}
   {const r=await steady(600); check(r, Math.round(1.8*r.cards+200));}

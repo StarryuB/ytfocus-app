@@ -36,6 +36,8 @@ import com.ytfocus.app.ui.HomeScreen
 import com.ytfocus.app.ui.StatusPage
 import com.ytfocus.app.ui.BlocksPage
 import com.ytfocus.app.ui.KeywordsPage
+import com.ytfocus.app.ui.BrowsersPage
+import com.ytfocus.app.ui.WhitelistPage
 import com.ytfocus.app.ui.TopicsPage
 import com.ytfocus.app.ui.TopicEditPage
 import com.ytfocus.app.ui.SettingsScreen
@@ -151,15 +153,19 @@ class MainActivity : ComponentActivity() {
                         openBlocks = { screen = "blocks" },
                         openKeywords = { screen = "keywords" },
                         openTopics = { topicsFrom = "home"; screen = "topics" },
+                        openBrowsers = { screen = "browsers" },
                         openCert = { certFrom = "home"; screen = "cert" },
                         openSettings = { screen = "settings" },
-                        openStatus = { screen = "status" }
+                        openStatus = { screen = "status" },
+                        openWhitelist = { screen = "whitelist" }
                     )
                     "setup" -> SetupScreen(finish = { setupState.value = true; screen = "home" })
                     "blocks" -> BlocksPage(back = { screen = "home" })
                     "topics" -> TopicsPage(back = { screen = topicsFrom }, edit = { editing = it; screen = "topic" })
+                    "browsers" -> BrowsersPage(back = { screen = "home" })
                     "topic" -> TopicEditPage(index = editing, back = { screen = "topics" })
                     "keywords" -> KeywordsPage(back = { screen = "home" })
+                    "whitelist" -> WhitelistPage(back = { screen = "home" })
                     "status" -> StatusPage(back = { screen = "home" }, openCert = { certFrom = "status"; screen = "cert" })
                     "cert" -> CertScreen(back = { screen = NavBack.target("cert", certFrom) })
                     "settings" -> SettingsScreen(

@@ -14,4 +14,14 @@ class TcpSeqTest {
     @Test fun worksAcrossTheWrapAround() {
         assertTrue(TcpUtil.rstInWindow(10, M - 5)); assertTrue(TcpUtil.rstInWindow(M - 5, M - 5)); assertFalse(TcpUtil.rstInWindow(M - 6, M - 5)); assertFalse(TcpUtil.rstInWindow(70_000, M - 5))
     }
+
+    /* The receive window is not always 65535: upWindow() gives 32768 at a 128 MiB heap and 24576 at 96 MiB, and the RST
+       check at TcpBridge.handle must use the flow's own window, or an RST beyond it (stale, from an earlier connection on
+       the same ports) kills a live flow on a small-heap phone. */
+    @Test fun theRstWindowIsTheFlowsOwnWindowNotTheConstant() {
+        assertTrue("inside a 24576 window", TcpUtil.rstInWindow(5000 + 24575, 5000, 24576))
+        assertFalse("beyond a 24576 window", TcpUtil.rstInWindow(5000 + 24576, 5000, 24576))
+        val flat = com.ytfocus.app.SrcPin.flatOf("src/main/java/com/ytfocus/app/vpn/TcpBridge.kt")
+        assertTrue("the call site passes the flow window", flat.contains("TcpUtil.rstInWindow(seq,f.rcvNxt,upWindow().toLong())"))
+    }
 }
