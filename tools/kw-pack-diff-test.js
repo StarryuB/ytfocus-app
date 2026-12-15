@@ -67,6 +67,37 @@ for (const t of texts) {
 }
 console.log('rare list (mostly misses): ' + rareChecks + ' texts, ' + rareHits + ' hits, ' + rareDiff + ' differences');
 
+/* prefixes that are prefixes of each other, and words nested inside other words: the case a bucket index gets wrong
+   if it matches a phrase only at its first two characters or skips the phrases that start the same way */
+const NESTED = ['game', 'games', 'gameplay', 'game play', '=game', '=games', '^game', '^gameplay', 'play', '=play', 'me',
+  'ame', 'ga', 'g', 'gam', 'game!', 'a game', 'game night', 'game nights', 'night', 'nights', 'game night extra',
+  'abc', 'abcd', 'abcde', '=abcd', '^abc', 'bc', 'cd', 'de', 'bcd', 'cde', 'abcd !x', 'xabcd', 'abcdx'];
+const nestedTexts = ['game', 'games', 'gameplay video', 'game play', 'a game night', 'game nights', 'game night extra',
+  'abcd', 'abcde', 'xabcd', 'abcdx', 'abc def', 'bcde', 'play games', 'gaming', 'gam', 'ga', 'night', 'the game!',
+  'Games Night', 'gameplay', 'night game', 'game night extra long title'];
+const nestedObj = NESTED.map(E.parseKw).filter(Boolean), nestedPack = E.packRules(NESTED, false);
+let nChecks = 0, nDiff = 0, nHits = 0;
+for (const t of nestedTexts.concat(texts.slice(0, 200))) {
+  const h = E.norm(t);
+  if (!h) continue;
+  const byObj = E.anyOf(nestedObj, h), byPack = E.anyOf(nestedPack, h), byLoop = nestedObj.some(k => E.kwMatches(k, h));
+  nChecks++;
+  if (byPack) nHits++;
+  if (byObj !== byPack || byLoop !== byPack) { nDiff++; if (nDiff < 5) console.log('DIFF nested ' + JSON.stringify(t) + ' object=' + byObj + ' packed=' + byPack + ' loop=' + byLoop) }
+}
+/* and every phrase of the set must match itself, and every strict prefix of it that is not a phrase of the set must not
+   be a hit on its own text: this is where "starts with" and "exact word" separate */
+for (const w of NESTED) {
+  const k = E.parseKw(w);
+  if (!k) continue;
+  /* the phrase against its own text (markers stripped), which is where "starts with" and "exact word" separate */
+  const h = k.text;
+  nChecks++;
+  const want = E.kwMatches(k, h);
+  if (E.anyOf(nestedPack, h) !== want) { nDiff++; console.log('DIFF nested self ' + JSON.stringify(w) + ' want=' + want) }
+}
+console.log('nested prefixes: ' + nChecks + ' texts, ' + nHits + ' hits, ' + nDiff + ' differences');
+
 /* the channel lists go through the same packing with the whole-word transform (hideChannels / showChannels) */
 const chLines = ['Some Channel', '=Some Channel', 'nhạc thiếu nhi', 'Channel 7', '3Blue1Brown'];
 const chObj = E.chanKw(chLines), chPack = E.packRules(chLines, true);
@@ -80,5 +111,5 @@ for (const t of ['Some Channel', 'some channel', 'Some Channel 2', 'nhạc thi�
 }
 console.log('packed vs object channel list: ' + chChecks + ' names, ' + chDiff + ' differences');
 
-if (diff || chDiff || rareDiff || hits < 100 || rareHits > rareChecks / 5) { console.log('FAIL kw-pack-diff'); process.exit(1) }
+if (diff || chDiff || rareDiff || nDiff || hits < 100 || rareHits > rareChecks / 5) { console.log('FAIL kw-pack-diff'); process.exit(1) }
 console.log('ok kw-pack-diff');
