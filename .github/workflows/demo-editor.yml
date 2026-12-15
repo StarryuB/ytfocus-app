@@ -107,7 +107,7 @@ jobs:
           echo "shots dir: $SHOTS"
           ARGS=(); for r in "${RAWS[@]}"; do ARGS+=(--raw "$r"); done
           python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
-            --plan "$PLAN_FILE" --dry-run > /tmp/dry.log 2>&1
+            --plan "$PLAN_FILE" --out /tmp/dry-run.mp4 --dry-run > /tmp/dry.log 2>&1
           DRY=$?; cat /tmp/dry.log; [ $DRY -eq 0 ] || exit $DRY
           python3 demo-editor/edit.py "${ARGS[@]}" --shots "$SHOTS" \
             --plan "$PLAN_FILE" --out "out/$PLANSTEM/demo-final.mp4" \
