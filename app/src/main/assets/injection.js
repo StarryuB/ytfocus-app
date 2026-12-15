@@ -308,7 +308,7 @@
     var ix = list._ytfIx;
     if (!ix || ix.n !== list.length) { ix = buildIdx(list); list._ytfIx = ix; }
     var hit = ix.memo.get(hayNorm);
-    if (hit !== undefined) { anyOf.last = hit; return !!hit; }
+    if (hit !== undefined) { anyOf.last = hit; anyOf.kw = list === kws; return !!hit; }
     var res = null, node = 0, i, k, ks, x, kw, st, exMemo = null;
     scan: for (i = 0; i < hayNorm.length; i++) {
       var c = hayNorm.charCodeAt(i);
@@ -336,6 +336,7 @@
       ix.memo.set(hayNorm, res); ix.memoChars = (ix.memoChars || 0) + hayNorm.length;
     }
     anyOf.last = res;   /* the keyword that matched, for the Diagnostics page; null when none did */
+    anyOf.kw = list === kws;
     return !!res;
   }
   anyOf.last = null;
@@ -343,13 +344,6 @@
   /* the user's own content (Library, History, playlists): Show-only topics do not apply, same as channel pages */
   function onLibraryPage() { return LIB_RE.test(location.pathname); }
   /* feed card: hide keywords/channels, then Show-only topics (mirror of JsonFilter.Blocker) */
-  /* The keyword that blocked this card, for the Diagnostics page: null when a channel rule did it (a channel name is not a
-     keyword and must not be logged). anyOf is memoised, so on an already-blocked card this is two lookups, not a rescan. */
-  function kwHit(title, channel) {
-    if (title && anyOf(kws, title)) return anyOf.last || '';
-    if (channel && anyOf(kws, channel)) return anyOf.last || '';
-    return null;
-  }
   function cardBlocked(title, channel, noShow) {
     if (!title && !channel) return false;
     if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) return true;
@@ -531,8 +525,9 @@
     if (cardBlocked(title, channel)) {
       if (!el.classList.contains('ytf-keyword-hidden')) dg.kw++;
       el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', '1');
-      var hit = kwHit(title, channel);
-      if (hit) { dg.bk = hit; dg.bpg = diagPageType(); dg.bat = Date.now(); }
+      /* anyOf.kw says whether the call that just matched was the keyword list (a channel rule and a Show-only rule are not
+         keywords, and a channel name must never reach the log): no second scan of a long title */
+      if (anyOf.kw && anyOf.last) { dg.bk = anyOf.last; dg.bpg = diagPageType(); dg.bat = Date.now(); }
     }
     else if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); }
   }
