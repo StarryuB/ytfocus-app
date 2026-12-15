@@ -103,3 +103,41 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest
           retention-days: 7
           if-no-files-found: ignore
+
+  dom-corpus:
+    # Real captured pages: the selector gate fails when a selector the app ships stops
+    # matching, the property test forbids hiding outside a toggle's scope, and the fuzz
+    # mutates real DOMs with fixed seeds. Fast by design: the gate re-checks only the
+    # (page, selector) pairs pinned in tests/dom-corpus/selector-baseline.json.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install jsdom (the repo has no package.json)
+        run: |
+          mkdir -p "$RUNNER_TEMP/jsd"
+          npm install --prefix "$RUNNER_TEMP/jsd" --no-save --no-audit --no-fund jsdom@31.0.1
+          echo "NODE_PATH=$RUNNER_TEMP/jsd/node_modules" >> "$GITHUB_ENV"
+      - name: Selector gate
+        run: node tests/dom-corpus/selector-gate.js --check
+      - name: Property test on real pages
+        run: node tests/dom-corpus/property.js --per-type 4 --json property.json
+      - name: Seeded DOM fuzz
+        run: node tests/dom-corpus/fuzz.js --rounds 40 --json fuzz.json
+      - name: Corpus report
+        if: always()
+        run: node tests/dom-corpus/report.js --property property.json --fuzz fuzz.json --out DOM-CORPUS-REPORT.generated.md || true
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dom-corpus-report
+          path: |
+            DOM-CORPUS-REPORT.generated.md
+            property.json
+            fuzz.json
+          retention-days: 7
+          if-no-files-found: ignore
