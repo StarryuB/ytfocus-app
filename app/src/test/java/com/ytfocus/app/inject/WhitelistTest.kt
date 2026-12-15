@@ -11,6 +11,8 @@ import org.junit.Test
  */
 class WhitelistTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
+    @get:org.junit.Rule val isolatedFilterState = com.ytfocus.app.proxy.IsolatedFilterState()
+    @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
 
     private fun n(s: String) = JsonFilter.norm(s)
 
@@ -76,5 +78,18 @@ class WhitelistTest {
         assertTrue("whitelist on with names", off.copy(whitelistOn = true, whitelist = listOf("Blender")).needsJsonFilter())
         assertFalse("whitelist on, empty list", off.copy(whitelistOn = true, whitelist = emptyList()).needsJsonFilter())
         assertFalse("whitelist off", off.copy(whitelistOn = false, whitelist = listOf("Blender")).needsJsonFilter())
+    }
+
+    /* A whitelist hide says so in the document the app reads, instead of blaming the keyword filter. */
+    @Test fun theCauseNamesTheWhitelist() {
+        FilterConfig.update(Config(whitelistOn = true, whitelist = listOf("Blender")))
+        val j = """{"contents":[{"videoRenderer":{"title":{"runs":[{"text":"Some video"}]},"ownerText":{"runs":[{"text":"Cooking with Ann"}]}}}]}"""
+        val o = org.json.JSONObject(JsonFilter.processChecked(j, exemptShow = false, markRemoved = true).text)
+        assertTrue("one item cut", o.optInt("ytfRemoved") > 0)
+        assertEquals("whitelist", o.optString("ytfRemovedCause"))
+        FilterConfig.update(Config(whitelistOn = true, whitelist = listOf("Blender"), keywords = listOf("some")))
+        val both = org.json.JSONObject(JsonFilter.processChecked(j, exemptShow = false, markRemoved = true).text)
+        assertEquals("kw+whitelist", both.optString("ytfRemovedCause"))
+        FilterConfig.update(Config())
     }
 }

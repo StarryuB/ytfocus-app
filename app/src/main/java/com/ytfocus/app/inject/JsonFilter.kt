@@ -990,8 +990,15 @@ object JsonFilter {
             val cut = emptyStreakStep(root, jsonText, removed)
             if (markRemoved && removed > 0) {
                 root.put("ytfRemoved", removed)
-                /* the empty state names the cause, so a Show-only topic is not reported as a keyword (the owner 2026-12-10) */
-                if (bl.kwHit || bl.topicHit) root.put("ytfRemovedCause", if (bl.kwHit && bl.topicHit) "both" else if (bl.kwHit) "kw" else "topic")
+                /* the empty state names the cause, so a Show-only topic is not reported as a keyword (the owner 2026-12-10).
+                   The whitelist is a cause of its own: "whitelist" alone, or joined with "+" when several rules cut this
+                   document, so a whitelist hide is never reported as a keyword hide ("both" keeps its kw+topic meaning). */
+                if (bl.kwHit || bl.topicHit || bl.whiteHit) {
+                    val why = listOfNotNull(
+                        "kw".takeIf { bl.kwHit }, "topic".takeIf { bl.topicHit }, "whitelist".takeIf { bl.whiteHit }
+                    )
+                    root.put("ytfRemovedCause", if (why.size == 1) why[0] else if (why == listOf("kw", "topic")) "both" else why.joinToString("+"))
+                }
             }
             /* nothing removed: give back the original text untouched (no re-serialisation, key order and escapes stay) */
             Outcome(if (removed == 0 && !cut && bl.edited == 0) jsonText else try { serialize(root) } catch (e: org.json.JSONException) {
