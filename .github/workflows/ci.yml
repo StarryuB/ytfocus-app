@@ -96,6 +96,10 @@ jobs:
         run: node tests/dom-corpus/property.js --per-type 4 --json property.json
       - name: Seeded DOM fuzz
         run: node tests/dom-corpus/fuzz.js --rounds 40 --json fuzz.json
+      - name: Selector group coverage over the whole corpus
+        # one process cannot hold the corpus (jsdom keeps page documents), so the script
+        # collects in shards and compares the summed matrix with the pinned baseline
+        run: sh tests/dom-corpus/run-group-check.sh
       - name: Corpus report
         if: always()
         run: node tests/dom-corpus/report.js --property property.json --fuzz fuzz.json --out DOM-CORPUS-REPORT.generated.md || true
