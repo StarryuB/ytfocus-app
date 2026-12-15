@@ -1,0 +1,92 @@
+name: Demo mirror video
+# Records the YTFocus demo on an Android emulator (KVM) against a local stand-in for
+# m.youtube.com, and uploads screenshots + the raw recording. Runs only on the throw-away
+# branch demo/mirror* so main stays untouched.
+on:
+  push:
+    branches: ['demo/mirror*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host and KVM
+        run: |
+          set -x
+          nproc; free -m; df -h /
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Android SDK platform 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+          cache-read-only: false
+
+      - name: Build the debug APK (debuggable: it trusts the user CA store)
+        run: |
+          set -eux
+          gradle assembleDebug --no-daemon --build-cache -x lint -x test
+          mkdir -p demo
+          cp app/build/outputs/apk/debug/app-debug.apk demo/app-debug.apk
+          ls -l demo/app-debug.apk
+          sha256sum demo/app-debug.apk
+
+      - name: Mirror server (TLS on 443, certs from demo-mirror/gen-certs.sh)
+        run: |
+          set -eux
+          bash demo-mirror/gen-certs.sh
+          sudo nohup python3 demo-mirror/server.py 443 > /tmp/mirror.log 2>&1 &
+          sleep 3
+          curl -sk --resolve m.youtube.com:443:127.0.0.1 https://m.youtube.com/ | head -c 300
+          echo
+          curl -sk --resolve m.youtube.com:443:127.0.0.1 https://m.youtube.com/shorts/A | head -c 200
+
+      - name: Emulator (api 34, google_apis, x86_64)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
+          script: bash demo-mirror/run.sh
+
+      - name: Compress the recording
+        if: always()
+        run: |
+          set -x
+          ls -l out/ || true
+          if [ -s out/demo-raw.mp4 ]; then
+            ffmpeg -y -i out/demo-raw.mp4 -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart -an out/demo.mp4 2>&1 | tail -5
+            ls -l out/demo.mp4
+            ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,nb_frames -of default=nw=1 out/demo.mp4
+          fi
+
+      - name: Upload demo artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ytfocus-demo-${{ github.run_id }}
+          path: |
+            out/**
+            /tmp/mirror.log
+          if-no-files-found: warn
