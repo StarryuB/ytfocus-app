@@ -3,7 +3,7 @@
 # leaves screenshots + the raw recording in out/.
 set -uo pipefail
 OUT=out; mkdir -p "$OUT"
-APK=demo/app-debug.apk
+APK=demo/ytfocus-1.0-vc78.apk
 PKG=com.ytfocus.app
 BROWSER=com.android.chrome
 KW=Minecraft
@@ -131,10 +131,10 @@ adb shell 'ls -l /system/etc/security/cacerts/ | tail -4' 2>&1
 step "6. seed the demo configuration (all hide toggles off, one keyword, filter off)"
 adb shell am force-stop $PKG
 python3 demo-mirror/seed_prefs.py "$OUT/prefs.pb" "$KW"
-adb shell "run-as $PKG mkdir -p files/datastore"
-adb shell "run-as $PKG rm -f files/datastore/ytfocus_prefs.preferences_pb.bak"
-adb shell "run-as $PKG sh -c 'cat > files/datastore/ytfocus_prefs.preferences_pb'" < "$OUT/prefs.pb"
-adb shell "run-as $PKG ls -l files/datastore/" 2>&1 | tail -3
+UID_APP=$(adb shell stat -c %u /data/data/$PKG | tr -d '\r')
+say "app uid: $UID_APP"
+adb push "$OUT/prefs.pb" /data/local/tmp/prefs.pb >/dev/null 2>&1
+adb shell "mkdir -p /data/data/$PKG/files/datastore; cp /data/local/tmp/prefs.pb /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb; rm -f /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb.bak; chown $UID_APP:$UID_APP /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb; chmod 600 /data/data/$PKG/files/datastore/ytfocus_prefs.preferences_pb; restorecon -R /data/data/$PKG/files/datastore 2>/dev/null; ls -lZ /data/data/$PKG/files/datastore/" 2>&1 | tail -3
 
 step "7. app with the seeded config"
 adb shell am start -W -n $PKG/.MainActivity 2>&1 | tail -1

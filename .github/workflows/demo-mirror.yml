@@ -24,29 +24,12 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Android SDK platform 36
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" > /dev/null
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.14.3
-          cache-read-only: false
-
-      - name: Build the debug APK (debug build, so it trusts the user CA store)
+      - name: YTFocus 1.0 (vc78) APK
         run: |
           set -eux
-          gradle assembleDebug --no-daemon --build-cache -x lint -x test
-          mkdir -p demo
-          cp app/build/outputs/apk/debug/app-debug.apk demo/app-debug.apk
-          ls -l demo/app-debug.apk
-          sha256sum demo/app-debug.apk
+          ls -l demo/ytfocus-1.0-vc78.apk
+          sha256sum demo/ytfocus-1.0-vc78.apk | tee /tmp/apk.sha
+          grep -q '^95545f6c6990b7058641d8bef1b69eae04e44ebe779f5e7827812391c47de7de ' /tmp/apk.sha
 
       - name: Mirror server (TLS on 443, certs from demo-mirror/gen-certs.sh)
         run: |
