@@ -52,7 +52,7 @@ fun BackupCard(pick: (String) -> Unit) {
         scope.launch(Dispatchers.IO) {
             val out = SettingsBackupIo.import(ctx.applicationContext, uri)
             withContext(Dispatchers.Main) {
-                note = describe(ctx, out)
+                note = backupNote(ctx, out)
                 /* a file from another language switches the app with the settings it carried: pick() sets L10n and recreates,
                    and the line above comes back with it (it is saved) */
                 val lang = (out as? BackupOutcome.Imported)?.language
@@ -60,16 +60,12 @@ fun BackupCard(pick: (String) -> Unit) {
             }
         }
     }
-    if (note.isNotEmpty()) Card(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Label(note, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
-        }
-    }
+    if (note.isNotEmpty()) BackupNote(note)
     Card {
         Entry(stringResource(R.string.backup_export), value = "", action = {
             scope.launch(Dispatchers.IO) {
                 val out = SettingsBackupIo.export(ctx.applicationContext)
-                withContext(Dispatchers.Main) { note = describe(ctx, out) }
+                withContext(Dispatchers.Main) { note = backupNote(ctx, out) }
             }
         })
         RuleLine()
@@ -84,7 +80,7 @@ fun BackupCard(pick: (String) -> Unit) {
                     scope.launch(Dispatchers.IO) {
                         val out = SettingsBackupIo.reset(ctx.applicationContext)
                         withContext(Dispatchers.Main) {
-                            note = describe(ctx, out)
+                            note = backupNote(ctx, out)
                             /* the language is part of what a reset resets: L10n lives outside the store */
                             if (out is BackupOutcome.Reset && L10n.current(ctx) != "en") pick("en")
                         }
@@ -94,12 +90,29 @@ fun BackupCard(pick: (String) -> Unit) {
     }
 }
 
-/** The result line for one outcome, in the language the page is in now. */
-private fun describe(ctx: Context, out: BackupOutcome): String = when (out) {
+/** The line a tap leaves on the page: its own card, a polite live region so TalkBack reads it, never cut to one line. */
+@Composable
+internal fun BackupNote(note: String) {
+    Card(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Label(note, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
+        }
+    }
+}
+
+/** The result line for one outcome, in the language the page is in now. A restore that put some settings back at
+ *  their defaults says so with the count: a silent partial restore looks like a clean one. */
+internal fun backupNote(ctx: Context, out: BackupOutcome): String = when (out) {
     is BackupOutcome.Exported -> ctx.getString(R.string.backup_exported, out.fileName)
-    is BackupOutcome.Imported ->
-        if (out.fromSchema < SettingsBackup.SCHEMA) ctx.getString(R.string.backup_imported_old, out.fromSchema)
+    is BackupOutcome.Imported -> {
+        val head = if (out.fromSchema < SettingsBackup.SCHEMA) ctx.getString(R.string.backup_imported_old, out.fromSchema)
         else ctx.getString(R.string.backup_imported)
+        val missing = if (out.missingToggles.isEmpty()) ""
+        else " " + ctx.getString(R.string.backup_imported_missing, out.missingToggles.size)
+        val cut = if (out.topicsCutFrom > out.topics) " " + ctx.getString(R.string.backup_imported_topics_cut, out.topics, out.topicsCutFrom)
+        else ""
+        head + missing + cut
+    }
     BackupOutcome.Reset -> ctx.getString(R.string.backup_reset_done)
     is BackupOutcome.Failed -> when (out.problem) {
         BackupProblem.NotJson, BackupProblem.NotYtfocus, BackupProblem.NoSchema -> ctx.getString(R.string.backup_import_failed)

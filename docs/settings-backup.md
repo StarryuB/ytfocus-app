@@ -71,12 +71,31 @@ Nothing is written when a file is refused: the install stays exactly as it was.
 | `NotYtfocus` | JSON, but not this app's: another `app` or `kind`, or a `schema` number with none of the app's fields. | that file is not a backup |
 | `NoSchema` | No `schema` number, or one below 1. | that file is not a backup |
 | `FutureSchema` | `schema` above this build's. | that backup is from a newer version |
-| `Damaged` | A known field has the wrong type (a toggle that is not true/false, topics that cannot be read, an unknown language), an empty file, or a file that cannot be read at all. | that backup is damaged |
+| `Damaged` | A known field has the wrong type (a toggle that is not true/false, topics that cannot be read, an unknown language), an empty file, a file that cannot be read at all, or a schema-3 file that carries fewer than 15 of the 29 toggles. | that backup is damaged |
 | `TooLarge` | Over 8 MB, refused before it is parsed. | that file is too large |
 | `WriteFailed` | The store or Downloads refused the write. | could not save the file |
 
 The size cap is ten times the largest settings a person can build (2000 keyword lines plus 100 topics
 come to about 1 MB), so no file this app writes is refused by its own import.
+
+### A file that lost some of its toggles
+
+This build's own export always writes all 29 toggles, so a schema-3 file with fewer is hand-cut or
+damaged. Two outcomes, and neither is silent:
+
+| Toggles in the file | What happens | Line on the screen |
+| --- | --- | --- |
+| 15 to 28 | It imports. The toggles it does not carry take their defaults. | "Settings loaded. N settings were not in the file, so they are back at their defaults." |
+| under 15 | Refused whole, as `Damaged` with the detail `incomplete: only N of 29 toggles`. Nothing is written. | that backup is damaged |
+
+A restore replaces the settings, it does not merge them, so a hand-trimmed file used to reset the
+missing toggles quietly. The count on the screen is what closes that hole
+(`SettingsBackupMigrationTest.aSchema3FileMissingThreeTogglesImportsAndNamesThem`,
+`...MissingMoreThanHalfIsRefusedWhole`). A schema-1 or schema-2 file is a real file from an older
+build and is migrated, not held to this rule.
+
+Topics the app's own cap drops are reported on the same line ("Only 100 of 150 topics fit the app
+limit"), not only in the code: `BackupOutcome.Imported.topicsCutFrom` carries the count.
 
 ## A damaged stored file
 

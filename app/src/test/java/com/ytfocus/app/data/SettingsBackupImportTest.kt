@@ -41,7 +41,11 @@ class SettingsBackupImportTest {
         return JSONObject().put("schema", 1).put("toggles", t).put("keywords", keywords).toString()
     }
 
-    private fun v3(language: String?, toggles: Map<String, Boolean> = mapOf("hideHome" to false), keywords: String = "alpha"): String {
+    /** Every toggle this build has: what a real export carries. A schema-3 file below half of them is refused. */
+    private fun allToggles(): Map<String, Boolean> =
+        com.ytfocus.app.inject.Config.TOGGLE_FIELDS.associateWith { com.ytfocus.app.inject.Config.valueOf(com.ytfocus.app.inject.Config(), it) }
+
+    private fun v3(language: String?, toggles: Map<String, Boolean> = allToggles(), keywords: String = "alpha"): String {
         val t = JSONObject(); for ((k, v) in toggles) t.put(k, v)
         val inner = JSONObject().put("toggles", t).put("keywords", keywords).put("topics", org.json.JSONArray())
         if (language != null) inner.put("language", language)
@@ -122,5 +126,21 @@ class SettingsBackupImportTest {
         assertTrue(out is BackupOutcome.Reset)
         assertEquals(com.ytfocus.app.inject.Config(), config())
         assertEquals("the screen resets the language too (BackupCard calls pick)", "vi", L10n.current(app))
+    }
+
+    @Test fun aFileMissingThreeTogglesIsImportedAndTheOutcomeNamesThem() = runBlocking {
+        val drop = com.ytfocus.app.inject.Config.TOGGLE_FIELDS.take(3).toSet()
+        val out = SettingsBackupIo.import(app, file(v3(null, toggles = allToggles().filterKeys { it !in drop })))
+        assertTrue("expected an import, got $out", out is BackupOutcome.Imported)
+        assertEquals("the screen is told which ones went back to defaults", drop.sorted(),
+            (out as BackupOutcome.Imported).missingToggles.sorted())
+    }
+
+    @Test fun aFileMissingMostOfItsTogglesIsRefusedAndTheInstallIsUntouched() = runBlocking {
+        val keep = com.ytfocus.app.inject.Config.TOGGLE_FIELDS.take(9).toSet()
+        val before = config()
+        val out = SettingsBackupIo.import(app, file(v3(null, toggles = allToggles().filterKeys { it in keep })))
+        assertEquals("a hand-cut file is refused whole", BackupOutcome.Failed(BackupProblem.Damaged), out)
+        assertEquals("nothing was written", before, config())
     }
 }

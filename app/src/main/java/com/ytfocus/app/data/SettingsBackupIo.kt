@@ -19,8 +19,11 @@ import java.util.TimeZone
 internal sealed class BackupOutcome {
     /** The file's name in Downloads. */
     data class Exported(val fileName: String) : BackupOutcome()
-    /** [fromSchema] is the version of the file that was read (older than this build's [SettingsBackup.SCHEMA] after a migration). */
-    data class Imported(val fromSchema: Int, val toggles: Int, val keywords: Int, val topics: Int, val language: String?) : BackupOutcome()
+    /** [fromSchema] is the version of the file that was read (older than this build's [SettingsBackup.SCHEMA] after a migration).
+     *  [missingToggles] names the toggles the file did not carry, so the screen can say how many went back to their
+     *  defaults; [topicsCutFrom] is the topic count in the file when the app's own cap dropped some, 0 otherwise. */
+    data class Imported(val fromSchema: Int, val toggles: Int, val keywords: Int, val topics: Int, val language: String?,
+                        val missingToggles: List<String> = emptyList(), val topicsCutFrom: Int = 0) : BackupOutcome()
     object Reset : BackupOutcome()
     data class Failed(val problem: BackupProblem) : BackupOutcome()
 }
@@ -93,7 +96,8 @@ internal object SettingsBackupIo {
         }
         if (!Settings.applyBackup(ctx, s)) return BackupOutcome.Failed(BackupProblem.WriteFailed)
         s.language?.let { runCatching { L10n.set(ctx, it) } }
-        return BackupOutcome.Imported(ok.schema, s.toggles.size, KeywordText.lines(s.keywords).size, s.topics.size, s.language)
+        return BackupOutcome.Imported(ok.schema, s.toggles.size, KeywordText.lines(s.keywords).size, s.topics.size, s.language,
+            ok.missingToggles, ok.topicsCutFrom)
     }
 
     /** Back to defaults. The language is L10n's, outside the store: the screen resets it (see SettingsScreen). */

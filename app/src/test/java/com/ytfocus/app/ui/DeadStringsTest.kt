@@ -17,10 +17,12 @@ class DeadStringsTest {
     private val manifest = SrcPin.flatOf("src/main/AndroidManifest.xml")
 
     @Test fun bothLanguagesHoldTheSameEntries() {
-        assertEquals(211, SrcPin.count(en, "<stringname="))   /* 2026-12-15: language_es, the third language name; 2026-12-14: setup_browser_restart_note + setup_skip_battery_note; 2026-12-15: browsers_title, browsers_section, browsers_none, browsers_last_one, browsers_firefox_note (#22), and the 14 strings the settings backup added (#8); 2026-12-15: the six channel-whitelist strings */
-        assertEquals(211, SrcPin.count(vi, "<stringname="))
+
+        assertEquals(213, SrcPin.count(en, "<stringname="))   /* 2026-12-15: language_es, the third language name; 2026-12-14: setup_browser_restart_note + setup_skip_battery_note; 2026-12-15: browsers_title, browsers_section, browsers_none, browsers_last_one, browsers_firefox_note (#22), and the 14 strings the settings backup added (#8); 2026-12-15: the six channel-whitelist strings */
+        assertEquals(213, SrcPin.count(vi, "<stringname="))
         assertEquals(10, SrcPin.count(en, "<pluralsname="))   /* 2026-12-16: status_selectors_stale, the filter-list audit line on Status (9 before this branch) */
         assertEquals(10, SrcPin.count(vi, "<pluralsname="))
+
     }
 
     @Test fun theRecordedDuplicateTextIdsArePresent() {

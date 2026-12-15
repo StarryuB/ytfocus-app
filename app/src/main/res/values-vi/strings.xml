@@ -241,6 +241,8 @@
     <string name="backup_export_failed">Không lưu được tệp</string>
     <string name="backup_imported">Đã nạp cài đặt</string>
     <string name="backup_imported_old">Đã nạp cài đặt từ phiên bản %1$d</string>
+    <string name="backup_imported_missing">%1$d cài đặt không có trong tệp nên đã về mặc định.</string>
+    <string name="backup_imported_topics_cut">Chỉ %1$d trong %2$d chủ đề vừa giới hạn của ứng dụng, phần còn lại bị bỏ.</string>
     <string name="backup_import_failed">Tệp không phải bản sao lưu YTFocus</string>
     <string name="backup_import_newer">Bản sao lưu của bản YTFocus mới hơn</string>
     <string name="backup_import_damaged">Tệp sao lưu bị hỏng</string>
