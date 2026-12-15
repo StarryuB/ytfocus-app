@@ -9,12 +9,20 @@ object InjectEvidence {
     const val WARN_MIN_CONNECTS = 3
     /** A canary report older than this is forgotten (a SPA never reloads, so nothing else would clear it). */
     const val CANARY_TTL_MS = 10 * 60_000L
+    /** A selector-health report older than this is forgotten (same reason as the canary: a SPA never reloads). */
+    const val HEALTH_TTL_MS = 30 * 60_000L
+    /** The selector groups the page script reports. Anything else in a beacon is ignored, so a foreign page cannot fill the ledger. */
+    val HEALTH_GROUPS: Set<String> = linkedSetOf("containers", "title", "channel", "shortsLink", "searchCards", "comments", "watchChannel")
     /** At most this many distinct YouTube addresses are remembered for the QUIC count. */
     const val QUIC_IP_CAP = 512
     /** This many blind fallbacks with nothing rewritten warn at once, without waiting WARN_AFTER_MS. */
     const val BLIND_WARN = 3
 
-    data class Snapshot(val pages: Int, val lastPageAt: Long, val connects: Int, val warn: Boolean, val quicDropped: Int = 0, val canary: Boolean = false, val jsons: Int = 0, val skipped: Int = 0, val pageSkipped: Int = 0, val dohBlocked: Int = 0)
+    data class Snapshot(val pages: Int, val lastPageAt: Long, val connects: Int, val warn: Boolean, val quicDropped: Int = 0, val canary: Boolean = false, val jsons: Int = 0, val skipped: Int = 0, val pageSkipped: Int = 0, val dohBlocked: Int = 0, val healthDrift: Int = 0)
+
+    /** What one selector group matched on the last page that reported it. [primary] is the group's own selectors, [chosen] what a
+     *  structural fallback found when they matched nothing. */
+    data class Health(val group: String, val primary: Int, val chosen: Int, val at: Long)
 
     enum class Note { NO_PAGES, PAGES, CANARY, QUIC, SKIPPED, PAGE_SKIPPED, DOH_BLOCKED }
 
@@ -55,6 +63,7 @@ object InjectEvidence {
         private val quicIps = HashSet<Int>()
         private var canaryAt = 0L
         private var blind = 0
+        private val health = LinkedHashMap<String, Health>()
         /** Counters stop at Int.MAX_VALUE: a wrap to a negative number would hide a line, or switch the "no pages" warning back on. */
         private fun inc(v: Int): Int = if (v == Int.MAX_VALUE) v else v + 1
 
@@ -72,18 +81,33 @@ object InjectEvidence {
         @Synchronized fun canaryFired(now: Long) { canaryAt = now }
         /** The page script saw feed cards matching the selectors again: the earlier report was a false alarm or the markup came back. */
         @Synchronized fun canaryCleared() { canaryAt = 0L }
+        /** The page script reported what one selector group matched. The newest row per group wins. */
+        @Synchronized fun healthReported(group: String, primary: Int, chosen: Int, now: Long) {
+            if (group !in HEALTH_GROUPS) return
+            health[group] = Health(group, primary, chosen, now)
+        }
+        /** Groups still at 0 (YouTube renamed the markup) inside HEALTH_TTL_MS. */
+        @Synchronized fun healthDrift(now: Long): List<Health> {
+            val out = ArrayList<Health>(health.size)
+            for (h in health.values) if (h.primary == 0 && now - h.at < HEALTH_TTL_MS) out.add(h)
+            return out
+        }
         /** A YouTube connection that was passed through blind (certificate could not be made): fail-open, but it must show in the evidence. */
         @Synchronized fun blindFallback(now: Long) { blind++ }
-        @Synchronized fun reset() { pages = 0; jsons = 0; skips = 0; pageSkips = 0; lastPageAt = 0L; connects = 0; firstConnectAt = 0L; quicIps.clear(); canaryAt = 0L; blind = 0; com.ytfocus.app.vpn.DohBlock.reset() }
+        @Synchronized fun reset() { pages = 0; jsons = 0; skips = 0; pageSkips = 0; lastPageAt = 0L; connects = 0; firstConnectAt = 0L; quicIps.clear(); canaryAt = 0L; blind = 0; health.clear(); com.ytfocus.app.vpn.DohBlock.reset() }
         @Synchronized fun snapshot(now: Long): Snapshot = Snapshot(
             pages, lastPageAt, connects,
             warn = pages == 0 && jsons == 0 && ((connects >= WARN_MIN_CONNECTS && now - firstConnectAt >= WARN_AFTER_MS) || blind >= BLIND_WARN),
             quicDropped = quicIps.size,
-            canary = canaryAt != 0L && now - canaryAt < CANARY_TTL_MS,
+            /* a group the page script reports at 0 is the same news as the canary: YouTube changed its markup and some cards go through */
+            /* every group except comments: comments load lazily and no capture has them rendered, so a comments report at 0 is not
+               evidence of a YouTube change and must not raise the Home line */
+            canary = (canaryAt != 0L && now - canaryAt < CANARY_TTL_MS) || healthDrift(now).any { it.group != "comments" },
             jsons = jsons,
             skipped = skips,
             pageSkipped = pageSkips,
             dohBlocked = com.ytfocus.app.vpn.DohBlock.refusedCount,
+            healthDrift = healthDrift(now).size,
         )
     }
 

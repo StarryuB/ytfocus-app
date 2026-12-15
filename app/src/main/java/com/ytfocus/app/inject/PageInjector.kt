@@ -30,6 +30,8 @@ class PageInjector(ctx: Context) : HtmlProcessor {
 
     private val cache = VersionedCache()
 
+    init { SelectorHealth.init(ctx.filesDir) }   /* selector-health samples and ledger live under filesDir/selector-health */
+
     private fun payload(): String {
         val v = FilterConfig.version
         return cache.get(v) { build() }

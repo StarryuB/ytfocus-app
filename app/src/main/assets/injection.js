@@ -33,7 +33,13 @@
   function selList(k) { var l = SEL && SEL[k]; return Array.isArray(l) ? l.filter(okSel) : []; }
   function arr(x) { return Array.isArray(x) ? x : []; }
   /* an empty group must never throw (querySelector('') is a SyntaxError): use a selector that matches nothing */
-  function selJoin(k) { var l = selList(k).filter(Boolean).join(','); return l === '' ? ':not(*)' : l; }
+  function selJoin(k) {
+    var l = selList(k);
+    /* a group whose own selectors died and whose fallback matched: the fallback is queried with them for the rest of this page load */
+    if (hl && hl.adopted && hl.adopted[k] && typeof HL_FB !== 'undefined' && HL_FB[k]) l = l.concat([HL_FB[k]]);
+    var j = l.filter(Boolean).join(',');
+    return j === '' ? ':not(*)' : j;
+  }
   if (!CFG || typeof CFG !== 'object') return;
   /* One run per document: a second injection into the same window (double proxy pass, replayed script) would add a second observer and a second set of listeners. */
   try { var DONE = Symbol.for('ytf.injected'); if (window[DONE]) return; Object.defineProperty(window, DONE, { value: true }); } catch (_) {}
@@ -556,6 +562,7 @@
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
     var title = textOf(el, TITLE_SEL, true);
+    if (!title) title = textOf(el, 'h3, h4', true);   /* the title group can be dead too: h3/h4 is the structural title */
     if (!title) title = linkTitle(el);
     /* No title yet: not judged. The card is judged the moment its title arrives, synchronously inside the observer callback
        (syncCard), so the verdict still lands before the next paint. Measured 2026-12-12 on m-search: with this, every hidden
@@ -624,6 +631,12 @@
       var nd = nodes[i];
       if (swp && nd._ytfEp === swEp) continue;
       scanCard(nd);
+    }
+    /* the container selectors are dead: judge the cards found by shape instead, one validated element at a time, and only once per
+       epoch (a card that nothing touched since its last judgement is not judged again) */
+    if (hlZero('containers')) {
+      var sc = hlStructuralCards(scope);
+      for (var q = 0; q < sc.length; q++) { if (swp && sc[q]._ytfEp === swEp) continue; scanCard(sc[q]); }
     }
     if (CFG.hideMixes) {
       if (scope.nodeType === 1 && scope.tagName === 'YTM-WATCH-CARD-HERO-VIDEO-RENDERER') scanMixHero(scope);
@@ -1364,6 +1377,208 @@
     if (++canaryZero >= 5) { canarySent = true; try { navigator.sendBeacon('/__ytf_canary?z=' + canaryZero); } catch (e) {} }
   }
 
+  /* ---------- selector health: what the selectors actually matched, per page load ----------
+     A selector that stops matching hides nothing, so a YouTube rename is silent: the filter still looks on while every card goes
+     through. Every sweep counts each monitored group against what the page must contain and reports a group that fell to zero to the
+     proxy (/__ytf_health), which answers it itself, keeps a short ledger and stores one sample of the page for analysis.
+     Detection hides nothing on its own, so it can never take a card away. The one fallback it may hide with is structural and
+     validated (hlStructuralCards): the element must own exactly one video link, so a wrong guess can drop at most that card and
+     never a whole grid. A healthy page pays one query per group every 2 s, the same gate the canary uses. */
+  var HL_MAX = 6;                  /* reports per page load */
+  var HL_ZERO = 3;                 /* sweeps in a row at zero before a group counts as dead */
+  var HL_SAMPLE_MAX = 24 * 1024;   /* the proxy reads a request body up to SMALL_BODY (32 KiB) into memory */
+  var HL_GROUPS = ['containers', 'title', 'channel', 'shortsLink', 'searchCards', 'comments', 'watchChannel'];
+  var hl = { n: 0, sent: {}, zero: {}, prev: {}, at: 0, sample: 0, adopted: {} };
+  function hlReset() { hl = { n: 0, sent: {}, zero: {}, prev: {}, at: 0, sample: 0, adopted: {} }; }
+  function hlFeedPage() { var pn = location.pathname || ''; return pn === '/' || pn.indexOf('/feed/') === 0 || pn === '/results'; }
+  function hlPageType() {
+    var pn = location.pathname || '';
+    if (pn === '/' || pn === '') return 'home';
+    if (pn.indexOf('/feed/') === 0) return 'feed';
+    if (pn === '/results') return 'search';
+    if (/^\/(watch|live\/)/.test(pn)) return 'watch';
+    return 'other';
+  }
+  /* how many elements the group's own selectors match; -1 = the group is not in this filter list (nothing to compare) */
+  function hlCount(k) {
+    var l = selList(k);
+    if (!l.length) return -1;
+    try { return document.querySelectorAll(l.join(',')).length; } catch (e) { return -1; }
+  }
+  /* a group only has to match on pages that carry its feature: a feed without cards is not a broken title selector */
+  /* a channel page and a playlist page carry no byline per card by design (399/399 and 55/55 pages in the 1118-page corpus):
+     a channel selector that matches nothing there is not drift, and its fallback is never adopted there */
+  /* A page can have cards and still carry no text in them: the shelf was serialized before it hydrated (corpus page
+     watch-832cc642: 4 lockup cards, every one with empty textContent). A title selector matching nothing there says nothing about
+     YouTube. A search page can also have only playlist and channel cards, in which case the video-card selector is right to match
+     nothing. Both are checked before a group is called dead. */
+  function hlCardsEmpty() {
+    var nodes;
+    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return false; }
+    var n = nodes.length < 5 ? nodes.length : 5;
+    if (!n) return false;
+    for (var i = 0; i < n; i++) if ((nodes[i].textContent || '').replace(/\s+/g, '').length) return false;
+    return true;
+  }
+  function hlHasVideoCard() {
+    var nodes;
+    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return true; }
+    var n = nodes.length < 20 ? nodes.length : 20;
+    for (var i = 0; i < n; i++) { try { if (nodes[i].querySelector('a[href*="/watch?v="]')) return true; } catch (e) { /* not an element */ } }
+    return false;
+  }
+  function hlNoBylinePage() { var pn = location.pathname || ''; return /^\/(@|channel\/|c\/|user\/)/.test(pn) || pn.indexOf('/playlist') === 0; }
+  function hlNeed(k, cnt) {
+    var pn = location.pathname || '';
+    if (k === 'containers') return hlFeedPage();
+    if (k === 'channel') return (cnt.containers > 0 || hl.zero.containers > 0) && !hlNoBylinePage() && !hlCardsEmpty();
+    if (k === 'title' || k === 'shortsLink') return (cnt.containers > 0 || hl.zero.containers > 0) && !hlCardsEmpty();
+    if (k === 'searchCards') return pn === '/results' && hlHasVideoCard();
+    if (k === 'comments') return !!document.querySelector('ytm-comments-section, ytd-comments, #comments');
+    if (k === 'watchChannel') return /^\/(watch|live\/)/.test(pn);
+    return false;
+  }
+  /* The container selectors are dead (YouTube renamed the card tag). A card is then found by shape: walk up from a title (h3) while
+     the ancestor still holds exactly that one title, and keep the largest ancestor that also holds a video link. A list wrapper (many
+     titles) is never a candidate, so a wrong guess can drop one card and never a whole grid; a title with no video link under it (a
+     shelf header) yields nothing. Real captures (m-search, watch): 31 of the 32 cards the selectors find, and 12 of 12 on a watch page. */
+  /* a title is a heading, whatever YouTube calls the tag this month: the same notion the title group falls back to */
+  var HL_STRUCT_TITLE = 'h3, h4, [role="heading"]', HL_STRUCT_LINK = 'a[href*="/watch?v="], a[href*="/shorts/"]';
+  var HL_TITLE_MAX = 2000;   /* longer than any real title (YouTube's own cap is far below it) */
+  /* One fallback per group, each a STRUCTURAL property rather than a YouTube tag: a title is a heading, a card is the element that
+     owns exactly one heading and a video link, a Shorts link is an /shorts/ link, a comments block is the one that says comments.
+     Measured against the committed captures in tools/selector-recovery-test.js; a group with no honest fallback (channel: the byline
+     shape is not one selector) is left without one rather than guessed. */
+  var HL_FB = {
+    /* a class-name title ([class*="Title"], the lockup-style span) is NOT in this list: measured on the captures it adds 2 elements
+       on m-search and 6 on watch, and on the shadow-DOM case it reported a recovery on section headers. Recovering a lockup-style
+       page needs a measured design, not a guessed selector. */
+    title: 'h3, h4, [role="heading"]',
+    searchCards: 'ytm-video-with-context-renderer, ytd-video-renderer, ytd-compact-video-renderer, #contents > *',
+    shortsLink: 'a[href*="/shorts/"]',
+    comments: '#comments, ytm-comments-section, ytd-comments, [id*="comment"]',
+    watchChannel: '#owner a[href^="/@"], ytm-slim-owner-renderer a[href^="/@"], ytd-watch-metadata a[href^="/@"]',
+    channel: 'ytm-badge-and-byline-renderer span, [class*="byline"] span'
+  };
+  /* the groups a dead selector can be recovered for by adding a fallback selector to the list the code already queries */
+  var HL_ADOPT = ['title', 'searchCards', 'shortsLink', 'watchChannel', 'channel'];   /* comments is reported, never adopted: its fallback could match a block that holds several comments, and hiding that would take real comments away */
+  function hlFbCount(k) {
+    var f = HL_FB[k];
+    if (!f) return 0;
+    try { return document.querySelectorAll(f).length; } catch (e) { return 0; }
+  }
+  /* adopt the fallback for the rest of this page load: every query the filter already makes through selJoin(k) now also matches it */
+  function hlAdopt(k) {
+    if (!HL_FB[k] || hl.adopted[k]) return;
+    hl.adopted[k] = 1;
+    if (k === 'title') TITLE_SEL = selJoin('title');
+    if (k === 'channel') CHANNEL_SEL = selJoin('channel');
+  }
+  function hlCardWalk(start) {
+    var a = start, last = null;
+    for (var i = 0; a && i < 12; i++) {
+      if (!a.querySelectorAll) break;
+      var hs = 0, links = 0;
+      try { hs = a.querySelectorAll(HL_STRUCT_TITLE).length; links = a.querySelectorAll(HL_STRUCT_LINK).length; } catch (e) { break; }
+      if (hs > 1) break;                   /* a second title: this ancestor is a list, not a card */
+      if (hs === 1 && links >= 1) {
+        /* a title this long is not a title (a 50 000 character blob is a malformed page, and matching keywords against it costs more
+           than the whole rest of the sweep): leave that card alone, which hides nothing */
+        var ht = null;
+        try { ht = a.querySelector(HL_STRUCT_TITLE); } catch (e) { ht = null; }
+        if (!ht || (ht.textContent || '').length <= HL_TITLE_MAX) last = a;
+      }
+      a = a.parentElement;
+    }
+    return last;
+  }
+  function hlCardOf(h) { return hlCardWalk(h.parentElement); }
+  /* the card around a node that just changed (a title arriving late): judged once per epoch, like a container card */
+  function hlCardAround(n) { return hlCardWalk(n && n.nodeType === 3 ? n.parentElement : (n && n.parentElement)); }
+  /* the ledger does not exist yet during the first sweep (start() runs before the module's vars are assigned) */
+  function hlZero(k) { return !!(hl && hl.zero && hl.zero[k]); }
+  function hlStructuralCards(scope) {
+    var out = [];
+    if (!hlZero('containers') || !scope || !scope.querySelectorAll) return out;
+    var hs;
+    try { hs = scope.querySelectorAll(HL_STRUCT_TITLE); } catch (e) { return out; }
+    for (var i = 0; i < hs.length && out.length < 200; i++) {
+      var c = hlCardOf(hs[i]);
+      if (c && out.indexOf(c) < 0 && c !== document.body && c !== document.documentElement) out.push(c);
+    }
+    return out;
+  }
+  function hlWatchLinks() { try { return document.querySelectorAll('a[href*="/watch?v="]').length; } catch (e) { return 0; } }
+  /* FNV-1a, 32 bit: the proxy dedupes samples by this hash, so it only has to be stable, not cryptographic */
+  function hlHash(s) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  /* One sample of the page as YouTube shipped it: the contents list, with scripts, styles, inline handlers and data: URIs dropped and
+     the text capped. It is a diagnosis aid, never replayed into a page. */
+  function hlSample() {
+    var root = document.querySelector('ytm-rich-grid-renderer, ytd-rich-grid-renderer, #contents');
+    if (!root || !root.outerHTML) return '';
+    var html = root.outerHTML;
+    try {
+      html = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '')
+                 .replace(/\son[a-z]+="[^"]*"/gi, '').replace(/\s(?:src|href|srcset)="data:[^"]*"/gi, '');
+    } catch (e) { return ''; }
+    return html.length > HL_SAMPLE_MAX ? html.slice(0, HL_SAMPLE_MAX) : html;
+  }
+  function hlHidden() { try { return document.querySelectorAll('[data-ytf-kw="1"],[data-ytf-auto="1"],[data-ytf-sec="1"],[data-ytf-secs="1"],[data-ytf-qb="1"]').length; } catch (e) { return 0; } }
+  function hlSend(k, p, c, dp, sample) {
+    if (hl.n >= HL_MAX) return;
+    var key = k + (p > 0 ? ':ok' : ':zero');
+    if (hl.sent[key]) return;                 /* one report per group per transition per page load */
+    hl.sent[key] = 1; hl.n++;
+    var q = '/__ytf_health?v=1&g=' + k + '&p=' + p + '&c=' + c + '&dp=' + dp + '&pg=' + hlPageType() + '&hid=' + hlHidden();
+    try {
+      if (sample) { q += '&n=' + sample.length + '&h=' + hlHash(sample); navigator.sendBeacon(q, sample); }
+      else navigator.sendBeacon(q);
+    } catch (e) { /* no beacon support: the counts stay in this page, nothing else to do */ }
+  }
+  /* Health is a diagnostic, never something a page waits for: the pass runs a moment after the sweep, outside the work that has to
+     finish before the next paint (measuring it inside the sweep put the whole sweep over its budget on a big page). */
+  var hlTimer = 0;
+  function scheduleHealth() {
+    if (hlTimer) return;
+    hlTimer = setTimeout(function () { hlTimer = 0; try { health(); } catch (e) { /* a broken page must not break the filter */ } }, 150);
+  }
+  /* Count every monitored group, compare with the previous sweep (the before/after number), and report a transition. */
+  function health() {
+    var now = Date.now();
+    if (now - hl.at < 2000) return;
+    hl.at = now;
+    var cnt = {}, i, k, pn = location.pathname || '';
+    cnt.containers = hlCount('containers');
+    if (cnt.containers > 0 || hl.zero.containers) { cnt.title = hlCount('title'); cnt.channel = hlCount('channel'); cnt.shortsLink = hlCount('shortsLink'); }
+    if (pn === '/results') cnt.searchCards = hlCount('searchCards');
+    if (/^\/(watch|live\/)/.test(pn)) cnt.watchChannel = hlCount('watchChannel');
+    if (cnt.watchChannel > 0 || /^\/(watch|live\/)/.test(pn)) cnt.comments = hlCount('comments');
+    for (i = 0; i < HL_GROUPS.length; i++) {
+      k = HL_GROUPS[i];
+      var n = cnt[k];
+      if (n === undefined || n < 0) continue;   /* not counted on this page: no evidence either way */
+      var dp = hl.prev[k] === undefined ? 0 : n - hl.prev[k];
+      hl.prev[k] = n;
+      if (n > 0) {
+        if (hl.zero[k]) { delete hl.zero[k]; hlSend(k, n, 0, dp, ''); }   /* the markup came back, or the report was a false alarm */
+        continue;
+      }
+      if (!hlNeed(k, cnt)) { delete hl.zero[k]; continue; }
+      hl.zero[k] = (hl.zero[k] || 0) + 1;
+      if (hl.zero[k] < HL_ZERO) continue;
+      var chosen = 0;
+      if (k === 'containers') chosen = hlStructuralCards(document).length;      /* found by shape, not by tag */
+      else if (HL_ADOPT.indexOf(k) >= 0) { chosen = hlFbCount(k); if (chosen > 0) hlAdopt(k); }
+      var sample = '';
+      if (chosen === 0 && !hl.sample && hlWatchLinks() >= 6) { sample = hlSample(); if (sample) hl.sample = 1; }
+      hlSend(k, n, chosen, dp, sample);
+    }
+  }
+
   var sweepErrors = 0, sweepLastErr = '';
   /* A throw anywhere in a sweep must not stop the sweep silently: log it (bounded, deduped by message) and let the next
      sweep try again. The body used to run unwrapped, so one failing DOM call skipped every stage after it. */
@@ -1390,6 +1605,7 @@
     hideMoreFromYouTube();
     scanNode(document);
     canary();
+    scheduleHealth();
     checkEmptyNotice();
     filterComments();
     fillTries = 0; fillStopped = 0; fillDirty = true; scheduleFill();
@@ -1488,6 +1704,9 @@
       checkEmptyNotice();
       checkWatchPage();
       checkShortsPage();
+      if (hl.zero.containers) {   /* the marked nodes only: a full structural pass on every batch re-read every title on the page */
+        for (var qt = 0; qt < dirty.length && qt < 50; qt++) { var ct = hlCardAround(dirty[qt]); if (ct && ct._ytfEp !== swEp) scanCard(ct); }
+      }
     }, 120);
   }
 
@@ -1499,6 +1718,7 @@
     window.addEventListener('yt-navigate-finish', function () {
       autoplayDone = false; autoplayTries = 0; autoplayStart = 0;
       canaryZero = 0; canarySent = false; canaryCleared = false; canaryAt = 0;   /* a SPA never reloads: every page gets its own canary */
+      hlReset();                                                              /* and its own selector-health ledger */
       sweep();
     });
     window.addEventListener('yt-page-data-updated', sweep);

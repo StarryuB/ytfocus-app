@@ -7,7 +7,9 @@ const cfg=JSON.stringify({hideShorts:false,hideMixes:false,hidePlaylist:false,ke
 const links=n=>Array.from({length:n},(_,i)=>`<a href="/watch?v=abc${i}">v${i}</a>`).join('');
 async function run(name,body,expectBeacons,path0){
   const dom=new JSDOM('<body>'+body+'</body>',{url:path0||'https://m.youtube.com/results?search_query=x',runScripts:'outside-only',pretendToBeVisual:true});
-  const beacons=[];dom.window.navigator.sendBeacon=u=>{beacons.push(u);return true};
+  const beacons=[];
+  /* selector health reports (/__ytf_health) travel the same way; this test is about the canary, so only those are counted */
+  dom.window.navigator.sendBeacon=u=>{if(u.startsWith('/__ytf_canary'))beacons.push(u);return true};
   dom.window.eval(src.replace('__YTF_SELECTORS__',JSON.stringify(real)).replace('__YTF_CONFIG__',cfg));
   for(let i=0;i<7;i++){ dom.window.document.body.appendChild(dom.window.document.createElement('i')); dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated')); await new Promise(r=>setTimeout(r,2100)); }
   const ok=beacons.length===expectBeacons&&(expectBeacons===0||beacons[0].startsWith('/__ytf_canary'));
@@ -22,7 +24,7 @@ async function run(name,body,expectBeacons,path0){
   r.push(run('watch page -> none',links(7),0,'https://m.youtube.com/watch?v=x'));
   r.push((async()=>{ /* clear: cards match again after a beacon -> an ok=1 beacon follows */
     const dom=new JSDOM('<body>'+links(7)+'</body>',{url:'https://m.youtube.com/feed/subscriptions',runScripts:'outside-only',pretendToBeVisual:true});
-    const b=[];dom.window.navigator.sendBeacon=u=>{b.push(u);return true};
+    const b=[];dom.window.navigator.sendBeacon=u=>{if(u.startsWith('/__ytf_canary'))b.push(u);return true};
     dom.window.eval(src.replace('__YTF_SELECTORS__',JSON.stringify(real)).replace('__YTF_CONFIG__',cfg));
     for(let i=0;i<7;i++){ dom.window.document.body.appendChild(dom.window.document.createElement('i')); dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated')); await new Promise(r=>setTimeout(r,2100)); }
     dom.window.document.body.insertAdjacentHTML('beforeend','<ytm-compact-video-renderer><h3>x</h3></ytm-compact-video-renderer>');

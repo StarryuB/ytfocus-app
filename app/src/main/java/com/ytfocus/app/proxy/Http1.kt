@@ -987,6 +987,20 @@ object Http1 {
         val spilled = chunkSpill[0]
         if (spilled != null) setReadTimeout(limits.uploadIdleMs.toInt())
 
+        /* the page script reports what each selector group matched (a group at 0 is a YouTube rename): answered here, never sent upstream */
+        if (reqLine.substringAfter(' ').startsWith("/__ytf_health")) {
+            if (com.ytfocus.app.inject.InjectEvidence.canaryAccepted(method, header(reqHeaders, "referer"), FilterConfig::isTarget)) {
+                val rep = com.ytfocus.app.inject.SelectorHealth.parse(reqLine.substringAfter(' '))
+                if (rep != null) {
+                    val now = System.currentTimeMillis()
+                    com.ytfocus.app.inject.InjectEvidence.tracker.healthReported(rep.group, rep.primary, rep.chosen, now)
+                    if (reqBody.isNotEmpty()) com.ytfocus.app.inject.SelectorHealth.record(rep, reqBody, now)   /* the sample, when the page sent one */
+                }
+            }
+            val keepAfterHealth = clientKeepAlive && !streamReq && spilled == null
+            clientOut.write("HTTP/1.1 204 No Content\r\nConnection: ${if (keepAfterHealth) "keep-alive" else "close"}\r\n\r\n".toByteArray(StandardCharsets.US_ASCII)); clientOut.flush()
+            return keepAfterHealth
+        }
         /* the page script reports that its selectors matched nothing (YouTube markup changed): answered here, never sent upstream */
         if (reqLine.substringAfter(' ').startsWith("/__ytf_canary")) {
             if (com.ytfocus.app.inject.InjectEvidence.canaryAccepted(method, header(reqHeaders, "referer"), FilterConfig::isTarget))
