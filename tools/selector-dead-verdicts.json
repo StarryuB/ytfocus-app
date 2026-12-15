@@ -668,5 +668,61 @@
   "sources": [
    "css"
   ]
+ },
+ "ytd-guide-entry-renderer:has(a[href^=\"/shorts\"])": {
+  "verdict": "(c) KEEP",
+  "reason": "the expanded desktop guide's Shorts entry carries no href: in trending-desktop.html.gz the 16 ytd-guide-entry-renderer nodes include a Shorts entry whose only anchor is a#endpoint with no href attribute, so a[href^=\"/shorts\"] cannot match it. The same capture's mini guide entry does carry href=\"/shorts/\", which is why the mini rule is LIVE there. The a[title=\"Shorts\"] rule is what hides the expanded-guide entry",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "nothing to measure in the committed captures: the anchor has no href there; a signed-in capture whose guide anchor carries an href would be needed to measure the endpoint form"
+ },
+ "ytd-guide-entry-renderer:has(a[href=\"/feed/explore\"])": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the signed-out expanded guide in trending-desktop.html.gz has 16 entries (Home, Shorts, Subscriptions, You, History, Music, Movies & TV, Live, Show more/less, premium, YouTube TV, YouTube Music, YouTube Kids, YouTube Labs, Report history) and none of them is Explore or Trending, so the endpoint form has nothing to match until a signed-in guide is captured. The endpoint (a[href]) is what a translated interface keeps, the title (a[title]) is the label, so both forms are kept as two nets",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in desktop capture with the expanded guide open (the signed-out captures have no Explore entry)"
+ },
+ "ytd-mini-guide-entry-renderer:has(a[href=\"/feed/explore\"])": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the signed-out expanded guide in trending-desktop.html.gz has 16 entries (Home, Shorts, Subscriptions, You, History, Music, Movies & TV, Live, Show more/less, premium, YouTube TV, YouTube Music, YouTube Kids, YouTube Labs, Report history) and none of them is Explore or Trending, so the endpoint form has nothing to match until a signed-in guide is captured. The endpoint (a[href]) is what a translated interface keeps, the title (a[title]) is the label, so both forms are kept as two nets",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in desktop capture with the expanded guide open (the signed-out captures have no Explore entry)"
+ },
+ "ytd-guide-entry-renderer:has(a[href^=\"/feed/trending\"])": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the signed-out expanded guide in trending-desktop.html.gz has 16 entries (Home, Shorts, Subscriptions, You, History, Music, Movies & TV, Live, Show more/less, premium, YouTube TV, YouTube Music, YouTube Kids, YouTube Labs, Report history) and none of them is Explore or Trending, so the endpoint form has nothing to match until a signed-in guide is captured. The endpoint (a[href]) is what a translated interface keeps, the title (a[title]) is the label, so both forms are kept as two nets",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in desktop capture with the expanded guide open (the signed-out captures have no Trending entry)"
+ },
+ "ytd-mini-guide-entry-renderer:has(a[href^=\"/feed/trending\"])": {
+  "verdict": "(b) KEEP",
+  "reason": "sign-in only: the signed-out expanded guide in trending-desktop.html.gz has 16 entries (Home, Shorts, Subscriptions, You, History, Music, Movies & TV, Live, Show more/less, premium, YouTube TV, YouTube Music, YouTube Kids, YouTube Labs, Report history) and none of them is Explore or Trending, so the endpoint form has nothing to match until a signed-in guide is captured. The endpoint (a[href]) is what a translated interface keeps, the title (a[title]) is the label, so both forms are kept as two nets",
+  "sources": [
+   "css"
+  ],
+  "remeasure": "a signed-in desktop capture with the expanded guide open (the signed-out captures have no Trending entry)"
+ },
+ "yt-comments-entry-point-message-view-model": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the comments panel is lazy and the anonymous ytInitialData carries no commentsEntryPointMessageViewModel in the initial response, so no committed capture has the node. Mobile comments need a mobile capture scrolled to the comments section (the desktop equivalent is watch-comments-desktop.html.gz with 20 real threads)",
+  "sources": [
+   "selectors.comments"
+  ],
+  "remeasure": "a mobile capture scrolled to the comments section"
+ },
+ "yt-comment-input-box-carousel-item-view-model": {
+  "verdict": "(c) KEEP",
+  "reason": "page state not captured: the real ytInitialData does carry commentInputBoxCarouselItemViewModel x1 (anonymous, rig IP), but the input box is built lazily and no committed capture has the node. Mobile comments need a mobile capture scrolled to the comments section",
+  "sources": [
+   "selectors.comments"
+  ],
+  "remeasure": "a mobile capture scrolled to the comments section"
  }
 }

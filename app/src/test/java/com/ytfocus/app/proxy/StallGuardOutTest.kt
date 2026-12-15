@@ -1,5 +1,6 @@
 package com.ytfocus.app.proxy
 
+import com.ytfocus.app.Slow
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.OutputStream
@@ -22,22 +23,30 @@ class StallGuardOutTest {
         override fun flush() { gate.await(); throw java.io.IOException("socket closed") }
     }
 
+    /* The guard reads its stall clock through the injected [clock], so `since` and every checkStalled deadline come from the same
+       fake source: no wall clock, no Watch sweep (a real 1 s task), no sleep. Three marks around the boundary: one nanosecond
+       short of stallMs stays quiet, exactly stallMs fires once, and a much later check stays at one. The callback is what frees
+       the blocked writer; the test never calls onStall or close2() to make that happen. */
     @Test fun aBlockedWriteIsEndedByTheCallbackAfterAboutStallMsAndItFiresOnce() {
         val out = Blocking(); val fired = AtomicInteger()
-        val g = StallGuardOut(out, 300) { fired.incrementAndGet(); out.close2() }
-        Watch.add(g)
+        val clock = java.util.concurrent.atomic.AtomicLong(1_000_000_000L)
+        val g = StallGuardOut(out, 300, { clock.get() }) { fired.incrementAndGet(); out.close2() }
         var err: Throwable? = null
-        val t0 = System.nanoTime()
         val th = thread { try { g.write(ByteArray(10), 0, 10) } catch (e: Throwable) { err = e } }
         try {
-            th.join(10_000)
-            val ms = (System.nanoTime() - t0) / 1_000_000
-            assertFalse("the blocked writer was freed", th.isAlive)
+            assertTrue("the write entered the guard", com.ytfocus.app.Eventually.waitUntil(10_000) { out.writes > 0 })
+            val armed = clock.get()                       /* the guard armed `since` from this same clock */
+            g.checkStalled(armed + 300_000_000L - 1)
+            assertEquals("one nanosecond before stallMs: quiet", 0, fired.get())
+            assertTrue("the writer is still blocked before the window closes", th.isAlive)
+            g.checkStalled(armed + 300_000_000L)
+            assertEquals("at stallMs: the callback ran once", 1, fired.get())
+            th.join(Slow.ms(10_000))
+            assertFalse("the callback ended the blocked write", th.isAlive)
             assertTrue("the write failed like a closed socket: $err", err is java.io.IOException)
-            assertEquals("callback ran once", 1, fired.get())
-            assertTrue("not before stallMs: $ms ms", ms >= com.ytfocus.app.Slow.ms(300))
-            assertTrue("within stallMs + two sweeps (1 s each) + slack: $ms ms", ms < com.ytfocus.app.Slow.ms(4_000))
-        } finally { Watch.remove(g); out.close2() }
+            g.checkStalled(armed + 60_000_000_000L)
+            assertEquals("long past stallMs: still exactly once", 1, fired.get())
+        } finally { if (th.isAlive) out.close2(); th.join(Slow.ms(5_000)) }
     }
 
     @Test fun aWriterThatProgressesIsNeverReported() {

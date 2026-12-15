@@ -160,14 +160,9 @@ object JsonFilter {
 
     /* ---------- renderer classification ---------- */
 
-    private val SHORTS_KEYS = setOf(
-        "reelItemRenderer", "shortsLockupViewModel", "reelShelfRenderer"
-    )
+    private val SHORTS_KEYS: Set<String> get() = RendererKeys.shorts
     /** Card kinds that always navigate to a watch page (the JSON side of injection.js's a[href*="/watch?v="] test). */
-    private val PLAIN_VIDEO_KEYS = setOf(
-        "videoRenderer", "gridVideoRenderer", "compactVideoRenderer", "playlistVideoRenderer",
-        "videoCardRenderer", "movieRenderer", "structuredDescriptionVideoLockupRenderer", "mediaLockupRenderer", "channelVideoPlayerRenderer"
-    )
+    private val PLAIN_VIDEO_KEYS: Set<String> get() = RendererKeys.plainVideo
     /** A regular (non-Shorts) video card anywhere in the subtree. A Shorts card's own inlinePlayerData carries a watchEndpoint
         payload (real api-mob-search), so Shorts subtrees are not entered. */
     internal fun hasPlainVideoLeaf(node: Any?, depth: Int = 0): Boolean {
@@ -190,7 +185,7 @@ object JsonFilter {
         }
     }
     /** Leaf renderers that only exist for Shorts; a section holding one is a Shorts shelf. */
-    private val SHORTS_LEAF_KEYS = setOf("reelItemRenderer", "shortsLockupViewModel", "reelShelfRenderer")
+    private val SHORTS_LEAF_KEYS: Set<String> get() = RendererKeys.shortsLeaf
 
     /** A videoWithContextRenderer that is a Short: its navigationEndpoint is a reelWatchEndpoint (real mobile search, api-mob-search: 10 of 19 cards; a normal card has watchEndpoint). */
     internal fun isReelVideoCard(r: JSONObject?): Boolean = r?.optJSONObject("navigationEndpoint")?.has("reelWatchEndpoint") == true
@@ -210,13 +205,9 @@ object JsonFilter {
         }
         return false
     }
-    private val VIDEO_KEYS = setOf(
-        "videoRenderer", "compactVideoRenderer", "gridVideoRenderer", "videoWithContextRenderer",
-        "playlistVideoRenderer", "lockupViewModel", "reelItemRenderer",
-        "shortsLockupViewModel", "videoCardRenderer", "movieRenderer", "structuredDescriptionVideoLockupRenderer", "mediaLockupRenderer", "channelVideoPlayerRenderer", "compactRadioRenderer", "gridPlaylistRenderer", "endScreenVideoRenderer", "channelFeaturedVideoRenderer", "playlistPanelVideoRenderer"
-    )
+    private val VIDEO_KEYS: Set<String> get() = RendererKeys.video
     /** Judged by keyword inside a richItemRenderer: the video kinds plus the playlist/radio kinds (their own switches act first, see shouldRemove). */
-    private val RICH_KW_KEYS: Set<String> = VIDEO_KEYS + setOf("playlistRenderer", "compactPlaylistRenderer", "radioRenderer")
+    private val RICH_KW_KEYS: Set<String> get() = VIDEO_KEYS + setOf("playlistRenderer", "compactPlaylistRenderer", "radioRenderer")
     /** The user's own content: Library, History, playlists. Playlists and Show-only topics are not applied there. */
     private val LIBRARY_PATH = Regex("^/(feed/(library|history|playlists|you)|playlist)(?:[/?#]|$)")
     /** A /watch opened on the user's own list: list=PL (playlist), LL (liked), WL (watch later). A Mix is RD...: not own content. Same rule as injection.js ownWatch(). */

@@ -20,7 +20,7 @@ ck('at least 66 DEAD selectors', deadRows.length>=66, deadRows.length);
 ck('every DEAD selector has a verdict', deadRows.every(s=>V[s]), deadRows.filter(s=>!V[s]).join(' , '));
 const del=Object.entries(V).filter(([s,d])=>d.verdict.indexOf('(a)')===0).map(([s])=>s);
 ck('at least 6 selectors are deleted as removed by YouTube', del.length>=6, del.length);
-ck('none of the deleted selectors is still in filters.json', del.every(s=>!FL.css.includes(s)&&!Object.values(FL.selectors).some(a=>a.includes(s))), del.filter(s=>FL.css.includes(s)).join(' , '));
+ck('none of the deleted selectors is still in filters.json', del.every(s=>!FL.css.includes(s)&&!Object.values(FL.selectors).filter(Array.isArray).some(a=>a.includes(s))), del.filter(s=>FL.css.includes(s)).join(' , '));
 ck('every kept verdict says (b) or (c)', Object.values(V).filter(d=>d.verdict.indexOf('(a)')!==0).every(d=>/^\(b\)|^\(c\)/.test(d.verdict)));
 ck('every kept verdict carries a reason', Object.entries(V).filter(([s,d])=>d.verdict.indexOf('(a)')!==0).every(([s,d])=>d.reason&&d.reason.length>30));
 /* the 12 selectors the merged tree reports DEAD: each must carry a verdict, and none of them may be deleted, because

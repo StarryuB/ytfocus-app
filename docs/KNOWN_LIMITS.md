@@ -2,6 +2,32 @@
 
 What YTFocus does not cover, in short. Each line was read from the code; none was checked on a physical phone yet.
 
+## What a filter-list update can fix, and what needs a new build
+
+YouTube changes its markup. Three tiers decide what a new `filters.json` can fix without touching the APK, and one of them has a
+condition worth knowing.
+
+- **Tier 1, the filter list (`filters.json`): fixed remotely, no APK.** The CSS (every UI switch), the container/title/channel
+  selector groups, the three SPA event names (`selectors.events`) and the JSON renderer-key groups (`renderers`) all come from the
+  list. Publishing a new list with a higher `version` is enough.
+  *Condition:* the CSS only comes from the list when `fl.version > 0` (PageInjector.kt:40); a list at `version: 0` silently falls
+  back to the CSS compiled into the APK. The bundled list is version 17, so today the list always wins, but a published list must
+  never carry version 0.
+- **Tier 2, the injected JavaScript (`app/src/main/assets/injection.js`): needs a new APK.** Selectors written into the script are
+  only changeable by building: the Shorts-page detection (`#reels, shorts-page, ytm-shorts-player, #player-shorts-container`), the
+  YouTube Music selectors, the Shorts title selectors, the mobile watch owner icon, the continuation sentinel and end-of-results
+  message, the shelf/section lists used to hide emptied shelves, the card-kind regexes on `content-id-PL`/`content-id-RD`, the
+  `ytLockupMetadataViewModel*` and `ytShortsCarousel*` class names, the channel-page name selectors, and the YouTube URL shapes
+  (`a[href*="/watch?v="]`, `/shorts/`, `/playlist?list=`, `/@`, `/channel/`). If YouTube renames one of those, the surfaces it
+  drives stop being filtered until a build ships.
+- **Tier 3, the Kotlin layer: needs a new APK.** The JSON-layer branch structure (which renderer key is treated as a video, a shelf,
+  a channel card) is code. The key *names* are Tier 1 (`renderers`); the branches that act on them are not. The proxy's API-path
+  rules and the JSON keys it reads directly (`ytInitialData`, `ytInitialPlayerResponse`, `pageHeaderRenderer`, `c4TabbedHeaderRenderer`)
+  are also code.
+
+A full list of every hardcoded selector and tag name, with the line and what breaks if YouTube renames it, is in
+[HARDCODED-SELECTORS.md](HARDCODED-SELECTORS.md).
+
 - **IPv6-only network without a clat link.** If the network has no IPv4 at all (not even through 464XLAT), the filter cannot reach YouTube and pages do not load. The filter hides IPv6 addresses of YouTube names on purpose, so the browser has nothing else to try. Networks with 464XLAT work.
 - **Private DNS in strict mode.** The phone sends names to your provider over an encrypted channel, so the filter does not see them. It cannot answer or blank HTTPS records for those names.
 - **Other DNS-over-HTTPS servers.** Only 34 well-known DoH host names and 11 well-known addresses are blocked. A DoH server with another name or address is not blocked.
