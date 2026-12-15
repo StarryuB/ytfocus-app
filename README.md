@@ -1,8 +1,8 @@
 # YTFocus
 
-![YTFocus on Android: Home and Topics](docs/screenshots/overview.png)
-
 YTFocus is an Android app that filters youtube.com inside your browser. Videos whose title or channel matches a word you choose never appear, and the parts of YouTube you would rather not see stay hidden.
+
+![YTFocus home screen, page element toggles, and topics](docs/screenshots/hero.png)
 
 ## How it works
 
