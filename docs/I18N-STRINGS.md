@@ -5,7 +5,7 @@ Every string the app shows or speaks, in every language it ships. Generated from
 this file is out of date, so it is never edited by hand.
 
 Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Languages.kt`): `en`, `vi`, `es`.
-195 rows. A plural row is the longest of its quantities, which is the worst case for a column.
+221 rows. A plural row is the longest of its quantities, which is the worst case for a column.
 
 | key | en | vi | es | chars en / vi / es |
 |---|---|---|---|---|
@@ -38,6 +38,20 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | attn_no_pages | No page filtered yet. Tap to check. | Chưa lọc trang nào. Chạm để kiểm tra. | Aún no se ha filtrado ninguna página. Toca para comprobarlo. | 35 / 37 / 60 |
 | attn_proxy | Wi-Fi proxy detected: YouTube not filtered | Phát hiện proxy Wi-Fi: YouTube không được lọc | Proxy de Wi-Fi detectado: YouTube sin filtrar | 42 / 45 / 45 |
 | back_label | Back | Quay lại | Atrás | 4 / 8 / 5 |
+| backup_export | Save settings to a file | Lưu cài đặt ra tệp | Guardar los ajustes en un archivo | 23 / 18 / 33 |
+| backup_export_failed | Could not save the file | Không lưu được tệp | No se pudo guardar el archivo | 23 / 18 / 29 |
+| backup_exported | Saved %1$s | Đã lưu %1$s | Guardado %1$s | 10 / 11 / 13 |
+| backup_import | Load settings from a file | Nạp cài đặt từ tệp | Cargar los ajustes desde un archivo | 25 / 18 / 35 |
+| backup_import_damaged | That backup is damaged | Tệp sao lưu bị hỏng | Esa copia está dañada | 22 / 19 / 21 |
+| backup_import_failed | That file is not a YTFocus backup | Tệp không phải bản sao lưu YTFocus | Ese archivo no es una copia de YTFocus | 33 / 34 / 38 |
+| backup_import_newer | That backup is from a newer YTFocus | Bản sao lưu của bản YTFocus mới hơn | Esa copia es de un YTFocus más nuevo | 35 / 35 / 36 |
+| backup_import_too_large | That file is too large | Tệp quá lớn | Ese archivo es demasiado grande | 22 / 11 / 31 |
+| backup_imported | Settings loaded | Đã nạp cài đặt | Ajustes cargados | 15 / 14 / 16 |
+| backup_imported_old | Settings loaded from version %1$d | Đã nạp cài đặt từ phiên bản %1$d | Ajustes cargados de la versión %1$d | 33 / 32 / 35 |
+| backup_reset | Reset all settings | Đặt lại toàn bộ cài đặt | Restablecer todos los ajustes | 18 / 23 / 29 |
+| backup_reset_confirm | Confirm reset | Xác nhận đặt lại | Confirmar el restablecimiento | 13 / 16 / 29 |
+| backup_reset_done | Settings are back to defaults | Cài đặt đã về mặc định | Los ajustes volvieron a los valores por defecto | 29 / 22 / 47 |
+| backup_reset_note | Everything goes back to defaults | Toàn bộ cài đặt về mặc định | Todo vuelve a los valores por defecto | 32 / 27 / 37 |
 | bg_title | Background limits | Giới hạn chạy nền | Límites en segundo plano | 17 / 17 / 24 |
 | blocks_group_app | App | Ứng dụng | Aplicación | 3 / 8 / 10 |
 | blocks_group_comments | Comments and chat | Bình luận và trò chuyện | Comentarios y chat | 17 / 23 / 18 |
@@ -45,7 +59,12 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | blocks_group_promos | Merch and promos | Bán hàng và quảng bá | Productos y promociones | 16 / 20 / 23 |
 | blocks_group_watch | Watch page | Trang xem | Página de reproducción | 10 / 9 / 22 |
 | browser_get | Get Chrome | Tải Chrome | Instalar Chrome | 10 / 10 / 15 |
-| browser_missing | Neither Chrome (stable, Beta, Dev, Canary) nor Cromite is installed. The filter did not start. | Chưa cài Chrome (bản thường, Beta, Dev, Canary) hay Cromite. Bộ lọc chưa bật. | No está instalado Chrome (estable, Beta, Dev, Canary) ni Cromite. El filtro no se inició. | 94 / 77 / 89 |
+| browser_missing | No browser YTFocus can filter is installed, or none of them is turned on. The filter did not start. | Chưa cài trình duyệt nào YTFocus lọc được, hoặc đã tắt hết. Bộ lọc chưa bật. | No está instalado Chrome (estable, Beta, Dev, Canary) ni Cromite. El filtro no se inició. | 99 / 76 / 89 |
+| browsers_firefox_note | Firefox keeps its own certificate store, so it trusts the YTFocus certificate only after you set security.enterprise_roots.enabled to true in about:config (Firefox Beta or Firefox Nightly: the release build has no about:config). | Firefox giữ kho chứng chỉ riêng nên chỉ tin chứng chỉ YTFocus sau khi bật mục dùng chứng chỉ của hệ thống trong about:config (chỉ Firefox Beta và Nightly mở được about:config). | Firefox guarda sus propios certificados, así que solo confía en el certificado de YTFocus si pones security.enterprise_roots.enabled en true en about:config (Firefox Beta o Firefox Nightly: la versión estable no tiene about:config). | 228 / 176 / 232 |
+| browsers_last_one | The filter needs one browser | Bộ lọc cần ít nhất một trình duyệt | El filtro necesita un navegador | 28 / 34 / 31 |
+| browsers_none | No browser YTFocus can filter is installed. | Chưa cài trình duyệt nào YTFocus lọc được. | No hay instalado ningún navegador que YTFocus pueda filtrar. | 43 / 42 / 60 |
+| browsers_section | Filtered browsers | Trình duyệt được lọc | Navegadores filtrados | 17 / 20 / 21 |
+| browsers_title | Browsers | Trình duyệt | Navegadores | 8 / 11 / 11 |
 | ca_failed | The certificate could not be read. The filter did not start. | Không đọc được chứng chỉ. Bộ lọc chưa bật. | No se pudo leer el certificado. El filtro no se inició. | 60 / 42 / 55 |
 | ca_steps_honor | 1. Settings, Security, More settings\n2. Encryption and credentials, Install from storage\n3. CA certificate, then %1$s\nIf asked, set a screen lock first. No "CA certificate"? Pick the CA or Certificate authority type. | 1. Cài đặt, Bảo mật, Cài đặt khác\n2. Mã hóa và thông tin xác thực, Cài đặt từ bộ nhớ\n3. Chứng chỉ CA, rồi chọn %1$s\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA. | 1. Ajustes, Seguridad, Más ajustes\n2. Cifrado y credenciales, Instalar desde el almacenamiento\n3. Certificado de CA y luego %1$s\nSi te lo pide, configura primero un bloqueo de pantalla. ¿No ves "Certificado de CA"? Elige el tipo CA o Autoridad de certificación. | 219 / 212 / 264 |
 | cert_admin_hint | If "Install a certificate" is missing or grayed out, a work or school administrator may have blocked it. | Nếu thiếu hoặc không chạm được “Cài đặt chứng chỉ”, quản trị viên cơ quan hoặc trường học có thể đã chặn. | Si "Instalar un certificado" no aparece o está en gris, puede que un administrador del trabajo o del centro educativo lo haya bloqueado. | 104 / 105 / 136 |
@@ -58,7 +77,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | cert_install_failed | Could not open the certificate installer. In Settings, search for "Install a certificate". On Samsung, search for "Install from device storage". | Không mở được trình cài chứng chỉ. Trong Cài đặt, tìm “Cài đặt chứng chỉ”. Trên Samsung, tìm “Install from device storage”. | No se pudo abrir el instalador de certificados. En Ajustes, busca "Instalar un certificado". En Samsung, busca "Install from device storage". | 144 / 123 / 141 |
 | cert_install_settings | Install certificate in settings | Cài chứng chỉ trong cài đặt | Instalar el certificado en Ajustes | 31 / 27 / 34 |
 | cert_reinstall | Install again | Cài lại | Instalar de nuevo | 13 / 7 / 17 |
-| cert_remove | To remove it: Encryption & credentials, then User credentials, then YTFocus CA, then Remove. | Để gỡ: Mã hóa và thông tin xác thực, rồi Thông tin xác thực người dùng, rồi YTFocus CA, rồi Gỡ. | Para quitarlo: Cifrado y credenciales, luego Credenciales de usuario, luego YTFocus CA y luego Quitar. | 92 / 95 / 102 |
+| cert_remove | To remove it: More security settings (Android 13 and newer), Encryption & credentials, User credentials, YTFocus CA, Remove. | Để gỡ: Chế độ cài đặt bảo mật khác (Android 13 trở lên), Mã hóa và thông tin xác thực, Thông tin xác thực người dùng, YTFocus CA, Gỡ. | Para quitarlo: Cifrado y credenciales, luego Credenciales de usuario, luego YTFocus CA y luego Quitar. | 124 / 133 / 102 |
 | cert_state_attention | Needs attention | Cần chú ý | Requiere atención | 15 / 9 / 17 |
 | cert_state_checking | Checking | Đang kiểm tra | Comprobando | 8 / 13 / 11 |
 | cert_state_ok | Installed | Đã cài | Instalado | 9 / 6 / 9 |
@@ -110,11 +129,11 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | setup_b2 | Lets YTFocus filter youtube.com only. | Để YTFocus chỉ lọc youtube.com. | Permite que YTFocus filtre solo youtube.com. | 37 / 31 / 44 |
 | setup_b3 | Android asks once. Tap OK. | Android hỏi một lần. Chạm OK. | Android lo pregunta una vez. Toca Aceptar. | 26 / 29 / 42 |
 | setup_b4 | Set YTFocus to Unrestricted so Android does not stop it. | Đặt YTFocus là Không hạn chế để Android không tự tắt. | Configura YTFocus como Sin restricciones para que Android no la detenga. | 56 / 53 / 72 |
-| setup_b5 | Open YouTube in Chrome or Cromite. | Mở YouTube trong Chrome hoặc Cromite. | Abre YouTube en Chrome o Cromite. | 34 / 37 / 33 |
+| setup_b5 | Open YouTube in a browser you turned on. | Mở YouTube trong một trình duyệt đã bật. | Abre YouTube en Chrome o Cromite. | 40 / 40 / 33 |
 | setup_browser_restart_note | Then close and reopen the browser once, or its first page is not filtered. | Sau đó đóng và mở lại trình duyệt một lần, nếu không trang đầu tiên sẽ không được lọc. | Luego cierra y vuelve a abrir el navegador una vez, o su primera página no se filtrará. | 74 / 86 / 87 |
 | setup_cert | Certificate | Chứng chỉ | Certificado | 11 / 9 / 11 |
 | setup_cert_steps | 1. Encryption & credentials\n2. Install a certificate, CA certificate\n3. Install anyway, %1$s (in Downloads)\nAsked for a screen lock? Set one first. No "CA certificate"? Pick the CA or Certificate authority type. | 1. Mã hóa và thông tin xác thực\n2. Cài đặt chứng chỉ, Chứng chỉ CA\n3. Vẫn cài đặt, %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA. | 1. Cifrado y credenciales\n2. Instalar un certificado, Certificado de CA\n3. Instalar de todos modos, %1$s (en Descargas)\n¿Te pide un bloqueo de pantalla? Configúralo primero. ¿No ves "Certificado de CA"? Elige el tipo CA o Autoridad de certificación. | 214 / 202 / 252 |
-| setup_cert_steps_14 | 1. Settings, Security & privacy\n2. More security & privacy (or More security settings), Encryption & credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No "CA certificate"? Pick the CA or Certificate authority type. | 1. Cài đặt, Bảo mật và quyền riêng tư\n2. Các chế độ khác về bảo mật và quyền riêng tư (hoặc Chế độ cài đặt bảo mật khác), Mã hóa và thông tin xác thực, Cài đặt chứng chỉ\n3. Chứng chỉ CA, Vẫn cài đặt\n4. %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA. | 1. Ajustes, Seguridad y privacidad\n2. Más seguridad y privacidad (o Más ajustes de seguridad), Cifrado y credenciales, Instalar un certificado\n3. Certificado de CA, Instalar de todos modos\n4. %1$s (en Descargas)\n¿Te pide un bloqueo de pantalla? Configúralo primero. ¿No ves "Certificado de CA"? Elige el tipo CA o Autoridad de certificación. | 300 / 322 / 345 |
+| setup_cert_steps_14 | 1. More security settings\n2. Encryption & credentials, Install a certificate\n3. CA certificate, Install anyway\n4. %1$s (in Downloads)\nAsked for a screen lock? Set one first. No "CA certificate"? Pick the CA or Certificate authority type. | 1. Chế độ cài đặt bảo mật khác\n2. Mã hóa và thông tin xác thực, Cài đặt chứng chỉ\n3. Chứng chỉ CA, Vẫn cài đặt\n4. %1$s (trong Tải xuống)\nNếu được hỏi, hãy đặt khóa màn hình trước. Không thấy “Chứng chỉ CA”? Chọn loại chứng chỉ CA. | 1. Ajustes, Seguridad y privacidad\n2. Más seguridad y privacidad (o Más ajustes de seguridad), Cifrado y credenciales, Instalar un certificado\n3. Certificado de CA, Instalar de todos modos\n4. %1$s (en Descargas)\n¿Te pide un bloqueo de pantalla? Configúralo primero. ¿No ves "Certificado de CA"? Elige el tipo CA o Autoridad de certificación. | 241 / 234 / 345 |
 | setup_finish | Done | Xong | Listo | 4 / 4 / 5 |
 | setup_open_settings | Open settings | Mở cài đặt | Abrir Ajustes | 13 / 10 / 13 |
 | setup_skip | Not now | Để sau | Ahora no | 7 / 6 / 8 |
@@ -137,6 +156,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | status_n_more | %d more | thêm %d | %d más | 7 / 7 / 6 |
 | status_none | Nothing to report. | Không có gì cần báo. | Nada que informar. | 18 / 20 / 18 |
 | status_page_skipped | Pages shown without filtering: %1$d | Trang hiển thị chưa được lọc: %1$d | Páginas mostradas sin filtrar: %1$d | 35 / 34 / 35 |
+| status_selectors_stale | %1$d selector no longer matches | %1$d selector không còn khớp | %1$d selectores ya no coinciden | 31 / 28 / 31 |
 | status_title | Status | Trạng thái | Estado | 6 / 10 / 6 |
 | stop_filter | Turn filter off | Tắt bộ lọc | Desactivar el filtro | 15 / 10 / 20 |
 | stop_in_vpn_settings | Turn off in VPN settings | Tắt trong cài đặt VPN | Desactivar en los ajustes de VPN | 24 / 21 / 32 |
@@ -172,6 +192,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | t_redirectHomeToSubs | Open Subscriptions as Home | Mở Kênh đăng ký làm Trang chủ | Abrir Suscripciones como inicio | 26 / 29 / 31 |
 | t_redirectNote | Hide Subscriptions page is off while this is on. | Ẩn trang Kênh đăng ký bị tắt khi mục này bật. | Ocultar la página Suscripciones está desactivado mientras esto esté activado. | 48 / 45 / 77 |
 | t_showOnChannels | Show-only on channel pages | Chỉ hiện trên trang kênh | Mostrar solo en las páginas de canal | 26 / 24 / 36 |
+| t_whitelistOn | Only these channels | Chỉ các kênh này | Solo estos canales | 19 / 16 / 18 |
 | topic_channels | Channels | Kênh | Canales | 8 / 4 / 7 |
 | topic_counts | %1$s, %2$s | %1$s, %2$s | %1$s, %2$s | 10 / 10 / 10 |
 | topic_delete | Delete topic | Xóa chủ đề | Eliminar tema | 12 / 10 / 13 |
@@ -204,3 +225,8 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | vpn_running | Filter is on | Bộ lọc đang bật | El filtro está activado | 12 / 15 / 23 |
 | vpn_stopped | Filter is off | Bộ lọc đang tắt | El filtro está desactivado | 13 / 15 / 26 |
 | vpn_try_again | Try again | Thử lại | Reintentar | 9 / 7 / 10 |
+| whitelist_count | %1$d channels | %1$d kênh | %1$d canales | 13 / 9 / 12 |
+| whitelist_hint | Channel names, one per line | Tên kênh, mỗi dòng một tên | Nombres de canales, uno por línea | 27 / 26 / 33 |
+| whitelist_note | One channel name per line. A card whose channel cannot be read is left alone. | Mỗi dòng một tên kênh. Thẻ không đọc được tên kênh thì để nguyên. | Un nombre de canal por línea. La tarjeta cuyo canal no se puede leer se deja como está. | 77 / 65 / 87 |
+| whitelist_on_note | Videos from other channels are hidden | Video từ kênh khác bị ẩn | Los vídeos de otros canales se ocultan | 37 / 24 / 38 |
+| whitelist_title | Only these channels | Chỉ các kênh này | Solo estos canales | 19 / 16 / 18 |

@@ -221,4 +221,33 @@
     <string name="setup_skip_cert_note">Puedes instalar el certificado más tarde en Ajustes.</string>
     <string name="setup_browser_restart_note">Luego cierra y vuelve a abrir el navegador una vez, o su primera página no se filtrará.</string>
     <string name="setup_skip_battery_note">Si lo omites: Android puede pausar el filtro cuando la pantalla esté apagada.</string>
+    <string name="whitelist_title">Solo estos canales</string>
+    <string name="t_whitelistOn">Solo estos canales</string>
+    <string name="whitelist_on_note">Los vídeos de otros canales se ocultan</string>
+    <string name="whitelist_note">Un nombre de canal por línea. La tarjeta cuyo canal no se puede leer se deja como está.</string>
+    <string name="whitelist_hint">Nombres de canales, uno por línea</string>
+    <string name="whitelist_count">%1$d canales</string>
+    <string name="browsers_title">Navegadores</string>
+    <string name="browsers_section">Navegadores filtrados</string>
+    <string name="browsers_none">No hay instalado ningún navegador que YTFocus pueda filtrar.</string>
+    <string name="browsers_last_one">El filtro necesita un navegador</string>
+    <string name="browsers_firefox_note">Firefox guarda sus propios certificados, así que solo confía en el certificado de YTFocus si pones security.enterprise_roots.enabled en true en about:config (Firefox Beta o Firefox Nightly: la versión estable no tiene about:config).</string>
+    <string name="backup_export">Guardar los ajustes en un archivo</string>
+    <string name="backup_import">Cargar los ajustes desde un archivo</string>
+    <string name="backup_reset">Restablecer todos los ajustes</string>
+    <string name="backup_reset_confirm">Confirmar el restablecimiento</string>
+    <string name="backup_reset_note">Todo vuelve a los valores por defecto</string>
+    <string name="backup_exported">Guardado %1$s</string>
+    <string name="backup_export_failed">No se pudo guardar el archivo</string>
+    <string name="backup_imported">Ajustes cargados</string>
+    <string name="backup_imported_old">Ajustes cargados de la versión %1$d</string>
+    <string name="backup_import_failed">Ese archivo no es una copia de YTFocus</string>
+    <string name="backup_import_newer">Esa copia es de un YTFocus más nuevo</string>
+    <string name="backup_import_damaged">Esa copia está dañada</string>
+    <string name="backup_import_too_large">Ese archivo es demasiado grande</string>
+    <string name="backup_reset_done">Los ajustes volvieron a los valores por defecto</string>
+    <plurals name="status_selectors_stale">
+        <item quantity="one">%1$d selector ya no coincide</item>
+        <item quantity="other">%1$d selectores ya no coinciden</item>
+    </plurals>
 </resources>
