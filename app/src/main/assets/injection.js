@@ -1293,7 +1293,13 @@
       if (cs[i].classList.contains('ytf-keyword-hidden')) continue;
       /* the comment's own text: not the author, not the replies inside the thread */
       var tn = cs[i].querySelector('#content-text, .comment-text');
-      var txt = norm((tn || cs[i]).textContent || '');
+      /* The group also names the comment entry points and the composer (real mobile watch
+         render: comments-entry-point-teaser-view-model, yt-comment-teaser-carousel-item-view-model,
+         yt-comments-entry-point-message-view-model, yt-comment-input-box-carousel-item-view-model).
+         They carry no comment body, so a keyword that appears in their own text (a teaser
+         preview, "Add a comment...") must never hide them as if they were comments. */
+      if (!tn) continue;
+      var txt = norm(tn.textContent || '');
       if (anyKw(txt)) cs[i].classList.add('ytf-keyword-hidden');
     }
   }

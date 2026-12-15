@@ -98,7 +98,11 @@
   "comments": [
    "ytm-comment-thread-renderer",
    "ytd-comment-thread-renderer",
-   "ytd-comment-view-model"
+   "ytd-comment-view-model",
+   "comments-entry-point-teaser-view-model",
+   "yt-comment-teaser-carousel-item-view-model",
+   "yt-comments-entry-point-message-view-model",
+   "yt-comment-input-box-carousel-item-view-model"
   ],
   "autonav": [
    ".ytp-autonav-toggle-button[aria-checked=\"true\"]",
