@@ -3,9 +3,9 @@
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const R = path.join(__dirname, '..'), T = fs.mkdtempSync(path.join(os.tmpdir(), 'sqf-'));
 const FILES = ['tools/strings-quotes.py', 'app/src/main/res/values/strings.xml', 'app/src/main/res/values-vi/strings.xml',
-  'app/src/main/assets/injection.js', 'docs/GUIDE.md', 'docs/GUIDE.vi.md',
-  'docs/RELEASE_NOTES_1.0.md', 'docs/RELEASE_NOTES_1.0.vi.md', 'docs/RELEASE_NOTES_1.39.md', 'docs/RELEASE_NOTES_1.39.vi.md',
-  'docs/KNOWN_LIMITS.md', 'docs/KNOWN_LIMITS.vi.md', 'docs/RC_CHECKLIST.md', 'docs/RC_CHECKLIST.vi.md'];
+  'app/src/main/assets/injection.js', 'docs/GUIDE.md',
+  'docs/RELEASE_NOTES_1.0.md', 'docs/RELEASE_NOTES_1.39.md',
+  'docs/KNOWN_LIMITS.md', 'docs/RC_CHECKLIST.md'];
 for (const f of FILES) { fs.mkdirSync(path.dirname(path.join(T, f)), { recursive: true }); fs.copyFileSync(path.join(R, f), path.join(T, f)); }
 const run = () => cp.spawnSync('python3', ['tools/strings-quotes.py'], { cwd: T, encoding: 'utf8' });
 let fails = 0, ran = 0;
@@ -15,7 +15,7 @@ function brk(p, mode, fn) { const f = path.join(T, p), orig = fs.readFileSync(f)
   const r = fn(); fs.writeFileSync(f, orig); return r; }
 check('intact tree exits 0', () => { const r = run(); return r.status === 0 || 'rc=' + r.status + ' ' + (r.stdout + r.stderr).slice(-200); });
 for (const p of ['app/src/main/res/values/strings.xml', 'app/src/main/res/values-vi/strings.xml', 'app/src/main/assets/injection.js',
-                 'docs/KNOWN_LIMITS.md', 'docs/RC_CHECKLIST.vi.md', 'docs/GUIDE.md']) {
+                 'docs/KNOWN_LIMITS.md', 'docs/GUIDE.md']) {
   check('empty ' + p + ' exits 1', () => brk(p, 'empty', () => { const r = run(); return r.status === 1 || 'rc=' + r.status + ' (vacuous green)'; }));
 }
 check('half-truncated values/strings.xml exits 1 (string-count floor)', () => brk('app/src/main/res/values/strings.xml', 'half', () => { const r = run(); return r.status === 1 || 'rc=' + r.status + ' (vacuous green)'; }));

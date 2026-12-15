@@ -1,4 +1,4 @@
-// Pins numbers and quoted app strings in docs/RELEASE_NOTES_1.0(.vi).md and docs/RELEASE_NOTES_1.39(.vi).md to the Kotlin constants and values/strings.xml.
+// Pins numbers and quoted app strings in docs/RELEASE_NOTES_1.0.md and docs/RELEASE_NOTES_1.39.md to the Kotlin constants and values/strings.xml.
 // Run from the repo root: node tools/release-notes-test.js. Text only, no build. Reads the code, not a device.
 const fs = require('fs'), path = require('path');
 const root = process.cwd();
@@ -7,7 +7,9 @@ const J = 'app/src/main/java/com/ytfocus/app/';
 let fail = 0, ok = 0;
 function check(name, cond, detail) { if (cond) { ok++; console.log('ok   ' + name); } else { fail++; console.log('FAIL ' + name + (detail ? ': ' + detail : '')); } }
 function num(file, re) { const m = rd(J + file).match(re); if (!m) { check('code constant ' + file + ' ' + re, false, 'pattern not found'); return null; } return Number(m[1].replace(/[_,]/g, '')); }
-const N = { en10: rd('docs/RELEASE_NOTES_1.0.md'), vi10: rd('docs/RELEASE_NOTES_1.0.vi.md'), en39: rd('docs/RELEASE_NOTES_1.39.md'), vi39: rd('docs/RELEASE_NOTES_1.39.vi.md') };
+// The Vietnamese twins of the release notes were removed with the other Vietnamese documents, so only
+// the English notes are pinned.
+const N = { en10: rd('docs/RELEASE_NOTES_1.0.md'), en39: rd('docs/RELEASE_NOTES_1.39.md') };
 function has(name, which, phrase) { check(name + ' [' + which + ']', N[which].includes(phrase), 'expected the text: ' + phrase); }
 // 1. MitmFailPolicy: 3 failures in 5 minutes, pause 5 minutes, then 10, 20, 40, 60
 const thr = num('proxy/MitmFailPolicy.kt', /threshold: Int = (\d+)/), win = num('proxy/MitmFailPolicy.kt', /windowMs: Long = (\d+) \* 60_000/), tun = num('proxy/MitmFailPolicy.kt', /tunnelMs: Long = (\d+) \* 60_000/);
@@ -18,9 +20,7 @@ if (thr && win && tun && sh !== null) {
   const steps = []; for (let n = 0; n <= 4; n++) steps.push(Math.min(tun * (2 ** Math.min(n, sh)), 12 * tun));
   check('pause steps are 5, 10, 20, 40, 60 minutes', JSON.stringify(steps) === JSON.stringify([5, 10, 20, 40, 60]), steps.join(','));
   has('MitmFail first pause and escalation', 'en10', 'After ' + thr + ' failed TLS handshakes in ' + win + ' minutes for one host, the filter lets that host through unfiltered for ' + tun + ' minutes (then 10, 20, 40 and 60 minutes while the failures continue)');
-  has('MitmFail first pause and escalation', 'vi10', 'Sau ' + thr + ' lần bắt tay TLS thất bại trong ' + win + ' phút cho một máy chủ, bộ lọc để máy chủ đó đi qua không lọc trong ' + tun + ' phút (rồi 10, 20, 40 và 60 phút nếu lỗi vẫn tiếp diễn)');
   has('MitmFail known-limit line', 'en10', 'After ' + thr + ' failed TLS handshakes in ' + win + ' minutes for one host the filter lets that host through unfiltered for ' + tun + ' minutes (then 10, 20, 40 and 60 minutes while the failures continue)');
-  has('MitmFail known-limit line', 'vi10', 'Sau ' + thr + ' lần bắt tay TLS thất bại trong ' + win + ' phút cho một máy chủ, bộ lọc cho máy chủ đó đi qua mà không lọc trong ' + tun + ' phút (rồi 10, 20, 40 và 60 phút nếu lỗi vẫn tiếp diễn)');
 }
 // 2. UDP NAT table (1.39)
 const flows = num('vpn/YtVpnService.kt', /MAX_UDP_FLOWS = (\d+)/), idle = num('vpn/YtVpnService.kt', /UDP_IDLE_MS = ([\d_]+)L/);
@@ -29,7 +29,6 @@ const back = num('vpn/UdpNat.kt', /failBackoffMs: Long = ([\d_]+)/), memo = num(
 if (flows && idle && perSrcMin && perSrcDiv && back && memo && sweep) {
   const per = Math.max(perSrcMin, Math.floor(flows / perSrcDiv));
   has('UDP NAT numbers', 'en39', '(' + flows + ' flows, LRU, ' + per + ' per source, ' + back / 1000 + ' s failure back-off with a ' + memo + '-entry memo, ' + idle / 1000 + ' s idle swept every ' + sweep + ' s)');
-  has('UDP NAT numbers', 'vi39', '(' + flows + ' luồng, LRU, ' + per + ' luồng mỗi nguồn, lùi ' + back / 1000 + ' giây khi lỗi với bộ nhớ ' + memo + ' mục, nhàn rỗi ' + idle / 1000 + ' giây quét mỗi ' + sweep + ' giây');
 }
 // 3. Restart and stall timings (1.39)
 const r3 = num('vpn/RebuildGate.kt', /RESTART_MS = ([\d_]+)L/) / 1000, wi = num('vpn/Watchdog.kt', /INTERVAL_MS = ([\d_]+)L/) / 60000, wmax = num('vpn/Watchdog.kt', /MAX_MS = (\d+) \* 60_000L/);
@@ -47,14 +46,14 @@ const cfg = rd(J + 'inject/FilterConfig.kt'), ctor = cfg.slice(cfg.indexOf('data
 check('hideInapt on by default, hideInaptShelves off by default (1.0 notes)', /val hideInapt: Boolean = true/.test(ctor) && /val hideInaptShelves: Boolean = false/.test(ctor) && N.en10.includes('"Unrelated results" toggle is on by default') && N.en10.includes('(hideInaptShelves) is off by default'));
 // 4b. Behaviour claims of the 1.0 notes pinned to code text
 { const svc = rd(J + 'vpn/YtVpnService.kt');
-  check('DNS upstream order 8.8.8.8 then 1.1.1.1, then the network servers (1.0 notes)', /UPSTREAM_DNS = listOf\("8\.8\.8\.8", "1\.1\.1\.1"\)/.test(svc) && /DnsUpstream\(UPSTREAM_DNS, systemServers = /.test(svc) && N.en10.includes('8.8.8.8, then 1.1.1.1, then the network\'s own servers') && N.vi10.includes('8.8.8.8, rồi 1.1.1.1, rồi DNS của chính mạng'));
+  check('DNS upstream order 8.8.8.8 then 1.1.1.1, then the network servers (1.0 notes)', /UPSTREAM_DNS = listOf\("8\.8\.8\.8", "1\.1\.1\.1"\)/.test(svc) && /DnsUpstream\(UPSTREAM_DNS, systemServers = /.test(svc) && N.en10.includes('8.8.8.8, then 1.1.1.1, then the network\'s own servers') );
   const dns = rd(J + 'vpn/DnsUtil.kt'), nd = dns.slice(dns.indexOf('fun nodataFor'));
-  check('AAAA (type 28) for a YouTube name gets NODATA (1.0 notes)', /qtype == 28/.test(nd) && /YtIpSet\.isYtName\(n\)/.test(nd) && /resp\[2\] = 0x81\.toByte\(\); resp\[3\] = 0x80\.toByte\(\)/.test(nd) && N.en10.includes('IPv6 lookups for YouTube names get "no address"') && N.vi10.includes('Truy vấn IPv6 cho tên YouTube được trả lời "không có địa chỉ"'));
+  check('AAAA (type 28) for a YouTube name gets NODATA (1.0 notes)', /qtype == 28/.test(nd) && /YtIpSet\.isYtName\(n\)/.test(nd) && /resp\[2\] = 0x81\.toByte\(\); resp\[3\] = 0x80\.toByte\(\)/.test(nd) && N.en10.includes('IPv6 lookups for YouTube names get "no address"') );
   const ys = rd(J + 'vpn/YtIpSet.kt');
-  check('QUIC block entry lives 24 h per address (1.0 notes)', /ttlCapMs: Long = 24 \* 3_600_000L/.test(ys) && /ttlFloorMs: Long = 24 \* 3_600_000L/.test(ys) && /ICMP port-unreachable/.test(rd(J + 'vpn/YtVpnService.kt')) && N.en10.includes('(for 24 hours per address)') && N.vi10.includes('(24 giờ mỗi địa chỉ)'));
+  check('QUIC block entry lives 24 h per address (1.0 notes)', /ttlCapMs: Long = 24 \* 3_600_000L/.test(ys) && /ttlFloorMs: Long = 24 \* 3_600_000L/.test(ys) && /ICMP port-unreachable/.test(rd(J + 'vpn/YtVpnService.kt')) && N.en10.includes('(for 24 hours per address)') );
   const h1 = rd(J + 'proxy/Http1.kt');
-  check('CSP header dropped only when stripCsp: injected HTML true, other responses false (1.0 notes)', /name in SKIP_RESP && \(stripCsp \|\| !name\.startsWith\("content-security-policy"\)\)/.test(h1) && /stripCsp = isInjectableType\(header\(respHeaders, "content-type"\)\)/.test(h1) && /clientResponseHeaders\(respHeaders, stripCsp = false/.test(h1) && N.en10.includes('removes this header only on YouTube HTML it injects code into') && N.vi10.includes('chỉ gỡ header này trên HTML của YouTube mà nó chèn mã vào')); }
-check('bundled filter list version (1.0 notes)', N.en10.includes('bundled filter list in this build is version ' + JSON.parse(rd('filters/filters.json')).version + '.') && N.vi10.includes('phiên bản ' + JSON.parse(rd('filters/filters.json')).version + '.'));
+  check('CSP header dropped only when stripCsp: injected HTML true, other responses false (1.0 notes)', /name in SKIP_RESP && \(stripCsp \|\| !name\.startsWith\("content-security-policy"\)\)/.test(h1) && /stripCsp = isInjectableType\(header\(respHeaders, "content-type"\)\)/.test(h1) && /clientResponseHeaders\(respHeaders, stripCsp = false/.test(h1) && N.en10.includes('removes this header only on YouTube HTML it injects code into') ); }
+check('bundled filter list version (1.0 notes)', N.en10.includes('bundled filter list in this build is version ' + JSON.parse(rd('filters/filters.json')).version + '.') );
 check('lockdown notification after 3 down ticks (1.0 notes)', /AFTER = 3\b/.test(rd(J + 'vpn/AlwaysOn.kt')) && N.en10.includes('after 3 failed restarts the app posts a notification'));
 check('29 toggles (1.0 notes)', [...ctor.matchAll(/^\s*val (\w+): Boolean = (true|false),?/gm)].length === 29 && N.en10.includes('29 toggles'));
 check('certificate limited to youtube.com (Name Constraints)', /CA_PERMITTED_DNS = "youtube\.com"/.test(rd(J + 'proxy/Certs.kt')) && N.en10.includes('limited to youtube.com by a Name Constraints extension'));

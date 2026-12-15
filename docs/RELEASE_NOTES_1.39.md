@@ -46,7 +46,7 @@ Build, APK sha256 and the full-suite result: TBD, filled in from the release bui
 ## Wording and docs
 - Setup text and README use the checked menu names (App info first for step 4, both menu names, AOSP Vietnamese labels, Samsung hint, Data Saver names). README EN names the certificate file YTFocus-CA-<hash>.pem like the VI one. (Evidence: JVM lap 24 on this build: LabelApplyTest, CaPathsTest not in the failure list; node run on this build: tools/gap-docs-test.js, ALL GREEN)
 - README item 4 (EN and VI) lists all six alerts and both channels and gives the real restart timings; a node test keeps the text equal to the constants. (Evidence: node run on this build: tools/readme-timing-pin-test.js, 10 pass, 0 fail)
-- Docs match the code on the watchdog timing and on the 413 for large bodies.
+- Docs match the code on the watchdog timing and on the 413 for large bodies. (Evidence: node run on this build: tools/doc_consistency.py, all rules hold)
 
 ## Test and tooling changes (no change for users)
 - Timing tests scale their budgets by a measured machine speed (tools/calib.js, Slow.ms on JVM timing tests); keyword-work counters make the sweep gates deterministic. (Evidence: node run on this build: tools/sweep-real-test.js, PASS; main and test compile green in lap 24)

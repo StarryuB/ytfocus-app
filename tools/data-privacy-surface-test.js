@@ -56,13 +56,12 @@ const rawThrow = sites(/(?<![\w.])(?:android\.util\.)?Log\.[wei]\([^;{}]*,(?:e|i
 ok('raw Log with Throwable appears only in YtVpnService.kt', rawThrow.length >= 8 && rawThrow.every(s => /^vpn\/YtVpnService\.kt /.test(s)));
 ok('proxy/ and inject/ code has no raw Log call at all', !src.filter(s => /^(proxy|inject)\//.test(s.f)).some(s => /(?<![\w.])Log\.[diwev]\(/.test(s.t.replace(/android\.util\.Log\.[iw]\("YTF-CA"/g, ''))));
 ok('release-visible Certs lines carry counts and class names only', /Log\.i\("YTF-CA","isCaInstalledtotal=\$\{scan\.total\}user=\$\{scan\.userAliases\}matched=\$\{scan\.matched\}errors=\$\{scan\.errors\}"\)/.test(of('proxy/Certs.kt')) && /isCaInstalledfailed:"\+e\.javaClass\.simpleName/.test(of('proxy/Certs.kt')));
-/* 7. docs: the corrupt-settings copy is told to the reader (EN + VI), and the exact-alarm Play policy note exists with its sources */
+/* 7. docs: the corrupt-settings copy is told to the reader, and the exact-alarm Play policy note exists with its sources */
 const rd = f => fs.readFileSync(path.join(R, f), 'utf8');
 const priv = t => (t.split(/^## (?:Privacy|Quyền riêng tư)\s*$/m)[1] || '').split(/^## /m)[0];
-const PEN = priv(rd('docs/GUIDE.md')), PVI = priv(rd('docs/GUIDE.vi.md'));
+const PEN = priv(rd('docs/GUIDE.md'));
 ok('README Privacy (EN) says a damaged settings file leaves up to 3 copies that can hold keywords', /damaged/i.test(PEN) && /up to 3 cop/i.test(PEN) && /keywords/i.test(PEN.split(/\n- /).find(b => /up to 3 cop/i.test(b)) || ''));
-ok('README Privacy (VI) says the same', /hỏng/.test(PVI) && /tối đa 3 bản sao/.test(PVI) && /từ khóa/.test(PVI.split(/\n- /).find(b => /tối đa 3 bản sao/.test(b)) || ''));
-ok('Privacy bullet count still equal EN/VI', (PEN.match(/^- /gm) || []).length === (PVI.match(/^- /gm) || []).length);
+ok('Privacy still has its bullets', (PEN.match(/^- /gm) || []).length >= 6);
 const XD = fs.existsSync(path.join(R, 'docs/EXACT_ALARM_PLAY_POLICY.md')) ? rd('docs/EXACT_ALARM_PLAY_POLICY.md') : '';
 ok('docs/EXACT_ALARM_PLAY_POLICY.md names USE_EXACT_ALARM, SCHEDULE_EXACT_ALARM and the Play policy link', /USE_EXACT_ALARM/.test(XD) && /SCHEDULE_EXACT_ALARM/.test(XD) && /support\.google\.com\/googleplay\/android-developer\/answer\/9888170/.test(XD) && /developer\.android\.com\/develop\/background-work\/services\/alarms/.test(XD));
 ok('RELEASING.md describes APK release by the coordinator and no Play upload step', /builds and signs the APK/.test(rd('RELEASING.md')) && !/Play Console|play\.google\.com\/console/i.test(rd('RELEASING.md')));

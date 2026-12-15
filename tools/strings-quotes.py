@@ -7,7 +7,11 @@ Also checked: quote marks balanced, only straight "..." or curly “...” used,
 import re,sys,os,html,difflib,unicodedata
 args=sys.argv[1:]; root=args[args.index("--root")+1] if "--root" in args else "."
 P=lambda p:os.path.join(root,p)
-PAIRS=[("docs/GUIDE.vi.md","docs/GUIDE.md"),("docs/RELEASE_NOTES_1.0.vi.md","docs/RELEASE_NOTES_1.0.md"),("docs/RELEASE_NOTES_1.39.vi.md","docs/RELEASE_NOTES_1.39.md"),("docs/KNOWN_LIMITS.vi.md","docs/KNOWN_LIMITS.md"),("docs/RC_CHECKLIST.vi.md","docs/RC_CHECKLIST.md")]
+# The Vietnamese twins were removed with the other Vietnamese documents, so there is no EN/VI pair left
+# to compare. The list stays so the parity pass has a place to come back to.
+PAIRS=[]
+# The English docs that carry quoted UI text; checked against values/strings.xml.
+EN_DOCS=["docs/GUIDE.md","docs/RELEASE_NOTES_1.0.md","docs/RELEASE_NOTES_1.39.md","docs/KNOWN_LIMITS.md","docs/RC_CHECKLIST.md"]
 # Quoted on purpose but not app strings: Android, Cromite, YouTube and file texts, short examples (same idea as DocViStringsTest)
 EXTERNAL={"Chặn các đường kết nối không qua VPN","Use your current service provider","Sử dụng nhà cung cấp dịch vụ hiện tại của bạn","Block connections without VPN","Chứng chỉ CA","CA certificate","YTFocus CA","Cài đặt chứng chỉ","Install a certificate","Sử dụng DNS bảo mật","Use secure DNS","Sử dụng dữ liệu không hạn chế","Sử dụng dữ liệu di động không bị hạn chế","Unrestricted data usage","Unrestricted mobile data usage","Allowed to use data while Data saver is on","Allow app while Data saver on","Boot and update","không có địa chỉ","no address","chưa kiểm chứng","not verified","hide playlists","ẩn playlist","starts with",
  # AE-b pending (the owner): toggle names quoted without the Hide/Ẩn verb
@@ -118,12 +122,13 @@ def parity(out):
             if len(quotes(x))!=len(quotes(y)): out.append((a,n,"","INFO quote count %d differs from EN %d"%(len(quotes(x)),len(quotes(y)))))
 def run():
     out=[]
-    for d in [p for pair in PAIRS for p in pair]:
+    for d in [p for pair in PAIRS for p in pair]+EN_DOCS:
         try: sz=os.path.getsize(P(d))
         except OSError: sz=0
         if sz<500: out.append((d,0,"","doc is only %d bytes (<500): empty, truncated or unreadable"%sz))
     vi=build("values-vi"); en=build("values")
-    for a,b in PAIRS: check(a,"vi",vi,out); check(b,"en",en,out)
+    for a,b in PAIRS: check(a,"vi",vi,out)
+    for b in EN_DOCS: check(b,"en",en,out)
     parity(out); return out
 if __name__=="__main__":
     o=run()

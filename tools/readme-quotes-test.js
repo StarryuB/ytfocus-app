@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// README vs code: every quoted UI string in README.md / README.vi.md must be a real string (strings.xml of that language, with %d as N),
+// README vs code: every quoted UI string in docs/GUIDE.md must be a real string (values/strings.xml, with %d as N),
 // or text that really exists in app code or the docs it points to, or an entry of ALLOW below (system Settings labels, keyword examples).
 // Also: the "Hide page elements" bullet must list the 5 groups and the toggles in the order HomeScreen.kt shows them, with the strings.xml names.
 // Prints "ran N cases" and FAIL lines (tools/run-parity.sh rules). Run from the repo root.
@@ -28,8 +28,12 @@ const ALLOW = {
   'heading of docs/device-checks.md': ['Boot and update'],
 };
 const allowed = new Set([].concat(...Object.values(ALLOW)));
+// The Vietnamese guide was removed with the other Vietnamese documents, so its allow-list entries go with it:
+// a VI-only entry can never appear in the English guide again.
+const VI_TEXT = /[\u00C0-\u024F\u1E00-\u1EFF]/;
+for (const t of [...allowed]) if (VI_TEXT.test(t)) allowed.delete(t);
 const used = new Set();
-for (const [readme, res] of [['docs/GUIDE.md', 'app/src/main/res/values/strings.xml'], ['docs/GUIDE.vi.md', 'app/src/main/res/values-vi/strings.xml']]) {
+for (const [readme, res] of [['docs/GUIDE.md', 'app/src/main/res/values/strings.xml']]) {
   const S = strings(res), blob = S.all.join('\n'), exact = new Set(S.all);
   R(readme).split('\n').forEach((line, i) => {
     const q = norm(line).split('"');
@@ -45,16 +49,16 @@ for (const [readme, res] of [['docs/GUIDE.md', 'app/src/main/res/values/strings.
     ok((norm(line).split('"').length - 1) % 2 === 0, readme + ':' + (i + 1) + ' odd number of double quotes (a pair is unclosed)');
   });
 }
-for (const t of allowed) ok(used.has(t) || R('docs/GUIDE.md').includes(t) || R('docs/GUIDE.vi.md').includes(t), 'ALLOW entry no longer in a README (remove it)', JSON.stringify(t));
+for (const t of allowed) ok(used.has(t) || R('docs/GUIDE.md').includes(t), 'ALLOW entry no longer in a README (remove it)', JSON.stringify(t));
 // Toggle bullet: groups and order from HomeScreen.kt
 const home = R('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt');
 const groups = [...home.matchAll(/R\.string\.(blocks_group_\w+) to listOf\(([^)]*)\)/g)].map(m => [m[1], [...m[2].matchAll(/"(\w+)"/g)].map(x => x[1])]);
 ok(groups.length === 5, 'HomeScreen.kt has 5 toggle groups', String(groups.length));
 const total = groups.reduce((a, g) => a + g[1].length, 0);
-for (const [readme, res, marker] of [['docs/GUIDE.md', 'values', '- **Hide page elements**'], ['docs/GUIDE.vi.md', 'values-vi', '- **Ẩn thành phần trang**']]) {
+for (const [readme, res, marker] of [['docs/GUIDE.md', 'values', '- **Hide page elements**']]) {
   const S = strings('app/src/main/res/' + res + '/strings.xml').by, line = R(readme).split('\n').find(l => l.startsWith(marker));
   ok(!!line, readme + ' has the toggle bullet'); if (!line) continue;
-  ok(line.includes(total + (readme.endsWith('vi.md') ? ' công tắc' : ' toggles')), readme + ' toggle count is ' + total);
+  ok(line.includes(total + ' toggles'), readme + ' toggle count is ' + total);
   let rest = line.replace(/\u201c|\u201d/g, '"'), pos = 0;
   for (const [cap, keys] of groups) {
     const c = S[cap], at = rest.indexOf(c + ':', pos);
@@ -69,10 +73,8 @@ for (const [readme, res, marker] of [['docs/GUIDE.md', 'values', '- **Hide page 
 // Pin: README "Secure DNS in the browser" names the real automatic-mode label, not "Automatic"/"Tự động" (those are Android Private DNS words).
 {
   const en = R('docs/GUIDE.md').split('\n').find(l => l.startsWith('**Secure DNS in the browser.**')) || '';
-  const vi = R('docs/GUIDE.vi.md').split('\n').find(l => l.startsWith('**DNS bảo mật trong trình duyệt.**')) || '';
   ok(en.includes('choose "Use your current service provider"'), 'README.md secure-DNS line names the real label');
-  ok(vi.includes('chọn "Sử dụng nhà cung cấp dịch vụ hiện tại của bạn"'), 'README.vi.md secure-DNS line names the real label');
-  ok(!/choose Automatic/.test(en) && !/chọn Tự động/.test(vi), 'secure-DNS line no longer says Automatic / Tự động');
+  ok(!/choose Automatic/.test(en), 'secure-DNS line no longer says Automatic');
 }
 
 console.log('ran ' + ran + ' cases');

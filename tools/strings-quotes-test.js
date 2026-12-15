@@ -9,7 +9,7 @@ const R = path.join(__dirname, '..'), CHECKER = process.env.CHECKER || 'tools/st
 const JOBS = Math.max(1, Number(process.env.SQ_JOBS || 4));
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'sq-'));
 const cpf = p => { fs.mkdirSync(path.dirname(path.join(T, p)), { recursive: true }); fs.copyFileSync(path.join(R, p), path.join(T, p)); };
-['docs/GUIDE.md', 'docs/GUIDE.vi.md', 'app/src/main/res/values/strings.xml', 'app/src/main/res/values-vi/strings.xml', 'app/src/main/assets/injection.js', CHECKER].forEach(cpf); cpf('tools/strings-quotes.py');
+['docs/GUIDE.md', 'app/src/main/res/values/strings.xml', 'app/src/main/res/values-vi/strings.xml', 'app/src/main/assets/injection.js', CHECKER].forEach(cpf); cpf('tools/strings-quotes.py');
 fs.readdirSync(path.join(R, 'docs')).filter(f => f.endsWith('.md')).forEach(f => cpf('docs/' + f));
 const rd = p => fs.readFileSync(path.join(T, p), 'utf8');
 const checkerArgs = CHECKER.includes('vi-doc-quotes') ? ['--wrong'] : [];
@@ -24,7 +24,8 @@ const un = s => s.replace(/&apos;|\\'/g, "'").replace(/\\"|&quot;/g, '"').replac
 function strings(v) { const x = rd(`app/src/main/res/${v}/strings.xml`), o = new Set(); for (const m of x.matchAll(/<(string|item)[^>]*>([^<]*)<\/\1>/g)) o.add(un(m[2])); return o; }
 function inj(vi) { const o = new Set(); for (const m of rd('app/src/main/assets/injection.js').matchAll(/vi \? '((?:[^'\\]|\\.)*)' : (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/g)) o.add(vi ? m[1] : (m[2] || m[3])); return o; }
 const SETS = { vi: new Set([...strings('values-vi'), ...inj(true)]), en: new Set([...strings('values'), ...inj(false)]) };
-const FILES = { vi: ['docs/GUIDE.vi.md', 'docs/RELEASE_NOTES_1.0.vi.md', 'docs/RELEASE_NOTES_1.39.vi.md', 'docs/KNOWN_LIMITS.vi.md', 'docs/RC_CHECKLIST.vi.md'],
+// The Vietnamese documents were removed, so only the English files carry quotes to mutate.
+const FILES = { vi: [],
                 en: ['docs/GUIDE.md', 'docs/RELEASE_NOTES_1.0.md', 'docs/RELEASE_NOTES_1.39.md', 'docs/KNOWN_LIMITS.md', 'docs/RC_CHECKLIST.md'] };
 function cands(lang) { const o = []; for (const f of FILES[lang]) rd(f).split('\n').forEach((l, i) => { const l2 = l.replace(/`[^`]*`/g, '');
   for (const m of l2.matchAll(/“([^”]+)”|"([^"\n]+)"/g)) { const q = m[1] || m[2]; if (q.length >= 8 && SETS[lang].has(q) && !o.some(c => c.f === f && c.q === q)) o.push({ f, n: i, q, curly: !!m[1] }); } }); return o; }
@@ -46,7 +47,7 @@ async function main() {
   /* one row per mutation kind, in the order the matrix walks it; one job per damaged copy */
   const rows = new Map(), jobs = [];
   const rowFor = (lang, name) => { const k = lang + '\u0000' + name; if (!rows.has(k)) rows.set(k, { lang, name, n: 0, caught: 0 }); return rows.get(k); };
-  for (const lang of ['vi', 'en']) { const C = cands(lang).slice(0, 5);
+  for (const lang of ['en']) { const C = cands(lang).slice(0, 5);
     const tryMut = (name, fn, wrap) => { const r = rowFor(lang, name);
       for (const c of C) { const lines = rd(c.f).split('\n'), l = lines[c.n]; const m = fn(c.q); if (m === null || (!wrap && m === c.q)) continue;
         const o1 = c.curly ? '“' + c.q + '”' : '"' + c.q + '"'; if (!l.includes(o1)) continue;
@@ -58,7 +59,7 @@ async function main() {
                   en: ['docs/GUIDE.md', ' > ', ['Install certificate', 'Certificate', 'Topics', 'Hide page elements', 'Block by keyword', 'Reset filter list', 'Status']] };
   const BM = { 'path step case': x => x[0].toLowerCase() + x.slice(1), 'path step wrong letter': x => x.slice(0, 1) + 'x' + x.slice(2), 'path step extra letter': x => x + 's',
                'path step drop accent': x => { const d = [...x].findIndex(c => nfd(c)[0] !== c); return d < 0 ? null : x.slice(0, d) + nfd(x[d])[0] + x.slice(d + 1); }, 'path step wrong name': x => 'Cài đặt' };
-  for (const lang of ['vi', 'en']) { const [f, , steps] = STEPS[lang]; const orig = rd(f);
+  for (const lang of ['en']) { const [f, , steps] = STEPS[lang]; const orig = rd(f);
     for (const [name, fn] of Object.entries(BM)) { const r = rowFor(lang, name);
       for (const st of steps) { const m = fn(st); if (m === null || m === st) continue;
         const H = lang === 'vi' ? 'Màn hình chính > ' : 'Home > '; const lines = orig.split('\n'); let hit = -1, at = -1;

@@ -1,5 +1,6 @@
 /* browser-variants: Browsers.ALLOWED, the manifest <queries>, the README claims and
-   docs/BROWSERS.md must agree on which apps are filtered and why. Pure node. */
+   docs/BROWSERS.md must agree on which apps are filtered and why. Pure node.
+   The Vietnamese twin of the guide was removed with the other Vietnamese documents. */
 const fs = require('fs'); const path = require('path');
 const R = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 let f = 0; const ok = (n, c) => { if (!c) { f++; console.log('FAIL', n); } else console.log('PASS', n); };
@@ -25,9 +26,8 @@ const str = R('app/src/main/res/values/strings.xml');
 const bm = (str.match(/<string name="browser_missing">([^<]*)<\/string>/) || [])[1] || '';
 ok('browser_missing names the Chrome variants and Cromite', bm.includes('Chrome (stable, Beta, Dev, Canary)') && bm.includes('Cromite'));
 
-const rd = R('docs/GUIDE.md'), rv = R('docs/GUIDE.vi.md');
+const rd = R('docs/GUIDE.md');
 ok('README EN: only Chrome and Cromite are filtered', rd.includes('Only Chrome (stable, Beta, Dev, Canary) and Cromite are filtered. Brave, Edge, Firefox, Samsung Internet and the YouTube app are not.'));
-ok('README VI: same claim', rv.includes('Chỉ Chrome (bản thường, Beta, Dev, Canary) và Cromite được lọc. Brave, Edge, Firefox, Samsung Internet và ứng dụng YouTube thì không.'));
 
 const ROWS = [
   ['Chrome (stable)', true], ['Chrome Beta/Dev/Canary', true], ['Cromite', true],

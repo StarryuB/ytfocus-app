@@ -1,5 +1,6 @@
 // settings-order-test: row names and order on the Home, Hide page elements and Language screens (HomeScreen.kt, SettingsScreen.kt, strings.xml)
-// match what README.md and README.vi.md say, letter for letter. Text check on the sources; Compose is not compiled or run.
+// match what docs/GUIDE.md says, letter for letter. Text check on the sources; Compose is not compiled or run.
+// The Vietnamese twin was removed with the other Vietnamese documents, so only the English guide is pinned.
 // usage: node tools/settings-order-test.js [ROOT]
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -7,7 +8,7 @@ const R=process.argv[2]||path.join(__dirname,'..');
 const rd=p=>fs.readFileSync(path.join(R,p),'utf8');
 let fails=0;const ck=(n,c)=>{if(c)console.log('ok   '+n);else{fails++;console.log('FAIL '+n);}};
 const strings=p=>{const o={};for(const m of rd(p).matchAll(/<string name="([^"]+)">([\s\S]*?)<\/string>/g))o[m[1]]=m[2].replace(/\\'/g,"'").replace(/&amp;/g,'&');return o;};
-const L={en:{s:strings('app/src/main/res/values/strings.xml'),readme:'docs/GUIDE.md',home:'Home',row:/ row$/},vi:{s:strings('app/src/main/res/values-vi/strings.xml'),readme:'docs/GUIDE.vi.md',home:'Màn hình chính',row:/^hàng /}};
+const L={en:{s:strings('app/src/main/res/values/strings.xml'),readme:'docs/GUIDE.md',home:'Home',row:/ row$/}};
 const home=rd('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt'),sett=rd('app/src/main/java/com/ytfocus/app/ui/SettingsScreen.kt');
 // 1. Home rows, in code order (the main screen body: from PageScaffold("YTFocus") to the next top-level fun)
 const a=home.indexOf('PageScaffold("YTFocus")'),b=home.indexOf('\nfun BlocksPage');
@@ -28,13 +29,13 @@ for(const [lang,c] of Object.entries(L)){
   const s=c.s,t=rd(c.readme);
   const titleOf=k=>{if(s[k]===undefined)throw new Error('no string '+k);return s[k];};
   // README section line
-  const line=t.split('\n').find(l=>/\b29 (toggles|công tắc)/.test(l))||'';
+  const line=t.split('\n').find(l=>/\b29 toggles/.test(l))||'';
   let pos=line.indexOf(': ')+1,okOrder=true;
   const caps=groups.map(([g,fs_])=>titleOf(g)+': '+fs_.map(f=>titleOf(labels[f])).join('; '));
   ck(lang+': README toggle line starts with "'+titleOf('section_blocks')+'"',line.includes('**'+titleOf('section_blocks')+'**'));
   let idx=-1;for(const cp of caps){const i=line.indexOf(cp);if(i<0||i<idx){okOrder=false;console.log('  not found or out of order: '+cp.slice(0,70));}idx=i;}
   ck(lang+': README lists the 5 sections and their toggles in code order, names exact',okOrder&&caps.length===5);
-  ck(lang+': README says '+TF.length+' toggles',new RegExp('\\b'+TF.length+' (toggles|công tắc)').test(line));
+  ck(lang+': README says '+TF.length+' toggles',new RegExp('\\b'+TF.length+' toggles').test(line));
   // README "Home > X" paths name existing Home rows
   const homeNames=want.map(titleOf);
   const re=new RegExp(c.home+' > ([^>.:;,\\n)"`]+?)(?= >|[.:;,)\\n"`]| to | and | rồi| và )','g');

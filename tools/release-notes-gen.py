@@ -63,7 +63,7 @@ S.append(("Performance and limits", "Hiệu năng và giới hạn", [
 S.append(("Wording and docs", "Câu chữ và tài liệu", [
  (("Setup text and README use the checked menu names (App info first for step 4, both menu names, AOSP Vietnamese labels, Samsung hint, Data Saver names). README EN names the certificate file YTFocus-CA-<hash>.pem like the VI one.", "Chữ trong cài đặt và README dùng đúng tên menu đã kiểm (Thông tin ứng dụng đầu tiên ở bước 4, cả hai tên menu, nhãn AOSP tiếng Việt, gợi ý Samsung, tên Tiết kiệm dữ liệu). README bản EN gọi tệp chứng chỉ là YTFocus-CA-<hash>.pem giống bản VI."), both(J("LabelApplyTest", "CaPathsTest"), N("tools/gap-docs-test.js", "ALL GREEN"))),
  (("README item 4 (EN and VI) lists all six alerts and both channels and gives the real restart timings; a node test keeps the text equal to the constants.", "Mục 4 README (EN và VI) liệt kê đủ sáu cảnh báo, cả hai kênh và thời gian khởi động lại thật; một bài node giữ cho chữ khớp với hằng số."), N("tools/readme-timing-pin-test.js", "10 pass, 0 fail")),
- (("Vietnamese docs match the English ones (watchdog timing, large bodies 413, KNOWN_LIMITS technical sections translated).", "Tài liệu tiếng Việt khớp bản tiếng Anh (thời gian bộ canh chừng, thân lớn 413, các mục kỹ thuật của KNOWN_LIMITS đã dịch)."), both(J("DocParityTest", "ViWalkTest"), N("tools/doc_consistency.py", "all rules hold"))),
+ (("Docs match the code on the watchdog timing and on the 413 for large bodies.", "Tài liệu tiếng Việt khớp bản tiếng Anh."), N("tools/doc_consistency.py", "all rules hold")),
 ]))
 S.append(("Test and tooling changes (no change for users)", "Thay đổi test và công cụ (người dùng không thấy)", [
  (("Timing tests scale their budgets by a measured machine speed (tools/calib.js, Slow.ms on JVM timing tests); keyword-work counters make the sweep gates deterministic.", "Các test thời gian nhân ngân sách theo tốc độ máy đo được (tools/calib.js, Slow.ms cho test JVM); bộ đếm công việc từ khóa làm các cổng sweep có kết quả xác định."), both(N("tools/sweep-real-test.js", "PASS"), ("main and test compile green in lap {LAP}", "main và test biên dịch xanh ở lap {LAP}"))),
@@ -109,12 +109,6 @@ def render(i, head):
         out.append("")
     return fill("\n".join(out)).rstrip("\n") + "\n"
 open("docs/RELEASE_NOTES_1.39.md", "w", encoding="utf-8").write(render(0, HEAD_EN))
-open("docs/RELEASE_NOTES_1.39.vi.md", "w", encoding="utf-8").write(render(1, HEAD_VI))
+# The Vietnamese twin was removed with the other Vietnamese documents; this writes English only.
 
-# parity check EN/VI: same sections, same item count, same RED/ĐỎ count, same digits in every line pair
-en = open("docs/RELEASE_NOTES_1.39.md", encoding="utf-8").read().split("\n"); vi = open("docs/RELEASE_NOTES_1.39.vi.md", encoding="utf-8").read().split("\n")
-assert len(en) == len(vi), "line count differs: %d vs %d" % (len(en), len(vi))
-assert sum(l.startswith("## ") for l in en) == sum(l.startswith("## ") for l in vi), "section count differs"
-assert sum(l.startswith("- ") for l in en) == sum(l.startswith("- ") for l in vi), "item count differs"
-assert " ".join(en).count(" RED") == " ".join(vi).count(" ĐỎ"), "RED/ĐỎ count differs"
-print("release notes: EN and VI parity ok (%d lines, %d sections, %d items, lap %s: %s tests, %s red)" % (len(en), sum(l.startswith("## ") for l in en), sum(l.startswith("- ") for l in en), LAP["LAP"], LAP["TESTS"], LAP["RED_N"]))
+print("release notes: docs/RELEASE_NOTES_1.39.md written (English only)")

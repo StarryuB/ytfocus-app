@@ -2,7 +2,7 @@
 const fs=require('fs');const rd=f=>fs.readFileSync(f,'utf8');let f=0,ok=0;
 const need=(n,file,s)=>{if(rd(file).includes(s))ok++;else{f++;console.log('FAIL '+n+': '+file+' lacks "'+s+'"');}};
 const group=(n,pairs)=>pairs.forEach(([file,s])=>need(n,file,s));
-group('inject-perf budget 40 ms (init + sweep)',[['docs/PERF_GATES.md','init + sweep under 40 x calib ms'],['docs/RELEASE_NOTES_1.39.md','under a 40 ms budget'],['docs/RELEASE_NOTES_1.39.vi.md','ngân sách 40 ms']]);
+group('inject-perf budget 40 ms (init + sweep)',[['docs/PERF_GATES.md','init + sweep under 40 x calib ms'],['docs/RELEASE_NOTES_1.39.md','under a 40 ms budget']]);
 group('first crash restart 3 s',[['docs/RISKS.md','after 3 s the first time'],['docs/RESTART_PATHS.md','3 s for the first crash'],['docs/DOZE_PATHS.md','3 s after a crash'],['docs/RELEASE_NOTES_1.39.md','first restart after 3 s'],['docs/NOTIFICATIONS.md','fixed 3 s']]);
 group('boot restart 20 s',[['docs/GUIDE.md','about 20 seconds later'],['docs/RISKS.md','retried after 20 s'],['docs/DOZE_PATHS.md','20 s after boot'],['docs/RESTART_PATHS.md','20 s']]);
 group('lockdown tick 60 s',[['docs/RISKS.md','stays at 60 s while lockdown is on'],['docs/KNOWN_LIMITS.md','every 60 seconds'],['docs/RELEASE_NOTES_1.39.md','60 s in lockdown']]);
