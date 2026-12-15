@@ -38,7 +38,7 @@ lines.push(`Corpus: **${fmt(rows.length)} pages**, captured ${rows[0] && rows[0]
 lines.push('');
 lines.push('| page type | pages | cards (sum) | median page size (gz) |');
 lines.push('|---|---|---|---|');
-for (const t of C.TYPES) {
+for (const t of Object.keys(byType).sort()) {
   const list = byType[t] || [];
   if (!list.length) continue;
   const cards = list.reduce((s, r) => s + (r.cards || 0), 0);

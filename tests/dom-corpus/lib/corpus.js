@@ -21,6 +21,11 @@ function rows() {
   cache = fs.readFileSync(MANIFEST, 'utf8').split('\n').filter(Boolean)
     .map(l => { try { return JSON.parse(l); } catch (e) { return null; } })
     .filter(r => r && !r.skipped && r.file && fs.existsSync(path.join(PAGES, r.file)));
+  /* One page file, one row: a re-capture appends a row for a file that already has one, and counting
+     both would inflate the corpus size and the card sums. Last row wins, the same rule the queue uses. */
+  const seen = new Map();
+  for (const r of cache) seen.set(r.file, r);
+  cache = [...seen.values()];
   return cache;
 }
 
