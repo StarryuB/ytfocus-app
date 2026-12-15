@@ -124,7 +124,7 @@
   var preHideT = 0;
   function preHideShorts() {
     /* runs before the rules are packed (line ~226), so it reads the raw list on that first call and the count after */
-    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (kws ? kws.n : (CFG.keywords ? (CFG.keywords.l ? CFG.keywords.l.length : CFG.keywords.length) : 0)) > 0;
+    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (kws ? kws.n : (CFG.keywords ? CFG.keywords.length : 0)) > 0;
     if (!on) { root.classList.remove('ytf-shorts-check'); return; }
     if (root.classList.contains('ytf-shorts-check')) return;
     root.classList.add('ytf-shorts-check');
@@ -213,10 +213,11 @@
     exStart.push(exTxt.length); exCnt.push(seg.length - 1);
     for (j = 1; j < seg.length; j++) { e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1); if (!e) continue; exTxt.push(e); exWord.push(w ? 1 : 0); }
   }
+  var PAGE_MARK = '\u0001ytf-parsed';
   function packRules(lines, chan) {
-    if (lines && lines.p === 1) {
-      var parsed = lines.l || [], pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
-      for (var q = 0; q < parsed.length; q++) canonicalRule(parsed[q], pm, pt, pe, ps, pc, pw);
+    if (lines && lines[0] === PAGE_MARK) {
+      var pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
+      for (var q = 1; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw);
       return { n: pt.length, txt: pt, mode: Uint8Array.from(pm), exTxt: pe, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw) };
     }
     var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;

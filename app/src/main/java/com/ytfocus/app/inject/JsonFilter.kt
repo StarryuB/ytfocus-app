@@ -14,6 +14,9 @@ object JsonFilter {
 
     private val WS_RE = Regex("[\\s\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+")
 
+    /** First element of a parsed list in the page config: the rest is one canonical rule line each (see Kw.canonical). */
+    const val PAGE_MARK = "\u0001ytf-parsed"
+
     /* ---------- keyword matching (mirror of injection.js) ---------- */
 
     /* runs of 17+ marks are cut to 16 before NFKC/NFKD: canonical reordering is quadratic on long mark runs */
@@ -399,16 +402,17 @@ object JsonFilter {
     /** The page config's parsed keyword list: one entry per rule, [mode, phrase, excl text, excl word flag, ...].
         Same normalisation the matcher uses (Kw), so the page never parses a line twice.
         `chan` is the channel-list transform: the name is matched as a whole word (see injection.js chanLine). */
-    internal fun packForPage(lines: List<String>, chan: Boolean): org.json.JSONObject {
+    internal fun packForPage(lines: List<String>, chan: Boolean): org.json.JSONArray {
+        /* a JSONArray like the raw list, with a marker first: the field keeps the type every reader expects */
         val arr = org.json.JSONArray()
+        arr.put(PAGE_MARK)
         for (raw in lines) {
             val line = if (chan) "=" + raw.trim().trimStart('=', '^') else raw
             val kw = Kw(line)
             if (kw.phrase.isEmpty()) continue
             arr.put(kw.canonical())
         }
-        /* p marks the list as already parsed; l holds one canonical line per rule */
-        return org.json.JSONObject().put("p", 1).put("l", arr)
+        return arr
     }
 
     /** A lockup kind whose channel the filter models (VIDEO/PLAYLIST/COURSE row 0); any other renderer is judged on the page channel. */
