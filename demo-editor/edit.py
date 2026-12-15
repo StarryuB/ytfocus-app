@@ -182,6 +182,24 @@ def check_marker_content(marks, shots_dir, rules, aliases, enabled=True):
         raise SystemExit("marker content check failed:\n  - " + "\n  - ".join(problems))
 
 
+def first_content_time(path, fps=5.0, size=(64, 114)):
+    """Time of the first frame that is not a blank page. Playwright's recorder starts
+    on about:blank, so every clip begins with a second or two of nothing."""
+    w, h = size
+    p = run_bytes(["ffmpeg", "-v", "error", "-i", path, "-vf",
+                   f"fps={fps},scale={w}:{h},format=gray", "-f", "rawvideo", "-pix_fmt", "gray", "-"])
+    buf = np.frombuffer(p.stdout, dtype=np.uint8)
+    n = buf.size // (w * h)
+    if n == 0:
+        return 0.0
+    fr = buf[: n * w * h].reshape(n, h, w).astype(np.float32)
+    for i in range(n):
+        f = fr[i]
+        if f.std() > 6 and 8 < f.mean() < 248:
+            return max(0.0, i / fps - 0.1)
+    return 0.0
+
+
 def scene_frames(sc, work, shots, points=(0.1, 0.5, 0.9)):
     """Frames from the start, middle and end of a scene, for reading its content."""
     if sc.get("kind") == "still":
@@ -429,6 +447,11 @@ def main():
                                  f"({', '.join(os.path.basename(r) for r in args.raw)})")
             so = float(scene.get("start_off", 0.0)); eo = float(scene.get("end_off", 0.0))
             full = probe(match[0])["duration"]
+            if scene.get("trim_blank"):
+                blank = first_content_time(match[0])
+                if blank and blank > so:
+                    print(f"  {name}: skipping {blank:.2f}s of blank lead-in")
+                    so = blank
             dur = full - so - eo
             if dur < float(scene.get("min", 1.0)):
                 raise SystemExit(f"scene {name}: clip '{base}' is only {full:.2f}s long")
@@ -440,7 +463,11 @@ def main():
         if scene.get("kind") == "still":
             image = scene["image"]
             actual = aliases.get(image, image)
-            cand = [s for s in shots if s == actual + ".png" or s == actual]
+            cand = []
+            if "/" in actual and os.path.exists(actual):
+                cand = [actual]                     # a path relative to the checkout
+            else:
+                cand = [s for s in shots if s == actual + ".png" or s == actual]
             if not cand:
                 raise SystemExit(f"scene {name}: still image '{actual}' not found in {args.shots}; "
                                  f"have: {', '.join(sorted(shots)[:40])}")

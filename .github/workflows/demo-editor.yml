@@ -37,6 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: App screenshots from the browser-capture branch
+        run: |
+          set -ux
+          # the app's own screens live in demo-mirror/appshots on the recording branch
+          git fetch --depth 1 origin demo/web-record 2>/dev/null &&             git checkout FETCH_HEAD -- demo-mirror/appshots 2>/dev/null &&             ls -la demo-mirror/appshots | head -6 || echo "appshots not fetched (plan may not need them)"
+
       - name: Tools
         run: |
           set -eux
@@ -73,7 +79,7 @@ jobs:
       - name: Cut, order, encode
         run: |
           set -ux
-          mapfile -t RAWS < <(find raw -name '*.mp4' -size +100k | sort)
+          mapfile -t RAWS < <(find raw \( -name '*.mp4' -o -name '*.webm' \) -size +20k | sort)
           if [ "${#RAWS[@]}" -gt 1 ]; then
             echo "several mp4s in the artifact, using all of them in name order:"
             ls -l "${RAWS[@]}" | head -8
