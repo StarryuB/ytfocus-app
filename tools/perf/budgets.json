@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "Performance budgets for the YTFocus filter, enforced by tools/perf/gate.mjs.",
+    "A budget is a ceiling, not a target: baseline is what the build measured when the budget was set, and",
+    "limit is baseline x margin (2x on CI runners, which are slower and shared; 1.5x on the rig). Raising a",
+    "limit needs the measured number that justifies it, in the PR that raises it.",
+    "measured_on: 2026-12-15, host = linux + headless Chrome, device = instabox ytfdroid (Android 14 redroid",
+    "container, 4 vCPU, 8 GiB, no GPU, Cromite). The filter file is the product one: nothing here needs a probe."
+  ],
+  "host-chrome": {
+    "cold_sweep_ms":      {"baseline": 18.5, "limit": 45,  "why": "first sweep of a 500-card feed, from the moment the filter script starts to the last blocked card hidden (includes parsing the script)"},
+    "hide_latency_p50_ms": {"baseline": 2.0, "limit": 8,   "why": "a mutation to the card being gone, median over churn and 2000 appended cards"},
+    "hide_latency_p95_ms": {"baseline": 3.5, "limit": 20,  "why": "same, p95: above ~16 ms a blocked card is visible for a frame"},
+    "longtask_max_ms":    {"baseline": 0,   "limit": 100, "why": "longest main-thread block the page reported (>50 ms is a long task)"},
+    "heap_growth_mb":     {"baseline": 0.8, "limit": 8,   "why": "JS heap growth over the churn and the appended cards"},
+    "dom_nodes":          {"baseline": 12742, "limit": 40000, "why": "total element count after the run; the filter must not duplicate nodes"}
+  },
+  "device-page": {
+    "cold_sweep_ms":      {"baseline": 12.0, "limit": 40,  "why": "first sweep on the device, from the filter script starting to the last blocked card hidden"},
+    "hide_p50_ms":        {"baseline": 2.0, "limit": 10,   "why": "mutation to hide on the device"},
+    "hide_p95_ms":        {"baseline": 4.0, "limit": 24,   "why": "same, p95"},
+    "longtask_max_ms":    {"baseline": 55,  "limit": 150,  "why": "longest block during churn and appends on the device"},
+    "dom_nodes":          {"baseline": 6007, "limit": 20000, "why": "element count after the appends"}
+  },
+  "device": {
+    "home_start_ms":      {"baseline": 385, "limit": 900,  "why": "cold start of Home (am start -W TotalTime), p50"},
+    "home_start_p95_ms":  {"baseline": 405, "limit": 1200, "why": "p95 of the same"},
+    "app_pss_mb":         {"baseline": 118, "limit": 260,  "why": "app process PSS on idle Home"},
+    "vpn_up":             {"baseline": 1,   "limit": 1,    "why": "must be 1: the rest of the run means nothing with the tunnel down"}
+  }
+}
