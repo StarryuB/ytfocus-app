@@ -2,7 +2,7 @@
  "note": "Pinned by tests/dom-corpus/selector-gate.js --write. Each row lists the pinned pages where the selector matched. --check fails when one of them stops matching.",
  "generated": "2026-12-15",
  "corpus": {
-  "pages": 1118,
+  "pages": 1131,
   "sample": 42,
   "perType": 6,
   "byType": {
@@ -22,12 +22,12 @@
   "home/home-root-d19b98c7.html.gz",
   "home/home-root-08277170.html.gz",
   "home/home-root-e594c6ff.html.gz",
-  "search/search-results-16cc2a1a.html.gz",
-  "search/search-results-fca4938e.html.gz",
-  "search/search-results-9fd4bef2.html.gz",
-  "search/search-results-c9536f62.html.gz",
-  "search/search-results-e90c99e5.html.gz",
-  "search/search-results-29fe7c06.html.gz",
+  "search/search-results-18b15696.html.gz",
+  "search/search-results-c82b2358.html.gz",
+  "search/search-results-f8cd7c71.html.gz",
+  "search/search-results-3c6f6f77.html.gz",
+  "search/search-results-f1bedf7f.html.gz",
+  "search/search-results-62f551ce.html.gz",
   "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz",
   "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz",
   "channel/channel-paradisetv640-videos-1ee4892c.html.gz",
@@ -46,12 +46,12 @@
   "playlist/playlist-playlist-464a311f.html.gz",
   "playlist/playlist-playlist-c3d61b97.html.gz",
   "playlist/playlist-playlist-ac4152bd.html.gz",
-  "music/music-search-57c36b12.html.gz",
+  "music/music-search-94b2954c.html.gz",
   "music/music-search-dee18a21.html.gz",
   "music/music-search-243e0163.html.gz",
+  "music/music-root-663dcd34.html.gz",
   "music/music-search-57c8d49d.html.gz",
-  "music/music-search-ccce0f4a.html.gz",
-  "music/music-library-e6af1f93.html.gz",
+  "music/music-search-62790ad0.html.gz",
   "embed/embed-embed-BpPEoZW5IiY-0f514984.html.gz",
   "embed/embed-embed-br3GIIQeefY-2468446f.html.gz",
   "embed/embed-embed-9gL4NeQZbyw-a096efe2.html.gz",
@@ -85,6 +85,43 @@
    }
   },
   {
+   "kind": "css:ytf-hide-playlist",
+   "sel": "ytm-app panel-container",
+   "gate": "ytf-hide-playlist",
+   "hits": {
+    "home/home-root-b4f16060.html.gz": 1,
+    "home/home-root-1ee48f86.html.gz": 1,
+    "home/home-root-4300e605.html.gz": 1,
+    "home/home-root-d19b98c7.html.gz": 1,
+    "home/home-root-08277170.html.gz": 1,
+    "home/home-root-e594c6ff.html.gz": 1,
+    "search/search-results-18b15696.html.gz": 1,
+    "search/search-results-c82b2358.html.gz": 1,
+    "search/search-results-f8cd7c71.html.gz": 1,
+    "search/search-results-3c6f6f77.html.gz": 1,
+    "search/search-results-f1bedf7f.html.gz": 1,
+    "search/search-results-62f551ce.html.gz": 1,
+    "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 1,
+    "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 1,
+    "channel/channel-paradisetv640-videos-1ee4892c.html.gz": 1,
+    "channel/channel-thegrandtour-videos-f6d54f56.html.gz": 1,
+    "channel/channel-WarnerBros-videos-e34c4c12.html.gz": 1,
+    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 1,
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-bb1b6bce.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1,
+    "playlist/playlist-playlist-81b22c87.html.gz": 1,
+    "playlist/playlist-playlist-d1b8ab47.html.gz": 1,
+    "playlist/playlist-playlist-282e0cef.html.gz": 1,
+    "playlist/playlist-playlist-464a311f.html.gz": 1,
+    "playlist/playlist-playlist-c3d61b97.html.gz": 1,
+    "playlist/playlist-playlist-ac4152bd.html.gz": 1
+   }
+  },
+  {
    "kind": "css:ytf-hide-shorts",
    "sel": "ytm-pivot-bar-item-renderer:has(.pivot-shorts)",
    "gate": "ytf-hide-shorts",
@@ -95,8 +132,6 @@
     "home/home-root-d19b98c7.html.gz": 1,
     "home/home-root-08277170.html.gz": 1,
     "home/home-root-e594c6ff.html.gz": 1,
-    "search/search-results-fca4938e.html.gz": 1,
-    "search/search-results-c9536f62.html.gz": 1,
     "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 1,
     "channel/channel-thegrandtour-videos-f6d54f56.html.gz": 1,
     "playlist/playlist-playlist-d1b8ab47.html.gz": 1
@@ -113,12 +148,12 @@
     "home/home-root-d19b98c7.html.gz": 1,
     "home/home-root-08277170.html.gz": 1,
     "home/home-root-e594c6ff.html.gz": 1,
-    "search/search-results-16cc2a1a.html.gz": 1,
-    "search/search-results-fca4938e.html.gz": 1,
-    "search/search-results-9fd4bef2.html.gz": 1,
-    "search/search-results-c9536f62.html.gz": 1,
-    "search/search-results-e90c99e5.html.gz": 1,
-    "search/search-results-29fe7c06.html.gz": 1,
+    "search/search-results-18b15696.html.gz": 1,
+    "search/search-results-c82b2358.html.gz": 1,
+    "search/search-results-f8cd7c71.html.gz": 1,
+    "search/search-results-3c6f6f77.html.gz": 1,
+    "search/search-results-f1bedf7f.html.gz": 1,
+    "search/search-results-62f551ce.html.gz": 1,
     "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 1,
     "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 1,
     "channel/channel-paradisetv640-videos-1ee4892c.html.gz": 1,
@@ -144,12 +179,12 @@
     "home/home-root-d19b98c7.html.gz": 1,
     "home/home-root-08277170.html.gz": 1,
     "home/home-root-e594c6ff.html.gz": 1,
-    "search/search-results-16cc2a1a.html.gz": 1,
-    "search/search-results-fca4938e.html.gz": 1,
-    "search/search-results-9fd4bef2.html.gz": 1,
-    "search/search-results-c9536f62.html.gz": 1,
-    "search/search-results-e90c99e5.html.gz": 1,
-    "search/search-results-29fe7c06.html.gz": 1,
+    "search/search-results-18b15696.html.gz": 1,
+    "search/search-results-c82b2358.html.gz": 1,
+    "search/search-results-f8cd7c71.html.gz": 1,
+    "search/search-results-3c6f6f77.html.gz": 1,
+    "search/search-results-f1bedf7f.html.gz": 1,
+    "search/search-results-62f551ce.html.gz": 1,
     "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 1,
     "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 1,
     "channel/channel-paradisetv640-videos-1ee4892c.html.gz": 1,
@@ -181,12 +216,12 @@
     "home/home-root-d19b98c7.html.gz": 1,
     "home/home-root-08277170.html.gz": 1,
     "home/home-root-e594c6ff.html.gz": 1,
-    "search/search-results-16cc2a1a.html.gz": 1,
-    "search/search-results-fca4938e.html.gz": 1,
-    "search/search-results-9fd4bef2.html.gz": 1,
-    "search/search-results-c9536f62.html.gz": 1,
-    "search/search-results-e90c99e5.html.gz": 1,
-    "search/search-results-29fe7c06.html.gz": 1,
+    "search/search-results-18b15696.html.gz": 1,
+    "search/search-results-c82b2358.html.gz": 1,
+    "search/search-results-f8cd7c71.html.gz": 1,
+    "search/search-results-3c6f6f77.html.gz": 1,
+    "search/search-results-f1bedf7f.html.gz": 1,
+    "search/search-results-62f551ce.html.gz": 1,
     "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 1,
     "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 1,
     "channel/channel-paradisetv640-videos-1ee4892c.html.gz": 1,
@@ -211,12 +246,12 @@
    "kind": "selectors.containers",
    "sel": "ytm-video-with-context-renderer",
    "hits": {
-    "search/search-results-16cc2a1a.html.gz": 4,
-    "search/search-results-fca4938e.html.gz": 16,
-    "search/search-results-9fd4bef2.html.gz": 4,
-    "search/search-results-c9536f62.html.gz": 20,
-    "search/search-results-e90c99e5.html.gz": 4,
-    "search/search-results-29fe7c06.html.gz": 4,
+    "search/search-results-18b15696.html.gz": 2,
+    "search/search-results-c82b2358.html.gz": 4,
+    "search/search-results-f8cd7c71.html.gz": 4,
+    "search/search-results-3c6f6f77.html.gz": 3,
+    "search/search-results-f1bedf7f.html.gz": 3,
+    "search/search-results-62f551ce.html.gz": 4,
     "watch/watch-watch-46fdfec0.html.gz": 4,
     "watch/watch-watch-ad5e8bb6.html.gz": 4,
     "watch/watch-watch-5623476e.html.gz": 4,
@@ -226,15 +261,23 @@
    }
   },
   {
+   "kind": "selectors.containers",
+   "sel": "ytm-shorts-lockup-view-model",
+   "hits": {
+    "search/search-results-18b15696.html.gz": 8,
+    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
+   }
+  },
+  {
    "kind": "selectors.title",
    "sel": "h3.media-item-headline",
    "hits": {
-    "search/search-results-16cc2a1a.html.gz": 4,
-    "search/search-results-fca4938e.html.gz": 16,
-    "search/search-results-9fd4bef2.html.gz": 4,
-    "search/search-results-c9536f62.html.gz": 20,
-    "search/search-results-e90c99e5.html.gz": 4,
-    "search/search-results-29fe7c06.html.gz": 4,
+    "search/search-results-18b15696.html.gz": 2,
+    "search/search-results-c82b2358.html.gz": 4,
+    "search/search-results-f8cd7c71.html.gz": 4,
+    "search/search-results-3c6f6f77.html.gz": 4,
+    "search/search-results-f1bedf7f.html.gz": 3,
+    "search/search-results-62f551ce.html.gz": 4,
     "watch/watch-watch-46fdfec0.html.gz": 4,
     "watch/watch-watch-ad5e8bb6.html.gz": 4,
     "watch/watch-watch-5623476e.html.gz": 4,
@@ -247,12 +290,12 @@
    "kind": "selectors.title",
    "sel": ".media-item-headline",
    "hits": {
-    "search/search-results-16cc2a1a.html.gz": 4,
-    "search/search-results-fca4938e.html.gz": 16,
-    "search/search-results-9fd4bef2.html.gz": 4,
-    "search/search-results-c9536f62.html.gz": 20,
-    "search/search-results-e90c99e5.html.gz": 4,
-    "search/search-results-29fe7c06.html.gz": 4,
+    "search/search-results-18b15696.html.gz": 2,
+    "search/search-results-c82b2358.html.gz": 4,
+    "search/search-results-f8cd7c71.html.gz": 4,
+    "search/search-results-3c6f6f77.html.gz": 4,
+    "search/search-results-f1bedf7f.html.gz": 3,
+    "search/search-results-62f551ce.html.gz": 4,
     "watch/watch-watch-46fdfec0.html.gz": 4,
     "watch/watch-watch-ad5e8bb6.html.gz": 4,
     "watch/watch-watch-5623476e.html.gz": 4,
@@ -265,12 +308,12 @@
    "kind": "selectors.title",
    "sel": "h3",
    "hits": {
-    "search/search-results-16cc2a1a.html.gz": 4,
-    "search/search-results-fca4938e.html.gz": 40,
-    "search/search-results-9fd4bef2.html.gz": 4,
-    "search/search-results-c9536f62.html.gz": 20,
-    "search/search-results-e90c99e5.html.gz": 4,
-    "search/search-results-29fe7c06.html.gz": 4,
+    "search/search-results-18b15696.html.gz": 18,
+    "search/search-results-c82b2358.html.gz": 4,
+    "search/search-results-f8cd7c71.html.gz": 4,
+    "search/search-results-3c6f6f77.html.gz": 4,
+    "search/search-results-f1bedf7f.html.gz": 3,
+    "search/search-results-62f551ce.html.gz": 4,
     "channel/channel-eSkoCompilation-videos-80080896.html.gz": 11,
     "watch/watch-watch-46fdfec0.html.gz": 4,
     "watch/watch-watch-ad5e8bb6.html.gz": 4,
@@ -284,23 +327,24 @@
     "playlist/playlist-playlist-464a311f.html.gz": 12,
     "playlist/playlist-playlist-c3d61b97.html.gz": 20,
     "playlist/playlist-playlist-ac4152bd.html.gz": 18,
-    "music/music-search-57c36b12.html.gz": 2,
+    "music/music-search-94b2954c.html.gz": 2,
     "music/music-search-dee18a21.html.gz": 2,
     "music/music-search-243e0163.html.gz": 2,
+    "music/music-root-663dcd34.html.gz": 2,
     "music/music-search-57c8d49d.html.gz": 2,
-    "music/music-search-ccce0f4a.html.gz": 2
+    "music/music-search-62790ad0.html.gz": 2
    }
   },
   {
    "kind": "selectors.channel",
    "sel": ".ytmBadgeAndBylineRendererItemByline",
    "hits": {
-    "search/search-results-16cc2a1a.html.gz": 8,
-    "search/search-results-fca4938e.html.gz": 48,
-    "search/search-results-9fd4bef2.html.gz": 8,
-    "search/search-results-c9536f62.html.gz": 60,
-    "search/search-results-e90c99e5.html.gz": 12,
-    "search/search-results-29fe7c06.html.gz": 12,
+    "search/search-results-18b15696.html.gz": 6,
+    "search/search-results-c82b2358.html.gz": 12,
+    "search/search-results-f8cd7c71.html.gz": 7,
+    "search/search-results-3c6f6f77.html.gz": 10,
+    "search/search-results-f1bedf7f.html.gz": 9,
+    "search/search-results-62f551ce.html.gz": 8,
     "watch/watch-watch-46fdfec0.html.gz": 8,
     "watch/watch-watch-ad5e8bb6.html.gz": 8,
     "watch/watch-watch-5623476e.html.gz": 8,
@@ -313,12 +357,12 @@
    "kind": "selectors.channel",
    "sel": "ytm-badge-and-byline-renderer",
    "hits": {
-    "search/search-results-16cc2a1a.html.gz": 4,
-    "search/search-results-fca4938e.html.gz": 32,
-    "search/search-results-9fd4bef2.html.gz": 4,
-    "search/search-results-c9536f62.html.gz": 22,
-    "search/search-results-e90c99e5.html.gz": 7,
-    "search/search-results-29fe7c06.html.gz": 8,
+    "search/search-results-18b15696.html.gz": 2,
+    "search/search-results-c82b2358.html.gz": 6,
+    "search/search-results-f8cd7c71.html.gz": 4,
+    "search/search-results-3c6f6f77.html.gz": 5,
+    "search/search-results-f1bedf7f.html.gz": 5,
+    "search/search-results-62f551ce.html.gz": 4,
     "watch/watch-watch-46fdfec0.html.gz": 4,
     "watch/watch-watch-ad5e8bb6.html.gz": 4,
     "watch/watch-watch-5623476e.html.gz": 4,
@@ -328,27 +372,51 @@
    }
   },
   {
+   "kind": "selectors.shortsLink",
+   "sel": "a[href^=\"/shorts/\"]",
+   "hits": {
+    "search/search-results-18b15696.html.gz": 16,
+    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
+   }
+  },
+  {
+   "kind": "selectors.shortsLink",
+   "sel": "ytm-shorts-lockup-view-model",
+   "hits": {
+    "search/search-results-18b15696.html.gz": 8,
+    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
+   }
+  },
+  {
+   "kind": "selectors.shortsTags",
+   "sel": "YTM-SHORTS-LOCKUP-VIEW-MODEL",
+   "hits": {
+    "search/search-results-18b15696.html.gz": 8,
+    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
+   }
+  },
+  {
    "kind": "selectors.searchResults",
    "sel": "ytm-search ytm-section-list-renderer",
    "hits": {
-    "search/search-results-16cc2a1a.html.gz": 1,
-    "search/search-results-fca4938e.html.gz": 1,
-    "search/search-results-9fd4bef2.html.gz": 1,
-    "search/search-results-c9536f62.html.gz": 1,
-    "search/search-results-e90c99e5.html.gz": 1,
-    "search/search-results-29fe7c06.html.gz": 1
+    "search/search-results-18b15696.html.gz": 1,
+    "search/search-results-c82b2358.html.gz": 1,
+    "search/search-results-f8cd7c71.html.gz": 1,
+    "search/search-results-3c6f6f77.html.gz": 1,
+    "search/search-results-f1bedf7f.html.gz": 1,
+    "search/search-results-62f551ce.html.gz": 1
    }
   },
   {
    "kind": "selectors.searchCards",
    "sel": "ytm-video-with-context-renderer",
    "hits": {
-    "search/search-results-16cc2a1a.html.gz": 4,
-    "search/search-results-fca4938e.html.gz": 16,
-    "search/search-results-9fd4bef2.html.gz": 4,
-    "search/search-results-c9536f62.html.gz": 20,
-    "search/search-results-e90c99e5.html.gz": 4,
-    "search/search-results-29fe7c06.html.gz": 4,
+    "search/search-results-18b15696.html.gz": 2,
+    "search/search-results-c82b2358.html.gz": 4,
+    "search/search-results-f8cd7c71.html.gz": 4,
+    "search/search-results-3c6f6f77.html.gz": 3,
+    "search/search-results-f1bedf7f.html.gz": 3,
+    "search/search-results-62f551ce.html.gz": 4,
     "watch/watch-watch-46fdfec0.html.gz": 4,
     "watch/watch-watch-ad5e8bb6.html.gz": 4,
     "watch/watch-watch-5623476e.html.gz": 4,
@@ -358,62 +426,11 @@
    }
   },
   {
-   "kind": "selectors.containers",
-   "sel": "ytm-shorts-lockup-view-model",
-   "hits": {
-    "search/search-results-fca4938e.html.gz": 12,
-    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
-   }
-  },
-  {
-   "kind": "selectors.containers",
-   "sel": "ytm-compact-channel-renderer",
-   "hits": {
-    "search/search-results-fca4938e.html.gz": 1
-   }
-  },
-  {
-   "kind": "selectors.title",
-   "sel": "h4",
-   "hits": {
-    "search/search-results-fca4938e.html.gz": 1,
-    "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 6,
-    "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 30,
-    "channel/channel-paradisetv640-videos-1ee4892c.html.gz": 12,
-    "channel/channel-thegrandtour-videos-f6d54f56.html.gz": 30,
-    "channel/channel-WarnerBros-videos-e34c4c12.html.gz": 30
-   }
-  },
-  {
-   "kind": "selectors.shortsLink",
-   "sel": "a[href^=\"/shorts/\"]",
-   "hits": {
-    "search/search-results-fca4938e.html.gz": 24,
-    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
-   }
-  },
-  {
-   "kind": "selectors.shortsLink",
-   "sel": "ytm-shorts-lockup-view-model",
-   "hits": {
-    "search/search-results-fca4938e.html.gz": 12,
-    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
-   }
-  },
-  {
-   "kind": "selectors.shortsTags",
-   "sel": "YTM-SHORTS-LOCKUP-VIEW-MODEL",
-   "hits": {
-    "search/search-results-fca4938e.html.gz": 12,
-    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
-   }
-  },
-  {
    "kind": "css:ytf-hide-shorts",
    "sel": "ytm-shorts-lockup-view-model",
    "gate": "ytf-hide-shorts",
    "hits": {
-    "search/search-results-fca4938e.html.gz": 12,
+    "search/search-results-18b15696.html.gz": 8,
     "channel/channel-eSkoCompilation-videos-80080896.html.gz": 10
    }
   },
@@ -422,7 +439,33 @@
    "sel": "grid-shelf-view-model:has(a[href^=\"/shorts/\"]):not(:has(a[href*=\"/watch?v=\"]))",
    "gate": "ytf-hide-shorts",
    "hits": {
-    "search/search-results-fca4938e.html.gz": 3
+    "search/search-results-18b15696.html.gz": 2
+   }
+  },
+  {
+   "kind": "selectors.containers",
+   "sel": "ytm-compact-playlist-renderer",
+   "hits": {
+    "search/search-results-3c6f6f77.html.gz": 1
+   }
+  },
+  {
+   "kind": "selectors.containers",
+   "sel": "ytm-compact-channel-renderer",
+   "hits": {
+    "search/search-results-f1bedf7f.html.gz": 1
+   }
+  },
+  {
+   "kind": "selectors.title",
+   "sel": "h4",
+   "hits": {
+    "search/search-results-f1bedf7f.html.gz": 1,
+    "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 6,
+    "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 30,
+    "channel/channel-paradisetv640-videos-1ee4892c.html.gz": 12,
+    "channel/channel-thegrandtour-videos-f6d54f56.html.gz": 30,
+    "channel/channel-WarnerBros-videos-e34c4c12.html.gz": 30
    }
   },
   {
@@ -511,6 +554,19 @@
    }
   },
   {
+   "kind": "css:ytf-hide-sidebar",
+   "sel": "ytm-single-column-watch-next-results-renderer",
+   "gate": "ytf-hide-sidebar",
+   "hits": {
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-bb1b6bce.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1
+   }
+  },
+  {
    "kind": "css:ytf-hide-recommended",
    "sel": "ytm-single-column-watch-next-results-renderer [section-identifier=\"related-items\"]",
    "gate": "ytf-hide-recommended",
@@ -586,6 +642,19 @@
    }
   },
   {
+   "kind": "css:ytf-hide-inapt",
+   "sel": "ytm-companion-slot",
+   "gate": "ytf-hide-inapt",
+   "hits": {
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-bb1b6bce.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1
+   }
+  },
+  {
    "kind": "css:ytf-hide-actionbar",
    "sel": "yt-compactify-video-action-bar-view-model",
    "gate": "ytf-hide-actionbar",
@@ -625,6 +694,19 @@
    }
   },
   {
+   "kind": "css:ytf-hide-description",
+   "sel": "ytm-watch ytm-crawler-description",
+   "gate": "ytf-hide-description",
+   "hits": {
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-bb1b6bce.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1
+   }
+  },
+  {
    "kind": "css:ytf-hide-comment-avatars",
    "sel": "comments-entry-point-teaser-view-model avatar-view-model",
    "gate": "ytf-hide-comment-avatars",
@@ -652,23 +734,24 @@
    "kind": "selectors.channel",
    "sel": ".byline",
    "hits": {
-    "music/music-search-57c36b12.html.gz": 1,
+    "music/music-search-94b2954c.html.gz": 1,
     "music/music-search-dee18a21.html.gz": 1,
     "music/music-search-243e0163.html.gz": 1,
+    "music/music-root-663dcd34.html.gz": 1,
     "music/music-search-57c8d49d.html.gz": 1,
-    "music/music-search-ccce0f4a.html.gz": 1,
-    "music/music-library-e6af1f93.html.gz": 1
+    "music/music-search-62790ad0.html.gz": 1
    }
   },
   {
    "kind": "selectors.guideTitle",
    "sel": "#guide-section-title",
    "hits": {
-    "music/music-search-57c36b12.html.gz": 2,
+    "music/music-search-94b2954c.html.gz": 2,
     "music/music-search-dee18a21.html.gz": 2,
     "music/music-search-243e0163.html.gz": 2,
+    "music/music-root-663dcd34.html.gz": 2,
     "music/music-search-57c8d49d.html.gz": 2,
-    "music/music-search-ccce0f4a.html.gz": 2
+    "music/music-search-62790ad0.html.gz": 2
    }
   }
  ],
@@ -683,6 +766,40 @@
     "home/home-root-e594c6ff.html.gz": 4
    }
   },
+  "hidePlaylist": {
+   "hits": {
+    "home/home-root-b4f16060.html.gz": 1,
+    "home/home-root-1ee48f86.html.gz": 1,
+    "home/home-root-4300e605.html.gz": 1,
+    "home/home-root-d19b98c7.html.gz": 1,
+    "home/home-root-08277170.html.gz": 1,
+    "home/home-root-e594c6ff.html.gz": 1,
+    "search/search-results-18b15696.html.gz": 1,
+    "search/search-results-c82b2358.html.gz": 1,
+    "search/search-results-f8cd7c71.html.gz": 1,
+    "search/search-results-3c6f6f77.html.gz": 1,
+    "search/search-results-f1bedf7f.html.gz": 1,
+    "search/search-results-62f551ce.html.gz": 1,
+    "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 1,
+    "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 1,
+    "channel/channel-paradisetv640-videos-1ee4892c.html.gz": 1,
+    "channel/channel-thegrandtour-videos-f6d54f56.html.gz": 1,
+    "channel/channel-WarnerBros-videos-e34c4c12.html.gz": 1,
+    "channel/channel-eSkoCompilation-videos-80080896.html.gz": 1,
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-bb1b6bce.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1,
+    "playlist/playlist-playlist-81b22c87.html.gz": 1,
+    "playlist/playlist-playlist-d1b8ab47.html.gz": 1,
+    "playlist/playlist-playlist-282e0cef.html.gz": 1,
+    "playlist/playlist-playlist-464a311f.html.gz": 1,
+    "playlist/playlist-playlist-c3d61b97.html.gz": 1,
+    "playlist/playlist-playlist-ac4152bd.html.gz": 1
+   }
+  },
   "hideShorts": {
    "hits": {
     "home/home-root-b4f16060.html.gz": 1,
@@ -691,8 +808,7 @@
     "home/home-root-d19b98c7.html.gz": 1,
     "home/home-root-08277170.html.gz": 1,
     "home/home-root-e594c6ff.html.gz": 1,
-    "search/search-results-fca4938e.html.gz": 16,
-    "search/search-results-c9536f62.html.gz": 1,
+    "search/search-results-18b15696.html.gz": 10,
     "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 2,
     "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 1,
     "channel/channel-thegrandtour-videos-f6d54f56.html.gz": 2,
@@ -709,12 +825,12 @@
     "home/home-root-d19b98c7.html.gz": 1,
     "home/home-root-08277170.html.gz": 1,
     "home/home-root-e594c6ff.html.gz": 1,
-    "search/search-results-16cc2a1a.html.gz": 1,
-    "search/search-results-fca4938e.html.gz": 1,
-    "search/search-results-9fd4bef2.html.gz": 1,
-    "search/search-results-c9536f62.html.gz": 1,
-    "search/search-results-e90c99e5.html.gz": 1,
-    "search/search-results-29fe7c06.html.gz": 1,
+    "search/search-results-18b15696.html.gz": 1,
+    "search/search-results-c82b2358.html.gz": 1,
+    "search/search-results-f8cd7c71.html.gz": 1,
+    "search/search-results-3c6f6f77.html.gz": 1,
+    "search/search-results-f1bedf7f.html.gz": 1,
+    "search/search-results-62f551ce.html.gz": 1,
     "channel/channel-UnansweredPastOfficial-videos-ef849318.html.gz": 2,
     "channel/channel-luyennghetienganhcoban-videos-7cb9c88d.html.gz": 2,
     "channel/channel-paradisetv640-videos-1ee4892c.html.gz": 2,
@@ -733,6 +849,16 @@
     "playlist/playlist-playlist-464a311f.html.gz": 1,
     "playlist/playlist-playlist-c3d61b97.html.gz": 1,
     "playlist/playlist-playlist-ac4152bd.html.gz": 1
+   }
+  },
+  "hideSidebar": {
+   "hits": {
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-bb1b6bce.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1
    }
   },
   "hideRecommended": {
@@ -764,6 +890,16 @@
     "watch/watch-watch-c1671e1e.html.gz": 1
    }
   },
+  "hideInapt": {
+   "hits": {
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-bb1b6bce.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1
+   }
+  },
   "hideActionBar": {
    "hits": {
     "watch/watch-watch-46fdfec0.html.gz": 1,
@@ -782,6 +918,16 @@
     "watch/watch-watch-bb1b6bce.html.gz": 2,
     "watch/watch-watch-21100e1a.html.gz": 2,
     "watch/watch-watch-c1671e1e.html.gz": 2
+   }
+  },
+  "hideDescription": {
+   "hits": {
+    "watch/watch-watch-46fdfec0.html.gz": 1,
+    "watch/watch-watch-ad5e8bb6.html.gz": 1,
+    "watch/watch-watch-5623476e.html.gz": 1,
+    "watch/watch-watch-bb1b6bce.html.gz": 1,
+    "watch/watch-watch-21100e1a.html.gz": 1,
+    "watch/watch-watch-c1671e1e.html.gz": 1
    }
   },
   "hideCommentAvatars": {
@@ -862,10 +1008,6 @@
   {
    "kind": "selectors.containers",
    "sel": "ytd-compact-playlist-renderer"
-  },
-  {
-   "kind": "selectors.containers",
-   "sel": "ytm-compact-playlist-renderer"
   },
   {
    "kind": "selectors.title",
@@ -976,6 +1118,18 @@
    "sel": "ytm-reel-player-renderer a[href^=\"/channel/\"]"
   },
   {
+   "kind": "selectors.commentText",
+   "sel": "#content-text"
+  },
+  {
+   "kind": "selectors.commentText",
+   "sel": ".comment-text"
+  },
+  {
+   "kind": "selectors.commentText",
+   "sel": ".YtmCommentRendererText"
+  },
+  {
    "kind": "selectors.comments",
    "sel": "ytm-comment-thread-renderer"
   },
@@ -1011,6 +1165,11 @@
   {
    "kind": "css:ytf-hide-home",
    "sel": "ytd-browse[page-subtype=\"home\"] #contents.ytd-rich-grid-renderer",
+   "gate": "ytf-hide-home"
+  },
+  {
+   "kind": "css:ytf-hide-home",
+   "sel": "ytd-browse[page-subtype=\"home\"] ytd-rich-section-renderer",
    "gate": "ytf-hide-home"
   },
   {
@@ -1090,6 +1249,26 @@
   },
   {
    "kind": "css:ytf-hide-endscreen",
+   "sel": ".ytp-autonav-endscreen",
+   "gate": "ytf-hide-endscreen"
+  },
+  {
+   "kind": "css:ytf-hide-endscreen",
+   "sel": ".ytp-autonav-endscreen-countdown-overlay",
+   "gate": "ytf-hide-endscreen"
+  },
+  {
+   "kind": "css:ytf-hide-endscreen",
+   "sel": ".ytp-autonav-endscreen-countdown-container",
+   "gate": "ytf-hide-endscreen"
+  },
+  {
+   "kind": "css:ytf-hide-endscreen",
+   "sel": ".ytp-autonav-endscreen-upnext-container",
+   "gate": "ytf-hide-endscreen"
+  },
+  {
+   "kind": "css:ytf-hide-endscreen",
    "sel": ".ytp-endscreen-content",
    "gate": "ytf-hide-endscreen"
   },
@@ -1116,6 +1295,16 @@
   {
    "kind": "css:ytf-hide-endscreen",
    "sel": ".videowall-endscreen",
+   "gate": "ytf-hide-endscreen"
+  },
+  {
+   "kind": "css:ytf-hide-endscreen",
+   "sel": ".html5-endscreen",
+   "gate": "ytf-hide-endscreen"
+  },
+  {
+   "kind": "css:ytf-hide-endscreen",
+   "sel": ".ytp-autonav-endscreen-link-container",
    "gate": "ytf-hide-endscreen"
   },
   {
@@ -1171,16 +1360,6 @@
   {
    "kind": "css:ytf-hide-shorts",
    "sel": "ytd-mini-guide-entry-renderer:has(a[title=\"Shorts\"])",
-   "gate": "ytf-hide-shorts"
-  },
-  {
-   "kind": "css:ytf-hide-shorts",
-   "sel": "grid-ytd-shorts",
-   "gate": "ytf-hide-shorts"
-  },
-  {
-   "kind": "css:ytf-hide-shorts",
-   "sel": "ytd-shorts",
    "gate": "ytf-hide-shorts"
   },
   {
@@ -1251,6 +1430,21 @@
   {
    "kind": "css:ytf-hide-mixes",
    "sel": "ytm-radio-renderer",
+   "gate": "ytf-hide-mixes"
+  },
+  {
+   "kind": "css:ytf-hide-mixes",
+   "sel": "ytm-compact-radio-renderer",
+   "gate": "ytf-hide-mixes"
+  },
+  {
+   "kind": "css:ytf-hide-mixes",
+   "sel": ".ytf-mix-page ytd-playlist-panel-renderer",
+   "gate": "ytf-hide-mixes"
+  },
+  {
+   "kind": "css:ytf-hide-mixes",
+   "sel": ".ytf-mix-page ytm-playlist-panel-renderer",
    "gate": "ytf-hide-mixes"
   },
   {
@@ -1340,21 +1534,6 @@
   },
   {
    "kind": "css:ytf-hide-inapt",
-   "sel": "ytd-promoted-sparkles-web-renderer",
-   "gate": "ytf-hide-inapt"
-  },
-  {
-   "kind": "css:ytf-hide-inapt",
-   "sel": "ytd-display-ad-renderer",
-   "gate": "ytf-hide-inapt"
-  },
-  {
-   "kind": "css:ytf-hide-inapt",
-   "sel": "ytd-brand-video-singleton-renderer",
-   "gate": "ytf-hide-inapt"
-  },
-  {
-   "kind": "css:ytf-hide-inapt",
    "sel": "ytm-ad-slot-renderer",
    "gate": "ytf-hide-inapt"
   },
@@ -1376,6 +1555,21 @@
   {
    "kind": "css:ytf-hide-inapt",
    "sel": "ytm-search-pyv-renderer",
+   "gate": "ytf-hide-inapt"
+  },
+  {
+   "kind": "css:ytf-hide-inapt",
+   "sel": "ytd-search-pyv-renderer",
+   "gate": "ytf-hide-inapt"
+  },
+  {
+   "kind": "css:ytf-hide-inapt",
+   "sel": "ytd-ads-engagement-panel-content-renderer",
+   "gate": "ytf-hide-inapt"
+  },
+  {
+   "kind": "css:ytf-hide-inapt",
+   "sel": "ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-ads\"]",
    "gate": "ytf-hide-inapt"
   },
   {
@@ -1444,11 +1638,6 @@
    "gate": "ytf-disable-annotations"
   },
   {
-   "kind": "css:ytf-disable-annotations",
-   "sel": "yt-annotation",
-   "gate": "ytf-disable-annotations"
-  },
-  {
    "kind": "css:always",
    "sel": ".ytf-keyword-hidden",
    "gate": null
@@ -1476,6 +1665,11 @@
   {
    "kind": "css:ytf-hide-home",
    "sel": "[data-ytf-page=\"home\"] ytd-browse ytd-rich-grid-renderer",
+   "gate": "ytf-hide-home"
+  },
+  {
+   "kind": "css:ytf-hide-home",
+   "sel": "[data-ytf-page=\"home\"] ytd-browse ytd-rich-section-renderer",
    "gate": "ytf-hide-home"
   },
   {
@@ -1521,6 +1715,11 @@
   {
    "kind": "css:ytf-hide-actionbar",
    "sel": "ytm-watch ytm-slim-video-action-bar-renderer",
+   "gate": "ytf-hide-actionbar"
+  },
+  {
+   "kind": "css:ytf-hide-actionbar",
+   "sel": "ytm-slim-video-action-bar-renderer",
    "gate": "ytf-hide-actionbar"
   },
   {

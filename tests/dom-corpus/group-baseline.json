@@ -111,6 +111,17 @@
     "sampleZeroCard": null,
     "sampleMatched": null
    },
+   "commentText": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 0,
+    "zeroEmpty": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "home/home-root-1ee48f86.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
    "comments": {
     "matched": 0,
     "zero": 10,
@@ -158,7 +169,7 @@
   },
   "search": {
    "containers": {
-    "matched": 551,
+    "matched": 561,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
@@ -169,7 +180,7 @@
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "title": {
-    "matched": 551,
+    "matched": 561,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
@@ -180,7 +191,7 @@
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "channel": {
-    "matched": 525,
+    "matched": 535,
     "zero": 36,
     "zeroCard": 26,
     "zeroEmpty": 10,
@@ -191,9 +202,9 @@
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "shortsLink": {
-    "matched": 123,
-    "zero": 438,
-    "zeroCard": 428,
+    "matched": 127,
+    "zero": 444,
+    "zeroCard": 434,
     "zeroEmpty": 10,
     "min": 12,
     "max": 72,
@@ -202,9 +213,9 @@
     "sampleMatched": "search/search-results-1077971e.html.gz"
    },
    "shortsTags": {
-    "matched": 121,
-    "zero": 440,
-    "zeroCard": 430,
+    "matched": 125,
+    "zero": 446,
+    "zeroCard": 436,
     "zeroEmpty": 10,
     "min": 4,
     "max": 24,
@@ -213,7 +224,7 @@
     "sampleMatched": "search/search-results-1077971e.html.gz"
    },
    "searchResults": {
-    "matched": 554,
+    "matched": 564,
     "zero": 7,
     "zeroCard": 0,
     "zeroEmpty": 7,
@@ -224,7 +235,7 @@
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "searchCards": {
-    "matched": 499,
+    "matched": 509,
     "zero": 62,
     "zeroCard": 52,
     "zeroEmpty": 10,
@@ -236,8 +247,8 @@
    },
    "watchChannel": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
+    "zero": 571,
+    "zeroCard": 561,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -247,8 +258,8 @@
    },
    "watchChannelBar": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
+    "zero": 571,
+    "zeroCard": 561,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -258,8 +269,19 @@
    },
    "shortsChannel": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
+    "zero": 571,
+    "zeroCard": 561,
+    "zeroEmpty": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "search/search-results-4c54b880.html.gz",
+    "sampleZeroCard": "search/search-results-4c54b880.html.gz",
+    "sampleMatched": null
+   },
+   "commentText": {
+    "matched": 0,
+    "zero": 571,
+    "zeroCard": 561,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -269,8 +291,8 @@
    },
    "comments": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
+    "zero": 571,
+    "zeroCard": 561,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -280,8 +302,8 @@
    },
    "autonav": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
+    "zero": 571,
+    "zeroCard": 561,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -291,8 +313,8 @@
    },
    "guideTitle": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
+    "zero": 571,
+    "zeroCard": 561,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -302,8 +324,8 @@
    },
    "guideSection": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
+    "zero": 571,
+    "zeroCard": 561,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -413,6 +435,17 @@
     "sampleMatched": null
    },
    "shortsChannel": {
+    "matched": 0,
+    "zero": 399,
+    "zeroCard": 399,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
+    "sampleZeroCard": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
+    "sampleMatched": null
+   },
+   "commentText": {
     "matched": 0,
     "zero": 399,
     "zeroCard": 399,
@@ -579,6 +612,17 @@
     "sampleZeroCard": "watch/watch-watch-d4b297f9.html.gz",
     "sampleMatched": "watch/watch-watch-fb05a957.html.gz"
    },
+   "commentText": {
+    "matched": 0,
+    "zero": 74,
+    "zeroCard": 69,
+    "zeroEmpty": 5,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch/watch-watch-d4b297f9.html.gz",
+    "sampleZeroCard": "watch/watch-watch-d4b297f9.html.gz",
+    "sampleMatched": null
+   },
    "comments": {
     "matched": 0,
     "zero": 74,
@@ -735,6 +779,17 @@
     "sampleZeroCard": "playlist/playlist-playlist-269c4480.html.gz",
     "sampleMatched": null
    },
+   "commentText": {
+    "matched": 0,
+    "zero": 55,
+    "zeroCard": 55,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "playlist/playlist-playlist-269c4480.html.gz",
+    "sampleZeroCard": "playlist/playlist-playlist-269c4480.html.gz",
+    "sampleMatched": null
+   },
    "comments": {
     "matched": 0,
     "zero": 55,
@@ -783,9 +838,9 @@
   "music": {
    "containers": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -793,7 +848,7 @@
     "sampleMatched": null
    },
    "title": {
-    "matched": 10,
+    "matched": 12,
     "zero": 1,
     "zeroCard": 0,
     "zeroEmpty": 1,
@@ -804,7 +859,7 @@
     "sampleMatched": "music/music-search-dee18a21.html.gz"
    },
    "channel": {
-    "matched": 11,
+    "matched": 13,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
@@ -816,9 +871,9 @@
    },
    "shortsLink": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -827,9 +882,9 @@
    },
    "shortsTags": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -838,9 +893,9 @@
    },
    "searchResults": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -849,9 +904,9 @@
    },
    "searchCards": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -860,9 +915,9 @@
    },
    "watchChannel": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -871,9 +926,9 @@
    },
    "watchChannelBar": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -882,9 +937,20 @@
    },
    "shortsChannel": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
+    "min": null,
+    "max": 0,
+    "sampleZero": "music/music-search-dee18a21.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "commentText": {
+    "matched": 0,
+    "zero": 13,
+    "zeroCard": 0,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -893,9 +959,9 @@
    },
    "comments": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -904,9 +970,9 @@
    },
    "autonav": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -914,7 +980,7 @@
     "sampleMatched": null
    },
    "guideTitle": {
-    "matched": 10,
+    "matched": 12,
     "zero": 1,
     "zeroCard": 0,
     "zeroEmpty": 1,
@@ -926,9 +992,9 @@
    },
    "guideSection": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "zeroCard": 0,
-    "zeroEmpty": 11,
+    "zeroEmpty": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -1047,6 +1113,17 @@
     "sampleZeroCard": null,
     "sampleMatched": null
    },
+   "commentText": {
+    "matched": 0,
+    "zero": 8,
+    "zeroCard": 0,
+    "zeroEmpty": 8,
+    "min": null,
+    "max": 0,
+    "sampleZero": "embed/embed-embed-br3GIIQeefY-2468446f.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
    "comments": {
     "matched": 0,
     "zero": 8,
@@ -1136,12 +1213,12 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 0,
-    "zero": 10,
-    "min": null,
-    "max": 0,
-    "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleMatched": null,
+    "matched": 10,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "home/home-root-1ee48f86.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -1329,7 +1406,7 @@
   "search": {
    "hideHome": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1339,7 +1416,7 @@
    },
    "hideSidebar": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1349,7 +1426,7 @@
    },
    "hideRecommended": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1359,7 +1436,7 @@
    },
    "hideChat": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1368,18 +1445,18 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 0,
-    "zero": 561,
-    "min": null,
-    "max": 0,
-    "sampleZero": "search/search-results-4c54b880.html.gz",
-    "sampleMatched": null,
+    "matched": 569,
+    "zero": 2,
+    "min": 1,
+    "max": 1,
+    "sampleZero": "search/search-results-7dd21310.html.gz",
+    "sampleMatched": "search/search-results-4c54b880.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideFundraiser": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1389,7 +1466,7 @@
    },
    "hideEndscreen": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1399,7 +1476,7 @@
    },
    "hideEndcards": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1408,10 +1485,10 @@
     "zeroEmpty": 0
    },
    "hideShorts": {
-    "matched": 238,
-    "zero": 323,
+    "matched": 241,
+    "zero": 330,
     "min": 1,
-    "max": 30,
+    "max": 31,
     "sampleZero": "search/search-results-4c54b880.html.gz",
     "sampleMatched": "search/search-results-1077971e.html.gz",
     "zeroCard": 0,
@@ -1419,7 +1496,7 @@
    },
    "hideComments": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1428,18 +1505,18 @@
     "zeroEmpty": 0
    },
    "hideMixes": {
-    "matched": 0,
-    "zero": 561,
-    "min": null,
-    "max": 0,
+    "matched": 4,
+    "zero": 567,
+    "min": 1,
+    "max": 1,
     "sampleZero": "search/search-results-4c54b880.html.gz",
-    "sampleMatched": null,
+    "sampleMatched": "search/search-results-1077971e.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideMerch": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1449,7 +1526,7 @@
    },
    "hideVideoInfo": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1458,7 +1535,7 @@
     "zeroEmpty": 0
    },
    "hideHeader": {
-    "matched": 559,
+    "matched": 569,
     "zero": 2,
     "min": 1,
     "max": 1,
@@ -1469,7 +1546,7 @@
    },
    "hideNotifications": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1479,7 +1556,7 @@
    },
    "hideInapt": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1489,7 +1566,7 @@
    },
    "hideExplore": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1499,7 +1576,7 @@
    },
    "hideSubscriptions": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1509,7 +1586,7 @@
    },
    "hideActionBar": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1519,7 +1596,7 @@
    },
    "hideChannelBar": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1529,7 +1606,7 @@
    },
    "hideDescription": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1539,7 +1616,7 @@
    },
    "hideCommentAvatars": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1549,7 +1626,7 @@
    },
    "disableAnnotations": {
     "matched": 0,
-    "zero": 561,
+    "zero": 571,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1600,12 +1677,12 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 0,
-    "zero": 399,
-    "min": null,
-    "max": 0,
-    "sampleZero": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
-    "sampleMatched": null,
+    "matched": 399,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -1802,12 +1879,12 @@
     "zeroEmpty": 0
    },
    "hideSidebar": {
-    "matched": 0,
-    "zero": 74,
-    "min": null,
-    "max": 0,
-    "sampleZero": "watch/watch-watch-d4b297f9.html.gz",
-    "sampleMatched": null,
+    "matched": 74,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch/watch-watch-d4b297f9.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -1832,12 +1909,12 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 0,
-    "zero": 74,
-    "min": null,
-    "max": 0,
-    "sampleZero": "watch/watch-watch-d4b297f9.html.gz",
-    "sampleMatched": null,
+    "matched": 74,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch/watch-watch-d4b297f9.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -1942,12 +2019,12 @@
     "zeroEmpty": 0
    },
    "hideInapt": {
-    "matched": 0,
-    "zero": 74,
-    "min": null,
-    "max": 0,
-    "sampleZero": "watch/watch-watch-d4b297f9.html.gz",
-    "sampleMatched": null,
+    "matched": 74,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch/watch-watch-d4b297f9.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -1992,12 +2069,12 @@
     "zeroEmpty": 0
    },
    "hideDescription": {
-    "matched": 0,
-    "zero": 74,
-    "min": null,
-    "max": 0,
-    "sampleZero": "watch/watch-watch-d4b297f9.html.gz",
-    "sampleMatched": null,
+    "matched": 70,
+    "zero": 4,
+    "min": 1,
+    "max": 1,
+    "sampleZero": "watch/watch-watch-5afd7825.html.gz",
+    "sampleMatched": "watch/watch-watch-d4b297f9.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -2064,12 +2141,12 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 0,
-    "zero": 55,
-    "min": null,
-    "max": 0,
-    "sampleZero": "playlist/playlist-playlist-269c4480.html.gz",
-    "sampleMatched": null,
+    "matched": 55,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "playlist/playlist-playlist-269c4480.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -2257,7 +2334,7 @@
   "music": {
    "hideHome": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2267,7 +2344,7 @@
    },
    "hideSidebar": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2277,7 +2354,7 @@
    },
    "hideRecommended": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2287,7 +2364,7 @@
    },
    "hideChat": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2297,7 +2374,7 @@
    },
    "hidePlaylist": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2307,7 +2384,7 @@
    },
    "hideFundraiser": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2317,7 +2394,7 @@
    },
    "hideEndscreen": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2327,7 +2404,7 @@
    },
    "hideEndcards": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2337,7 +2414,7 @@
    },
    "hideShorts": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2347,7 +2424,7 @@
    },
    "hideComments": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2357,7 +2434,7 @@
    },
    "hideMixes": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2367,7 +2444,7 @@
    },
    "hideMerch": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2377,7 +2454,7 @@
    },
    "hideVideoInfo": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2387,7 +2464,7 @@
    },
    "hideHeader": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2397,7 +2474,7 @@
    },
    "hideNotifications": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2407,7 +2484,7 @@
    },
    "hideInapt": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2417,7 +2494,7 @@
    },
    "hideExplore": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2427,7 +2504,7 @@
    },
    "hideSubscriptions": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2437,7 +2514,7 @@
    },
    "hideActionBar": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2447,7 +2524,7 @@
    },
    "hideChannelBar": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2457,7 +2534,7 @@
    },
    "hideDescription": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2467,7 +2544,7 @@
    },
    "hideCommentAvatars": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2477,7 +2554,7 @@
    },
    "disableAnnotations": {
     "matched": 0,
-    "zero": 11,
+    "zero": 13,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2725,8 +2802,8 @@
    "cardPages": 0
   },
   "search": {
-   "pages": 561,
-   "cardPages": 551
+   "pages": 571,
+   "cardPages": 561
   },
   "channel": {
    "pages": 399,
@@ -2741,7 +2818,7 @@
    "cardPages": 55
   },
   "music": {
-   "pages": 11,
+   "pages": 13,
    "cardPages": 0
   },
   "embed": {
@@ -2752,14 +2829,14 @@
  "generated": "2026-12-15",
  "perType": 0,
  "corpus": {
-  "pages": 1118,
+  "pages": 1131,
   "byType": {
    "home": 10,
-   "search": 561,
+   "search": 571,
    "channel": 399,
    "watch": 74,
    "playlist": 55,
-   "music": 11,
+   "music": 13,
    "embed": 8
   }
  }

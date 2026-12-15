@@ -82,10 +82,15 @@ async function pageChecks(row) {
      * script ran in */
     const allCards = H.cards(run.doc);
     const got = new Set([...run.doc.querySelectorAll('.ytf-keyword-hidden')]);
+    /* Documented rule (README, "How it works"): a search query that contains a blocked
+     * word hides the whole results set. On such a page every card is hidden on purpose,
+     * so the oracle flips: all cards hidden is correct, any card left visible is not. */
+    const query = (() => { try { return new URL(row.url).searchParams.get('search_query') || ''; } catch (e) { return ''; } })();
+    const queryBlocked = /\/results/.test(row.url) && kws.some(k => query && H.norm(query).indexOf(H.norm(k)) >= 0);
     const cardsGot = allCards.filter(c => H.cardHidden(c, got));
     const want = oracleHidden(allCards, kws);
-    const wrongHide = cardsGot.filter(c => !want.has(c));
-    const missed = [...want].filter(c => !cardsGot.includes(c));
+    const wrongHide = queryBlocked ? [] : cardsGot.filter(c => !want.has(c));
+    const missed = queryBlocked ? allCards.filter(c => !cardsGot.includes(c)) : [...want].filter(c => !cardsGot.includes(c));
     if (wrongHide.length) v.push({ page: row.file, kind: 'kw-false-positive', toggle: '-', detail: `hid ${wrongHide.length} card(s) whose text has no keyword: "${H.cardText(wrongHide[0]).title.slice(0, 60)}"` });
     if (missed.length) v.push({ page: row.file, kind: 'kw-miss', toggle: '-', detail: `${missed.length} card(s) contain the keyword but stayed: "${H.cardText(missed[0]).title.slice(0, 60)}"` });
     /* nothing but cards and their sections may carry the hide class */

@@ -209,8 +209,16 @@ function cssChecks(doc, row, toggles) {
     const hidden = hiddenFor(doc, a.flags[t], ruleCache);
     if (!hidden.size) continue;
     if ((INERT_ON[t] || []).includes(type)) {
-      const first = [...hidden][0];
-      out.push({ kind: 'inert', toggle: t, detail: `${type}: hid ${hidden.size} element(s), first <${first.tagName.toLowerCase()}> ${first.className || ''}`.trim() });
+      /* panel-container is the shared host for every engagement panel (comments, description,
+       * queue) and is an EMPTY element on every page until one opens: hiding the empty host
+       * removes nothing a user can see. The 1.0 CSS hides it under hidePlaylist for the
+       * mobile queue panel (injection.css line 39, capture 2026-12-12). An empty host is not
+       * an out-of-scope hide; a populated one would be, and that is still a violation. */
+      const offenders = [...hidden].filter(el => !(t === 'hidePlaylist' && el.tagName.toLowerCase() === 'panel-container' && el.children.length === 0));
+      if (offenders.length) {
+        const first = offenders[0];
+        out.push({ kind: 'inert', toggle: t, detail: `${type}: hid ${offenders.length} element(s), first <${first.tagName.toLowerCase()}> ${first.className || ''}`.trim() });
+      }
     }
     for (const el of hidden) {
       const prot = containsProtected(el, t);
