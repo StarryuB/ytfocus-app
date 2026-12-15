@@ -54,8 +54,8 @@ ok('nothing else deletes the .corrupt- copies (no clear/wipe path)', (all.match(
 /* 6. raw Log with a Throwable: only lifecycle code, never network code (exception text can hold a host) */
 const rawThrow = sites(/(?<![\w.])(?:android\.util\.)?Log\.[wei]\([^;{}]*,(?:e|it)\)/g);
 ok('raw Log with Throwable appears only in YtVpnService.kt', rawThrow.length >= 8 && rawThrow.every(s => /^vpn\/YtVpnService\.kt /.test(s)));
-ok('proxy/ and inject/ code has no raw Log call at all', !src.filter(s => /^(proxy|inject)\//.test(s.f)).some(s => /(?<![\w.])Log\.[diwev]\(/.test(s.t.replace(/android\.util\.Log\.[iw]\("YTF-CA"/g, ''))));
-ok('release-visible Certs lines carry counts and class names only', /Log\.i\("YTF-CA","isCaInstalledtotal=\$\{scan\.total\}user=\$\{scan\.userAliases\}matched=\$\{scan\.matched\}errors=\$\{scan\.errors\}"\)/.test(of('proxy/Certs.kt')) && /isCaInstalledfailed:"\+e\.javaClass\.simpleName/.test(of('proxy/Certs.kt')));
+ok('proxy/ and inject/ code has no raw Log call at all', !src.filter(s => /^(proxy|inject)\//.test(s.f)).some(s => /(?<![\w.])Log\.[diwev]\(/.test(s.t)));
+ok('the CA scan logs through Dbg, so a release build prints nothing from it', /com\.ytfocus\.app\.Dbg\.i\("YTF-CA","isCaInstalledtotal=\$\{scan\.total\}user=\$\{scan\.userAliases\}matched=\$\{scan\.matched\}errors=\$\{scan\.errors\}"\)/.test(of('proxy/Certs.kt')) && /com\.ytfocus\.app\.Dbg\.w\("YTF-CA","isCaInstalledfailed:"\+e\.javaClass\.simpleName\)/.test(of('proxy/Certs.kt')) && !/android\.util\.Log/.test(of('proxy/Certs.kt')));
 /* 7. docs: the corrupt-settings copy is told to the reader, and the exact-alarm Play policy note exists with its sources */
 const rd = f => fs.readFileSync(path.join(R, f), 'utf8');
 const priv = t => (t.split(/^## (?:Privacy|Quyền riêng tư)\s*$/m)[1] || '').split(/^## /m)[0];
