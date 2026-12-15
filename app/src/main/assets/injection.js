@@ -1413,17 +1413,18 @@
   var sweepErrors = 0, sweepLastErr = '';
   /* A throw anywhere in a sweep must not stop the sweep silently: log it (bounded, deduped by message) and let the next
      sweep try again. The body used to run unwrapped, so one failing DOM call skipped every stage after it. */
+  var sweepT0 = 0;
   function sweep() {
-    var t0 = (window.performance && performance.now ? performance.now() : Date.now());
     try {
       sweepStages();
     } catch (e) {
       sweepErrors++;
       var msg = (e && e.message) ? String(e.message) : String(e);
       if (msg !== sweepLastErr && sweepErrors <= 20) { sweepLastErr = msg; try { console.error('[ytf] sweep error: ' + msg); } catch (e2) { /* console gone: nothing else to do */ } }
-    } finally { diagSweep(t0); diagSend(false); }
+    } finally { diagSweep(sweepT0); diagSend(false); }
   }
   function sweepStages() {
+    sweepT0 = (window.performance && performance.now ? performance.now() : Date.now());
     try { var tr = mo.takeRecords(); if (tr.length) onMut(tr); } catch (e) { /* observer not created yet */ }
     redirectShorts();
     redirectHomeToSubs();
