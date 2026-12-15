@@ -9,7 +9,7 @@ let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else console.
 // every page except Home and Setup has a back; those two are exactly the screens MainActivity does not intercept
 const calls=[];for(const f of ui)for(const m of src[f].matchAll(/PageScaffold\(([^\n]*)/g))calls.push({f,a:m[1]});
 const noBack=calls.filter(c=>/^(stringResource\([^)]*\)|"[^"]*"|stringResource\(titleRes\))\)\s*\{/.test(c.a));
-const sites=calls.filter(c=>!/^title:/.test(c.a));ck('PageScaffold call sites: '+sites.length+' (12, declaration excluded)',sites.length===12);
+const sites=calls.filter(c=>!/^title:/.test(c.a));ck('PageScaffold call sites: '+sites.length+' (13, declaration excluded)',sites.length===13);
 ck('exactly 2 sites without back: Home and Setup ('+noBack.map(c=>c.f).join(',')+')',noBack.length===2&&noBack.some(c=>c.f==='HomeScreen.kt')&&noBack.some(c=>c.f==='SetupScreen.kt'));
 ck('MainActivity intercepts system Back on every screen except home and setup',/BackHandler\(enabled = screen != "home" && screen != "setup"\)/.test(rd('MainActivity.kt')));
 const nb=rd('NavBack.kt');

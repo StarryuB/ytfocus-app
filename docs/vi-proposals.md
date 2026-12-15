@@ -481,9 +481,9 @@ Ghi chú: status_doh_hint giữ “Automatic” bằng tiếng Anh có chủ ý 
 | Y1 | Mở app lần đầu | 0 | không |  |
 | Y2 | Setup 1: thông báo | 5 | không |  |
 | Y3 | Setup 2: chứng chỉ | 10 | CA | chứng chỉ / certificate (có lý do, chưa nói chứng chỉ là gì) |
-| Y4 | Setup 3: bật bộ lọc | 10 | VPN, chứng chỉ / certificate, Cromite, Beta, Dev, Canary |  |
+| Y4 | Setup 3: bật bộ lọc | 10 | VPN, chứng chỉ / certificate |  |
 | Y5 | Setup 4: chạy nền | 4 | Không hạn chế / Unrestricted |  |
-| Y6 | Setup 5: xong | 3 | Cromite |  |
+| Y6 | Setup 5: xong | 3 | không |  |
 | Y7 | Home: nút và trạng thái | 16 | VPN, chứng chỉ / certificate |  |
 | Y8 | Home: ghi chú (tối đa 2) | 14 | chứng chỉ / certificate, DNS, proxy, Trình tiết kiệm dữ liệu / Data Saver, tên máy chủ / hostname |  |
 | Y9 | Trang Chứng chỉ | 9 | CA, DNS, Cromite | chứng chỉ / certificate (có lý do, chưa nói chứng chỉ là gì) |

@@ -36,9 +36,9 @@ for(const L of ['en','vi']){
     ok(val(L,k)&&t.includes(val(L,k)),tag+'README names "'+val(L,k)+'" ('+k+')');
   for(const p of ['preset_code','preset_study','preset_games','preset_drama'])ok(t.includes(val(L,p)),tag+'preset '+val(L,p));
   // browsers: Browsers.ALLOWED
-  for(const pkg of ['com.android.chrome','com.chrome.beta','com.chrome.dev','com.chrome.canary','org.cromite.cromite'])ok(t.includes(pkg),tag+'README lists browser package '+pkg);
+  for(const pkg of ['com.android.chrome','com.chrome.beta','com.chrome.dev','com.chrome.canary','org.cromite.cromite','com.brave.browser','com.microsoft.emmx','com.vivaldi.browser','com.sec.android.app.sbrowser','com.opera.browser','org.mozilla.firefox'])ok(t.includes(pkg),tag+'README lists browser package '+pkg);
   ok(!/Chrome Beta[^.]*(not routed|not filtered)|Chrome Beta[^.]*không được đưa vào/.test(t),tag+'README does not call Beta/Dev/Canary unfiltered');
-  const bm=L==='en'?'Neither Chrome (stable, Beta, Dev, Canary) nor Cromite is installed. The filter did not start.':'Chưa cài Chrome (bản thường, Beta, Dev, Canary) hay Cromite. Bộ lọc chưa bật.';
+  const bm=L==='en'?'No browser YTFocus can filter is installed, or none of them is turned on. The filter did not start.':'Chưa cài trình duyệt nào YTFocus lọc được, hoặc đã tắt hết. Bộ lọc chưa bật.';
   ok(t.includes(bm),tag+'README quotes the browser-missing message');
   ok(!/Neither Chrome nor Cromite|Chưa cài Chrome hay Cromite/.test(t),tag+'old browser-missing message is gone');
   // final behavior

@@ -235,5 +235,5 @@
     <string name="browsers_section">Filtered browsers</string>
     <string name="browsers_none">No browser YTFocus can filter is installed.</string>
     <string name="browsers_last_one">The filter needs one browser</string>
-    <string name="browsers_firefox_note">Firefox keeps its own certificate store, so it trusts the YTFocus certificate only after you set security.enterprise_roots.enabled to true in about:config (Firefox Beta or Firefox Nightly: the stable app has no about:config).</string>
+    <string name="browsers_firefox_note">Firefox keeps its own certificate store, so it trusts the YTFocus certificate only after you set security.enterprise_roots.enabled to true in about:config (Firefox Beta or Firefox Nightly: the release build has no about:config).</string>
 </resources>

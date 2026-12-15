@@ -231,5 +231,5 @@
     <string name="browsers_section">Trình duyệt được lọc</string>
     <string name="browsers_none">Chưa cài trình duyệt nào YTFocus lọc được.</string>
     <string name="browsers_last_one">Bộ lọc cần ít nhất một trình duyệt</string>
-    <string name="browsers_firefox_note">Firefox dùng kho chứng chỉ riêng, nên chỉ tin chứng chỉ YTFocus sau khi bạn đặt security.enterprise_roots.enabled thành true trong about:config (Firefox Beta hoặc Firefox Nightly: bản thường không có about:config).</string>
+    <string name="browsers_firefox_note">Firefox giữ kho chứng chỉ riêng nên chỉ tin chứng chỉ YTFocus sau khi bạn bật mục dùng chứng chỉ của hệ thống trong about:config (chỉ Firefox Beta và Nightly mở được about:config).</string>
 </resources>

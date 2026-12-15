@@ -141,7 +141,7 @@ Danh sách ngắn các giới hạn đã biết: [docs/KNOWN_LIMITS.vi.md](docs/
 
 Đọc từ mã nguồn, chưa kiểm trên máy thật trừ khi có ghi.
 
-- Chỉ những trình duyệt bạn bật mới được lọc, và ứng dụng YouTube thì không bao giờ. Brave, Edge, Vivaldi, Samsung Internet, Opera và Firefox có trong danh sách chọn, nhưng chỉ những cái ghi ở mục "Chưa kiểm chứng trên điện thoại thật" bên dưới mới được chạy trên rig x86_64.
+- Chỉ những trình duyệt bạn bật mới được lọc, và ứng dụng YouTube thì không bao giờ. Brave, Edge, Vivaldi, Samsung Internet, Opera và Firefox có trong danh sách chọn, nhưng chỉ những cái ghi ở mục những gì chưa kiểm chứng bên dưới mới được chạy trên rig x86_64.
 - Trang chỉ được lọc khi markup của YouTube còn khớp các selector. Khi YouTube đổi giao diện, một số video có thể còn hiện cho tới khi cập nhật ứng dụng. Màn hình chính báo khi nhiều trang không thấy thẻ video.
 - Script trong trang theo dõi nút được thêm, thay đổi văn bản, và thay đổi `aria-label`, `title`, `href` và `class`. Nó không lưu giá trị cũ, và các thay đổi thuộc tính khác không được theo dõi.
 - Script trong trang tự xóa thẻ `<script>` của nó ngay khi chạy, nên từ khóa không còn nằm trong trang. Việc này chỉ có kiểm thử jsdom, chưa kiểm trên trình duyệt thật.

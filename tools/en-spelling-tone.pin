@@ -14,7 +14,6 @@ INSTALL_CERT_FORM:Install a certificate setup_cert_steps_14
 INSTALL_CERT_FORM:Install certificate cert_install
 INSTALL_CERT_FORM:Install certificate cert_install_settings
 INSTALL_CERT_FORM:Install the certificate setup_t2
-LOWERCASE_STABLE_IN_BROWSER_LIST browser_missing
 NO_FINAL_STOP attn_proxy
 NO_FINAL_STOP status_json_skipped#one
 NO_FINAL_STOP status_json_skipped#other

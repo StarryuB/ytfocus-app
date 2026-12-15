@@ -141,7 +141,7 @@ A short list of known limits: [docs/KNOWN_LIMITS.md](docs/KNOWN_LIMITS.md) (Viet
 
 Read from the code, not checked on a device unless said so.
 
-- Only the browsers you turn on are filtered, and the YouTube app never is. Brave, Edge, Vivaldi, Samsung Internet, Opera and Firefox are in the picker but were only run on the x86_64 rig for the ones listed under "Not verified on a real phone" below.
+- Only the browsers you turn on are filtered, and the YouTube app never is. Brave, Edge, Vivaldi, Samsung Internet, Opera and Firefox are in the picker but were only run on the x86_64 rig for the ones listed under what is not verified below.
 - A page is filtered only if YouTube's markup still matches the selectors. When YouTube changes its layout, some videos can stay visible until the app is updated. Home notes it when many pages show no video cards.
 - The page script watches added nodes, text changes and changes of `aria-label`, `title`, `href` and `class`. It does not keep old values (no old-value records), and other attribute changes are not watched.
 - The page script removes its own `<script>` tag as soon as it starts, so the keywords are not left in the page. This is covered by a jsdom test only, not by a real browser.
