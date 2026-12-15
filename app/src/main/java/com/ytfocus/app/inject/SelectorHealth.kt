@@ -32,8 +32,11 @@ object SelectorHealth {
             if (i <= 0 || i > 3) continue          /* one-letter keys only: anything else is not this beacon */
             val k = kv.substring(0, i)
             val v = kv.substring(i + 1)
-            if (v.length > 16) continue
-            if (!v.all { it.isLetterOrDigit() || it == '-' || it == '_' }) continue
+            /* a value this beacon never writes (percent-encoded junk, a space, a URL) means this is not our beacon at all: the
+               whole report is refused. Dropping the value instead would let a crafted request through with page="other" and a zero
+               count, which reads like a real "everything is fine" report. */
+            if (v.length > 16) return null
+            if (!v.all { it.isLetterOrDigit() || it == '-' || it == '_' }) return null
             m[k] = v
         }
         if (m["v"] != SCHEMA.toString()) return null
