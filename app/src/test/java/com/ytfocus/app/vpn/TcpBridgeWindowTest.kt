@@ -37,13 +37,19 @@ class TcpBridgeWindowTest {
         val stuck = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
         val accepted = Thread { try { stuck.accept(); Thread.sleep(30_000) } catch (_: Exception) {} }.apply { isDaemon = true; start() }
         val bridge = TcpBridge({ }, sink, stuck.localPort)
+        val log = java.util.concurrent.CopyOnWriteArrayList<String>()
+        bridge.testLog = { log.add(it) }
         try {
             val cp = 40000; var seq = 1000L
             bridge.handle(pkt(cp, 443, seq, 0, 0x02, ByteArray(0)).also { }, 40, 20)
             seq++
             val hello = clientHello("m.youtube.com")
             bridge.handle(pkt(cp, 443, seq, 1, 0x18, hello), 40 + hello.size, 20); seq += hello.size
-            Thread.sleep(800)   // worker has taken the hello and now waits for the proxy reply
+            /* wait for the observable event instead of sleeping 800 ms: the worker logs "tcp flow <port> first=<n>B
+               sni=..." once it holds the hello and is about to wait for the proxy reply. On a loaded box 800 ms may
+               not be enough, and then the flood below would be measured against a flow that has not started. */
+            assertTrue("the worker took the hello and resolved its SNI (no 'first=' line within the bound)",
+                com.ytfocus.app.Eventually.waitUntil(com.ytfocus.app.Slow.ms(5_000)) { log.any { it.startsWith("tcp flow ") && it.contains("first=") } })
             val chunk = ByteArray(1400) { 7 }
             repeat(200) {   // 280 000 bytes, window ignored
                 bridge.handle(pkt(cp, 443, seq, 1, 0x18, chunk), 40 + chunk.size, 20); seq += chunk.size

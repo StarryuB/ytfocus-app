@@ -237,14 +237,14 @@ class ProxyFailureInjectionTest {
         script.add { s, _ -> ok(s); s.close(); serverClosed.countDown() }    // first connection: answers once, then goes away while pooled
         val p = pool(recheckAfterMs = 0)   /* an idle socket is probed for a hang-up on every reuse */
         assertEquals("HTTP/1.1 200 OK", relay(p, get).status)
-        assertTrue("the origin closed the pooled connection", serverClosed.await(10, TimeUnit.SECONDS))
+        assertTrue("the origin closed the pooled connection", serverClosed.await(com.ytfocus.app.Slow.ms(10_000), TimeUnit.MILLISECONDS))
         /* no fixed sleep: take the pooled socket, read until it reports the hang-up (EOF), put it back. If the pool already noticed, it gave us a fresh one: close that. */
         val (idleSock, reused) = p.borrow("www.youtube.com", 443)
         if (reused) {
             idleSock.soTimeout = 50
             val t0 = System.nanoTime()
             while (true) {
-                val r = try { idleSock.inputStream.read() } catch (_: java.net.SocketTimeoutException) { assertTrue("the hang-up was not seen in 10 s", System.nanoTime() - t0 < 10_000_000_000L); continue }
+                val r = try { idleSock.inputStream.read() } catch (_: java.net.SocketTimeoutException) { assertTrue("the hang-up was not seen in 10 s (the bound scales with the machine)", System.nanoTime() - t0 < com.ytfocus.app.Slow.ms(10_000) * 1_000_000L); continue }
                 assertEquals("only EOF is expected on the idle socket", -1, r); break
             }
             p.giveBack("www.youtube.com", idleSock)

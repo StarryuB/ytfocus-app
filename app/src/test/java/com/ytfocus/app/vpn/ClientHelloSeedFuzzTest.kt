@@ -152,7 +152,7 @@ class ClientHelloSeedFuzzTest {
                 if (ech != e.ech) f(i, "hasEch=$ech reference=${e.ech} len=${b.size}")
                 if (s != null && !validHost(s)) f(i, "unsafe sni returned")
             } catch (x: Throwable) { f(i, "threw ${x.javaClass.simpleName} len=${b.size}") }
-            if ((System.nanoTime() - t0) / 1_000_000 > 2000) f(i, "slow")
+            if ((System.nanoTime() - t0) / 1_000_000 > com.ytfocus.app.Slow.ms(2000)) f(i, "slow")
         }
         assertTrue("ClientHello invariants broken:\n" + fails.joinToString("\n"), fails.isEmpty())
     }
@@ -220,7 +220,7 @@ class ClientHelloSeedFuzzTest {
             if (TcpUtil.assembleHandshake(cut) != null && cut.size < stream.size && TcpUtil.assembleHandshake(cut)!!.size != h.size) fails.add("seed=$seed case=$i truncated stream gave a different message")
             val bad = stream.copyOf(); bad[0] = (0x17 + r.nextInt(3)).toByte()
             if (TcpUtil.assembleHandshake(bad) != null) fails.add("seed=$seed case=$i non-handshake first record accepted")
-            if ((System.nanoTime() - t0) / 1_000_000 > 2000) fails.add("seed=$seed case=$i slow")
+            if ((System.nanoTime() - t0) / 1_000_000 > com.ytfocus.app.Slow.ms(2000)) fails.add("seed=$seed case=$i slow")
         }
         assertTrue(fails.joinToString("\n"), fails.isEmpty())
     }
