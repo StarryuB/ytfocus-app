@@ -20,6 +20,15 @@
   }
   /* DOM selectors come from the filter list (filters.json), substituted here by the proxy. */
   var SEL = __YTF_SELECTORS__;
+  /* The three YouTube SPA events this script listens to. They come from filters.json (selectors.events) when the list carries
+     them, so a rename can be fixed by publishing a filter list instead of an APK; the built-in names are the fallback, used
+     whenever the key is missing or a value is not a string, so an older list can never leave the filter deaf to navigation. */
+  var EVENTS = { navigateFinish: 'yt-navigate-finish', pageDataUpdated: 'yt-page-data-updated', navigationStart: 'yt-navigation-start' };
+  (function () {
+    var e = (SEL && typeof SEL === 'object' && SEL.events && typeof SEL.events === 'object') ? SEL.events : null;
+    if (!e) return;
+    for (var k in EVENTS) if (Object.prototype.hasOwnProperty.call(EVENTS, k) && typeof e[k] === 'string' && e[k]) EVENTS[k] = e[k];
+  })();
   /* A selector list can come from a remote update: one invalid entry must not make every querySelector of its group
      throw (that would switch the whole filter off), so invalid or non-string entries are dropped once, here. */
   var selOk = {};
@@ -40,6 +49,10 @@
     var j = l.filter(Boolean).join(',');
     return j === '' ? ':not(*)' : j;
   }
+  /* The comment body selector: filters.json commentText when the list carries it (so a rename is a filter-list push, not an
+     APK), the built-in pair when it does not. Before this, the code read the pair directly and filters.json's commentText
+     entry was never consulted: editing it changed nothing. */
+  var COMMENT_TEXT = (function () { var s = selJoin('commentText'); return s === ':not(*)' ? '#content-text, .comment-text' : s; })();
   if (!CFG || typeof CFG !== 'object') return;
   /* One run per document: a second injection into the same window (double proxy pass, replayed script) would add a second observer and a second set of listeners. */
   try { var DONE = Symbol.for('ytf.injected'); if (window[DONE]) return; Object.defineProperty(window, DONE, { value: true }); } catch (_) {}
@@ -140,7 +153,7 @@
   }
   function ytfSetPage() { swEp++; noteNav(); preHideShorts(); try { redirectShorts(); } catch (e) { /* CFG not ready on the very first call */ } root.setAttribute('data-ytf-page', ytfPageType(location.pathname)); }
   ytfSetPage();
-  ['yt-navigate-finish', 'popstate', 'ytf-locchange'].forEach(function (ev) { window.addEventListener(ev, ytfSetPage); });
+  [EVENTS.navigateFinish, 'popstate', 'ytf-locchange'].forEach(function (ev) { window.addEventListener(ev, ytfSetPage); });
   ['pushState', 'replaceState'].forEach(function (fn) {
     var orig = history[fn];
     history[fn] = function () {
@@ -1294,11 +1307,11 @@
     });
   }
   /* YouTube's own navigation and page-data events: the page says when it is between Shorts and when the next one landed */
-  ['yt-navigation-start', 'yt-navigate-finish', 'yt-page-data-updated'].forEach(function (ev) {
+  [EVENTS.navigationStart, EVENTS.navigateFinish, EVENTS.pageDataUpdated].forEach(function (ev) {
     window.addEventListener(ev, function () {
       if (!skipState.path && !skipState.waitPath) return;
-      if (ev === 'yt-navigation-start') skipState.navInFlight = true;
-      if (ev === 'yt-navigate-finish') skipState.navInFlight = false;
+      if (ev === EVENTS.navigationStart) skipState.navInFlight = true;
+      if (ev === EVENTS.navigateFinish) skipState.navInFlight = false;
       skipStillLoading();
     });
   });
@@ -1468,7 +1481,7 @@
     for (var i = 0; i < cs.length; i++) {
       if (cs[i].classList.contains('ytf-keyword-hidden')) continue;
       /* the comment's own text: not the author, not the replies inside the thread */
-      var tn = cs[i].querySelector('#content-text, .comment-text');
+      var tn = cs[i].querySelector(COMMENT_TEXT);
       /* The group also names the comment entry points and the composer (real mobile watch
          render: comments-entry-point-teaser-view-model, yt-comment-teaser-carousel-item-view-model,
          yt-comments-entry-point-message-view-model, yt-comment-input-box-carousel-item-view-model).
@@ -1962,14 +1975,14 @@
       childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title', 'href', 'class']
     });
     scheduleSelAudit();
-    window.addEventListener('yt-navigate-finish', function () {
+    window.addEventListener(EVENTS.navigateFinish, function () {
       autoplayDone = false; autoplayTries = 0; autoplayStart = 0;
       canaryZero = 0; canarySent = false; canaryCleared = false; canaryAt = 0;   /* a SPA never reloads: every page gets its own canary */
       hlReset();                                                              /* and its own selector-health ledger */
       saDone = false; scheduleSelAudit();                                     /* and its own filter-list audit */
       sweep();
     });
-    window.addEventListener('yt-page-data-updated', sweep);
+    window.addEventListener(EVENTS.pageDataUpdated, sweep);
   }
 
   if (document.readyState === 'loading') {

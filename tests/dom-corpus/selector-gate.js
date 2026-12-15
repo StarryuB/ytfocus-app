@@ -36,7 +36,7 @@ const BASE = path.join(C.CORPUS, 'selector-baseline.json');
 function shipped() {
   const a = H.assets();
   const out = [];
-  for (const [group, list] of Object.entries(a.selectors)) for (const sel of list || []) if (String(sel).trim()) out.push({ kind: 'selectors.' + group, sel: String(sel).trim() });
+  for (const [group, list] of Object.entries(a.selectors)) { if (!Array.isArray(list)) continue; for (const sel of list) if (String(sel).trim()) out.push({ kind: 'selectors.' + group, sel: String(sel).trim() }); }
   for (const r of a.rules) out.push({ kind: 'css:' + (r.gate || 'always'), sel: r.sel, gate: r.gate || null });
   const seen = new Set();
   return out.filter(x => { const k = x.kind + '\u0000' + x.sel; if (seen.has(k)) return false; seen.add(k); return true; });

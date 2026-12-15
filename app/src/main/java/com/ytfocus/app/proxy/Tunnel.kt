@@ -20,7 +20,7 @@ internal object Tunnel {
         try { client.soTimeout = poll; up.soTimeout = poll } catch (_: Exception) {}
         /* a write that blocks (the browser stopped reading) never reaches the idle check in transfer(): the watchdog closes both sockets after idleMs of it */
         val closeBoth = { try { up.close() } catch (_: Exception) {}; try { client.close() } catch (_: Exception) {} }
-        val gUp = StallGuardOut(up.outputStream, idleMs.toLong(), closeBoth); val gDown = StallGuardOut(client.outputStream, idleMs.toLong(), closeBoth)
+        val gUp = StallGuardOut(up.outputStream, idleMs.toLong(), onStall = closeBoth); val gDown = StallGuardOut(client.outputStream, idleMs.toLong(), onStall = closeBoth)
         Watch.add(gUp); Watch.add(gDown)
         val t = thread(name = "tunnel-up", isDaemon = true) {
             transfer(clientIn, gUp, client, up, last, idleMs, "browser->origin")

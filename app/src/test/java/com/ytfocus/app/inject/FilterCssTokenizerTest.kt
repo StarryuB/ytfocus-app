@@ -187,6 +187,14 @@ class FilterCssTokenizerTest {
         val o = obj(); o.getJSONObject("selectors").put("futureGroup", org.json.JSONArray().put("ytd-x")).put("alsoNew", "whatever")
         val l = FilterList.parse(o.toString())!!
         val keys = org.json.JSONObject(l.selectorsJson).keys().asSequence().toSet()
-        assertEquals(FilterList.REQUIRED.toSet(), keys)
+        /* REQUIRED, plus the optional groups the list itself carries: commentText is a selector group injection.js reads (it kept
+           its own copy before, so the group never reached the page) and events is the SPA event-name object. A key nobody
+           validates is still dropped, which is the point of this test. */
+        val sel = o.getJSONObject("selectors")
+        val expected = FilterList.REQUIRED.toSet() +
+            FilterList.OPTIONAL_SELECTOR_KEYS.filter { sel.has(it) }.toSet() +
+            (if (sel.has("events")) setOf("events") else emptySet())
+        assertEquals(expected, keys)
+        assertFalse(keys.contains("futureGroup")); assertFalse(keys.contains("alsoNew"))
     }
 }

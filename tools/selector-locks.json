@@ -8,6 +8,7 @@
   "channel.html.gz",
   "dom-lockup-3b1b-playlists.html.gz",
   "dom-lockup-search-playlist.html.gz",
+  "embed-m.html.gz",
   "home-desktop.html.gz",
   "home.html.gz",
   "kw6-ja-neko.html.gz",
@@ -19,7 +20,10 @@
   "kw6-watch-vi-toan.html.gz",
   "kw6-zh-gequ.html.gz",
   "kw6-zh-yinyue.html.gz",
+  "m-search-shorts.html.gz",
   "m-search.html.gz",
+  "music-home.html.gz",
+  "music-search.html.gz",
   "playlist-m-PLFgquLn.html.gz",
   "playlist-m-cont-s0.html.gz",
   "playlist-m-cont-s1.html.gz",
@@ -170,6 +174,11 @@
   },
   {
    "src": "selectors.channel",
+   "sel": ".byline",
+   "full": null
+  },
+  {
+   "src": "selectors.channel",
    "sel": "#channel-name",
    "full": null
   },
@@ -301,6 +310,16 @@
   {
    "src": "selectors.comments",
    "sel": "ytd-comment-view-model",
+   "full": null
+  },
+  {
+   "src": "selectors.comments",
+   "sel": "comments-entry-point-teaser-view-model",
+   "full": null
+  },
+  {
+   "src": "selectors.comments",
+   "sel": "yt-comment-teaser-carousel-item-view-model",
    "full": null
   },
   {
@@ -505,6 +524,11 @@
   },
   {
    "src": "css",
+   "sel": "ytd-mini-guide-entry-renderer:has(a[href^=\"/shorts\"])",
+   "full": "html.ytf-hide-shorts ytd-mini-guide-entry-renderer:has(a[href^=\"/shorts\"])"
+  },
+  {
+   "src": "css",
    "sel": "ytd-guide-entry-renderer:has(a[title=\"Shorts\"])",
    "full": "html.ytf-hide-shorts ytd-guide-entry-renderer:has(a[title=\"Shorts\"])"
   },
@@ -682,6 +706,16 @@
    "src": "css",
    "sel": "ytd-browse[page-subtype=\"trending\"]",
    "full": "html.ytf-hide-explore ytd-browse[page-subtype=\"trending\"]"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-guide-entry-renderer:has(a[href^=\"/feed/subscriptions\"])",
+   "full": "html.ytf-hide-subscriptions ytd-guide-entry-renderer:has(a[href^=\"/feed/subscriptions\"])"
+  },
+  {
+   "src": "css",
+   "sel": "ytd-mini-guide-entry-renderer:has(a[href^=\"/feed/subscriptions\"])",
+   "full": "html.ytf-hide-subscriptions ytd-mini-guide-entry-renderer:has(a[href^=\"/feed/subscriptions\"])"
   },
   {
    "src": "css",

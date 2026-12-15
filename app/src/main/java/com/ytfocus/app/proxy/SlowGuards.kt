@@ -58,12 +58,14 @@ internal object Watch {
     fun closeAfter(ms: Long, s: Socket, unless: () -> Boolean = { false }): ScheduledFuture<*> = ex.schedule({ if (!unless()) try { s.close() } catch (_: Exception) {} }, ms, TimeUnit.MILLISECONDS)
 }
 
-/** Reports a write that has been blocked for [stallMs] (see [Watch]); the callback closes the sockets, which fails the blocked write. */
-internal class StallGuardOut(private val out: OutputStream, private val stallMs: Long, private val onStall: () -> Unit) : OutputStream() {
+/** Reports a write that has been blocked for [stallMs] (see [Watch]); the callback closes the sockets, which fails the blocked write.
+ [clock] is the stall clock: the one source for arming [since] and for the [checkStalled] deadline, so a test can hand the guard its
+ own clock and the stallMs boundary stays exact instead of depending on how loaded the machine is. Production keeps System.nanoTime. */
+internal class StallGuardOut(private val out: OutputStream, private val stallMs: Long, private val clock: () -> Long = System::nanoTime, private val onStall: () -> Unit) : OutputStream() {
     @Volatile private var busy = false
     @Volatile private var since = 0L
     @Volatile private var fired = false
-    private inline fun <T> guarded(block: () -> T): T { since = System.nanoTime(); busy = true; try { return block() } finally { busy = false } }
+    private inline fun <T> guarded(block: () -> T): T { since = clock(); busy = true; try { return block() } finally { busy = false } }
     override fun write(b: Int) = guarded { out.write(b) }
     override fun write(b: ByteArray, off: Int, len: Int) = guarded { out.write(b, off, len) }
     override fun flush() = guarded { out.flush() }
