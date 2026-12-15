@@ -143,7 +143,7 @@ class YtVpnService : VpnService() {
                     if (up) healthMismatchSince = null else if (healthMismatchSince == null) healthMismatchSince = now
                     val verdict = HealthProbe.verdict(
                         running = isRunning.value, tunUp = up,
-                        fdValid = vpnInterface?.fileDescriptor?.valid == true,
+                        fdValid = vpnInterface?.fileDescriptor?.valid() == true,
                         proxyAlive = proxyThread?.isAlive == true, proxyStopped = proxy?.isStopped ?: true,
                         mismatchSinceMs = healthMismatchSince, nowMs = now)
                     if (verdict == HealthProbe.Verdict.REBUILD) { Log.w(TAG, "health check: the tunnel or the proxy is gone"); life("health: rebuild"); recoverAfterCrash("health", ep) }
