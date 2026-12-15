@@ -23,6 +23,6 @@ for(const f of files){let b=fs.readFileSync(path.join(root,f));if(f.endsWith('.g
   else ck(f+': exactly 1 ytm-home-logo in ytm-mobile-topbar-renderer#header-bar ('+logos.length+')',logos.length===1);
   ck(f+': every match is inside ytm-mobile-topbar-renderer#header-bar, child of ytm-app ('+els.length+' matches)',els.every(e=>{const b=e.closest('ytm-mobile-topbar-renderer');return !!b&&b.id==='header-bar'&&b.parentElement&&b.parentElement.tagName.toLowerCase()==='ytm-app';}));
   mob++;}
-ck('15 mobile pages (11 + 4 real playlist-m) and 2 desktop pages have a header ('+mob+'/'+desk+')',mob===15&&desk===2);
+ck('17 mobile pages (11 + 4 real playlist-m + the 2 v2 captures m-search-shorts and embed-m) and 2 desktop pages have a header ('+mob+'/'+desk+')',mob===17&&desk===2);
 console.log('fixtures without a match (fragments, no app shell): '+none.length);
-console.log(bad?bad+' FAILED':'ALL GREEN (hideHeader: 15 mobile + 2 desktop real pages, mobile: logo/title/Open App inside the top bar, desktop: the masthead)');process.exit(bad?1:0);
+console.log(bad?bad+' FAILED':'ALL GREEN (hideHeader: 17 mobile + 2 desktop real pages, mobile: logo/title/Open App inside the top bar, desktop: the masthead)');process.exit(bad?1:0);

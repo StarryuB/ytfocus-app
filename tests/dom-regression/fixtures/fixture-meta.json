@@ -28,5 +28,25 @@
  "subscriptions": {
   "url": "https://m.youtube.com/feed/subscriptions",
   "title": "YouTube"
+ },
+ "music-search": {
+  "url": "https://music.youtube.com/search?q=lofi%20beats",
+  "title": "YouTube Music",
+  "captured": "2026-12-15, headless Chrome 159, signed out, fresh profile"
+ },
+ "music-home": {
+  "url": "https://music.youtube.com/",
+  "title": "YouTube Music",
+  "captured": "2026-12-15, headless Chrome 159, signed out, fresh profile"
+ },
+ "m-search-shorts": {
+  "url": "https://m.youtube.com/results?search_query=shorts",
+  "title": "shorts - YouTube",
+  "captured": "2026-12-15, headless Chrome 159, Android UA, signed out, fresh profile"
+ },
+ "embed-m": {
+  "url": "https://m.youtube.com/embed/aqz-KE-bpKQ",
+  "title": "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film - YouTube",
+  "captured": "2026-12-15, headless Chrome 159, Android UA, signed out, fresh profile"
  }
 }

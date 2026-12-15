@@ -10,6 +10,12 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 
 | File | Does | Needs | Runner |
 |---|---|---|---|
+| `tools/filters-v2-bench.js` | v2 measurement bench: SPA navigation cost (full-document container queries, nodes, ms), one settled pass, and the late-hide check, all on the real fixtures. `--src` measures another copy of injection.js. | node + jsdom | no runner lists it |
+| `tools/filters-v2-nav-test.js` | SPA navigation: one navigation costs at most 4 full-document container queries (was 9) and a repeat yt-page-data-updated with no DOM change runs no pass. | node + jsdom | run-node-checks.sh |
+| `tools/filters-v2-embed-test.js` | An embedded player (youtube.com/embed/ID) of a blocked video shows the unavailable page; a clean title and Show-only topics leave it alone. REAL fixture embed-m.html.gz. | node + jsdom | run-node-checks.sh |
+| `tools/filters-v2-music-test.js` | YouTube Music: keyword and artist blocking on REAL music.youtube.com fixtures, and Show-only topics never blank Music. | node + jsdom | run-node-checks.sh |
+| `tools/filters-v2-nested-shorts-test.js` | Nested Shorts containers: a hidden Shorts lockup takes its empty grid cell with it; hideShorts still removes every lockup and shelf. REAL fixture m-search-shorts.html.gz. | node + jsdom | run-node-checks.sh |
+| `tools/filters-v2-flicker-test.js` | Late hide: a batch of matching cards is hidden before the next frame (was: one painted frame). | node + jsdom | run-node-checks.sh |
 | `tools/CaFileFlow.java` | Replica of the FILE flow of Certs.kt loadOrGenerateCaReport/generateCa (real java.io.File operations; the CA content is irrelevant here). | JDK | no runner lists it |
 | `tools/CrashLoopSim.java` | Replica of the Watchdog down counter and WatchdogBackoff.delayMs (same formulas as Watchdog.kt) for a service that starts fine and crashes within the first minute, every time. | JDK | no runner lists it |
 | `tools/MitmSelfCheck.java` | Replica with the REAL BouncyCastle + JDK PKIX of Certs.kt (no name-constraint section: the JDK validator ignores a trust anchor's constraints unless TrustAnchor is given them): generateCa/forgeLeaf (s | JDK, gradle | no runner lists it |
