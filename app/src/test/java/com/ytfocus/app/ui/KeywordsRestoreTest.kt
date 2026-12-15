@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Rule
@@ -36,7 +37,7 @@ class KeywordsRestoreTest {
         val tester = StateRestorationTester(rule)
         tester.setContent { YTFocusTheme { KeywordsPage(back = {}) } }
         waitBox()
-        rule.onAllNodes(hasSetTextAction())[0].performClick()
+        rule.onAllNodes(hasSetTextAction())[0].performScrollTo().performClick()
         rule.onAllNodes(hasSetTextAction())[0].performTextInput("abc")
         rule.onAllNodes(hasSetTextAction())[0].assertIsFocused()
         tester.emulateSavedInstanceStateRestore()
