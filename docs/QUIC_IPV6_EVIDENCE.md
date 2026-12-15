@@ -81,24 +81,47 @@ Four rows deserve their own reading, because they are the ones a device run coul
 
 ## Device half: how to measure, and what each field means
 
+The device row has to answer four things about one page, and the harness writes all four into
+`tests/quic-ipv6/results.md`:
+
+1. **Did the VPN hold?** `tun after` counts `tun[0-9]` interfaces once the page has loaded. A run that starts with a
+   tun and ends without one is a row about a broken tunnel, not about QUIC.
+2. **Was the page filtered?** `keyword visible` comes from `uiautomator dump`: the page as the accessibility tree sees
+   it. `yes` means the keyword is still on screen.
+3. **How long did the page take?** `load` is the seconds from `am start` to the moment the marker text
+   (`--marker`, default `YouTube`) is in that tree. A timeout is written as `timeout>N`, never as a number, so it
+   cannot be mistaken for a fast load.
+4. **How many connections fell back to TCP?** the netlog line counts `"protocol":"QUIC"` and `"protocol":"HTTP/1.1"`
+   entries for the page; the HTTP/1.1 count is the number of connections that did not use QUIC.
+
+The before/after pair is two runs of the same page, one with the filter off and one with it on:
+
 ```
-sh tools/rig-quic-ipv6.sh --scenario quic   --keyword "<a blocked keyword>" --url "<a page whose title contains it>"
-sh tools/rig-quic-ipv6.sh --scenario shared --keyword "<same>" --url "<same>"
-sh tools/rig-quic-ipv6.sh --scenario ipv6   --keyword "<same>" --url "<same>"
+sh tools/rig-quic-ipv6.sh --scenario quic --expect-filter off --marker YouTube --keyword "<blocked keyword>" --url "<page>"
+sh tools/rig-quic-ipv6.sh --scenario quic --expect-filter on  --marker YouTube --keyword "<blocked keyword>" --url "<page>"
+```
+
+`--expect-filter off` refuses to run while a tun is up and `--expect-filter on` refuses to run without one, so neither
+number can be taken in the wrong state. Then the shared-address case, which is the one still open:
+
+```
+sh tools/rig-quic-ipv6.sh --scenario shared --keyword "<blocked keyword>" --url "<page>"
+sh tools/rig-quic-ipv6.sh --scenario shared --keyword "<blocked keyword>" --url "<page>" --expect-filter off
 ```
 
 - `--scenario quic` writes `/data/local/tmp/chrome-command-line` with `--enable-quic` and
   `--origin-to-force-quic-on=www.youtube.com:443` (needs `adb root`), opens the page and reads it back. If Chrome
   ignores that file the row's `forced_flag=0` says so, and the run then only proves what the browser did on its own.
-- `--scenario shared` opens google.com first, so its address is learned as another site, then the YouTube page: this is
-  the row for the shared-frontend case above.
+- `--scenario shared` first resolves both names on the device (`ping -c 1`) and writes `NOT APPLICABLE` with both
+  addresses when they differ, so a row can never claim to have exercised the shared-address case without one shared
+  address. When they do share one, it opens google.com first so that address is learned as another site, then the page.
 - `--scenario ipv6` first counts global IPv6 addresses on the device. With none it writes
   `NOT MEASURED: the emulator has no IPv6`, which is a result, not a pass.
 
-Per row: `keyword visible` comes from `uiautomator dump` (the page as the accessibility tree sees it), `udp443` counts
-UDP sockets to port 443 before and after (a QUIC attempt), and the netlog counts `"protocol":"QUIC"` and
-`"protocol":"HTTP/1.1"` entries and whether the force-QUIC flag reached Chrome. A page that is still there while the
-netlog shows QUIC is a leak; a page that is gone while QUIC was refused is the filter working.
+Per row: `keyword visible` from `uiautomator dump`, `udp443` counts UDP sockets to port 443 before and after (a QUIC
+attempt), and the netlog counts `"protocol":"QUIC"` and `"protocol":"HTTP/1.1"` entries and whether the force-QUIC flag
+reached Chrome. A page that is still there while the netlog shows QUIC is a leak; a page that is gone while QUIC was
+refused is the filter working.
 
 ## Limits
 
