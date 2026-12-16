@@ -8,6 +8,7 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -63,7 +64,7 @@ class TopicDoneSlotTest {
     @Test
     fun doneThenRecreateTakesNoCursorBack() {
         val restorer = start()
-        box(0).performClick()
+        box(0).performScrollTo().performClick()
         rule.waitUntil(com.ytfocus.app.Slow.ms(5_000)) { focused() == 1 }
         box(0).performImeAction()
         rule.waitForIdle()
@@ -78,7 +79,7 @@ class TopicDoneSlotTest {
     @Test
     fun escThenRecreateTakesNoCursorBack() {
         val restorer = start()
-        box(0).performClick()
+        box(0).performScrollTo().performClick()
         rule.waitUntil(com.ytfocus.app.Slow.ms(5_000)) { focused() == 1 }
         box(0).performKeyInput { pressKey(Key.Escape) }
         rule.waitForIdle()
@@ -90,7 +91,7 @@ class TopicDoneSlotTest {
     @Test
     fun aRecreateWithTheCursorInABoxStillPutsItBack() {
         val restorer = start()
-        box(1).performClick()
+        box(1).performScrollTo().performClick()
         rule.waitUntil(com.ytfocus.app.Slow.ms(5_000)) { focused() == 1 }
         recreate(restorer)
         rule.waitUntil(com.ytfocus.app.Slow.ms(5_000)) { focused() == 1 }
