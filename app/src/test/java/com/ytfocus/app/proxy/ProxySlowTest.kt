@@ -48,7 +48,7 @@ class ProxySlowTest {
         val keep = Http1.relay(inp, out, "www.youtube.com", pool, HtmlProcessor { h, _, _ -> h })
         val took = System.currentTimeMillis() - t0
         assertFalse(keep)
-        assertTrue("the head must end by HEAD_TOTAL_MS ($HEAD_TOTAL_MS ms) + one read; it ran $took ms until the dribbler gave up", took <= HEAD_TOTAL_MS + 3_000)
+        assertTrue("the head must end by HEAD_TOTAL_MS ($HEAD_TOTAL_MS ms) + one read; it ran $took ms until the dribbler gave up (the slack scales with the machine)", took <= HEAD_TOTAL_MS + com.ytfocus.app.Slow.ms(3_000))
     }
 
     /**
