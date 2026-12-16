@@ -10,6 +10,8 @@ import org.junit.Test
  *  to grant the VPN consent, so each of the four outcomes is asserted here on the value, not on "it did not throw".
  *  The appop read itself needs a device; what is tested is the mapping from what it answers to the boolean. */
 class VpnConsentGrantedTest {
+    @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
+
     @Test fun allowedIsTrue() {
         assertTrue(StartGate.vpnConsentGranted { AppOpsManager.MODE_ALLOWED })
     }
