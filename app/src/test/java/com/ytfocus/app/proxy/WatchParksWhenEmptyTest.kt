@@ -27,7 +27,7 @@ class WatchParksWhenEmptyTest {
         Watch.add(g1)
         try {
             val t1 = blockedWrite(g1)
-            assertTrue("a guard with a blocked write fires within a sweep", com.ytfocus.app.Eventually.waitUntil(10_000) { fired1.get() == 1 })
+            assertTrue("a guard with a blocked write fires within a sweep", com.ytfocus.app.Eventually.waitUntil(com.ytfocus.app.Slow.ms(10_000)) { fired1.get() == 1 })
             t1.join(com.ytfocus.app.Slow.ms(5_000))
         } finally { Watch.remove(g1); out1.release() }
 
@@ -38,7 +38,7 @@ class WatchParksWhenEmptyTest {
         Watch.add(g2)
         try {
             val t2 = blockedWrite(g2)
-            assertTrue("a guard added after the sweep parked still fires", com.ytfocus.app.Eventually.waitUntil(10_000) { fired2.get() == 1 })
+            assertTrue("a guard added after the sweep parked still fires", com.ytfocus.app.Eventually.waitUntil(com.ytfocus.app.Slow.ms(10_000)) { fired2.get() == 1 })
             t2.join(com.ytfocus.app.Slow.ms(5_000))
         } finally { Watch.remove(g2); out2.release() }
     }
