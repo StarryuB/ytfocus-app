@@ -132,7 +132,13 @@
       else if (!WATCH_RE.test(lastPath)) ownCtx = false;
     }
   }
-  function ownWatch() { return WATCH_RE.test(location.pathname) && (ownCtx || /[?&]list=(PL|LL|WL)/.test(location.search)); }
+  /* same idea: the two regexes depend on the URL only, so cache them; ownCtx can change without a navigation and stays live */
+  var owAt = null, owWatch = false, owList = false;
+  function ownWatch() {
+    var k = location.pathname + location.search;
+    if (k !== owAt) { owAt = k; owWatch = WATCH_RE.test(location.pathname); owList = /[?&]list=(PL|LL|WL)/.test(location.search); }
+    return owWatch && (ownCtx || owList);
+  }
   function normTitle(t) { return norm(String(t || '').replace(/\s*-\s*YouTube$/, '')); }
   function curTitle() {
     var t = normTitle(document.title);
@@ -415,9 +421,16 @@
     }
     return res;
   }
-  function onChannelPage() { return /^\/(@[^\/]+|channel\/|c\/|user\/)/.test(location.pathname); }
-  
-  function onLibraryPage() { return LIB_RE.test(location.pathname); }
+  /* The page kind does not change between two navigations, and every card asks for it (twice in scanCard0, three times
+     more in cardBlocked): cache it against the URL instead of running the same two regexes on location.pathname per card.
+     Keyed by the pathname (and the search, for the list parameter), so a SPA navigation recomputes on its next call. */
+  var pgAt = null, pgChan = false, pgLib = false;
+  function pageFlags() {
+    var p = location.pathname + location.search;
+    if (p !== pgAt) { pgAt = p; pgChan = /^\/(@[^\/]+|channel\/|c\/|user\/)/.test(location.pathname); pgLib = LIB_RE.test(location.pathname); }
+  }
+  function onChannelPage() { pageFlags(); return pgChan; }
+  function onLibraryPage() { pageFlags(); return pgLib; }
   
   function cardBlocked(title, channel, noShow) {
     blockReason = '';
@@ -690,7 +703,7 @@
     if (!mine) { cell.classList.add('ytf-keyword-hidden'); cell.setAttribute('data-ytf-cell', '1'); }
   }
   
-  function scanCard(el) { scanCard0(el); el._ytfEp = el.getAttribute('data-ytf-nochan') === '1' ? 0 : swEp; }
+  function scanCard(el) { scanCard0(el); el._ytfEp = el._ytfNc === 1 ? 0 : swEp; }
   
 
 
@@ -704,9 +717,10 @@
     try { if (EMPTIABLE && c.classList && c.classList.contains('ytf-keyword-hidden')) { var sec = c.closest(EMPTIABLE); if (sec) queueEmptied(sec); } } catch (e) {}
   }
   function scanCard0(el) {
-    var kwHid = el.getAttribute('data-ytf-kw') === '1' || el.getAttribute('data-ytf-kw') === 'whitelist';
-    
+    var kwAttr = el.getAttribute('data-ytf-kw');                 /* one read, not two */
+    var kwHid = kwAttr === '1' || kwAttr === 'whitelist';
     var autoHid = el.getAttribute('data-ytf-auto') === '1';
+    el._ytfNc = el.getAttribute('data-ytf-nochan') === '1' ? 1 : 0;   /* scanCard used to read it again after this call */
     if (el.classList.contains('ytf-keyword-hidden') && !kwHid && !autoHid) return;
     
     if (autoHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-auto'); }
@@ -719,7 +733,7 @@
     
     if (CFG.hidePlaylist || CFG.hideMixes) {
       var lk = listKind(el) || firstItemKind(el) || (isListLockup(el) ? 'playlist' : '');
-      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
+      if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !onLibraryPage())) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
     var title = textOf(el, TITLE_SEL, true);
@@ -734,7 +748,7 @@
     if (channel && STATS_CH.test(channel)) channel = '';
     if (!channel) channel = pageChannel();
     
-    if (onChannelPage() && !channel) { try { el.setAttribute('data-ytf-nochan', '1'); } catch (e) {} } else { try { el.removeAttribute('data-ytf-nochan'); } catch (e) {} }
+    if (onChannelPage() && !channel) { el._ytfNc = 1; try { el.setAttribute('data-ytf-nochan', '1'); } catch (e) {} } else { el._ytfNc = 0; try { el.removeAttribute('data-ytf-nochan'); } catch (e) {} }
     
 
     if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) channel = title;
@@ -839,7 +853,10 @@
       scanNode(t);
       var a = (t.closest && CONT_ALL) ? t.closest(CONT_ALL) : null;
       
-      if (a) { scanCard(a); for (var pp = a.parentElement; pp; pp = pp.parentElement) if (pp.matches(CONT_ALL)) scanCard(pp); }
+      /* The mutation callback already judged this card synchronously (syncCard), and stamped the epoch; judging it again
+         here was a second full scan of the same card in the same batch (measured: 2 scans and 2 hide events per mutated
+         card). A card that changed since then had its mark voided, so its epoch no longer matches and it is scanned. */
+      if (a) { if (a._ytfEp !== swEp) scanCard(a); for (var pp = a.parentElement; pp; pp = pp.parentElement) if (pp.matches(CONT_ALL) && pp._ytfEp !== swEp) scanCard(pp); }
       if (CFG.hideMixes && t.closest) { var mh2 = t.closest(MIXHERO_SEL); if (mh2) scanMixHero(mh2); }
       
       if (t.nodeType === 1 && t.closest && EMPTIABLE) queueEmptied(t.closest(EMPTIABLE));
