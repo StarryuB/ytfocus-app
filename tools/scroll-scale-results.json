@@ -1,0 +1,88 @@
+{
+ "env": {
+  "node": "v22.24.0",
+  "jsdom": "31.0.1",
+  "fixtures": {
+   "feed": "tests/dom-regression/fixtures/search.html.gz",
+   "watch": "tests/dom-regression/fixtures/watch.html.gz"
+  },
+  "rounds": 8,
+  "appends_per_round": 20,
+  "runs_per_case": 3
+ },
+ "note": "nodes and calls are deterministic (identical across the three runs); ms is wall clock for build + 8 rounds and varies with the machine.",
+ "rows": [
+  {
+   "case": "watch",
+   "cards": 360,
+   "nodes_p50": 107,
+   "nodes_max": 107,
+   "calls_p50": 84.1,
+   "calls_max": 84.1,
+   "ms_p50": 2459,
+   "ms_max": 2889,
+   "runs": 3,
+   "nodes_per_card": 0.297
+  },
+  {
+   "case": "continuation",
+   "cards": 220,
+   "nodes_p50": 348,
+   "nodes_max": 348,
+   "calls_p50": 89.5,
+   "calls_max": 89.5,
+   "ms_p50": 2234,
+   "ms_max": 2825,
+   "runs": 3,
+   "nodes_per_card": 1.582
+  },
+  {
+   "case": "continuation",
+   "cards": 460,
+   "nodes_p50": 858,
+   "nodes_max": 858,
+   "calls_p50": 89.5,
+   "calls_max": 89.5,
+   "ms_p50": 3263,
+   "ms_max": 3589,
+   "runs": 3,
+   "nodes_per_card": 1.865
+  },
+  {
+   "case": "steady",
+   "cards": 620,
+   "nodes_p50": 851,
+   "nodes_max": 851,
+   "calls_p50": 18.5,
+   "calls_max": 18.5,
+   "ms_p50": 4189,
+   "ms_max": 4354,
+   "runs": 3,
+   "nodes_per_card": 1.373
+  },
+  {
+   "case": "continuation",
+   "cards": 1160,
+   "nodes_p50": 2473,
+   "nodes_max": 2473,
+   "calls_p50": 89.6,
+   "calls_max": 89.6,
+   "ms_p50": 8373,
+   "ms_max": 8456,
+   "runs": 3,
+   "nodes_per_card": 2.132
+  },
+  {
+   "case": "continuation",
+   "cards": 2160,
+   "nodes_p50": 4723,
+   "nodes_max": 4723,
+   "calls_p50": 89.6,
+   "calls_max": 89.6,
+   "ms_p50": 18953,
+   "ms_max": 22455,
+   "runs": 3,
+   "nodes_per_card": 2.187
+  }
+ ]
+}
