@@ -5,7 +5,7 @@ Every string the app shows or speaks, in every language it ships. Generated from
 this file is out of date, so it is never edited by hand.
 
 Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Languages.kt`): `en`, `vi`, `es`.
-221 rows. A plural row is the longest of its quantities, which is the worst case for a column.
+223 rows. A plural row is the longest of its quantities, which is the worst case for a column.
 
 | key | en | vi | es | chars en / vi / es |
 |---|---|---|---|---|
@@ -47,7 +47,9 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | backup_import_newer | That backup is from a newer YTFocus | Bản sao lưu của bản YTFocus mới hơn | Esa copia es de un YTFocus más nuevo | 35 / 35 / 36 |
 | backup_import_too_large | That file is too large | Tệp quá lớn | Ese archivo es demasiado grande | 22 / 11 / 31 |
 | backup_imported | Settings loaded | Đã nạp cài đặt | Ajustes cargados | 15 / 14 / 16 |
+| backup_imported_missing | %1$d settings were not in the file, so they are back at their defaults. | %1$d cài đặt không có trong tệp nên đã về mặc định. | %1$d ajustes no estaban en el archivo, así que volvieron a los valores por defecto. | 71 / 51 / 83 |
 | backup_imported_old | Settings loaded from version %1$d | Đã nạp cài đặt từ phiên bản %1$d | Ajustes cargados de la versión %1$d | 33 / 32 / 35 |
+| backup_imported_topics_cut | Only %1$d of %2$d topics fit the app limit, the rest were dropped. | Chỉ %1$d trong %2$d chủ đề vừa giới hạn của ứng dụng, phần còn lại bị bỏ. | Solo %1$d de %2$d temas caben en el límite de la aplicación, el resto se descartó. | 66 / 73 / 82 |
 | backup_reset | Reset all settings | Đặt lại toàn bộ cài đặt | Restablecer todos los ajustes | 18 / 23 / 29 |
 | backup_reset_confirm | Confirm reset | Xác nhận đặt lại | Confirmar reinicio | 13 / 16 / 18 |
 | backup_reset_done | Settings are back to defaults | Cài đặt đã về mặc định | Los ajustes volvieron a los valores por defecto | 29 / 22 / 47 |

@@ -241,6 +241,8 @@
     <string name="backup_export_failed">No se pudo guardar el archivo</string>
     <string name="backup_imported">Ajustes cargados</string>
     <string name="backup_imported_old">Ajustes cargados de la versión %1$d</string>
+    <string name="backup_imported_missing">%1$d ajustes no estaban en el archivo, así que volvieron a los valores por defecto.</string>
+    <string name="backup_imported_topics_cut">Solo %1$d de %2$d temas caben en el límite de la aplicación, el resto se descartó.</string>
     <string name="backup_import_failed">Ese archivo no es una copia de YTFocus</string>
     <string name="backup_import_newer">Esa copia es de un YTFocus más nuevo</string>
     <string name="backup_import_damaged">Esa copia está dañada</string>

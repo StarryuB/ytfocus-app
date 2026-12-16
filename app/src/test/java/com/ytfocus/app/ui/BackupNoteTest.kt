@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
+import com.ytfocus.app.R
 import com.ytfocus.app.data.BackupOutcome
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -34,21 +35,21 @@ class BackupNoteTest {
         val out = BackupOutcome.Imported(3, 29, 2, 100, null,
             missingToggles = listOf("hideHome", "hideShorts", "hideChannels"), topicsCutFrom = 150)
         val note = backupNote(app, out)
-        assertTrue("the count of defaults is on the line: $note", note.contains("3 settings were not in the file"))
-        assertTrue("the topic cut is on the same line: $note", note.contains("Only 100 of 150 topics"))
+        assertTrue("the count of defaults is on the line: $note", note.contains(app.getString(R.string.backup_imported_missing, 3)))
+        assertTrue("the topic cut is on the same line: $note", note.contains(app.getString(R.string.backup_imported_topics_cut, 100, 150)))
         compose.setContent { BackupNote(note) }
         compose.onNodeWithText(note).assertIsDisplayed()
     }
 
     @Test fun aCompleteRestoreCarriesNoWarning() {
         val note = backupNote(app, BackupOutcome.Imported(3, 29, 2, 1, null))
-        assertEquals("Settings loaded", note)
+        assertEquals(app.getString(R.string.backup_imported), note)
     }
 
     @Test fun anOlderFileStillSaysWhichVersionItCameFrom() {
         val note = backupNote(app, BackupOutcome.Imported(1, 29, 2, 0, null, missingToggles = List(28) { "f$it" }))
-        assertTrue("the version is named: $note", note.contains("from version 1"))
-        assertTrue("and the warning follows it: $note", note.contains("28 settings were not in the file"))
+        assertTrue("the version is named: $note", note.contains(app.getString(R.string.backup_imported_old, 1)))
+        assertTrue("and the warning follows it: $note", note.contains(app.getString(R.string.backup_imported_missing, 28)))
     }
 
     @Test fun theVietnameseLineCarriesTheSameCount() {
