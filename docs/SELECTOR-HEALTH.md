@@ -41,6 +41,8 @@ same/extra/miss = elements the two agree on, the fallback adds, the group's sele
 `comments` is deliberately never adopted: its fallback can match a block that holds several comments, and hiding that would take real
 comments away. A group that cannot be recovered is reported as dead and the filter keeps working without it.
 
+No watch capture in the committed corpus contains `ytm-comment-thread-renderer`, so the comment-hiding path is proven only by the synthetic fixture and never by a real page; the code reports such a group as `UNVERIFIED`, not dead.
+
 ## The corpus pages that look like drift and are not
 
 Three real pages from the 1118-page corpus were checked file by file, and each is now a test (`tools/selector-health-corpus-test.js`,
