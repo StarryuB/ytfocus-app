@@ -8,6 +8,11 @@ android {
     packaging {
         resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
         resources.pickFirsts += "META-INF/LICENSE.md"
+        /* datastore-core ships a native counter for MultiProcessDataStore. This app uses DataStore in
+           one process, R8 dropped MultiProcessDataStore and every caller of the counter, and the dex
+           has no string naming the library, so nothing can load it. Each .so costs a whole 16 KB page
+           slot, so the four ABI copies were 65,536 bytes of the APK. */
+        jniLibs.excludes += "**/libdatastore_shared_counter.so"
         /* Files the app never reads, kept in the APK because a library shipped them:
            .version and LICENSE.txt files - androidx build stamps and licence copies; attribution lives
            in assets/licenses/third-party.txt, which stays. versions/ - multi-release jar manifests.
