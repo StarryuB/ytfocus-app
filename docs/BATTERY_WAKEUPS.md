@@ -26,8 +26,8 @@ Two kinds are counted separately, because they cost very different things:
 | 7 | link poll (fallback) | 60 s | `YtVpnService.kt:142 (POLL_MS)`, `RebuildGate.kt:22 (NetPollPolicy)` | ONLY when `registerDefaultNetworkCallback` failed | yes as a fallback; normally the `NetworkCallback` is event-driven and this thread never starts | in-process |
 | 8 | blind tunnel read timeout | 1 s per open tunnel (`min(1 s, max(100 ms, idle/4))`) | `Tunnel.kt:19 (poll)` | a blind tunnel is open | yes: it is how both-directions-silent for the idle limit is noticed and how a closed socket is seen | in-process |
 | 9 | userspace TCP flow polls | 200 ms (first flight, DNS flow), 500 ms (upload pump), 1 s (origin read timeout) | `TcpBridge.kt:361 (poll)`, `TcpBridge.kt:409 (poll)`, `TcpBridge.kt:421 (soTimeout)`, `TcpBridge.kt:460 (poll)` | a flow the browser opened outside the proxy is alive | yes: it is the TCP stack; the periods are the poll of a blocking queue and a socket timeout | in-process |
-| 10 | Home screen polls | 5 s (two loops), 30 s (the "N min ago" line) | `HomeScreen.kt:189 (delay)`, `HomeScreen.kt:203 (LIGHT_POLL_MS)`, `HomeScreen.kt:495 (delay)`, `HomeScreen.kt:570 (LIGHT_POLL_MS)`, `HomeScreen.kt:570 (delay)` | the Home screen is started (screen on, app in front) | no, but it only runs while the user is looking at the screen: every loop sits inside `repeatOnLifecycle(STARTED)` | in-process |
-| 11 | filter list refresh | 24 h gate, event-triggered | `FilterList.kt:555 (INTERVAL_MS)`, callers `MainActivity.kt:91 (Filters.refresh)`, `YtVpnService.kt:116 (Filters.refresh)`, `PageInjector.kt:48 (Filters.refresh)` | an app open, a service start or a page injection | yes; it is **not** a timer: nothing runs between those events | in-process |
+| 10 | Home screen polls | 5 s (four loops: the evidence poll and the status poll, one pair on Home and one pair on the Status page), 30 s (the "N min ago" line) | `HomeScreen.kt:191 (kotlinx.coroutines.delay)`, `HomeScreen.kt:203 (HomeReads.LIGHT_POLL_MS)`, `HomeScreen.kt:497 (kotlinx.coroutines.delay)`, `HomeScreen.kt:570 (HomeReads.LIGHT_POLL_MS)`, `HomeScreen.kt:576 (kotlinx.coroutines.delay)` | Home or the Status page is started (screen on, app in front) | no, but it only runs while the user is looking at the screen: every loop sits inside `repeatOnLifecycle(STARTED)` | in-process |
+| 11 | filter list refresh | 24 h gate, event-triggered | `FilterList.kt:555 (INTERVAL_MS)`, callers `MainActivity.kt:92 (Filters.refresh)`, `YtVpnService.kt:116 (Filters.refresh)`, `PageInjector.kt:50 (Filters.refresh)` | an app open, a service start or a page injection | yes; it is **not** a timer: nothing runs between those events | in-process |
 | 12 | settings follower retry | 250 ms doubling to 30 s | `Settings.kt:135 (delay)` | only after a failed read of the settings flow | yes: it is the recovery path of a read error, not a poll | in-process |
 | 13 | `WakeLock` | none | — | never | — | — |
 
@@ -70,10 +70,10 @@ appear only in `Watchdog.kt`, and there is no `JobScheduler`, `WorkManager`,
   system itself kills the process (low memory, a crash) it restarts the
   service with no intent within seconds, and a null-intent start is accepted
   while the watchdog is armed (`StartGate.kt:36 (stickyStartAllowed)`,
-  `StartPolicy.kt:12 (isSystemStart)`). Swiping the app from recents re-arms
+  `StartPolicy.kt:13 (isSystemStart)`). Swiping the app from recents re-arms
   the alarm in 5 s (`YtVpnService.kt:953 (onTaskRemoved)`,
-  `Watchdog.kt:256 (TaskRemovedPolicy)`); opening the app starts the filter at
-  once (`MainActivity.kt:126 (AutoStart.shouldStart)`, `AutoStart.kt:13 (shouldStart)`);
+  `Watchdog.kt:255 (TaskRemovedPolicy)`); opening the app starts the filter at
+  once (`MainActivity.kt:127 (AutoStart.shouldStart)`, `AutoStart.kt:13 (shouldStart)`);
   with always-on VPN the system starts the service itself.
 
   What the alarm is left for is the case none of those cover: an OEM cleaner
@@ -121,3 +121,22 @@ prefs commit is inside the noise.
 Evidence on the machine: `/data/battery/{A,B,B2}/` (batterystats, power,
 `procstat-before/after`, the `dumpsys alarm` counters at both ends, exit-info,
 meminfo, logcat) and `/data/battery/analyze.py`, which prints the table.
+
+## Keeping these refs on their lines
+
+`python3 tools/doc-line-refs.py --check` checks every `File.kt:N (symbol)`
+above, and `--fix` renumbers them after a merge moves lines. Two things to
+know before trusting a green run:
+
+- The check accepts a ref when the symbol appears within two lines of it, so a
+  ref can sit on a comment that happens to contain the same word. After the
+  2026-12-16 merge, `--fix` parked five refs in this table on the
+  `/* ... delay ... */` comments above the loops instead of on the `delay()`
+  calls themselves.
+- When a symbol appears more than once, `--fix` keeps the ref on whichever
+  occurrence is nearest the old number, which is not always the one the
+  sentence is about: `StopAlert.showBrowserMissing` in `docs/RISKS.md` appears
+  twice, and the ref had to be moved by hand from 182 to 184.
+
+So after `--fix`, open every ref it changed and confirm the symbol is on that
+exact line. Line numbers only: the sentences are not the tool's business.

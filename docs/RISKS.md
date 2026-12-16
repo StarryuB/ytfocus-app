@@ -52,11 +52,11 @@ What the app does:
 - If the maker does not restart it, the watchdog alarm does: every 5 minutes while the filter runs (`Watchdog.kt:281 (RUNNING_MS)`, chosen in `Watchdog.kt:286 (plan)`), then 1, 2, 4, 8 and 10 minutes while it stays down (`Watchdog.kt:238 (MAX_MS)`).
 - A failed system or boot start is retried after 20 s (`Watchdog.kt:198 (BOOT_RESTART_MS)`).
 - A swipe from the recent apps list pulls the alarm forward to 5 s (`Watchdog.kt:255 (TaskRemovedPolicy)`).
-- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:212 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:966 (notifyStoppedIfUnexpected)`, text `strings.xml:63 (alert_stopped_title)`).
+- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:212 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:966 (notifyStoppedIfUnexpected)`, text `strings.xml:70 (alert_stopped_title)`).
 
 Fail mode: open. While the process is dead the browser goes direct and nothing is filtered. No alert is posted while it is down, because nothing is running to post one (docs/RESTART_PATHS.md, row 3).
 
-How the user recovers: open the app (it re-arms the restart, `MainActivity.kt:112 (rearmDelayMs)`, `Watchdog.kt:234 (rearmDelayMs)`), or wait up to 5 minutes. To make it rare: set the app's battery use to Unrestricted (docs/GUIDE.md, "Battery").
+How the user recovers: open the app (it re-arms the restart, `MainActivity.kt:115 (rearmDelayMs)`, `Watchdog.kt:234 (rearmDelayMs)`), or wait up to 5 minutes. To make it rare: set the app's battery use to Unrestricted (docs/GUIDE.md, "Battery").
 
 Gap: force-stop from Settings, with Always-on off and the app never opened again, stays off and silent. Android gives the app no callback. Not fixable in the app (docs/RESTART_PATHS.md, row 5).
 
@@ -68,7 +68,7 @@ Frequency (estimate): low. It needs an opt-in the app only suggests, so maybe a 
 
 What the app does:
 - The tick stays at 60 s while lockdown is on, even when the service is running (`Watchdog.kt:17 (INTERVAL_MS)`, `Watchdog.kt:286 (plan)`). Down time is therefore usually about a minute, longer in Doze (rank 5).
-- After 3 failed ticks a "Network is blocked" alert is posted: tap it to open the VPN settings and turn the block off (`AlwaysOn.kt:55 (LockdownEscape)`, text `strings.xml:206 (alert_lockdown_title)`).
+- After 3 failed ticks a "Network is blocked" alert is posted: tap it to open the VPN settings and turn the block off (`AlwaysOn.kt:55 (LockdownEscape)`, text `strings.xml:217 (alert_lockdown_title)`).
 - Home shows the same line when the filter is off and lockdown is on (`AlwaysOn.kt:49 (LockdownNote)`).
 - A user start that fails with lockdown on alerts at once, since no retry follows it (`StartGate.kt:59 (lockdownAlert)`).
 - The Stop button, with Always-on on, opens the system VPN settings instead of stopping, because the system owns the service (`AlwaysOn.kt:20 (stopAction)`).
@@ -120,8 +120,8 @@ Scenario: a school, work or hotel network gives the phone a proxy. The browser t
 
 Frequency (estimate): uncommon at home, regular at some workplaces. A few percent of sessions.
 
-What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:609 (Attn.PROXY)`).
-What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:609 (Attn.PROXY)`).
+What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:618 (Attn.PROXY)`).
+What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:618 (Attn.PROXY)`).
 
 How the user recovers: change to another network, or turn off the proxy in the Wi-Fi settings. The app cannot change it.
 
@@ -138,7 +138,7 @@ What the app does:
 
 Fail mode: the filter is off and stays off after the disarm. How the user recovers: install or update a supported browser and open the app, then press Start.
 
-- After the disarm, one "filter stopped" alert with the browser-missing text is posted, so the user hears about it even when the app process is gone (`YtVpnService.kt:182 (StopAlert.showBrowserMissing)`, `WatchdogRestart.kt:76 (showBrowserMissing)`). It is cleared when a filter is up again (`YtVpnService.kt:461 (clearBrowserMissing)`). Before this change the only sign was the Home error line, which lives in memory.
+- After the disarm, one "filter stopped" alert with the browser-missing text is posted, so the user hears about it even when the app process is gone (`YtVpnService.kt:184 (StopAlert.showBrowserMissing)`, `WatchdogRestart.kt:76 (showBrowserMissing)`). It is cleared when a filter is up again (`YtVpnService.kt:461 (clearBrowserMissing)`). Before this change the only sign was the Home error line, which lives in memory.
 
 Not read: nothing open here.
 
@@ -172,12 +172,12 @@ On Android 12 and 12L the user can switch "Alarms and reminders" off. The inexac
 
 ## 13. The filter-list signing key cannot be rotated (score 4)
 
-One ECDSA public key is built into the app (`FilterList.kt:305 (PUBLIC_KEY_B64)`). If the private key leaks or is lost, the list can no longer be updated, or a forged list could be signed, until a new app version ships. Frequency (estimate): very low. Impact is high but limited to the filter list: it cannot change the app or open the CA. Recovery: a new release. The list is checked at most every 24 hours, 1 hour after a failed try (`FilterList.kt:499 (INTERVAL_MS)`, `FilterList.kt:501 (OFFLINE_RETRY_MS)`).
+One ECDSA public key is built into the app (`FilterList.kt:361 (PUBLIC_KEY_B64)`). If the private key leaks or is lost, the list can no longer be updated, or a forged list could be signed, until a new app version ships. Frequency (estimate): very low. Impact is high but limited to the filter list: it cannot change the app or open the CA. Recovery: a new release. The list is checked at most every 24 hours, 1 hour after a failed try (`FilterList.kt:555 (INTERVAL_MS)`, `FilterList.kt:557 (OFFLINE_RETRY_MS)`).
 
 ## 14. Private DNS or an unlisted DoH server hides names (score 3)
 
-Strict Private DNS sends names to the provider, so the filter does not see them. Home notes it (`HomeAttention.kt:9 (PRIVATE_DNS)`, `HomeScreen.kt:110 (privateDnsNote)`). Only 34 DoH host names and 11 addresses are blocked. Frequency (estimate): Private DNS is a common setting (Android default is "automatic", which is handled); strict mode and an unlisted DoH server are uncommon. Effect: filtering is weaker, nothing breaks. Recovery: set Private DNS to automatic or off.
-Strict Private DNS sends names to the provider, so the filter does not see them. Home notes it (`HomeAttention.kt:9 (PRIVATE_DNS)`, `HomeScreen.kt:109 (privateDnsNote)`). Only 34 DoH host names and 11 addresses are blocked. Frequency (estimate): Private DNS is a common setting (Android default is "automatic", which is handled); strict mode and an unlisted DoH server are uncommon. Effect: filtering is weaker, nothing breaks. Recovery: set Private DNS to automatic or off.
+Strict Private DNS sends names to the provider, so the filter does not see them. Home notes it (`HomeAttention.kt:9 (PRIVATE_DNS)`, `HomeScreen.kt:113 (privateDnsNote)`). Only 34 DoH host names and 11 addresses are blocked. Frequency (estimate): Private DNS is a common setting (Android default is "automatic", which is handled); strict mode and an unlisted DoH server are uncommon. Effect: filtering is weaker, nothing breaks. Recovery: set Private DNS to automatic or off.
+Strict Private DNS sends names to the provider, so the filter does not see them. Home notes it (`HomeAttention.kt:9 (PRIVATE_DNS)`, `HomeScreen.kt:113 (privateDnsNote)`). Only 34 DoH host names and 11 addresses are blocked. Frequency (estimate): Private DNS is a common setting (Android default is "automatic", which is handled); strict mode and an unlisted DoH server are uncommon. Effect: filtering is weaker, nothing breaks. Recovery: set Private DNS to automatic or off.
 
 ## Not covered here
 
