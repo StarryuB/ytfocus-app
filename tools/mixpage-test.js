@@ -16,7 +16,7 @@ const FL=JSON.parse(fs.readFileSync(path.join(root,'filters/filters.json'),'utf8
 const FX=path.join(root,'tests/dom-regression/fixtures/watch-mix-real-desktop.html.gz');
 let bad=0;
 const ck=(n,ok,extra)=>{if(!ok){bad++;console.log('FAIL '+n+(extra!==undefined?' ('+extra+')':''));}};
-async function classes(url,hideMixes){
+async function page(url,hideMixes){
   const html=zlib.gunzipSync(fs.readFileSync(FX)).toString();
   const dom=new JSDOM(html,{url,runScripts:'outside-only',pretendToBeVisual:true});
   const st=dom.window.document.createElement('style');st.textContent=FL.css;dom.window.document.head.appendChild(st);
@@ -24,8 +24,12 @@ async function classes(url,hideMixes){
   dom.window.eval(SRC.replace('__YTF_SELECTORS__',JSON.stringify(FL.selectors)).replace('__YTF_CONFIG__',JSON.stringify(cfg)));
   dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated'));
   await new Promise(r=>setTimeout(r,400));
-  const R=dom.window.document.documentElement;
-  return {mix:R.classList.contains('ytf-mix-page'),mixes:R.classList.contains('ytf-hide-mixes')};
+  return {dom,R:dom.window.document.documentElement};
+}
+const cls=(R,n)=>R.classList.contains(n);
+async function classes(url,hideMixes){
+  const {R}=await page(url,hideMixes);
+  return {mix:cls(R,'ytf-mix-page'),mixes:cls(R,'ytf-hide-mixes')};
 }
 function openPanel(){
   const html=zlib.gunzipSync(fs.readFileSync(FX)).toString();
@@ -37,14 +41,31 @@ function openPanel(){
   return {dom,d,p,disp:()=>dom.window.getComputedStyle(p).display};
 }
 (async()=>{
-  ck('injection.js mentions ytf-mix-page at all', SRC.includes('ytf-mix-page'));
   const mix=await classes('https://www.youtube.com/watch?v=jfKfPfyJRdk&list=RDjfKfPfyJRdk',true);
   ck('Mix URL (list=RD) -> ytf-mix-page on <html>', mix.mix===true);
   ck('Mix URL + hideMixes -> both classes present', mix.mix&&mix.mixes);
+  /* the URL YouTube actually serves a Mix on carries start_radio=1 as well */
+  const radio=await classes('https://www.youtube.com/watch?v=jfKfPfyJRdk&list=RDjfKfPfyJRdk&start_radio=1',true);
+  ck('Mix URL with start_radio=1 -> ytf-mix-page on <html>', radio.mix===true);
   const plain=await classes('https://www.youtube.com/watch?v=jfKfPfyJRdk',true);
   ck('plain watch URL -> no ytf-mix-page', plain.mix===false);
+  /* a saved playlist is not a Mix: its panel must stay, and the regexp must not answer on any list= it meets */
+  const pl=await classes('https://www.youtube.com/watch?v=jfKfPfyJRdk&list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf',true);
+  ck('saved playlist URL (list=PL) -> no ytf-mix-page', pl.mix===false);
+  const decoy=await classes('https://www.youtube.com/watch?v=jfKfPfyJRdk&mylist=RDjfKfPfyJRdk',true);
+  ck('a parameter that merely ends in list=RD (mylist=RD...) -> no ytf-mix-page', decoy.mix===false);
   const off=await classes('https://www.youtube.com/watch?v=jfKfPfyJRdk&list=RDjfKfPfyJRdk',false);
   ck('hideMixes off -> no ytf-hide-mixes (and the class alone would hide nothing)', off.mixes===false);
+  /* the class must follow the URL, not be written once: a Mix that turns into a plain watch page drops it */
+  {
+    const {dom,R}=await page('https://www.youtube.com/watch?v=jfKfPfyJRdk&list=RDjfKfPfyJRdk',true);
+    const onMix=cls(R,'ytf-mix-page');
+    dom.window.history.pushState({},'','/watch?v=jfKfPfyJRdk');
+    dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated'));
+    await new Promise(r=>setTimeout(r,400));
+    ck('the page starts as a Mix (ytf-mix-page present)', onMix===true);
+    ck('navigating from the Mix to a plain watch page removes ytf-mix-page', cls(R,'ytf-mix-page')===false);
+  }
   /* the four display cases, on the shipped CSS with the panel opened */
   {
     const {d,p,disp}=openPanel();
@@ -59,6 +80,6 @@ function openPanel(){
   }
   ck('the CSS rule still requires BOTH classes', /html\.ytf-hide-mixes\.ytf-mix-page\s+ytd-playlist-panel-renderer/.test(FL.css)&&/html\.ytf-hide-mixes\.ytf-mix-page\s+ytm-playlist-panel-renderer/.test(FL.css));
   ck('no rule hides the panel from ytf-hide-mixes alone', !/html\.ytf-hide-mixes\s+ytd-playlist-panel-renderer/.test(FL.css));
-  console.log(bad?`FAIL mixpage ${bad}`:'PASS mixpage: the class comes from injection.js on a list=RD URL only, and the rule still needs both classes (real page: panel flex -> none -> flex)');
+  console.log(bad?`FAIL mixpage ${bad}`:'PASS mixpage: injection.js puts ytf-mix-page on <html> only for a list=RD URL (not list=PL, not mylist=RD), drops it again when the page leaves the Mix, and the rule still needs both classes (real page: panel flex -> none -> flex)');
   process.exit(bad?1:0);
 })();
