@@ -103,3 +103,15 @@ HomeKeywordsSaveFailureRedTest.kt	=Settings.setKeywords
 HomeKeywordsSaveFailureRedTest.kt	if(!Settings.setKeywords
 StartupMainThreadPinTest.kt	openFileInput(
 StartupMainThreadPinTest.kt	openFileOutput(
+CertExpiresDateTest.kt	DateFormat\.MEDIUM|DateFormat\.SHORT
+HexPixelParityTest.kt	**MISS**
+HexPixelParityTest.kt	Typecalibration
+HexSpacingGuardTest.kt	padding\([^)]*top=[0-9]+\.dp
+ViTerminologyTest.kt	khoá
+RespFramingOracleTest.kt	Content-Lengthx
+# reviewed 2026-12-15: test-local data and negative pins, none of them a claim about main code.
+# CertExpiresDateTest: an OR-alternative pin ("MEDIUM or SHORT"), counted with +1, applied to the test's own text.
+# HexPixelParityTest: "**MISS**" and "Typecalibration" are row labels this test prints, not source text.
+# HexSpacingGuardTest: the pin regex carries a space ("top = 4.dp") that the normaliser strips, so exists() cannot see it; the test asserts the regex matches a known line itself.
+# ViTerminologyTest: a negative pin, the spelling that must NOT appear in the Vietnamese strings.
+# RespFramingOracleTest: a listOf entry from "Content-Length-X: 5"; the detector split it, the test asserts the header is refused.

@@ -39,10 +39,25 @@ def check(cl, themes, rng=None, product=None):
 def load():
     th = json.load(open(os.path.join(ROOT, 'tools', 'changelog-themes.json')))
     return [(t, s.split()) for t, s in th]
+def base_present():
+    rc, out = git('rev-parse', '-q', '--verify', BASE + '^{commit}')
+    return rc == 0 and bool(out.strip())
+
+def snapshot_skip():
+    """BASE is the 1.38 release commit. A squashed public snapshot does not carry it, so every SHA
+    CHANGELOG.md cites is unresolvable here and the check can only be red. That is a run this gate
+    cannot do, not a pass: say so and exit 3 (the runner counts 3 as SKIPPED, never as a pass).
+    Only the unresolvable BASE is skipped: if BASE is here and a cited SHA is not, that is a real red."""
+    print('SKIPPED: base %s is not in this history (a squashed snapshot: %d commit(s) reachable); '
+          'the CHANGELOG SHA citations can only be checked where those commits exist'
+          % (BASE, int(git('rev-list', '--count', 'HEAD')[1].strip() or 0)))
+    return 3
+
 def main():
     cl = open(os.path.join(ROOT, 'CHANGELOG.md'), encoding='utf-8').read()
     themes = load(); bad = check(cl, themes)
     if '--self-test' in sys.argv:
+        if not base_present(): return snapshot_skip()
         rng = set(git('rev-list', BASE + '..HEAD')[1].split())
         t0 = themes[0]; full = git('rev-parse', t0[1][0])[1].strip()
         assert not check(cl, themes, rng), 'baseline must be clean'
@@ -53,6 +68,7 @@ def main():
         assert any('touches no product path' in b for b in check(cl, themes, rng, product=set())), 'test-only sha not caught'
         print('changelog-truth self-test: ok')
         return 0
+    if not base_present(): return snapshot_skip()
     for b in bad: print('FAIL ' + b)
     print('changelog-truth: %s' % ('FAILED (%d)' % len(bad) if bad else 'ok'))
     return 1 if bad else 0

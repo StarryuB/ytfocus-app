@@ -1,1 +1,51 @@
-[]
+[
+{
+"entry": "data/Settings.kt:backupSnapshot",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackup.kt:migrate",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackup.kt:readSettings",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:appVersion",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:beforeImportName",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:exportedAt",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:fileName",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+{
+"entry": "data/SettingsBackupIo.kt:readPicked",
+"why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
+},
+"vpn/YtVpnService.kt:activateVpnAllowed",
+{
+"entry": "proxy/SlowGuards.kt:ensureSweep",
+"why": "private, reached only from add(); it queues the 1 s watch task. No test can call it: a seam at proxy/SlowGuards.kt:40 (internal, or an injected executor) is needed first."
+},
+{
+"entry": "proxy/SlowGuards.kt:sweepOnce",
+"why": "private, the body the watch thread runs every second; a test that reached it would have to wait a real scheduled task. Seam at proxy/SlowGuards.kt:44."
+},
+{
+"entry": "data/Settings.kt:rawWhitelistFlow",
+"why": "the DataStore<Preferences> and Context overloads (data/Settings.kt:184, :308) need a live DataStore; the repo's settings tests drive the JS port tools/settings-store-model.js instead. Needs a fake-DataStore seam at data/Settings.kt:184."
+},
+{
+"entry": "data/Settings.kt:setWhitelist",
+"why": "same seam as rawWhitelistFlow: the DataStore and Context overloads (data/Settings.kt:241, :325) need a live DataStore, and the write path is only covered through the JS port tools/settings-store-model.js."
+}
+]

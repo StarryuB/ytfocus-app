@@ -37,7 +37,7 @@ def strip(src):
         else: o.append(c); i += 1
     return ''.join(o)
 ws = lambda s: re.sub(r'\s+', '', s)
-raw_files = {}; flat_s = []; flat_r = []
+raw_files = {}; flat_s = []; flat_r = []; unreadable = []
 EXT = ('.kt', '.xml', '.java', '.pro', '.txt', '.js', '.html', '.json', '.md', '.kts', '.toml', '.mjs', '.sh', '.py')
 for base in ('app/src/main', 'app', 'docs', 'filters', 'tests', '.'):
     for dp, dn, fn in os.walk(R + base):
@@ -50,7 +50,7 @@ for base in ('app/src/main', 'app', 'docs', 'filters', 'tests', '.'):
                 p = os.path.join(dp, f)
                 if p in raw_files: continue
                 try: t = open(p, encoding='utf-8').read()
-                except Exception: continue
+                except Exception as e: unreadable.append((p, e)); continue   # a file this check cannot read is a hole in the search: say it, do not skip it
                 if len(t) > 3000000: continue
                 raw_files[p] = t
                 flat_s.append(ws(strip(t)) if f.endswith('.kt') else ws(t)); flat_r.append(ws(t))
@@ -121,11 +121,15 @@ for f, l, kind, s, ng in found:
     if k in allow: continue
     bad.append((f, l, kind, s, k))
 if '--check' in sys.argv:
-    if bad:
-        print('src-pins FAIL: %d stale pin(s): %s. Fix the test pin (not main), or review and run tools/check-src-pins.py --write-allow.' % (len(bad), ', '.join(sorted({'%s:%d' % (f, l) for f, l, kind, s, k in bad})[:8])))
+    if bad or unreadable:
+        why = []
+        if bad: why.append('%d stale pin(s): %s' % (len(bad), ', '.join(sorted({'%s:%d' % (f, l) for f, l, kind, s, k in bad})[:8])))
+        if unreadable: why.append('%d source file(s) could not be read, so their text was never searched: %s' % (len(unreadable), ', '.join(p for p, e in unreadable[:8])))
+        print('src-pins FAIL: ' + '; '.join(why) + '. Fix the test pin (not main), or review and run tools/check-src-pins.py --write-allow.')
     else: print('src-pins ok')
-    sys.exit(1 if bad else 0)
+    sys.exit(1 if (bad or unreadable) else 0)
 print('src-pins: %d candidate pins not found in main/docs/assets (%d allow-listed or negative)' % (len(bad), len(seen) - len(bad)))
+for p, e in unreadable: print('  FAIL cannot read %s: %s' % (p, e))
 for f, l, kind, s, k in bad: print('  %s:%d [%s] %s' % (f, l, kind, ws(s)[:140]))
 if uncompiled: print('src-pins: %d regex pin(s) skipped, Python cannot compile them (only the Kotlin test checks them): %s' % (len(uncompiled), ', '.join('%s:%d' % (f, l) for f, l in uncompiled)))
 if '--write-allow' in sys.argv:
@@ -139,4 +143,4 @@ if '--write-allow' in sys.argv:
     with open(ap, 'w', encoding='utf-8') as o:
         o.write('\n'.join(old + new) + '\n')
     print('wrote %s: kept %d lines, added %d' % (ap, len(old), len(new))); sys.exit(0)
-sys.exit(1 if bad else 0)
+sys.exit(1 if (bad or unreadable) else 0)
