@@ -13,9 +13,10 @@ class TestTimeoutRuleTest {
     @Test fun aPassingTestPasses() { var n = 0; TestTimeoutRule(5).apply(stmt { n++ }, d).evaluate(); assertEquals(1, n) }
     @Test fun aStuckTestFailsWithATimeoutInsteadOfHanging() {
         val t0 = System.currentTimeMillis()
-        try { TestTimeoutRule(1).apply(stmt { Thread.sleep(60_000) }, d).evaluate(); fail("no timeout") }
+        /* the body only has to outlive the 1 s deadline; 5 s instead of 60 s keeps a broken rule from stalling the suite for a minute */
+        try { TestTimeoutRule(1).apply(stmt { Thread.sleep(5_000) }, d).evaluate(); fail("no timeout") }
         catch (e: org.junit.runners.model.TestTimedOutException) { }
-        assertTrue("took ${System.currentTimeMillis() - t0} ms", System.currentTimeMillis() - t0 < com.ytfocus.app.Slow.ms(20_000))
+        assertTrue("took ${System.currentTimeMillis() - t0} ms, a 1 s deadline must not take 5 s", System.currentTimeMillis() - t0 < com.ytfocus.app.Slow.ms(5_000))
     }
     @Test fun aFailureKeepsItsOwnException() {
         try { TestTimeoutRule(5).apply(stmt { throw IllegalStateException("boom") }, d).evaluate(); fail() } catch (e: IllegalStateException) { assertEquals("boom", e.message) }
@@ -28,6 +29,6 @@ class TestTimeoutRuleTest {
     }
     @Test fun theFlagIsClearedAfterwards() {
         TestTimeoutRule(5).apply(stmt { }, d).evaluate()
-        try { TestTimeoutRule(1).apply(stmt { Thread.sleep(60_000) }, d).evaluate(); fail("no timeout") } catch (e: org.junit.runners.model.TestTimedOutException) { }
+        try { TestTimeoutRule(1).apply(stmt { Thread.sleep(5_000) }, d).evaluate(); fail("no timeout") } catch (e: org.junit.runners.model.TestTimedOutException) { }
     }
 }
