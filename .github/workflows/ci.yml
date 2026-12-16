@@ -61,6 +61,12 @@ jobs:
         if: matrix.shard == 1
         shell: bash
         run: python3 tools/doc-line-refs.py --check
+      # The nineteen python gates tools/run-parity.sh runs between the node tests. Until now CI ran only the
+      # node files, so none of them ever ran here: a broken python gate could not turn this job red.
+      - name: Python gates (the 19 tools/run-parity.sh runs)
+        if: matrix.shard == 1
+        shell: bash
+        run: sh tools/run-python-gates.sh
       - name: Summary
         if: always()
         shell: bash
