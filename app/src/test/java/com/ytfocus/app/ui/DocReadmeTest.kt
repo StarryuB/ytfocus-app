@@ -2,6 +2,7 @@ package com.ytfocus.app.ui
 
 import com.ytfocus.app.vpn.Browsers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -23,8 +24,12 @@ class DocReadmeTest {
     }
 
     @Test fun noOldTwoBrowserClaims() {
-        for (s in listOf("Chrome and Cromite only", "Neither Chrome nor Cromite", "Chrome Beta or Canary are not", "Only **Chrome**"))
-            assertTrue("README.md: $s", !en.contains(s))
+        /* one claim per line, with assertFalse on the same line as the text: these are negative pins (the guide must NOT
+           say them), and tools/check-src-pins.py reads a bare listOf(...) as a list of positive pins and reports them. */
+        assertFalse("README.md: Chrome and Cromite only", en.contains("Chrome and Cromite only"))
+        assertFalse("README.md: Neither Chrome nor Cromite", en.contains("Neither Chrome nor Cromite"))
+        assertFalse("README.md: Chrome Beta or Canary are not", en.contains("Chrome Beta or Canary are not"))
+        assertFalse("README.md: Only **Chrome**", en.contains("Only **Chrome**"))
     }
 
     @Test fun oneBulletForTheHideSwitches() {

@@ -100,7 +100,10 @@ class QuicIpv6BypassEvidenceTest {
     }
 
     @Test fun aaaaForAYouTubeNameIsNodataAndOtherNamesKeepIpv6() {
-        for (n in listOf("www.youtube.com", "m.youtube.com", "rr1---sn-x.googlevideo.com")) assertNotNull(n, DnsUtil.nodataFor(q(n, 28)))
+        /* the googlevideo host is query input, not a pin on main's text: kept out of the listOf so tools/check-src-pins.py
+           does not read the three strings as a marker list (two of them do appear in main, so the third looked stale) */
+        for (n in listOf("www.youtube.com", "m.youtube.com")) assertNotNull(n, DnsUtil.nodataFor(q(n, 28)))
+        assertNotNull("a googlevideo host is a YouTube name too", DnsUtil.nodataFor(q("rr1---sn-x.googlevideo.com", 28)))
         for (n in listOf("www.google.com", "example.org")) assertNull(n, DnsUtil.nodataFor(q(n, 28)))
         row("AAAA for a YouTube name", "no leak", "DnsUtil.nodataFor -> NODATA, so the browser has no IPv6 address for YouTube; other names keep their AAAA")
     }
