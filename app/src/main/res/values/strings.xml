@@ -245,6 +245,8 @@
     <string name="backup_export_failed">Could not save the file</string>
     <string name="backup_imported">Settings loaded</string>
     <string name="backup_imported_old">Settings loaded from version %1$d</string>
+    <string name="backup_imported_missing">%1$d settings were not in the file, so they are back at their defaults.</string>
+    <string name="backup_imported_topics_cut">Only %1$d of %2$d topics fit the app limit, the rest were dropped.</string>
     <string name="backup_import_failed">That file is not a YTFocus backup</string>
     <string name="backup_import_newer">That backup is from a newer YTFocus</string>
     <string name="backup_import_damaged">That backup is damaged</string>

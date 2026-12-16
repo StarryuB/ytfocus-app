@@ -22,8 +22,11 @@ internal data class BackupSettings(
 internal enum class BackupProblem { NotJson, NotYtfocus, NoSchema, FutureSchema, Damaged, TooLarge, WriteFailed }
 
 internal sealed class BackupRead {
-    /** [schema] is the version the file itself declares; [notes] says what the migration had to fill in. */
-    data class Ok(val settings: BackupSettings, val schema: Int, val notes: List<String>) : BackupRead()
+    /** [schema] is the version the file itself declares; [notes] says what the migration had to fill in.
+     *  [missingToggles] names the toggles the file did not carry (each takes its default); [topicsCutFrom] is the
+     *  topic count the file had when the app's own cap dropped some, 0 when nothing was dropped. */
+    data class Ok(val settings: BackupSettings, val schema: Int, val notes: List<String>,
+                  val missingToggles: List<String> = emptyList(), val topicsCutFrom: Int = 0) : BackupRead()
     /** [detail] names the field that failed, for the log and for a test's message; never shown to the user. */
     data class Bad(val problem: BackupProblem, val detail: String = "") : BackupRead()
 }
@@ -64,6 +67,12 @@ internal object SettingsBackup {
      *  The app's own limits (2000 keyword lines of 200 chars, 100 topics) keep a real backup around 1 MB, so this is ten times
      *  the largest settings a person can type, and no export this app writes is refused by its own import. */
     const val MAX_BYTES = 8 * 1024 * 1024
+
+    /** A schema-3 file that carries less than half of this build's toggles is refused whole: this build's own export
+     *  always writes all of them, so a file below half is hand-cut or damaged, and reading it would quietly reset
+     *  most of the install to defaults. The comparison is against Config.TOGGLE_FIELDS.size, not a fixed number, so
+     *  the rule keeps meaning "more than half lost" when a toggle is added. A schema-1 or schema-2 file is a real
+     *  older file and is migrated above, so the rule is only for schema 3. */
 
     /** The document for [s]. Field order is the order a person reads it; topics keep the app's own topic JSON. */
     fun export(s: BackupSettings, exportedAt: String, appVersion: String): String {
@@ -110,8 +119,11 @@ internal object SettingsBackup {
         var v = schema
         while (v < SCHEMA) { doc = migrate(doc, v); v++ }
         val notes = ArrayList<String>(2)
-        val settings = readSettings(doc, notes) ?: return BackupRead.Bad(BackupProblem.Damaged, notes.lastOrNull() ?: "settings")
-        return BackupRead.Ok(settings, schema, notes)
+        val read = readSettings(doc, notes) ?: return BackupRead.Bad(BackupProblem.Damaged, notes.lastOrNull() ?: "settings")
+        val carried = Config.TOGGLE_FIELDS.size - read.missing.size
+        if (schema == SCHEMA && carried * 2 < Config.TOGGLE_FIELDS.size)
+            return BackupRead.Bad(BackupProblem.Damaged, "incomplete: only $carried of ${Config.TOGGLE_FIELDS.size} toggles")
+        return BackupRead.Ok(read.settings, schema, notes, read.missing, read.topicsCutFrom)
     }
 
     /* ---------- migrations: one step per version, each one testable on its own ---------- */
@@ -143,22 +155,25 @@ internal object SettingsBackup {
 
     /* ---------- the reader for the current shape ---------- */
 
+    /** What reading the current shape gave: the settings, the toggles the file did not carry, and how many topics the cap dropped. */
+    private class Read(val settings: BackupSettings, val missing: List<String>, val topicsCutFrom: Int)
+
     /** The settings of a schema-3 document, or null with the reason pushed onto [notes]. */
-    private fun readSettings(doc: JSONObject, notes: MutableList<String>): BackupSettings? {
+    private fun readSettings(doc: JSONObject, notes: MutableList<String>): Read? {
         val body = doc.optJSONObject("settings") ?: run { notes.add("no settings object"); return null }
         val tj = body.opt("toggles")
         if (tj != null && tj != JSONObject.NULL && tj !is JSONObject) { notes.add("toggles is not an object"); return null }
         val toggles = HashMap<String, Boolean>(Config.TOGGLE_FIELDS.size * 2)
-        var missing = 0
+        val missing = ArrayList<String>(0)
         for (f in Config.TOGGLE_FIELDS) {
             val raw = (tj as? JSONObject)?.opt(f)
             when {
-                raw == null || raw == JSONObject.NULL -> { toggles[f] = Config.valueOf(Config(), f); missing++ }
+                raw == null || raw == JSONObject.NULL -> { toggles[f] = Config.valueOf(Config(), f); missing.add(f) }
                 raw is Boolean -> toggles[f] = raw
                 else -> { notes.add("toggle $f is not true/false"); return null }
             }
         }
-        if (missing > 0) notes.add("$missing toggles not in the file take their default")
+        if (missing.isNotEmpty()) notes.add("${missing.size} toggles not in the file take their default: ${missing.joinToString(", ")}")
         val keywords = when (val k = body.opt("keywords")) {
             null, JSONObject.NULL -> ""
             is String -> KeywordText.clamp(k)
@@ -171,7 +186,8 @@ internal object SettingsBackup {
             else -> { notes.add("topics is not a list"); return null }
         }
         val rawTopics = (body.opt("topics") as? JSONArray)?.length() ?: 0
-        if (rawTopics > topics.size) notes.add("topics cut from $rawTopics to ${topics.size}")
+        val cut = if (rawTopics > topics.size) rawTopics else 0
+        if (cut > 0) notes.add("topics cut from $rawTopics to ${topics.size}")
         val language = when (val l = body.opt("language")) {
             null, JSONObject.NULL -> null
             is String -> if (l == "en" || l == "vi") l else { notes.add("language $l"); return null }
@@ -182,6 +198,6 @@ internal object SettingsBackup {
             is Boolean -> w
             else -> { notes.add("wantOn is not true/false"); return null }
         }
-        return BackupSettings(toggles, keywords, topics, language, wantOn)
+        return Read(BackupSettings(toggles, keywords, topics, language, wantOn), missing, cut)
     }
 }

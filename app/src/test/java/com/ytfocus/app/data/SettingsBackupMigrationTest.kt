@@ -34,6 +34,17 @@ class SettingsBackupMigrationTest {
         JSONObject().put("app", "ytfocus").put("kind", "settings").put("schema", 3)
             .put("exportedAt", "2026-12-15T02:10:00Z").put("appVersion", "1.48").put("settings", settings).toString()
 
+    /** Every toggle this build has, at its default: what a real schema-3 export carries. */
+    private fun fullToggles(): JSONObject = JSONObject().apply {
+        for (f in Config.TOGGLE_FIELDS) put(f, Config.valueOf(Config(), f))
+    }
+
+    private fun v3Full(extra: JSONObject = JSONObject()): String {
+        val inner = JSONObject().put("toggles", fullToggles()).put("keywords", "").put("topics", JSONArray())
+        for (k in extra.keys()) inner.put(k, extra.get(k))
+        return v3(inner)
+    }
+
     private fun ok(text: String): BackupRead.Ok {
         val r = SettingsBackup.read(text)
         return r as? BackupRead.Ok ?: throw AssertionError("expected a readable backup, got $r")
@@ -206,8 +217,48 @@ class SettingsBackupMigrationTest {
     @Test fun topicsOverTheCapAreCutAndTheCutIsReported() {
         val arr = JSONArray()
         for (i in 1..150) arr.put(JSONObject().put("name", "t$i").put("keywords", JSONArray().put("k$i")))
-        val r = ok(v3(JSONObject().put("toggles", JSONObject()).put("topics", arr)))
+        val r = ok(v3(JSONObject().put("toggles", fullToggles()).put("topics", arr)))
         assertEquals(Topics.MAX_TOPICS, r.settings.topics.size)
         assertTrue(r.notes.any { it.contains("topics cut from 150") })
+        assertEquals("the count the file had is reported, so the screen can warn", 150, r.topicsCutFrom)
+    }
+
+    /* ---------- a schema-3 file that lost toggles: refuse it whole, or say how many went back to defaults ---------- */
+
+    @Test fun aSchema3FileWithEveryToggleReadsAllOfThem() {
+        val r = ok(v3Full())
+        assertEquals(Config.TOGGLE_FIELDS.size, r.settings.toggles.size)
+        assertTrue("a complete file names no missing toggle: ${r.missingToggles}", r.missingToggles.isEmpty())
+        assertEquals("nothing was cut", 0, r.topicsCutFrom)
+    }
+
+    @Test fun aSchema3FileMissingThreeTogglesImportsAndNamesThem() {
+        val drop = Config.TOGGLE_FIELDS.take(3)
+        val t = fullToggles().apply { for (f in drop) remove(f) }
+        val r = ok(v3(JSONObject().put("toggles", t).put("keywords", "").put("topics", JSONArray())))
+        assertEquals("the three the file lost are named for the screen", drop.sorted(), r.missingToggles.sorted())
+        assertEquals("every toggle is still in the result, the missing ones at their default", Config.TOGGLE_FIELDS.size, r.settings.toggles.size)
+        assertEquals(Config.valueOf(Config(), drop.first()), r.settings.toggles[drop.first()])
+    }
+
+    @Test fun aSchema3FileMissingMoreThanHalfIsRefusedWhole() {
+        val drop = Config.TOGGLE_FIELDS.drop(9)   /* 20 missing, 9 carried */
+        val t = fullToggles().apply { for (f in drop) remove(f) }
+        val r = bad(v3(JSONObject().put("toggles", t).put("keywords", "").put("topics", JSONArray())))
+        assertEquals(BackupProblem.Damaged, r.problem)
+        assertTrue("the detail names the count: ${r.detail}", r.detail.contains("incomplete: only 9 of ${Config.TOGGLE_FIELDS.size} toggles"))
+    }
+
+    @Test fun anEmptySettingsObjectIsRefusedInsteadOfResettingEverything() {
+        assertEquals(BackupProblem.Damaged, bad(v3(JSONObject())).problem)
+        assertEquals(BackupProblem.Damaged, bad(v3(JSONObject().put("toggles", JSONObject()))).problem)
+    }
+
+    @Test fun aSchema2FileWithFewTogglesStillImports() {
+        /* schema 1 and 2 are real files from older builds, written before the rule: they are migrated, not refused */
+        val r = ok(v2(toggles("hideHome" to false)))
+        assertEquals(2, r.schema)
+        assertEquals(Config.TOGGLE_FIELDS.size, r.settings.toggles.size)
+        assertEquals("a schema-2 file is not held to the schema-3 count rule", Config.TOGGLE_FIELDS.size - 1, r.missingToggles.size)
     }
 }
