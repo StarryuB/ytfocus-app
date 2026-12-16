@@ -248,7 +248,7 @@ tools/doc_consistency.py checks that every file in tools/ appears below, either 
 | `tools/shorts-sweep-test.js` | shorts-sweep: pins hideShorts on every committed capture (96 Shorts surfaces on 16 pages, all hidden, control restores them). | node + jsdom | no runner lists it |
 | `tools/shorts-sweep.js` | hideShorts over the committed captures: independent detector for the Shorts shelves, lockups, tab and pivot entry, what the rule hides, what stays visible, plus the toggle-off control. | node + jsdom | no runner lists it |
 | `tools/start-excl-matrix-test.js` | "^" (starts-with) and exclusion ("!word", "!=word") matrices on the real injection.js matcher. | node | no runner lists it |
-| `tools/static-kotlin-check-test.js` | Pins tools/static-kotlin-check.py (no gradle, no kotlinc). Source-text tool: heuristic, not a compiler. | node, gradle | no runner lists it |
+| `tools/static-kotlin-check-test.js` | Pins tools/static-kotlin-check.py (no gradle, no kotlinc). Source-text tool: heuristic, not a compiler. | node, gradle | listed in run-parity.sh and run-node-checks.sh (glob tools/*-test.js) |
 | `tools/static-kotlin-check.py` | heuristic Kotlin checker (scope tree over every .kt file), not a compiler; no gradle or kotlinc | python3, gradle | no runner lists it |
 | `tools/status-notices-test.js` | status-notices: "Pages shown without filtering", "Filtering skipped" and "Secure DNS blocked" are Attention items of tier 3 (Status page only, never on Home). | node, gradle | no runner lists it |
 | `tools/status-audit-test.js` | pins what each Status number counts, where it is read, how often, and the row order (source text) | node | run-parity.sh |

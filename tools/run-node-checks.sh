@@ -4,7 +4,9 @@
 # Usage: JSDOM_PATH=/path/to/node_modules/jsdom sh tools/run-node-checks.sh [root]
 # inject-perf-test.js and inject-perf-broken-test.js require('jsdom') by bare name: also export NODE_PATH=<the node_modules dir containing jsdom>.
 # A check that needs a file the checkout does not have FAILs, unless the name is in tools/node-checks-fixture-allowlist.txt (then SKIP-FIXTURE, not PASS). Exit 1 if any check FAILs.
-# Not a compiler and not Gradle. static-kotlin-check is not included: it is not in this tree.
+# Not a compiler and not Gradle. tools/static-kotlin-check.py IS in this tree, with its allow list
+# (tools/static-kotlin-check.allow) and its own test, and no runner calls the checker: it is a heuristic run by
+# hand. Its test, tools/static-kotlin-check-test.js, is in the list below like every other *-test.js.
 #
 # Splitting the suite (CI runs the checks in parallel shards; nothing is skipped):
 #   --list                     print the checks this root would run, one per line, and exit 0. CI compares the
