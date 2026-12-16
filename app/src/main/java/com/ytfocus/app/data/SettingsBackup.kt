@@ -68,11 +68,11 @@ internal object SettingsBackup {
      *  the largest settings a person can type, and no export this app writes is refused by its own import. */
     const val MAX_BYTES = 8 * 1024 * 1024
 
-    /** A schema-3 file carries fewer toggles than this and it is refused whole: this build's own export always
-     *  writes all of them, so a file below half of them (29 fields) is hand-cut or damaged, and reading it would
-     *  quietly reset most of the install to defaults. A schema-1 or schema-2 file is a real older file and is
-     *  migrated above, so the rule is only for schema 3. */
-    const val MIN_TOGGLES = 15
+    /** A schema-3 file that carries less than half of this build's toggles is refused whole: this build's own export
+     *  always writes all of them, so a file below half is hand-cut or damaged, and reading it would quietly reset
+     *  most of the install to defaults. The comparison is against Config.TOGGLE_FIELDS.size, not a fixed number, so
+     *  the rule keeps meaning "more than half lost" when a toggle is added. A schema-1 or schema-2 file is a real
+     *  older file and is migrated above, so the rule is only for schema 3. */
 
     /** The document for [s]. Field order is the order a person reads it; topics keep the app's own topic JSON. */
     fun export(s: BackupSettings, exportedAt: String, appVersion: String): String {
@@ -121,7 +121,7 @@ internal object SettingsBackup {
         val notes = ArrayList<String>(2)
         val read = readSettings(doc, notes) ?: return BackupRead.Bad(BackupProblem.Damaged, notes.lastOrNull() ?: "settings")
         val carried = Config.TOGGLE_FIELDS.size - read.missing.size
-        if (schema == SCHEMA && carried < MIN_TOGGLES)
+        if (schema == SCHEMA && carried * 2 < Config.TOGGLE_FIELDS.size)
             return BackupRead.Bad(BackupProblem.Damaged, "incomplete: only $carried of ${Config.TOGGLE_FIELDS.size} toggles")
         return BackupRead.Ok(read.settings, schema, notes, read.missing, read.topicsCutFrom)
     }

@@ -227,7 +227,7 @@ class SettingsBackupMigrationTest {
 
     @Test fun aSchema3FileWithEveryToggleReadsAllOfThem() {
         val r = ok(v3Full())
-        assertEquals(29, r.settings.toggles.size)
+        assertEquals(Config.TOGGLE_FIELDS.size, r.settings.toggles.size)
         assertTrue("a complete file names no missing toggle: ${r.missingToggles}", r.missingToggles.isEmpty())
         assertEquals("nothing was cut", 0, r.topicsCutFrom)
     }
@@ -237,7 +237,7 @@ class SettingsBackupMigrationTest {
         val t = fullToggles().apply { for (f in drop) remove(f) }
         val r = ok(v3(JSONObject().put("toggles", t).put("keywords", "").put("topics", JSONArray())))
         assertEquals("the three the file lost are named for the screen", drop.sorted(), r.missingToggles.sorted())
-        assertEquals("every toggle is still in the result, the missing ones at their default", 29, r.settings.toggles.size)
+        assertEquals("every toggle is still in the result, the missing ones at their default", Config.TOGGLE_FIELDS.size, r.settings.toggles.size)
         assertEquals(Config.valueOf(Config(), drop.first()), r.settings.toggles[drop.first()])
     }
 
@@ -246,7 +246,7 @@ class SettingsBackupMigrationTest {
         val t = fullToggles().apply { for (f in drop) remove(f) }
         val r = bad(v3(JSONObject().put("toggles", t).put("keywords", "").put("topics", JSONArray())))
         assertEquals(BackupProblem.Damaged, r.problem)
-        assertTrue("the detail names the count: ${r.detail}", r.detail.contains("incomplete: only 9 of 29 toggles"))
+        assertTrue("the detail names the count: ${r.detail}", r.detail.contains("incomplete: only 9 of ${Config.TOGGLE_FIELDS.size} toggles"))
     }
 
     @Test fun anEmptySettingsObjectIsRefusedInsteadOfResettingEverything() {
@@ -258,7 +258,7 @@ class SettingsBackupMigrationTest {
         /* schema 1 and 2 are real files from older builds, written before the rule: they are migrated, not refused */
         val r = ok(v2(toggles("hideHome" to false)))
         assertEquals(2, r.schema)
-        assertEquals(29, r.settings.toggles.size)
-        assertEquals("a schema-2 file is not held to the schema-3 count rule", 28, r.missingToggles.size)
+        assertEquals(Config.TOGGLE_FIELDS.size, r.settings.toggles.size)
+        assertEquals("a schema-2 file is not held to the schema-3 count rule", Config.TOGGLE_FIELDS.size - 1, r.missingToggles.size)
     }
 }
