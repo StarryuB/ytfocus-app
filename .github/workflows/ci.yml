@@ -57,6 +57,10 @@ jobs:
         run: |
           sh tools/run-node-checks.sh . | tee "node-checks-${{ matrix.shard }}.log"
           test "${PIPESTATUS[0]:-0}" -eq 0
+      - name: Doc line refs (every docs/*.md file:line ref sits on its symbol)
+        if: matrix.shard == 1
+        shell: bash
+        run: python3 tools/doc-line-refs.py --check
       - name: Summary
         if: always()
         shell: bash
