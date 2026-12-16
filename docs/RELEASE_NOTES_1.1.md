@@ -1,10 +1,67 @@
-# YTFocus 1.1 release notes (DRAFT)
+# YTFocus 1.1 (versionCode 79)
 
-Changes between the previous build and this one. versionCode 79, versionName 1.1.
+This build makes the filter easier to set up and steadier on the pages people actually use. It adds a backup file for your settings, a picker for which installed browsers are filtered, a channel allowlist, and a filter list that can be corrected without a new app update; it fixes the certificate install on Android 13 and the setup guide in languages other than English, and it makes the app noticeably smaller. If you are on 1.0, install this over it: it is signed with the same certificate, so Android accepts the update and your settings, keywords and certificate stay.
 
-Generated from the commit log between `v1.0` and `6c0de33` on 2026-12-16. Nothing here is a verification claim: move an item under "Verified" only when a test or a rig run backs it.
+## New
 
-## Changes
+- **Settings backup and restore.** Save every setting to a JSON file and restore it on another phone. The file carries a format version and is migrated when it is older; a corrupt or truncated file is refused instead of being half-applied.
+- **Pick which browsers the filter covers.** The Chrome family, Cromite, Brave, Edge, Vivaldi, Samsung Internet, Opera and Firefox are listed with what is installed on the phone, and the ones you tick are filtered.
+- **Channel allowlist.** Next to blocking by keyword, a channel can be named to be let through. It works with no keyword set, and the JSON filter layer counts it as an active rule.
+- **More of the filter comes from the filter list.** SPA event names, JSON renderer-key groups and the comment selector are read from the downloaded filter list, so those can be corrected without a new app build.
+- **Selector health.** The app learns each page type, reports a selector group that falls to zero matches, recovers the page by its structure, and notices a downloaded selector that stopped matching.
+- **Filters v2.** music.youtube.com is filtered, an embedded player of a blocked video is blocked with it, a hidden Shorts lockup takes its empty grid cell with it, and one container query per pass replaces the per-pass work when nothing changed.
+
+## Fixes
+
+- **Android 13 certificate install.** The setup step walks to the deepest Settings page the device answers and names "More security settings", which Android 13 to 16 need, not only 14 and up. The removal line names Android 13+ too.
+- **The setup guide is found in any language.** Shorts, Explore and Subscriptions are matched by their link instead of their English label, so the guide no longer stalls on a translated menu.
+- **Playlist pages.** The playlist description is hidden, and the four surfaces a page can be (watch, playlist, channel, feed) are each measured on real captures instead of assumed.
+- **Connections on a phone with little memory.** Two TCP window constants were wrong: the receive window reopened against the wrong advertised value, and the reset path used a fixed 64 KiB window. Connections no longer stall or reset there.
+
+## Performance
+
+- **The release APK is 16.9% smaller than 1.0:** 3,393,089 to 2,820,326 bytes. The font is subset to the characters the app draws, launcher PNGs Android 11+ can never use are gone, only the en/vi/es locale configs are kept, and library files the app never reads are dropped.
+- **Keyword lists cost less.** The block list is parsed once per page instead of once per card, travels packed instead of as one object per line, and the scan uses a bucket index instead of a trie.
+- **Fewer wake-ups.** The watchdog writes its episode flag only when the value changes, and the idle stall sweep is parked when no guard exists.
+- **Filter speed has budgets and a CI gate,** so a change that makes filtering slower is caught before a release instead of after it.
+
+## Build
+
+| field | value |
+|---|---|
+| versionName | 1.1 |
+| versionCode | 79 |
+| commit | `6c0de33453bd47c16f1ce53f774dc4b51f75cd09` |
+| APK | `ytfocus-1.1-vc79.apk` (2820326 bytes) |
+| sha256 | `72956d2f99c04ce56a2511a23415e63f2129563da00bedfbba5aeec4e80bea07` |
+| signing | the release keystore |
+| certificate SHA-256 | `ddaa4797c51f2385fd70320979ad6e33e682fa73e61dbb98012c121de1a86818` |
+| built | 2026-12-16T02:36:02+00:00 |
+| runner | Linux-7.0.0-1020-azure-x86_64-with-glibc2.43 |
+| run | https://github.com/StarryuB/ytfocus-app/actions/runs/49696315151 |
+
+Certificate: the automated continuity gate reported SKIP for this release, because no certificate pin was recorded when it was built. Continuity was checked separately instead, by comparing the certificate of the published 1.1 APK (downloaded from this release) with the 1.0 APK's certificate: they match, SHA-256 `ddaa4797c51f2385fd70320979ad6e33e682fa73e61dbb98012c121de1a86818`, which is why this build updates over 1.0. That pin is now recorded in `tools/release/cert-pin.txt` (merged as PR #56), so the gate runs for real from the next release on.
+
+## Gates
+
+| gate | result | seconds | detail |
+|---|---|---|---|
+| preflight | PASS | 0 | every tool this script calls is present |
+| version-sync | PASS | 0 | VERSION-SYNC OK 1.1 vc79 in all 7 places |
+| version-sync-js | PASS | 0 | ALL GREEN |
+| release-english | PASS | 0 | ENGLISH-ONLY OK: 1 file(s), no Vietnamese characters |
+| filters-bundled | PASS | 0 | filters.json version 17, 15756 css bytes |
+| node-checks | PASS | 1630 | OK 377 |
+| jvm-unit-tests | PASS | 977 | 27 actionable tasks: 22 executed, 5 from cache |
+| apk-signature | PASS | 0 | V3.0 Signer: certificate MD5 digest: 7f3204be203acd7f3124c98835cbe854 |
+| apk-version | PASS | 1 | package: name='com.ytfocus.app' versionCode='79' versionName='1.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' |
+| apk-sha256 | PASS | 0 | sha256 72956d2f99c04ce56a2511a23415e63f2129563da00bedfbba5aeec4e80bea07 (expected 72956d2f99c04ce56a2511a23415e63f2129563da00bedfbba5aeec4e80bea07) |
+| apk-cert-continuity | SKIP | 0 | no certificate pin recorded yet |
+
+## Full change list
+
+Generated from the commit log between `v1.0` and `6c0de33`. Nothing in this list is a verification claim.
+
 - New: a whitelist hide names itself in ytfRemovedCause (`b6a48dd`)
 - Fix: FilterConfig imports JSONArray again for the whitelist list (`0d9e159`)
 - Fix: the JSON Blocker counts the whitelist as an active rule (`cd70766`)
@@ -132,34 +189,3 @@ Generated from the commit log between `v1.0` and `6c0de33` on 2026-12-16. Nothin
 - Browsers: pin the new browser strings in the docs and keep the service exit counts (`e868ad0`)
 - Browsers: read the covered-browser count in HomeReads, not in composition (HomeColdStartTest) (`c94fd75`)
 - Browsers: pick which installed browsers the filter covers (rebased onto the 1.0 launch tree) (`f0d07d4`)
-
-## Build
-
-| field | value |
-|---|---|
-| versionName | 1.1 |
-| versionCode | 79 |
-| commit | `6c0de33453bd47c16f1ce53f774dc4b51f75cd09` |
-| APK | `ytfocus-1.1-vc79.apk` (2820326 bytes) |
-| sha256 | `72956d2f99c04ce56a2511a23415e63f2129563da00bedfbba5aeec4e80bea07` |
-| signing | the release keystore |
-| certificate SHA-256 | `ddaa4797c51f2385fd70320979ad6e33e682fa73e61dbb98012c121de1a86818` |
-| built | 2026-12-16T02:36:02+00:00 |
-| runner | Linux-7.0.0-1020-azure-x86_64-with-glibc2.43 |
-| run | https://github.com/StarryuB/ytfocus-app/actions/runs/49696315151 |
-
-## Gates
-
-| gate | result | seconds | detail |
-|---|---|---|---|
-| preflight | PASS | 0 | every tool this script calls is present |
-| version-sync | PASS | 0 | VERSION-SYNC OK 1.1 vc79 in all 7 places |
-| version-sync-js | PASS | 0 | ALL GREEN |
-| release-english | PASS | 0 | ENGLISH-ONLY OK: 1 file(s), no Vietnamese characters |
-| filters-bundled | PASS | 0 | filters.json version 17, 15756 css bytes |
-| node-checks | PASS | 1630 | OK 377 |
-| jvm-unit-tests | PASS | 977 | 27 actionable tasks: 22 executed, 5 from cache |
-| apk-signature | PASS | 0 | V3.0 Signer: certificate MD5 digest: 7f3204be203acd7f3124c98835cbe854 |
-| apk-version | PASS | 1 | package: name='com.ytfocus.app' versionCode='79' versionName='1.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' |
-| apk-sha256 | PASS | 0 | sha256 72956d2f99c04ce56a2511a23415e63f2129563da00bedfbba5aeec4e80bea07 (expected 72956d2f99c04ce56a2511a23415e63f2129563da00bedfbba5aeec4e80bea07) |
-| apk-cert-continuity | SKIP | 0 | no certificate pin recorded yet |
