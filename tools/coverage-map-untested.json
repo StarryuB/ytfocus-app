@@ -31,7 +31,6 @@
 "entry": "data/SettingsBackupIo.kt:readPicked",
 "why": "covered indirectly by the settings-backup tests through the public API; needs a direct test"
 },
-"vpn/YtVpnService.kt:activateVpnAllowed",
 {
 "entry": "proxy/SlowGuards.kt:ensureSweep",
 "why": "private, reached only from add(); it queues the 1 s watch task. No test can call it: a seam at proxy/SlowGuards.kt:40 (internal, or an injected executor) is needed first."

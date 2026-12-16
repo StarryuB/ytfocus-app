@@ -18,6 +18,10 @@ internal object StartGate {
      *  watchdog keeps retrying, and the user is not told the permission was denied.
      *  [appOpAllowed] false means the user really has not allowed the VPN: only a tap in the app fixes that, so give up. */
     fun consentIsTransient(appOpAllowed: Boolean): Boolean = appOpAllowed
+    /** The ACTIVATE_VPN appop answers MODE_ALLOWED only when the user has consented; every other mode, and a
+     *  check that throws (a missing AppOps service, a security exception), is "not allowed". Pure so the four
+     *  outcomes can be asserted without a device: [mode] is the appop read. */
+    fun vpnConsentGranted(mode: () -> Int): Boolean = runCatching { mode() == android.app.AppOpsManager.MODE_ALLOWED }.getOrDefault(false)
     /** Without VPN consent only the user can fix it (open the app): retrying every minute helps nobody. With the appop still
      *  granted it is not the user's consent that is missing, so the watchdog stays armed and the retry continues. */
     fun disarmsWatchdogForConsent(consentMissing: Boolean, appOpAllowed: Boolean = false): Boolean = consentMissing && !appOpAllowed

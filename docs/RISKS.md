@@ -52,7 +52,7 @@ What the app does:
 - If the maker does not restart it, the watchdog alarm does: every 5 minutes while the filter runs (`Watchdog.kt:281 (RUNNING_MS)`, chosen in `Watchdog.kt:286 (plan)`), then 1, 2, 4, 8 and 10 minutes while it stays down (`Watchdog.kt:238 (MAX_MS)`).
 - A failed system or boot start is retried after 20 s (`Watchdog.kt:198 (BOOT_RESTART_MS)`).
 - A swipe from the recent apps list pulls the alarm forward to 5 s (`Watchdog.kt:255 (TaskRemovedPolicy)`).
-- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:212 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:966 (notifyStoppedIfUnexpected)`, text `strings.xml:70 (alert_stopped_title)`).
+- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:212 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:971 (notifyStoppedIfUnexpected)`, text `strings.xml:70 (alert_stopped_title)`).
 
 Fail mode: open. While the process is dead the browser goes direct and nothing is filtered. No alert is posted while it is down, because nothing is running to post one (docs/RESTART_PATHS.md, row 3).
 
@@ -70,7 +70,7 @@ What the app does:
 - The tick stays at 60 s while lockdown is on, even when the service is running (`Watchdog.kt:17 (INTERVAL_MS)`, `Watchdog.kt:286 (plan)`). Down time is therefore usually about a minute, longer in Doze (rank 5).
 - After 3 failed ticks a "Network is blocked" alert is posted: tap it to open the VPN settings and turn the block off (`AlwaysOn.kt:55 (LockdownEscape)`, text `strings.xml:217 (alert_lockdown_title)`).
 - Home shows the same line when the filter is off and lockdown is on (`AlwaysOn.kt:49 (LockdownNote)`).
-- A user start that fails with lockdown on alerts at once, since no retry follows it (`StartGate.kt:59 (lockdownAlert)`).
+- A user start that fails with lockdown on alerts at once, since no retry follows it (`StartGate.kt:63 (lockdownAlert)`).
 - The Stop button, with Always-on on, opens the system VPN settings instead of stopping, because the system owns the service (`AlwaysOn.kt:20 (stopAction)`).
 
 Fail mode: closed. The browser has no network until the filter is back or the user turns the block off.
@@ -88,7 +88,7 @@ Frequency (estimate): about one in ten installs meets it once, mostly at first s
 What the app does:
 - Missing certificate: a Home note (`HomeAttention.kt:26 (CaNote.MISSING)`).
 - Rejected handshakes pause the host as in rank 1 (`MitmFailPolicy.kt:7 (threshold)`). Only certificate alerts count, so a closed tab or a dropped network does not trip it (docs/KNOWN_LIMITS.md, "Untrusted certificate, silent close").
-- A CA that cannot be read at start is retried up to 6 times with a back-off, then given up with one alert (`StartGate.kt:40 (CaFailPolicy)`, `StartGate.kt:39 (MAX_RETRIES)`, `YtVpnService.kt:1041 (notifyCaFailed)`).
+- A CA that cannot be read at start is retried up to 6 times with a back-off, then given up with one alert (`StartGate.kt:44 (CaFailPolicy)`, `StartGate.kt:45 (MAX_RETRIES)`, `YtVpnService.kt:1042 (notifyCaFailed)`).
 
 How the user recovers: reinstall the certificate from the app's Certificate screen. The pauses end as soon as the app sees it installed.
 
@@ -110,7 +110,7 @@ Scenario: the user starts a different VPN app, or revokes the permission in Sett
 
 Frequency (estimate): common for people who also run a work or privacy VPN, perhaps one in five users, several times a month.
 
-What the app does: `YtVpnService.kt:959 (onRevoke)` disarms the watchdog (the restart must not fight the other VPN), posts the "filter stopped" alert and tears down. The watchdog does not restart it, by design (docs/RESTART_PATHS.md, intro).
+What the app does: `YtVpnService.kt:964 (onRevoke)` disarms the watchdog (the restart must not fight the other VPN), posts the "filter stopped" alert and tears down. The watchdog does not restart it, by design (docs/RESTART_PATHS.md, intro).
 
 Fail mode: open, with an alert. How the user recovers: tap the alert to start again (the other VPN then stops).
 
@@ -133,12 +133,12 @@ Frequency (estimate): mid-update misses happen at every Chrome update and last s
 
 What the app does:
 - Without a supported browser the VPN is not opened, because every app would see a forged certificate (`StartGate.kt:13 (disarmsOnMissingBrowser)`, `Browsers.kt:11 (Browsers)`).
-- A watchdog, boot or system start disarms only on the 2nd miss in a row. Misses closer than 5 minutes count once (`StartGate.kt:71 (NoBrowserCount)`). The first miss is retried at least 60 s later.
+- A watchdog, boot or system start disarms only on the 2nd miss in a row. Misses closer than 5 minutes count once (`StartGate.kt:75 (NoBrowserCount)`). The first miss is retried at least 60 s later.
 - A user start disarms at once.
 
 Fail mode: the filter is off and stays off after the disarm. How the user recovers: install or update a supported browser and open the app, then press Start.
 
-- After the disarm, one "filter stopped" alert with the browser-missing text is posted, so the user hears about it even when the app process is gone (`YtVpnService.kt:184 (StopAlert.showBrowserMissing)`, `WatchdogRestart.kt:76 (showBrowserMissing)`). It is cleared when a filter is up again (`YtVpnService.kt:461 (clearBrowserMissing)`). Before this change the only sign was the Home error line, which lives in memory.
+- After the disarm, one "filter stopped" alert with the browser-missing text is posted, so the user hears about it even when the app process is gone (`YtVpnService.kt:184 (StopAlert.showBrowserMissing)`, `WatchdogRestart.kt:76 (showBrowserMissing)`). It is cleared when a filter is up again (`YtVpnService.kt:466 (clearBrowserMissing)`). Before this change the only sign was the Home error line, which lives in memory.
 
 Not read: nothing open here.
 
@@ -148,7 +148,7 @@ Scenario: Android 14 and 15 limit which foreground service types may start from 
 
 Frequency (estimate): unknown. The type was never tested on a device (docs/device-checks.md, the Android 14 and 15 check). Treat it as unproven.
 
-What the app does: a refused start posts the "filter stopped" alert at once when the watchdog is armed, and for a system start even when it is not (`StartGate.kt:61 (fgsRefusedAlert)`).
+What the app does: a refused start posts the "filter stopped" alert at once when the watchdog is armed, and for a system start even when it is not (`StartGate.kt:65 (fgsRefusedAlert)`).
 
 How the user recovers: tap the alert, which starts the filter from the foreground.
 
@@ -158,7 +158,7 @@ Scenario: a network with no IPv4 at all. The filter hides IPv6 addresses of YouT
 
 Frequency (estimate): rare, some mobile carriers abroad. Most IPv6-only networks have 464XLAT and work.
 
-What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:461 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
+What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:466 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
 
 How the user recovers: press Stop, or switch network.
 

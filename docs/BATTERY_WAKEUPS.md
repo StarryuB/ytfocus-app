@@ -22,7 +22,7 @@ Two kinds are counted separately, because they cost very different things:
 | 3 | stall-guard sweep | 1 s, only while a guard exists | `SlowGuards.kt:40 (ensureSweep)`, `SlowGuards.kt:44 (sweepOnce)` | a tunnel, MITM session or TCP flow has a guarded write | yes while a guard exists (a blocked socket write is closed after the stall limit); no when the set is empty | in-process |
 | 4 | origin idle sweep | 10 s | `ProxyServer.kt:141 (idleSweep)` | the proxy runs | yes: pooled origin sockets past their TTL must close even if the host is never borrowed again | in-process |
 | 5 | CA pause recheck | 10 s | `ProxyServer.kt:147 (caWatch)` | the proxy runs, and only does work while `CaTrustState.paused` | yes: the pause has to end by itself once the user installs the CA | in-process |
-| 6 | UDP NAT sweeper | 5 s | `YtVpnService.kt:579 (scheduleWithFixedDelay)` | the tun runs | yes: expired UDP flows are closed, sockets released | in-process |
+| 6 | UDP NAT sweeper | 5 s | `YtVpnService.kt:584 (scheduleWithFixedDelay)` | the tun runs | yes: expired UDP flows are closed, sockets released | in-process |
 | 7 | link poll (fallback) | 60 s | `YtVpnService.kt:142 (POLL_MS)`, `RebuildGate.kt:22 (NetPollPolicy)` | ONLY when `registerDefaultNetworkCallback` failed | yes as a fallback; normally the `NetworkCallback` is event-driven and this thread never starts | in-process |
 | 8 | blind tunnel read timeout | 1 s per open tunnel (`min(1 s, max(100 ms, idle/4))`) | `Tunnel.kt:19 (poll)` | a blind tunnel is open | yes: it is how both-directions-silent for the idle limit is noticed and how a closed socket is seen | in-process |
 | 9 | userspace TCP flow polls | 200 ms (first flight, DNS flow), 500 ms (upload pump), 1 s (origin read timeout) | `TcpBridge.kt:361 (poll)`, `TcpBridge.kt:409 (poll)`, `TcpBridge.kt:421 (soTimeout)`, `TcpBridge.kt:460 (poll)` | a flow the browser opened outside the proxy is alive | yes: it is the TCP stack; the periods are the poll of a blocking queue and a socket timeout | in-process |
@@ -66,12 +66,12 @@ appear only in `Watchdog.kt`, and there is no `JobScheduler`, `WorkManager`,
   5 s to 15 s). It is in-process only; left as it is.
 - #1 stays at 5 min, and the reason is in the code rather than in taste. The
   window after a process kill is not always those 5 minutes: the service
-  returns `START_STICKY` (`YtVpnService.kt:484 (START_STICKY)`), so when the
+  returns `START_STICKY` (`YtVpnService.kt:489 (START_STICKY)`), so when the
   system itself kills the process (low memory, a crash) it restarts the
   service with no intent within seconds, and a null-intent start is accepted
-  while the watchdog is armed (`StartGate.kt:36 (stickyStartAllowed)`,
+  while the watchdog is armed (`StartGate.kt:40 (stickyStartAllowed)`,
   `StartPolicy.kt:13 (isSystemStart)`). Swiping the app from recents re-arms
-  the alarm in 5 s (`YtVpnService.kt:953 (onTaskRemoved)`,
+  the alarm in 5 s (`YtVpnService.kt:958 (onTaskRemoved)`,
   `Watchdog.kt:255 (TaskRemovedPolicy)`); opening the app starts the filter at
   once (`MainActivity.kt:127 (AutoStart.shouldStart)`, `AutoStart.kt:13 (shouldStart)`);
   with always-on VPN the system starts the service itself.

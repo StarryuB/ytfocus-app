@@ -168,6 +168,9 @@ jobs:
         env:
           # wall-clock bounds in tests (Slow.ms) scale with this; the 2-core runner is ~30% slower than the dev box (HostileKwTest 1M keyword: 5.2 s vs budget 4 s)
           YTF_SLOW_FACTOR: '2'
+          # this runner has no /work/ytf captures, and RealDataPresenceTest now makes the run say so out loud;
+          # YTF_REQUIRE_REAL=1 here would (correctly) fail the ten real-data classes instead of skipping them
+          YTF_NO_REAL: '1'
         shell: bash
         run: |
           set +e
