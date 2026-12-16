@@ -109,7 +109,7 @@ class A11ySemanticsTest {
                 // the value of a row ("English", "Off", a count) must survive silencing the "›" glyph
                 val lc = app.createConfigurationContext(android.content.res.Configuration(app.resources.configuration).apply { setLocale(java.util.Locale(lang)) })
                 val lang = all.map { nameOf(it) }.firstOrNull { it.startsWith(lc.getString(com.ytfocus.app.R.string.language)) }
-                val wants = listOf(lc.getString(com.ytfocus.app.R.string.language_en), lc.getString(com.ytfocus.app.R.string.language_vi))
+                val wants = com.ytfocus.app.Languages.tags.map { lc.getString(com.ytfocus.app.Languages.labelRes(it)) }
                 if (lang == null || wants.none { lang.contains(it) }) fail("row-value-lost", "$tag language row '$lang' lacks any of $wants")
             }
             for (n in all) {

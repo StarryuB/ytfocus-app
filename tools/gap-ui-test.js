@@ -64,7 +64,7 @@ const enKeys=[...en.matchAll(/<(?:string|plurals) name="(\w+)">/g)].map(m=>m[1])
 const hasKey=(x,k)=>new RegExp('<(?:string|plurals) name="'+k+'">').test(x);
 const missingVi=enKeys.filter(k=>!hasKey(vi,k));
 ok(missingVi.length===0,'values-vi has every key of values, missing: '+missingVi.join(','));
-const properNames=['app_name','language_en','language_vi','topic_counts']; // brand / language self-names / format-only
+const properNames=['app_name','language_en','language_vi','language_es','topic_counts']; // brand / language self-names (a language is named the same in every file) / format-only
 const identical=enKeys.filter(k=>val(vi,k)!==null&&val(en,k)!==null&&val(vi,k)===val(en,k)&&!properNames.includes(k));
 ok(identical.length===0,'no VI string identical to EN outside proper names, identical: '+identical.join(','));
 const eng=/\b(the|and|with|your|you|tap|opens?|install(ing|ed)?|blocks?(ed|ing)?|allows?(ed)?|when|while|filter(ed|ing|ing)?|certificate|settings|stop(ped|ping)?|starts?(ed|ing)?|enabled?|disabled?|check(ed|ing)?|changes?(d)?|updates?(d)?|turn(ed)?|hidden|shows?|works?(ing)?)\b/i;

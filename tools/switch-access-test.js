@@ -12,6 +12,6 @@ ck('no combinedClickable / selectable (no long-press-only action)',!hits.some(h=
 ck('no pointerInput / detectTapGestures / pointerInteropFilter',!lines.some(x=>/pointerInput|detectTapGestures|detectDragGestures|pointerInteropFilter/.test(x.l)));
 ck('no onClickLabel anywhere (default "activate" is spoken; custom labels would be new text)',!lines.some(x=>/onClickLabel|onLongClickLabel/.test(x.l)));
 ck('Toggle is Role.Switch',lines.some(x=>x.f==='HexAtoms.kt'&&/toggleable\(on, enabled = enabled, role = Role\.Switch/.test(x.l)));
-ck('single-choice rows are Role.RadioButton (Topics show/hide x2, Settings language x2)',lines.filter(x=>/role = Role\.RadioButton/.test(x.l)).length===4);
+ck('single-choice rows are Role.RadioButton (Topics show/hide x2 in the source, plus the one Settings row drawn per Languages.all entry)',lines.filter(x=>/role = Role\.RadioButton/.test(x.l)).length===3&&lines.some(x=>/Languages\.all\.forEachIndexed/.test(x.l)));
 ck('Back target is 48 dp',/Box\(Modifier\.size\(48\.dp\)(\.then\(if \(backFocus != null\) Modifier\.focusRequester\(backFocus\) else Modifier\))?\.spaceActivates\(back\)\.clickable\(role = Role\.Button/.test(lines.filter(x=>x.f==='Page.kt').map(x=>x.l).join('\n')));
 console.log(fail?fail+' FAILED':'ALL GREEN');process.exit(fail?1:0);

@@ -16,7 +16,7 @@ ck('model: radio row without tick is selected=false (TalkBack says "not selected
 ck('model: plain button rows carry no selected state; a ticked one says selected',sel(false,'›')===null&&sel(false,'19')===null&&sel(false,'✓')===true);
 // roles
 ck('Entry: clickable(role = role) with default Role.Button, and selected set from entrySelected',/role: Role = Role\.Button/.test(ha)&&/clickable\(role = role, onClick = action\)\.semantics \{ entrySelected\(role, value\)\?\.let \{ selected = it \} \}/.test(ha));
-ck('the 4 single-choice rows are Role.RadioButton (Topics show/hide, Settings en/vi)',(all.match(/role = Role\.RadioButton/g)||[]).length===4);
+ck('the single-choice rows are Role.RadioButton: Topics show/hide in the source plus one Settings row drawn once per Languages.all entry',(all.match(/role = Role\.RadioButton/g)||[]).length===3&&/Languages\.all\.forEachIndexed/.test(all));
 ck('Toggle: toggleable(on, role = Role.Switch) so the system speaks Switch and On/Off in the device language',/toggleable\(on, enabled = enabled, role = Role\.Switch, onValueChange = change\)/.test(ha));
 ck('every other tap target is Role.Button (BigButton, Action, Back, notification row)',(all.match(/clickable\(role = Role\.Button/g)||[]).length===4);
 // value reading: name, value, then role

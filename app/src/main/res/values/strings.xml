@@ -24,6 +24,7 @@
     <string name="language">Language</string>
     <string name="language_en">English</string>
     <string name="language_vi">Tiếng Việt</string>
+    <string name="language_es">Español</string>
     <string name="reset_filters">Reset filter list</string>
     <string name="browser_missing">No browser YTFocus can filter is installed, or none of them is turned on. The filter did not start.</string>
     <string name="ca_failed">The certificate could not be read. The filter did not start.</string>

@@ -16,7 +16,7 @@ ck('Setup controls: '+JSON.stringify(got),true);
 ck('a step change from the keyboard hands focus to the new first control (focusRequester on the column, LaunchedEffect(step), key preview)',/LaunchedEffect\(step\) \{ if \(keyUsed\) runCatching \{ primary\.requestFocus\(\) \} \}/.test(setup)&&/focusRequester\(primary\)\.onPreviewKeyEvent \{ keyUsed = true; false \}/.test(setup));
 ck('Setup preview handler returns false: it never consumes Tab, Enter or Space',/onPreviewKeyEvent \{ keyUsed = true; false \}/.test(setup));
 // Settings
-ck('Settings rows: 2 language radios + reset + the Undo row, all Entry with action (clickable, Enter and Space work)',(strip(settings).match(/Entry\(/g)||[]).length===5&&(strip(settings).match(/action = /g)||[]).length===5);
+ck('Settings rows: topics, one row per language in Languages.all, reset and the Undo row, all Entry with action (clickable, Enter and Space work)',(strip(settings).match(/Entry\(/g)||[]).length===4&&(strip(settings).match(/action = /g)||[]).length===4&&/Languages\.all\.forEachIndexed/.test(strip(settings)));
 ck('Settings focus hand-offs: Undo row takes focus when it opens; Reset row when it closes; picked language after recreate',/LaunchedEffect\(undoOpen\) \{ if \(undoOpen\) runCatching \{ undoFocus\.requestFocus\(\) \} \}/.test(settings)&&/LaunchedEffect\(toReset\) \{ if \(toReset\) \{ runCatching \{ resetFocus\.requestFocus\(\) \}/.test(settings)&&/langFocus\.requestFocus/.test(settings));
 // Back tiers
 ck('system Back: Home and Setup are the root (no handler, Back leaves the app); every other screen has one',/BackHandler\(enabled = screen != "home" && screen != "setup"\)/.test(main));

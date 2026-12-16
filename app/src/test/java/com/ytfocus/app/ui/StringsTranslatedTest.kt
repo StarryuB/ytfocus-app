@@ -24,7 +24,7 @@ class StringsTranslatedTest {
     private val en = loadStrings("values")
     private val vi = loadStrings("values-vi")
     /** Brand, language names and the punctuation-only joiner topic_counts stay identical on purpose. */
-    private val sameAsEnglish = setOf("app_name", "language_en", "language_vi", "topic_counts")
+    private val sameAsEnglish = setOf("app_name", "language_en", "language_vi", "language_es", "topic_counts")
 
     @Test fun everyStringIsTranslated() {
         for ((k, v) in en) {

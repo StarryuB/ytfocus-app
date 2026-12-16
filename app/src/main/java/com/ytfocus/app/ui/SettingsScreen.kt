@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.ytfocus.app.L10n
+import com.ytfocus.app.Languages
 import com.ytfocus.app.R
 
 @Composable
@@ -58,11 +59,13 @@ fun SettingsScreen(back: () -> Unit, pick: (String) -> Unit, openTopics: () -> U
             Entry(stringResource(R.string.topics_title), value = "\u203A", action = { openTopics() })
         }
         Card {
-            Entry(stringResource(R.string.language_en), value = if (current == "en") "✓" else "", action = { picked = "en"; pick("en") }, role = Role.RadioButton,
-                mod = if (picked == "en") Modifier.focusRequester(langFocus) else Modifier)
-            RuleLine()
-            Entry(stringResource(R.string.language_vi), value = if (current == "vi") "✓" else "", action = { picked = "vi"; pick("vi") }, role = Role.RadioButton,
-                mod = if (picked == "vi") Modifier.focusRequester(langFocus) else Modifier)
+            /* one row per language in Languages.all: a third language is an entry there, never a row added here (LanguagesNoHardcodedTagTest) */
+            Languages.all.forEachIndexed { i, lang ->
+                if (i > 0) RuleLine()
+                val tag = lang.tag
+                Entry(stringResource(lang.labelRes), value = if (current == tag) "✓" else "", action = { picked = tag; pick(tag) }, role = Role.RadioButton,
+                    mod = if (picked == tag) Modifier.focusRequester(langFocus) else Modifier)
+            }
         }
         Card {
             Entry(stringResource(R.string.reset_filters), value = "", action = { if (!undoOpen) scope.launch(Dispatchers.IO) { val kept = com.ytfocus.app.inject.Filters.resetKeepingCopy(ctx); if (kept) { undoEnd = android.os.SystemClock.elapsedRealtime() + TopicUndo.windowMs(ctx, TopicUndo.WINDOW_MS); undoOpen = true } } }, mod = Modifier.focusRequester(resetFocus))
