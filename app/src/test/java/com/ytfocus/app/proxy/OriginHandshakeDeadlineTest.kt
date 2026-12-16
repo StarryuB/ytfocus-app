@@ -23,7 +23,7 @@ class OriginHandshakeDeadlineTest {
         FakeTlsOrigin { _, _, _ -> }.use { origin ->
             val pool = origin.pool(handshakeMs = 400)
             val (s, _) = pool.borrow("www.youtube.com", 443)
-            Thread.sleep(1_000)   /* 2.5 x the deadline: a broken cancel would have closed it at 400 ms */
+            Thread.sleep(com.ytfocus.app.Slow.ms(1_000))   /* 2.5 x the 400 ms deadline, scaled: on a slow box the scheduled close fires late, so a fixed 1 s could pass a broken cancel */
             assertFalse("the deadline of a finished handshake must not close the socket", s.isClosed)
             assertFalse("the raw socket under it must stay open too", pool.raw(s)?.isClosed ?: true)
             try { s.close() } catch (_: Exception) {}
@@ -41,7 +41,7 @@ class OriginHandshakeDeadlineTest {
                 /* a TLS record header that promises 16 KiB, then one byte every 400 ms: each read lands inside the client's 1 s soTimeout, so without a total deadline the drip holds the thread until the server gives up (15 s) */
                 val o = c.getOutputStream()
                 o.write(byteArrayOf(0x16, 0x03, 0x01, 0x40, 0x00)); o.flush()
-                val until = System.currentTimeMillis() + 15_000
+                val until = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(15_000)   /* the server gives up when the client's total deadline would have ended the handshake */
                 while (System.currentTimeMillis() < until) { try { o.write(0); o.flush() } catch (_: Exception) { break }; Thread.sleep(400) }
                 try { c.close() } catch (_: Exception) {}
             } catch (_: Exception) {}
