@@ -121,3 +121,22 @@ prefs commit is inside the noise.
 Evidence on the machine: `/data/battery/{A,B,B2}/` (batterystats, power,
 `procstat-before/after`, the `dumpsys alarm` counters at both ends, exit-info,
 meminfo, logcat) and `/data/battery/analyze.py`, which prints the table.
+
+## Keeping these refs on their lines
+
+`python3 tools/doc-line-refs.py --check` checks every `File.kt:N (symbol)`
+above, and `--fix` renumbers them after a merge moves lines. Two things to
+know before trusting a green run:
+
+- The check accepts a ref when the symbol appears within two lines of it, so a
+  ref can sit on a comment that happens to contain the same word. After the
+  2026-12-16 merge, `--fix` parked five refs in this table on the
+  `/* ... delay ... */` comments above the loops instead of on the `delay()`
+  calls themselves.
+- When a symbol appears more than once, `--fix` keeps the ref on whichever
+  occurrence is nearest the old number, which is not always the one the
+  sentence is about: `StopAlert.showBrowserMissing` in `docs/RISKS.md` appears
+  twice, and the ref had to be moved by hand from 182 to 184.
+
+So after `--fix`, open every ref it changed and confirm the symbol is on that
+exact line. Line numbers only: the sentences are not the tool's business.
