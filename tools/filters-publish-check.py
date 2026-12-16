@@ -182,7 +182,10 @@ def main():
     ids = set(); total = 0
     kt = None
     try: kt = open(a.presets_kt, encoding='utf-8').read()
-    except Exception: pass
+    except Exception as e:
+        # an unreadable Presets.kt used to leave kt=None, which silently skipped the keyword comparison for every
+        # preset: the list then passed a check nobody ran. Say it instead.
+        bad.append('cannot read Presets.kt (%s): %s' % (a.presets_kt, e))
     for p in ps:
         pid = p.get('id') if isinstance(p, dict) else None
         if not isinstance(pid, str) or not pid.strip(): bad.append('preset without an id'); continue

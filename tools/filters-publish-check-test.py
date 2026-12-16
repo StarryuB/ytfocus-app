@@ -55,6 +55,7 @@ rc, out = run(good, bundled=None); case('default bundled path is the repo copy: 
 other = tempfile.mktemp(suffix='.json'); open(other, 'w').write(json.dumps(good, indent=1))
 rc, out = run(good, bundled=other); case('bundled copy differing by a byte fails', rc == 1 and 'bundled' in out, out)
 rc, out = run(mod(lambda o: (o.update(version=50), o['presets'][0]['keywords'].append('brand new keyword'))), kt=False); case('keyword missing from the repo Presets.kt fails', rc == 1 and 'Presets.kt' in out, out)
+rc, out = run(good, '--presets-kt', '/nonexistent/Presets.kt', kt=False); case('an unreadable Presets.kt fails instead of skipping the keyword check', rc == 1 and 'Presets.kt' in out, out)
 rc, out = run(good, '--floor', '13', '--quiet'); case('quiet prints one line', rc == 0 and out.strip().count('\n') == 0, out)
 rc, out = run(mod(lambda o: o.update(version=900001))); case('runaway version near the cap fails', rc == 1 and 'cap' in out, out)
 rc, out = run(mod(lambda o: o.update(version=1100)), '--live', live); case('jump of more than 1000 over live fails', rc == 1 and 'jump' in out, out)
