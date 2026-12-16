@@ -520,7 +520,9 @@
   }
 
   function textOf(el, sel, useAria) {
-    var t = el.querySelector ? el.querySelector(sel) : null;
+    return textOfNode(el.querySelector ? el.querySelector(sel) : null, useAria);
+  }
+  function textOfNode(t, useAria) {
     if (!t) return '';
     var own = norm(t.textContent || '');
     if (!useAria || own) return own;
@@ -529,6 +531,21 @@
     var a = t.getAttribute('aria-label');
     if (!a && t.querySelector) { var ch = t.querySelector('[aria-label]'); a = ch ? ch.getAttribute('aria-label') : ''; }
     return a ? norm(ariaClean(a)) : '';
+  }
+  /* A card's title and channel are both read on every judgement, and each was its own querySelector: one query over the two
+     selector groups, then the first node of each group in document order. querySelector(sel) returns the first node matching sel,
+     so the two nodes found here are the same two, for one walk of the card instead of two. */
+  function textPair(el) {
+    var t = null, c = null, list;
+    if (!el.querySelectorAll) return { t: null, c: null };
+    try { list = el.querySelectorAll(TITLE_SEL + ',' + CHANNEL_SEL); } catch (e) { return { t: null, c: null }; }
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      if (!t && n.matches(TITLE_SEL)) t = n;
+      if (!c && n.matches(CHANNEL_SEL)) c = n;
+      if (t && c) break;
+    }
+    return { t: t, c: c };
   }
   /* Real mobile channel capture (2026-12-05): "<title> by <channel> 346,289 views 3 weeks ago 28 minutes". Cut the byline+stats, then the duration. */
   var ARIA_BYLINE = /^([\s\S]*)\s+(?:by|c\u1ee7a)\s+[\s\S]*?[\d.,]+\s*[KMB]?\s*(?:views?|l\u01b0\u1ee3t xem)\b[\s\S]*$/i;
@@ -555,12 +572,13 @@
 
   var CONT_ALL = CONTAINERS.join(',');
   var SHORTS_TAGS = selList('shortsTags'), SHORTS_LINK = selJoin('shortsLink');   /* once, not per card */
+  var SHORTS_FIRST_SEL = SHORTS_LINK + ', a[href*="/watch?v="]';                 /* once, not per card */
   function firstItemIsShort(el) {
-    var first = el.querySelector(selJoin('shortsLink') + ', a[href*="/watch?v="]');
+    var first = el.querySelector(SHORTS_FIRST_SEL);
     if (!first) return null;
-    if (first.matches(selJoin('shortsLink'))) return first;
+    if (first.matches(SHORTS_LINK)) return first;
     /* the Shorts marker (data-style=SHORTS overlay) sits INSIDE the first item's own link: that item is the Short even though its href is /watch */
-    return first.tagName === 'A' ? first.querySelector(selJoin('shortsLink')) : null;
+    return first.tagName === 'A' ? first.querySelector(SHORTS_LINK) : null;
   }
   /* a rich section whose only content is a Shorts shelf leaves an empty gap when just its cards are hidden: hide the whole section */
   function scanSections(scope) {
@@ -571,7 +589,7 @@
     for (var i = 0; i < secs.length; i++) {
       var s = secs[i], mine = s.getAttribute('data-ytf-secs') === '1';
       if (s.classList.contains('ytf-keyword-hidden') && !mine) continue;   /* hidden by something else: leave it */
-      if (s.querySelector(selJoin('shortsLink')) && !s.querySelector('a[href*="/watch?v="]') && !holdsSentinel(s)) { s.classList.add('ytf-keyword-hidden'); s.setAttribute('data-ytf-secs', '1'); }
+      if (s.querySelector(SHORTS_LINK) && !s.querySelector('a[href*="/watch?v="]') && !holdsSentinel(s)) { s.classList.add('ytf-keyword-hidden'); s.setAttribute('data-ytf-secs', '1'); }
       else if (mine) { s.classList.remove('ytf-keyword-hidden'); s.removeAttribute('data-ytf-secs'); }   /* a video arrived in the Shorts-only section: show it again */
     }
   }
@@ -722,14 +740,15 @@
       if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !LIB_RE.test(location.pathname))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
-    var title = textOf(el, TITLE_SEL, true);
+    var pair = textPair(el);
+    var title = textOfNode(pair.t, true);
     if (!title) title = textOf(el, 'h3, h4', true);   /* the title group can be dead too: h3/h4 is the structural title */
     if (!title) title = linkTitle(el);
     /* No title yet: not judged. The card is judged the moment its title arrives, synchronously inside the observer callback
        (syncCard), so the verdict still lands before the next paint. Measured 2026-12-12 on m-search: with this, every hidden
        card was hidden in the frame it entered the DOM (0 of them one frame later); before it, 100% were one frame late. */
     if (!title) return;
-    var channel = textOf(el, CHANNEL_SEL, false);
+    var channel = textOfNode(pair.c, false);
     if (!channel && onChannelPage()) channel = ariaChannel(el);   /* channel pages only: elsewhere a byline-less card keeps its old judgement (watch Show-only regression, tools/watch-rel-real-test.js) */
     if (channel && STATS_CH.test(channel)) channel = '';
     if (!channel) channel = pageChannel();
