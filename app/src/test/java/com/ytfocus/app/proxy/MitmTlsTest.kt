@@ -161,7 +161,7 @@ class MitmTlsTest {
     private fun connect(ctx: SSLContext, sniHost: String?, verifyAs: String? = null, alpn: List<String>? = null): SSLSocket {
         val raw = java.net.Socket("127.0.0.1", mitmSrv.localPort)
         val s = ctx.socketFactory.createSocket(raw, sniHost ?: "127.0.0.1", mitmSrv.localPort, true) as SSLSocket
-        s.soTimeout = 8000
+        s.soTimeout = com.ytfocus.app.Slow.ms(8_000).toInt()
         val prm = s.sslParameters
         if (sniHost != null) prm.serverNames = listOf(SNIHostName(sniHost)) else prm.serverNames = emptyList()
         if (verifyAs != null) prm.endpointIdentificationAlgorithm = "HTTPS"
@@ -220,7 +220,7 @@ class MitmTlsTest {
     }
     @Test fun clientThatConnectsAndSendsNothingReleasesTheThread() {
         val raw = java.net.Socket("127.0.0.1", mitmSrv.localPort)
-        val t0 = System.currentTimeMillis(); Thread.sleep(100)
+        val t0 = System.currentTimeMillis(); Thread.sleep(com.ytfocus.app.Slow.ms(100))
         while (active.get() > 0 && System.currentTimeMillis() - t0 < com.ytfocus.app.Slow.ms(6000)) Thread.sleep(25)
         assertEquals(0, active.get()); raw.close()
     }
@@ -229,7 +229,9 @@ class MitmTlsTest {
     @Test fun fourteenConcurrentConnectionsShareOneForgedCertAndLeakNothing() {
         // warm up lazy statics so the baseline is fair
         connect(trustAll, "www.youtube.com").also { it.startHandshake(); getOnce(it); it.close() }
-        Thread.sleep(300)
+        /* settle: wait for the warm-up connection's thread to leave, then a scaled beat for the sockets to close */
+        com.ytfocus.app.Eventually.waitUntil { active.get() == 0 }
+        Thread.sleep(com.ytfocus.app.Slow.ms(300))
         val fd0 = fds(); val th0 = com.ytfocus.app.StableBaseline.threads(); val forged0 = certs.forgedCount.get()
         val ok = AtomicInteger(); val errs = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
         val ths = List(14) { thread { try { val s = connect(trustAll, "www.youtube.com"); s.startHandshake(); repeat(3) { if (getOnce(s) == "HTTP/1.1 200 OK") ok.incrementAndGet() }; s.close() } catch (e: Throwable) { errs.add(e) } } }

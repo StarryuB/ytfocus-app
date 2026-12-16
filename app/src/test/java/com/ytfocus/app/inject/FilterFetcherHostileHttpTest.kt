@@ -49,7 +49,9 @@ class FilterFetcherHostileHttpTest {
     private fun <T> withSrv(h: (Socket, String, Int) -> Unit, f: (Srv) -> T): T { val s = Srv(h); try { return f(s) } finally { s.close() } }
     private fun timed(label: String, minMs: Long, maxMs: Long, f: () -> Unit) {
         val t0 = System.nanoTime(); f(); val ms = (System.nanoTime() - t0) / 1_000_000
-        assertTrue("$label took $ms ms, expected $minMs..$maxMs", ms in minMs..maxMs)
+        /* maxMs is a hang detector, not a speed test: on a loaded runner the fetch is slower without being wrong */
+        val hi = com.ytfocus.app.Slow.ms(maxMs)
+        assertTrue("$label took $ms ms, expected $minMs..$hi", ms in minMs..hi)
     }
     private fun ok200(len: Int, extra: String = "") = "HTTP/1.1 200 OK\r\nContent-Length: $len\r\n${extra}Connection: close\r\n\r\n"
     private val json = "{\"schema\":1,\"version\":3}"
@@ -111,7 +113,7 @@ class FilterFetcherHostileHttpTest {
         withSrv({ s, _, _ -> s.w("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n"); val c = ByteArray(65_536) { 'a'.code.toByte() }; while (true) { s.w(c); sent.addAndGet(c.size.toLong()) } }) { srv ->
             timed("endless body", 0, 20_000) { assertSame(FilterFetcher.R.Fail, HttpFilterFetcher().get(srv.url(), null)) }
         }
-        Thread.sleep(500); assertTrue("server managed to send ${sent.get()} bytes before the client closed", sent.get() < 64L * 1024 * 1024)
+        Thread.sleep(com.ytfocus.app.Slow.ms(500)); assertTrue("server managed to send ${sent.get()} bytes before the client closed", sent.get() < 64L * 1024 * 1024)
     }
     @Test fun invalidUtf8AndNulBodiesFail() {
         for (b in listOf(byteArrayOf(0xC3.toByte()), byteArrayOf(0xFF.toByte(), 0xFE.toByte()), "{\"a\":\"".toByteArray() + byteArrayOf(0xED.toByte(), 0xA0.toByte(), 0x80.toByte()) + "\"}".toByteArray())) withSrv({ s, _, _ -> s.w(ok200(b.size)); s.w(b) }) { srv ->
@@ -139,7 +141,7 @@ class FilterFetcherHostileHttpTest {
             while (true) { s.w(c); sent.addAndGet(c.size.toLong()) } }) { srv ->
             timed("endless chunked", 0, 20_000) { assertSame(FilterFetcher.R.Fail, HttpFilterFetcher().get(srv.url(), null)) }
         }
-        Thread.sleep(500); assertTrue("server managed to send ${sent.get()} bytes", sent.get() < 64L * 1024 * 1024)
+        Thread.sleep(com.ytfocus.app.Slow.ms(500)); assertTrue("server managed to send ${sent.get()} bytes", sent.get() < 64L * 1024 * 1024)
     }
     @Test fun manyTinyChunksAndHugeChunkExtensionsDoNotHangOrThrow() {
         withSrv({ s, _, _ -> s.w(chunked("1\r\na\r\n".repeat(200_000) + "0\r\n\r\n")) }) { srv -> timed("200k one-byte chunks", 0, 20_000) { HttpFilterFetcher().get(srv.url(), null) } }

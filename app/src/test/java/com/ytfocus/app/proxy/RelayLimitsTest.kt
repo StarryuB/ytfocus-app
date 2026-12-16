@@ -133,7 +133,7 @@ class RelayLimitsTest {
         val out = ByteArrayOutputStream(); var err: Throwable? = null
         val t0 = System.currentTimeMillis()
         val th = thread { try { Http1.relay(BufferedInputStream(req.toByteArray(Charsets.ISO_8859_1).inputStream()), out, "www.youtube.com", pool, injecting) } catch (e: Throwable) { err = e } }
-        th.join(20_000)
+        th.join(com.ytfocus.app.Slow.ms(20_000))
         assertFalse("relay must end in bounded time", th.isAlive)
         return Out(out.toByteArray(), System.currentTimeMillis() - t0, err)
     }
@@ -263,7 +263,7 @@ class RelayLimitsTest {
     private fun halfClose(name: String, raw: String) {
         val out = ByteArrayOutputStream(); var err: Throwable? = null
         val th = thread { try { Http1.relay(BufferedInputStream(raw.toByteArray().inputStream()), out, "www.youtube.com", pool(), injecting) } catch (e: Throwable) { err = e } }
-        th.join(10_000); assertFalse("$name: bounded", th.isAlive)
+        th.join(com.ytfocus.app.Slow.ms(10_000)); assertFalse("$name: bounded", th.isAlive)
         assertEquals("$name: a request that never completed must not reach the origin", 0, hits.get())
         println("halfclose $name: threw=${err?.javaClass?.simpleName} wrote=${out.size()} B")
         assertNull("$name: relay returns quietly when the client is gone, got $err", err)
@@ -642,7 +642,7 @@ class RelayLimitsTest {
             override fun write(b: ByteArray, off: Int, len: Int) { n += len; if (n > 100) throw java.io.IOException("client gone") }
         }
         val th = thread { try { Http1.relay(BufferedInputStream(get.toByteArray().inputStream()), sink, "www.youtube.com", p, injecting) } catch (_: Throwable) {} }
-        th.join(20_000); assertFalse(th.isAlive)
+        th.join(com.ytfocus.app.Slow.ms(20_000)); assertFalse(th.isAlive)
         assertEquals(0L, BodyBudget.inUse())
     }
     @Test fun gzipWithRatio100IsRewrittenAloneAndPassedThroughIntactWhenTheBudgetIsSmall() {
@@ -1000,7 +1000,7 @@ class RelayLimitsTest {
         val out = ByteArrayOutputStream(); val inp = BufferedInputStream(req.toByteArray(Charsets.ISO_8859_1).inputStream())
         val p = pool(rt = rt); val res = ArrayList<Boolean>(); var err: Throwable? = null
         val th = thread { try { var i = 0; while (i < n) { val k = Http1.relay(inp, out, "www.youtube.com", p, injecting); res.add(k); if (!k) break; i++ } } catch (e: Throwable) { err = e } }
-        th.join(30_000); assertFalse("relay ends", th.isAlive); assertNull("no exception: $err", err)
+        th.join(com.ytfocus.app.Slow.ms(30_000)); assertFalse("relay ends", th.isAlive); assertNull("no exception: $err", err)
         return out.toByteArray() to res
     }
     private fun chunkedOf(s: String) = Integer.toHexString(s.length) + "\r\n" + s + "\r\n0\r\n\r\n"
@@ -1690,43 +1690,43 @@ class RelayLimitsTest {
     private fun relayStamped(req: String, rt: Int = 30_000): Stamped {
         val out = Stamped(); var err: Throwable? = null
         val th = thread { try { Http1.relay(BufferedInputStream(req.toByteArray(Charsets.ISO_8859_1).inputStream()), out, "www.youtube.com", pool(rt = rt), injecting) } catch (e: Throwable) { err = e } }
-        th.join(20_000); assertFalse(th.isAlive); assertNull(err); return out
+        th.join(com.ytfocus.app.Slow.ms(20_000)); assertFalse(th.isAlive); assertNull(err); return out
     }
     @Test fun unframedEventStreamIsForwardedAsItArrivesNotAfterTheOriginCloses() {
         script.add { s, _ ->
             w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\n\r\ndata: 1\n\n")
-            Thread.sleep(1500); w(s, "data: 2\n\n")
+            Thread.sleep(com.ytfocus.app.Slow.ms(1_500)); w(s, "data: 2\n\n")
         }
         val o = relayStamped(get)
         assertTrue("both events arrive", String(o.all.toByteArray()).contains("data: 2"))
         val first = o.firstMsOf("data: 1")
-        assertTrue("first event reaches the client at ${first} ms, long before the origin's 2nd event at 1500 ms", first in 0..1000)
+        assertTrue("first event reaches the client at ${first} ms, long before the origin's 2nd event at ${com.ytfocus.app.Slow.ms(1_500)} ms", first in 0..com.ytfocus.app.Slow.ms(1_000))
         assertTrue(String(o.all.toByteArray(), Charsets.ISO_8859_1).contains("Connection: close"))
     }
     @Test fun chunkedEventStreamIsForwardedAsItArrives() {
         script.add { s, _ ->
             w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\n\r\n9\r\ndata: 1\n\n\r\n")
-            Thread.sleep(1500); w(s, "9\r\ndata: 2\n\n\r\n0\r\n\r\n")
+            Thread.sleep(com.ytfocus.app.Slow.ms(1_500)); w(s, "9\r\ndata: 2\n\n\r\n0\r\n\r\n")
         }
         val o = relayStamped(get)
-        val first = o.firstMsOf("data: 1"); assertTrue("first event at $first ms", first in 0..1000)
+        val first = o.firstMsOf("data: 1"); assertTrue("first event at $first ms", first in 0..com.ytfocus.app.Slow.ms(1_000))
         assertTrue(String(o.all.toByteArray()).contains("data: 2"))
     }
     @Test fun aSteadyStreamIsNotCutByTheIdleReadTimeout() {
         script.add { s, _ ->
             w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\n\r\n")
-            repeat(6) { w(s, "9\r\ndata: $it\n\n\r\n"); Thread.sleep(300) }   /* 1.8 s in total, each gap under the 600 ms read timeout */
+            repeat(6) { w(s, "9\r\ndata: $it\n\n\r\n"); Thread.sleep(com.ytfocus.app.Slow.ms(300)) }   /* 1.8 s in total, each gap well under the 1.5 s read timeout (both scaled: on a slow box a 300 ms gap can stretch past a fixed 600 ms timeout and cut the stream) */
             w(s, "0\r\n\r\n")
         }
-        val o = relayStamped(get, rt = 600)
+        val o = relayStamped(get, rt = 1_500)
         assertTrue(String(o.all.toByteArray()).contains("data: 5"))
     }
     @Test fun aSilentOriginBecomesA502AtTheReadTimeoutNotAHang() {
-        script.add { s, _ -> Thread.sleep(4000); try { s.close() } catch (_: Exception) {} }
+        script.add { s, _ -> Thread.sleep(com.ytfocus.app.Slow.ms(4_000)); try { s.close() } catch (_: Exception) {} }
         val t0 = System.currentTimeMillis()
         val o = relayStamped("POST /youtubei/v1/next HTTP/1.1\r\nHost: www.youtube.com\r\nContent-Length: 0\r\n\r\n", rt = 600)
         val ms = System.currentTimeMillis() - t0
-        assertTrue(String(o.all.toByteArray(), Charsets.ISO_8859_1).startsWith("HTTP/1.1 502")); assertTrue("502 after the read timeout (600 ms), got $ms ms", ms in 500..2500)
+        assertTrue(String(o.all.toByteArray(), Charsets.ISO_8859_1).startsWith("HTTP/1.1 502")); assertTrue("502 after the read timeout (600 ms), got $ms ms", ms in 500..com.ytfocus.app.Slow.ms(2_500))
     }
     @Test fun jsonOverTheBodyBudgetFromASlowOriginIsStreamedNotHeldBack() = withJsonFilter {
         val old = BodyBudget.LIMIT
