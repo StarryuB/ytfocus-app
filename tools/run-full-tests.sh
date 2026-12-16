@@ -26,7 +26,7 @@ mn=int(os.environ.get("YTF_MIN_JVM_TESTS","1000"))
 # HomeKeywordsSaveFailure, FilterResetFailure). Raise it only with a docs/GATE-SKIPS.md row.
 ms=int(os.environ.get("YTF_MAX_JVM_SKIPS","22"))
 if t<mn or f or e: print("JVM GATE FAILED: tests=%d (min %d) failures=%d errors=%d"%(t,mn,f,e)); sys.exit(1)
-if s>ms: print("JVM GATE FAILED: %d tests skipped (max %d): a skipped test ran nothing, so the run cannot be green (see tools/check-test-skips.py and docs/GATE-SKIPS.md)"%(s,ms)); sys.exit(1)
+if s>ms: print("JVM GATE FAILED: %d tests skipped (max %d): a skipped test ran nothing, so the run cannot be green (see the skip-site list in the comment above)"%(s,ms)); sys.exit(1)
 PY
 bash tools/run-parity.sh "$@"; prc=$?   # the one node test list (glob); --live adds the live/perf probes
 rm -f "$log"
