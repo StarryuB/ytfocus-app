@@ -40,6 +40,17 @@ In-process thread wake-ups per idle hour (no device wake): UDP sweep 720,
 stall sweep 0 when the set is empty, 3600 while a guard exists, origin sweep 360, netpoll 60 (fallback only), tun loop 0,
 filter refresh 0, Home poll 720 only while Home is shown.
 
+## Measured (2026-12-16, app 1.1 vc79, container 5562)
+
+Three 20-minute windows, screen off, no browser, no traffic, same app process:
+filter off 40 ms CPU (120 ms/h) and **0** alarm deliveries; filter on 60 ms and
+80 ms (180 and 240 ms/h) with **4** alarm deliveries in the window = **12/h**,
+no wakelock held, no kills. The rig has no battery (`present: false`,
+`level: 0`), no energy accounting ("On-battery energy consumer stats: Not
+supported on this device") and no per-uid CPU ("Total cpu time reads: 0"), so
+the CPU numbers come from `/proc/<pid>/stat` at 10 ms resolution. Details and
+the evidence paths: `docs/BATTERY_WAKEUPS.md`.
+
 ## Conclusion
 
 No timer runs uselessly when idle in a way an event could replace: the one

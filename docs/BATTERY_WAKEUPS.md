@@ -26,8 +26,8 @@ Two kinds are counted separately, because they cost very different things:
 | 7 | link poll (fallback) | 60 s | `YtVpnService.kt:142 (POLL_MS)`, `RebuildGate.kt:22 (NetPollPolicy)` | ONLY when `registerDefaultNetworkCallback` failed | yes as a fallback; normally the `NetworkCallback` is event-driven and this thread never starts | in-process |
 | 8 | blind tunnel read timeout | 1 s per open tunnel (`min(1 s, max(100 ms, idle/4))`) | `Tunnel.kt:19 (poll)` | a blind tunnel is open | yes: it is how both-directions-silent for the idle limit is noticed and how a closed socket is seen | in-process |
 | 9 | userspace TCP flow polls | 200 ms (first flight, DNS flow), 500 ms (upload pump), 1 s (origin read timeout) | `TcpBridge.kt:361 (poll)`, `TcpBridge.kt:409 (poll)`, `TcpBridge.kt:421 (soTimeout)`, `TcpBridge.kt:460 (poll)` | a flow the browser opened outside the proxy is alive | yes: it is the TCP stack; the periods are the poll of a blocking queue and a socket timeout | in-process |
-| 10 | Home screen polls | 5 s (two loops), 30 s (the "N min ago" line) | `HomeScreen.kt:185 (delay)`, `HomeScreen.kt:197 (LIGHT_POLL_MS)`, `HomeScreen.kt:489 (delay)`, `HomeScreen.kt:561 (LIGHT_POLL_MS)`, `HomeScreen.kt:567 (delay)` | the Home screen is started (screen on, app in front) | no, but it only runs while the user is looking at the screen: every loop sits inside `repeatOnLifecycle(STARTED)` | in-process |
-| 11 | filter list refresh | 24 h gate, event-triggered | `FilterList.kt:499 (INTERVAL_MS)`, callers `MainActivity.kt:91 (Filters.refresh)`, `YtVpnService.kt:116 (Filters.refresh)`, `PageInjector.kt:48 (Filters.refresh)` | an app open, a service start or a page injection | yes; it is **not** a timer: nothing runs between those events | in-process |
+| 10 | Home screen polls | 5 s (two loops), 30 s (the "N min ago" line) | `HomeScreen.kt:189 (delay)`, `HomeScreen.kt:203 (LIGHT_POLL_MS)`, `HomeScreen.kt:495 (delay)`, `HomeScreen.kt:570 (LIGHT_POLL_MS)`, `HomeScreen.kt:570 (delay)` | the Home screen is started (screen on, app in front) | no, but it only runs while the user is looking at the screen: every loop sits inside `repeatOnLifecycle(STARTED)` | in-process |
+| 11 | filter list refresh | 24 h gate, event-triggered | `FilterList.kt:555 (INTERVAL_MS)`, callers `MainActivity.kt:91 (Filters.refresh)`, `YtVpnService.kt:116 (Filters.refresh)`, `PageInjector.kt:48 (Filters.refresh)` | an app open, a service start or a page injection | yes; it is **not** a timer: nothing runs between those events | in-process |
 | 12 | settings follower retry | 250 ms doubling to 30 s | `Settings.kt:135 (delay)` | only after a failed read of the settings flow | yes: it is the recovery path of a read error, not a poll | in-process |
 | 13 | `WakeLock` | none | — | never | — | — |
 
@@ -86,12 +86,38 @@ appear only in `Watchdog.kt`, and there is no `JobScheduler`, `WorkManager`,
   Changing it is one constant (`Watchdog.kt:281 (RUNNING_MS)`) plus the doc
   row; not done here because the trade is a product call, not a cleanup.
 
-## What is not measured
+## Measured on the rig (2026-12-16, app 1.1 vc79)
 
-Nothing in this document is a measurement. The rig (ytfdroid) is a redroid
-container in a VM with no battery, so "% battery used" cannot be measured
-there at all; `dumpsys battery` does not move and there is no power profile.
-What the rig can measure is alarm wake-ups, wakelock holds, CPU time per uid
-and kills (`dumpsys batterystats`). That run did not happen: the machine
-belonged to the 1.1 release work the whole night and the measurement was cut,
-so every number here comes from reading the source, not from the device.
+Container `ytf-five-clean` (adb 127.0.0.1:5562) on ytfdroid, the 1.1 release
+APK (2,820,326 bytes, sha256 `72956d2f...`; the installed `base.apk` has the
+same sha256), user CA installed, screen off (`mWakefulness=Asleep`) for every
+window, no browser process, no traffic, no other work on the machine. Three
+windows of 20 minutes each, the app process the same one throughout:
+
+| config | app CPU in the window | per hour | watchdog alarms delivered | wakelocks | kills |
+|---|---|---|---|---|---|
+| filter off | 40 ms | 120 ms/h | **0** | none (`Wake Locks: size=0`, batterystats "(nothing executed)") | 0 |
+| filter on, run 1 | 60 ms | 180 ms/h | not pinned (no counter taken at its start) | only the `*alarm*` wakelock AlarmManager takes to deliver the alarm | 0 |
+| filter on, run 2 | 80 ms | 240 ms/h | **4** = 12/h | only `*alarm*` | 0 |
+
+So with the filter on and nothing else happening the app **wakes the CPU 12
+times an hour, once every 5 minutes**, and costs 40 to 120 ms of CPU an hour
+more than with the filter off, about 10 ms per wake. It holds no wakelock. The
+alarm it wakes on is the exact one of item 1 (`ELAPSED_WAKEUP`,
+`exactAllowReason=policy_permission`, `*walarm*:com.ytfocus.app/.vpn.WatchdogReceiver`).
+
+What the rig cannot give, and this is why no "% battery" appears here:
+`dumpsys battery` reports `present: false`, `level: 0`, `voltage: 0` (there is
+no battery); batterystats reports "On-battery energy consumer stats
+(microcoulombs): Not supported on this device" and "Total cpu time reads: 0";
+there is no `/proc/timer_stats`, no `/sys/kernel/debug/wakeup_sources` and no
+`/proc/uid_io/stats`, so thread-level wakeups cannot be counted either. The CPU
+numbers come from `/proc/<pid>/stat` (utime+stime, USER_HZ 100), so "10 ms per
+wake" sits at that 10 ms resolution and should be read as "a few milliseconds".
+The effect of the two fixes above cannot be separated from this: with only 1.1
+measured and 40 to 80 ms of CPU per 20 minutes, a parked sweep or a skipped
+prefs commit is inside the noise.
+
+Evidence on the machine: `/data/battery/{A,B,B2}/` (batterystats, power,
+`procstat-before/after`, the `dumpsys alarm` counters at both ends, exit-info,
+meminfo, logcat) and `/data/battery/analyze.py`, which prints the table.
