@@ -49,7 +49,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | backup_imported | Settings loaded | Đã nạp cài đặt | Ajustes cargados | 15 / 14 / 16 |
 | backup_imported_old | Settings loaded from version %1$d | Đã nạp cài đặt từ phiên bản %1$d | Ajustes cargados de la versión %1$d | 33 / 32 / 35 |
 | backup_reset | Reset all settings | Đặt lại toàn bộ cài đặt | Restablecer todos los ajustes | 18 / 23 / 29 |
-| backup_reset_confirm | Confirm reset | Xác nhận đặt lại | Confirmar el restablecimiento | 13 / 16 / 29 |
+| backup_reset_confirm | Confirm reset | Xác nhận đặt lại | Confirmar reinicio | 13 / 16 / 18 |
 | backup_reset_done | Settings are back to defaults | Cài đặt đã về mặc định | Los ajustes volvieron a los valores por defecto | 29 / 22 / 47 |
 | backup_reset_note | Everything goes back to defaults | Toàn bộ cài đặt về mặc định | Todo vuelve a los valores por defecto | 32 / 27 / 37 |
 | bg_title | Background limits | Giới hạn chạy nền | Límites de fondo | 17 / 17 / 16 |
@@ -188,7 +188,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | t_hideSidebar | Hide video sidebar | Ẩn thanh bên video | Ocultar la barra lateral del vídeo | 18 / 18 / 34 |
 | t_hideSubscriptions | Hide Subscriptions page | Ẩn trang Kênh đăng ký | Ocultar la página Suscripciones | 23 / 21 / 31 |
 | t_hideVideoInfo | Hide video info | Ẩn thông tin video | Ocultar información del vídeo | 15 / 18 / 29 |
-| t_ignored_reason | Ignored: Open Subscriptions as Home is on | Bỏ qua vì “Mở Kênh đăng ký làm Trang chủ” đang bật | Se ignora: Abrir Suscripciones como inicio está activado | 41 / 50 / 56 |
+| t_ignored_reason | Ignored: Open Subscriptions as Home is on | Bỏ qua vì “Mở Kênh đăng ký làm Trang chủ” đang bật | Ignorado: Suscripciones como inicio activado | 41 / 50 / 44 |
 | t_redirectHomeToSubs | Open Subscriptions as Home | Mở Kênh đăng ký làm Trang chủ | Abrir Suscripciones como inicio | 26 / 29 / 31 |
 | t_redirectNote | Hide Subscriptions page is off while this is on. | Ẩn trang Kênh đăng ký bị tắt khi mục này bật. | Ocultar la página Suscripciones está desactivado mientras esto esté activado. | 48 / 45 / 77 |
 | t_showOnChannels | Show-only on channel pages | Chỉ hiện trên trang kênh | Mostrar solo en las páginas de canal | 26 / 24 / 36 |

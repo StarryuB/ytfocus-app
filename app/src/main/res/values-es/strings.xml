@@ -44,7 +44,7 @@
     <string name="t_hideMoreFromYouTube">Ocultar Más de YouTube</string>
     <string name="t_hideSubscriptions">Ocultar la página Suscripciones</string>
     <string name="t_hideInaptShelves">Ocultar los estantes de búsqueda</string>
-    <string name="t_ignored_reason">Se ignora: Abrir Suscripciones como inicio está activado</string>
+    <string name="t_ignored_reason">Ignorado: Suscripciones como inicio activado</string>
     <string name="t_redirectNote">Ocultar la página Suscripciones está desactivado mientras esto esté activado.</string>
     <string name="t_hideActionBar">Ocultar los botones Me gusta y Compartir</string>
     <string name="t_hideChannelBar">Ocultar el canal y Suscribirse</string>
@@ -235,7 +235,7 @@
     <string name="backup_export">Guardar los ajustes en un archivo</string>
     <string name="backup_import">Cargar los ajustes desde un archivo</string>
     <string name="backup_reset">Restablecer todos los ajustes</string>
-    <string name="backup_reset_confirm">Confirmar el restablecimiento</string>
+    <string name="backup_reset_confirm">Confirmar reinicio</string>
     <string name="backup_reset_note">Todo vuelve a los valores por defecto</string>
     <string name="backup_exported">Guardado %1$s</string>
     <string name="backup_export_failed">No se pudo guardar el archivo</string>
