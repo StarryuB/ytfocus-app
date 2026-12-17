@@ -10,6 +10,7 @@ import java.io.File
  * in logcat. These tests pin both halves: the answer the client gets, and the fact that the tun loop reports the silent case.
  */
 class DnsRelayAnswerTest {
+    @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private fun query(name: String, qtype: Int = 1, id: Int = 0x1234): ByteArray {
         val out = java.io.ByteArrayOutputStream()
         out.write(byteArrayOf((id shr 8).toByte(), id.toByte(), 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0))
