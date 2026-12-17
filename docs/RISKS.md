@@ -52,7 +52,7 @@ What the app does:
 - If the maker does not restart it, the watchdog alarm does: every 5 minutes while the filter runs (`Watchdog.kt:281 (RUNNING_MS)`, chosen in `Watchdog.kt:286 (plan)`), then 1, 2, 4, 8 and 10 minutes while it stays down (`Watchdog.kt:238 (MAX_MS)`).
 - A failed system or boot start is retried after 20 s (`Watchdog.kt:198 (BOOT_RESTART_MS)`).
 - A swipe from the recent apps list pulls the alarm forward to 5 s (`Watchdog.kt:255 (TaskRemovedPolicy)`).
-- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:211 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:970 (notifyStoppedIfUnexpected)`, text `strings.xml:70 (alert_stopped_title)`).
+- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:211 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:970 (notifyStoppedIfUnexpected)`, text `strings.xml:74 (alert_stopped_title)`).
 
 Fail mode: open. While the process is dead the browser goes direct and nothing is filtered. No alert is posted while it is down, because nothing is running to post one (docs/RESTART_PATHS.md, row 3).
 
@@ -68,7 +68,7 @@ Frequency (estimate): low. It needs an opt-in the app only suggests, so maybe a 
 
 What the app does:
 - The tick stays at 60 s while lockdown is on, even when the service is running (`Watchdog.kt:17 (INTERVAL_MS)`, `Watchdog.kt:286 (plan)`). Down time is therefore usually about a minute, longer in Doze (rank 5).
-- After 3 failed ticks a "Network is blocked" alert is posted: tap it to open the VPN settings and turn the block off (`AlwaysOn.kt:55 (LockdownEscape)`, text `strings.xml:217 (alert_lockdown_title)`).
+- After 3 failed ticks a "Network is blocked" alert is posted: tap it to open the VPN settings and turn the block off (`AlwaysOn.kt:55 (LockdownEscape)`, text `strings.xml:224 (alert_lockdown_title)`).
 - Home shows the same line when the filter is off and lockdown is on (`AlwaysOn.kt:49 (LockdownNote)`).
 - A user start that fails with lockdown on alerts at once, since no retry follows it (`StartGate.kt:63 (lockdownAlert)`).
 - The Stop button, with Always-on on, opens the system VPN settings instead of stopping, because the system owns the service (`AlwaysOn.kt:20 (stopAction)`).
@@ -120,8 +120,8 @@ Scenario: a school, work or hotel network gives the phone a proxy. The browser t
 
 Frequency (estimate): uncommon at home, regular at some workplaces. A few percent of sessions.
 
-What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:623 (Attn.PROXY)`).
-What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:623 (Attn.PROXY)`).
+What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:635 (Attn.PROXY)`).
+What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:635 (Attn.PROXY)`).
 
 How the user recovers: change to another network, or turn off the proxy in the Wi-Fi settings. The app cannot change it.
 
