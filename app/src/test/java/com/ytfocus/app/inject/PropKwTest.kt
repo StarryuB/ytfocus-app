@@ -125,7 +125,14 @@ class PropKwTest {
                 if (hit(k, sb.toString()) != r) fail("INV7 zw in title", k, sb.toString())
                 val sk = StringBuilder(pre); for (c in w) { sb.setLength(0); sk.append(c); if (rnd.nextInt(3) == 0) sk.append(pick(zw)) }
                 if (hit(sk.toString(), t) != r) fail("INV7 zw in kw", sk.toString(), t)
-                val p = JsonFilter.norm(w); val nt = JsonFilter.norm(t)
+                /* the oracle reads the same form the law gives the matcher: an accented keyword is compared against the
+                   exact form, so the boundary test must run on that form too (spec of 2026-12-17). Using the folded form
+                   for an accented keyword made this oracle disagree with the page on emoji plus a variation selector:
+                   norm() drops U+FE0F, normExact() keeps it as a mark, so the exact form has no word boundary there and
+                   the page answers "no hit" - checked in injection.js. */
+                val kwAcc = strip(w) != w
+                val p = if (kwAcc) JsonFilter.normExact(w) else JsonFilter.norm(w)
+                val nt = if (kwAcc) JsonFilter.normExact(t) else JsonFilter.norm(t)
                 if (p.isNotEmpty() && p == p.trim() && !p.contains(' ')) {
                     val exp = when (pre) {
                         "" -> nt.contains(p)
@@ -154,7 +161,10 @@ class PropKwTest {
                 val cps = w.codePoints().toArray()
                 if (cps.size > 1) {
                     val pfx = String(cps, 0, 1 + rnd.nextInt(cps.size - 1))
-                    val rr = hit("=$pfx", t); val nt2 = JsonFilter.norm(t); val pp = JsonFilter.norm(pfx)
+                    val pfxAcc = strip(pfx) != pfx
+                    val rr = hit("=$pfx", t)
+                    val nt2 = if (pfxAcc) JsonFilter.normExact(t) else JsonFilter.norm(t)
+                    val pp = if (pfxAcc) JsonFilter.normExact(pfx) else JsonFilter.norm(pfx)
                     if (pp.isNotEmpty() && !pp.contains(' ')) {
                         var f2 = false; var fr = 0
                         while (true) { val ix = nt2.indexOf(pp, fr); if (ix < 0) break
@@ -174,7 +184,11 @@ class PropKwTest {
             val plain = strip(w).lowercase()
             if (plain.isBlank()) continue
             if (hit(plain, v) != 1) fail("INV2 plain kw vs accented title", plain, v)
-            if (hit(w, strip(v)) != 1) fail("INV2 accented kw vs plain title", w, strip(v))
+            /* Re-pinned 2026-12-17, rule named: an accented keyword matches its OWN accents only, so it must MISS a
+               title with the accents stripped; a keyword that carries no accent of its own still folds every variant
+               and must still hit. Before this date norm() folded both sides and both directions hit. */
+            val want = if (strip(w) == w) 1 else 0
+            if (hit(w, strip(v)) != want) fail("INV2 accented kw vs plain title want=$want", w, strip(v))
             cases += 2
         }
         // 5 no throw, <=50ms on 10KB titles (warm up first)
