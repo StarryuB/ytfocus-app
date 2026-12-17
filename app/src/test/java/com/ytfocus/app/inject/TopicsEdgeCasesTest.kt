@@ -14,20 +14,28 @@ class TopicsEdgeCasesTest {
         Topic(name, show, enabled, kw, ch)
     private fun blocked(topics: List<Topic>, title: String, channel: String): Boolean {
         val cfg = Topics.compile(Config(), topics)
-        return JsonFilter.Blocker(cfg).blocks(JsonFilter.norm(title), JsonFilter.norm(channel))
+        /* blocks(String, String) builds both forms itself; norm() first would leave the exact form folded, so since the
+           accent rule of 2026-12-17 an accented topic keyword could never match. Raw text in, as the page does. */
+        return JsonFilter.Blocker(cfg).blocks(title, channel)
     }
     private fun eq(label: String, want: Boolean, topics: List<Topic>, title: String, channel: String) =
         assertEquals(label, want, blocked(topics, title, channel))
 
+    /* Re-pinned 2026-12-17, rule named: an accented keyword matches its OWN accents only, an unaccented keyword folds
+       every variant. So "nhạc" must miss "nhac lofi" (it used to hit: norm() folded both sides), "nhac" must still hit
+       "Nhạc lofi" - that is the control an over-correction goes red on - and a show topic whose keyword is accented no
+       longer rescues an unaccented title. Each answer below was read off the real page script with both text forms, not
+       from the old table: 9 cases, 5 flipped, 3 unchanged, 1 added as the control. */
     @Test fun accentsAndFolds() {
-        eq("hide nhạc vs nhac lofi", true, listOf(t("m", false, listOf("nhạc"))), "nhac lofi 2024", "X")
+        eq("hide nhạc vs nhac lofi", false, listOf(t("m", false, listOf("nhạc"))), "nhac lofi 2024", "X")
         eq("hide nhac vs Nhạc lofi", true, listOf(t("m", false, listOf("nhac"))), "Nhạc lofi 2024", "X")
-        eq("hide =nhạc vs nhac", true, listOf(t("m", false, listOf("=nhạc"))), "nhac", "X")
+        eq("hide =nhạc vs nhac", false, listOf(t("m", false, listOf("=nhạc"))), "nhac", "X")
         eq("hide =nhạc vs nhacccc", false, listOf(t("m", false, listOf("=nhạc"))), "nhacccc", "X")
-        eq("show nhạc keeps nhac lofi", false, listOf(t("m", true, listOf("nhạc"))), "nhac lofi", "X")
+        eq("show nhạc keeps nhac lofi", true, listOf(t("m", true, listOf("nhạc"))), "nhac lofi", "X")
         eq("show nhạc hides python", true, listOf(t("m", true, listOf("nhạc"))), "python", "X")
-        eq("đá bóng vs Da bong", true, listOf(t("m", false, listOf("đá bóng"))), "Da bong hay", "X")
-        eq("NFD keyword", true, listOf(t("m", false, listOf("nha\u0323c"))), "nhac", "X")
+        eq("đá bóng vs Da bong", false, listOf(t("m", false, listOf("đá bóng"))), "Da bong hay", "X")
+        eq("NFD keyword", false, listOf(t("m", false, listOf("nha\u0323c"))), "nhac", "X")
+        eq("control: accented kw hits its own accent", true, listOf(t("m", false, listOf("nhạc"))), "Nhạc lofi 2024", "X")
     }
 
     @Test fun emptyAndDisabledTopics() {
