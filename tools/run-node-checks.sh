@@ -47,6 +47,7 @@ tools/focus-sequence-model.js
 tools/jvm-list-check.py
 tools/settings-toggles-persist.js
 tools/settings-untouched-drop-bilingual.js
+tools/setup-back-nav.js
 tools/shortsredir.js
 tools/skips-documented-test.py
 tools/status-cooccurrence.js

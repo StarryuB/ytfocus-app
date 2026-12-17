@@ -40,7 +40,7 @@ tools/dom-fuzz-seeded.js | sweep: prints what it found, never exits non-zero
 tools/dom-fuzz-shelf-mix.js | sweep: prints what it found, never exits non-zero
 tools/dom-fuzz-shorts-nested.js | sweep: prints what it found, never exits non-zero
 tools/dom-perf-long-lists-bench.js | bench: prints measurements, exits non-zero only on a bad argument
-tools/empty-error-states-table.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/empty-error-states-table.js | RED by design: its SILENT row is the same missing note as topics-add-at-limit-red.js; it is a table for a human, and it goes green when that note exists
 tools/endscreen-sweep.js | sweep: prints what it found, never exits non-zero
 tools/entry-value-slack.py | tool/helper: no pass/fail verdict and no failing exit code
 tools/es-layout-audit.py | tool: run by hand for a one-off measurement or report
@@ -70,7 +70,7 @@ tools/heap-probe.sh | tool: run by hand for a one-off measurement or report
 tools/heap-sample.sh | tool: run by hand for a one-off measurement or report
 tools/heap-worst-table.py | tool: run by hand for a one-off measurement or report
 tools/hidden-set-dump.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/home-error-actions.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/home-error-actions.js | GATE, RED on main 2026-12-17, owned by another lane; wire it into EXTRA_GATES when that lane lands it green
 tools/home-filters-failed-reach.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/home-keywords-box-states.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/home-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
@@ -139,11 +139,10 @@ tools/scripts-live-scenarios.sh | tool: run by hand for a one-off measurement or
 tools/scroll-continuation-bench.js | bench: prints measurements, exits non-zero only on a bad argument
 tools/scroll-state-audit.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/selector-audit.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/settings-language-switch.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/settings-language-switch.js | GATE, RED on main 2026-12-17, owned by another lane; wire it into EXTRA_GATES when that lane lands it green
 tools/settings-rows-states.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/settings-store-model.js | model/oracle: one case supplied by the caller, not a suite gate
 tools/settings-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/setup-back-nav.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
 tools/setup-node-modules.sh | tool: run by hand for a one-off measurement or report
 tools/shelf-mix-oracle.py | oracle for one supplied feed; needs an argument, crashes without one
 tools/shorts-sweep.js | sweep: prints what it found, never exits non-zero
@@ -158,7 +157,7 @@ tools/strings-quotes.py | tool: run by hand for a one-off measurement or report
 tools/sweep-bench.js | bench: prints measurements, exits non-zero only on a bad argument
 tools/toggle-evidence.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/toggle-wrap-measure.py | tool: run by hand for a one-off measurement or report
-tools/topics-add-at-limit-red.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/topics-add-at-limit-red.js | RED by design: a written spec for a note the app does not show yet (its header says so); it becomes a suite gate only when that behaviour exists
 tools/topics-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/undo-rotation-check.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/vi-app-terms.py | tool: run by hand for a one-off measurement or report

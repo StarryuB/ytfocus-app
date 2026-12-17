@@ -22,7 +22,8 @@ const page = flat('app/src/main/java/com/ytfocus/app/ui/Page.kt');
 const flow = flat('app/src/main/java/com/ytfocus/app/ui/SetupFlow.kt');
 
 /* B1: system Back exits the app on Home and on every setup step (the handler is off for both). */
-if (main.includes('BackHandler(enabled=screen!="home"&&screen!="setup"){screen=NavBack.target(screen,certFrom)}'))
+/* NavBack.target gained a topicsFrom argument (the topic editor returns to the list it came from): the handler is the same one. */
+if (main.includes('BackHandler(enabled=screen!="home"&&screen!="setup"){screen=NavBack.target(screen,certFrom'))
   row('GREEN', 'B1', 'system Back exits the app on Home and on every setup step: the one BackHandler is disabled exactly when screen is "home" or "setup"; every other screen asks NavBack.target');
 else row('RED', 'B1', 'the MainActivity BackHandler line changed or is gone');
 
@@ -45,7 +46,8 @@ if (flow.includes('funstepFor(') && setup.includes('valstep=SetupFlow.stepFor(')
 else row('RED', 'B4', 'the step stopped being derived from system state');
 
 /* B5: a finished setup is unreachable. */
-const fin = main.includes('"setup"->SetupScreen(finish={screen="home"})');
+/* finish now also flips setupState (so the gate closes without a restart) before it goes Home; the destination is the same. */
+const fin = /"setup"->SetupScreen\(finish=\{[^}]*screen="home"/.test(main);
 const gate = notif.includes('=when{!setupDone->SETUP');
 if (fin && gate)
   row('GREEN', 'B5', 'a completed setup can never come back: finish goes straight to Home, and the start-screen gate returns "setup" only while setupDone is false; combined with B2, no Back press lands in a finished wizard');
