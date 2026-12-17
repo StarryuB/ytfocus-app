@@ -151,9 +151,23 @@ apk_certs() {
   out=$("$BT/apksigner" verify --print-certs "$1" 2>&1) || { printf '%s\n' "$out"; return 1; }
   printf '%s\n' "$out"
 }
-apk_badging() {
+apk_badging() { # apk: the version inside the APK must be the one the tree states
   out=$("$BT/aapt2" dump badging "$1" 2>&1) || { printf '%s\n' "$out"; return 1; }
-  printf '%s\n' "$out" | grep -m1 '^package:' || { printf 'no package: line in aapt2 output\n'; return 1; }
+  line=$(printf '%s\n' "$out" | grep -m1 '^package:') || { printf 'no package: line in aapt2 output\n'; return 1; }
+  apk_name=$(printf '%s\n' "$line" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+  apk_code=$(printf '%s\n' "$line" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
+  [ -n "$apk_name" ] && [ -n "$apk_code" ] || { printf 'could not read versionName/versionCode from the APK\n'; return 1; }
+  tree_name=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+  tree_code=$(sed -n 's/^[[:space:]]*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -1)
+  if [ "$apk_name" != "$tree_name" ] || [ "$apk_code" != "$tree_code" ]; then
+    printf 'the APK states %s vc%s, the tree states %s vc%s\n' "$apk_name" "$apk_code" "$tree_name" "$tree_code"
+    return 1
+  fi
+  printf '%s\n' "$line"
+}
+apk_version_fields() { # apk -> "code name", read from the same badging parse
+  line=$(apk_badging "$1") || return 1
+  printf '%s\n' "$line" | sed -n "s/.*versionCode='\([^']*\)'.*versionName='\([^']*\)'.*/\1 \2/p"
 }
 apk_sha_matches() { # apk expected
   # a failed sha256sum must not read as a match against an empty expectation
@@ -169,22 +183,12 @@ apk_cert_matches() { # apk pin-file
   certs=$(apk_certs "$1") || { printf '%s\n' "$certs"; return 1; }
   printf '%s\n' "$certs" | grep -q "$want"
 }
-version_identity() { # apk
-  # the artifact and the tree must state the same build, and the tag must not already carry this
-  # versionName under another versionCode (tools/release/version-identity.sh decides the last part)
-  line=$(apk_badging "$1") || return 1
-  apk_name=$(printf '%s\n' "$line" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
-  apk_code=$(printf '%s\n' "$line" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
-  tree_name=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
-  tree_code=$(sed -n 's/^[[:space:]]*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -1)
-  [ -n "$apk_name" ] && [ -n "$apk_code" ] || { printf 'could not read versionName/versionCode from the APK\n'; return 1; }
-  if [ "$apk_name" != "$tree_name" ] || [ "$apk_code" != "$tree_code" ]; then
-    printf 'the APK states %s vc%s, the tree states %s vc%s\n' "$apk_name" "$apk_code" "$tree_name" "$tree_code"
-    return 1
-  fi
-  out=$("$ROOT/tools/release/version-identity.sh" "$apk_name" "$apk_code" "${GITHUB_REPOSITORY:-}") || rc=$?
-  printf '%s\n' "$out"
-  return "${rc:-0}"
+version_identity() { # apk: the tag must not already carry this versionName under another versionCode
+  # apk_badging already decides whether the APK and the tree agree; this gate reads the same numbers
+  # and asks the published side, which tools/release/version-identity.sh decides
+  fields=$(apk_version_fields "$1") || return 1
+  set -- $fields
+  "$ROOT/tools/release/version-identity.sh" "$2" "$1" "${GITHUB_REPOSITORY:-}"
 }
 
 if [ -n "${APK:-}" ]; then
