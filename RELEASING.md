@@ -71,7 +71,7 @@ Tamper check: one added byte to `filters.json` makes `verify.sh` fail ("Verifica
 
 ## 4. Checksum and publish
 1. `sha256sum ytfocus-1.0.apk > ytfocus-1.0.apk.sha256`. Record the full hash [apk-sha256] in RELEASE_NOTES_1.0.md (build line), in STATUS.md, and in the release page.
-2. Create the GitHub release for tag `v1.0` with: the APK, the `.sha256` file, RELEASE_NOTES_1.0.md as the body. Keep the "Not verified on a real phone (A1 to A7)" section in the body.
+2. Create the GitHub release for tag `v1.0` with: the APK, the `.sha256` file, RELEASE_NOTES_1.0.md as the body. Keep the "Not verified on a real phone (A1 to A9)" section in the body.
 3. State in the release body: built and signed by [name of the person who built and signed it], date [date], rig result [48 h link or summary], and that it has not been checked on a physical phone.
 4. Do not attach the APK to any message to the owner. Tell him the release exists and where; he decides when to install.
 

@@ -23,9 +23,15 @@ class DocTogglesTest {
         assertEquals("no duplicates", fields.size, fields.toSet().size)
     }
 
+    /** docs/RELEASE_NOTES_1.0.md describes the build that shipped, not this tree: the published v1.0 asset has
+     *  [RELEASE_1_0_TOGGLES] toggles (whitelistOn, the 30th field today, is not in its classes.dex - checked
+     *  2026-12-17), so that file is held to the shipped count while every doc about the current code stays on the
+     *  code's. Same split, same reason, as tools/doc-sim.py and tools/docs-numbers-test.js. */
     @Test fun docsSayTheRealCount() {
         val n = fields.size
-        for (p in listOf("docs/GUIDE.md", "docs/RELEASE_NOTES_1.0.md")) for (m in Regex("""(\d+) (toggles|switches)""").findAll(file(p))) assertEquals("$p: ${m.value}", n, m.groupValues[1].toInt())
+        for ((p, want) in listOf("docs/GUIDE.md" to n, "docs/RELEASE_NOTES_1.0.md" to RELEASE_1_0_TOGGLES))
+            for (m in Regex("""(\d+) (toggles|switches)""").findAll(file(p)))
+                assertEquals("$p: ${m.value} (real $want${if (want != n) ", the published v1.0 asset" else ""})", want, m.groupValues[1].toInt())
     }
 
     @Test fun readmeSaysHowManyAreOnByDefault() {
@@ -42,5 +48,10 @@ class DocTogglesTest {
     @Test fun readmeCarriesTheCromiteHintAsTheAppShowsIt() {
         fun hint(d: String) = Regex("""name="cert_cromite_hint">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).find(strings(d))!!.groupValues[1].replace("\\\"", "\"")
         assertTrue(file("docs/GUIDE.md").contains(hint("values")))
+    }
+
+    private companion object {
+        /** What the published ytfocus-1.0-vc78.apk ships: Config.TOGGLE_FIELDS minus whitelistOn, which is not in its dex. */
+        const val RELEASE_1_0_TOGGLES = 29
     }
 }

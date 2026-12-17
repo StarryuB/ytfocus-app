@@ -103,9 +103,16 @@ for d in ('values', 'values-vi'):
           '%s: diff %s' % (d, sorted({'t_' + f for f in fields} ^ keys)))
 check('Toggles.noDuplicates', len(fields) == len(set(fields)))
 n = len(fields)
-for p in ("docs/GUIDE.md", "docs/RELEASE_NOTES_1.0.md"):
+# docs/RELEASE_NOTES_1.0.md describes the build that shipped, not this tree: the published v1.0 asset has 29 toggles
+# (whitelistOn, the 30th field in Config today, is not in its classes.dex - checked 2026-12-17), so that file is checked
+# against the shipped count while every doc about the current code stays on the code's count. Same split, same reason,
+# as tools/docs-numbers-test.js.
+RELEASE_1_0_TOGGLES = 29
+DOC_TOGGLE_COUNT = [("docs/GUIDE.md", n), ("docs/RELEASE_NOTES_1.0.md", RELEASE_1_0_TOGGLES)]
+for p, want in DOC_TOGGLE_COUNT:
     for m in re.finditer(r'(\d+) (toggles|switches)', read(p)):
-        check('Toggles.docsSayTheRealCount', int(m.group(1)) == n, '%s: %s (real %d)' % (p, m.group(0), n))
+        check('Toggles.docsSayTheRealCount', int(m.group(1)) == want,
+              '%s: %s (real %d%s)' % (p, m.group(0), want, ', the published v1.0 asset' if want != n else ''))
 check('Toggles.onByDefault', ('%d toggles, %d on by default' % (n, defon)) in read('docs/GUIDE.md'), 'real %d/%d' % (n, defon))
 h = [l for l in lines('docs/GUIDE.md') if l.startswith('## ')]
 check('Toggles.eachReadmeHeadingOnce', len(set(h)) == len(h), 'docs/GUIDE.md repeats a heading')
@@ -307,9 +314,11 @@ if fj:
 # ---- toggles: the documents state the real count
 _tf = find(r'val TOGGLE_FIELDS = listOf\((.*?)\n\s*\)', src('inject/FilterConfig.kt'), re.S)
 _n = len(re.findall(r'"(\w+)"', _tf.group(1))) if _tf else 0
-for p in ("docs/GUIDE.md", "docs/RELEASE_NOTES_1.0.md"):
+# same split as the first pass: the 1.0 notes are held to the published asset, not to this tree's count
+for p, want in [("docs/GUIDE.md", _n), ("docs/RELEASE_NOTES_1.0.md", RELEASE_1_0_TOGGLES)]:
     for m in re.finditer(r'(\d+) (toggles|switches)', read(p)):
-        check('Toggles.docsSayTheRealCount', int(m.group(1)) == _n, '%s: %s (real %d)' % (p, m.group(0), _n))
+        check('Toggles.docsSayTheRealCount', int(m.group(1)) == want,
+              '%s: %s (real %d%s)' % (p, m.group(0), want, ', the published v1.0 asset' if want != _n else ''))
 
 print('doc-sim: %d ok, %d red' % (res_ok, fails))
 sys.exit(1 if fails else 0)
