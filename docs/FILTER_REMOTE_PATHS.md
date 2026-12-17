@@ -27,6 +27,7 @@ How this was checked: `tools/filters-remote-model.js` is a node port of FilterSt
 | Signed list v30 with disabled=true | UPDATED and saved; NOT applied, bundled v13 is active; floor is now 30 | the cached v20 is replaced, bundled applies |
 | After that, a signed v25 (above bundled, below the disabled v30) | UNCHANGED; the floor is 30, so the kill switch cannot be undone except by a version above 30 | no |
 | First mirror serves garbage, second is good | UPDATED from the second mirror | no |
+| Both mirrors hold our version, the commit-pinned copy holds v22 | UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain | no |
 | Checked less than 24 h ago, not forced | SKIPPED; no request | no |
 | Remote v22 revokes the cached v20 | UPDATED; v20 is not kept as .prev (the older v19 stays as .prev) | v20 on purpose |
 | Stamp from the future (clock was ahead when written) | counts as never checked; next page load refreshes | no |

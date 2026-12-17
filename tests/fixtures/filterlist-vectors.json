@@ -15371,7 +15371,7 @@
 "disabled_applied": null
 },
 {
-"name": "mirror answers UNCHANGED: the extra is not asked",
+"name": "a mirror with our own version: the pinned extra is still asked",
 "cur": 5,
 "cached": null,
 "cached_disabled": false,
@@ -15391,13 +15391,72 @@
 "disabled": false
 }
 ],
-"outcome": "UNCHANGED",
-"applied": null,
-"stored": null,
+"outcome": "UPDATED",
+"applied": 9,
+"stored": 9,
 "checked": "now",
 "force": true,
 "last_checked": null,
-"extra_called": false,
+"extra_called": true,
+"disabled_applied": null
+},
+{
+"name": "a mirror with an older version: the pinned extra is still asked",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": 4,
+"sig": "good",
+"disabled": false
+}
+],
+"extra": [
+{
+"k": "ok",
+"v": 9,
+"sig": "good",
+"disabled": false
+}
+],
+"outcome": "UPDATED",
+"applied": 9,
+"stored": 9,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": true,
+"disabled_applied": null
+},
+{
+"name": "a mirror with a signed list this version cannot parse: the second mirror is still asked",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "good",
+"raw": "not json"
+},
+{
+"k": "ok",
+"v": 6,
+"sig": "good",
+"disabled": false
+}
+],
+"extra": [],
+"outcome": "UPDATED",
+"applied": 6,
+"stored": 6,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": null,
 "disabled_applied": null
 },
 {

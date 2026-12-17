@@ -13,7 +13,7 @@ function sc(name,setup,fetcher,o={}){
   const fs=new Fs(),st=new Store(fs);setup&&setup(fs,st);
   const before=ver(st);const calls=[];
   const cur=effective(BUNDLED,st.loadList());
-  const out=update(cur,st,(u,e)=>{calls.push(u+(e?'+etag':''));return fetcher(u,e);},o.now||NOW,!!o.force);
+  const out=update(cur,st,(u,e)=>{calls.push(u+(e?'+etag':''));return fetcher(u,e);},o.now||NOW,!!o.force,['u1','u2'],o.extra||(()=>[]));
   return {name,out,cacheBefore:before,cacheAfter:ver(st),active:active(st),stamp:fs.exists('/filters/filters.checked')?Number(fs.read('/filters/filters.checked')):null,calls,fs,st};
 }
 const rows=[];const bad=[];const ck=(n,c)=>{if(!c)bad.push(n);};
@@ -29,7 +29,7 @@ const bj='{"schema":1,"version":99,';r=sc('broken',(fs,st)=>seed(fs,st,20),()=>(
 ck('broken json',r.out==='REJECTED'&&r.cacheAfter===20&&r.stamp===NOW-(DAY-RETRY));row('Broken JSON, correct signature','REJECTED; cache untouched; retry in 1 h','no');
 r=sc('badsig',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:good.text,etag:'e',sig:'sig:bad'}));ck('bad sig',r.out==='REJECTED'&&r.cacheAfter===20);row('Valid JSON, wrong signature','REJECTED; never parsed or saved','no');
 const cut=good.text.slice(0,good.text.length>>1);r=sc('cut',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:cut,etag:'e',sig:good.sig}));ck('cut body',r.out==='REJECTED'&&r.cacheAfter===20);row('Body cut short (signature is for the whole file)','REJECTED; cache untouched','no');
-const v3=mk(3);r=sc('v3',null,()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs 13',r.out==='UNCHANGED'&&r.cacheAfter===null&&r.active===13&&r.stamp===NOW&&r.calls.length===1);row('Remote v3 below bundled v13 (the real remote today)','UNCHANGED; not saved; next check in 24 h; refresh counts as a success','no');
+const v3=mk(3);r=sc('v3',null,()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs 13',r.out==='UNCHANGED'&&r.cacheAfter===null&&r.active===13&&r.stamp===NOW&&r.calls.length===2);row('Remote v3 below bundled v13 (the real remote today)','UNCHANGED; not saved; next check in 24 h; refresh counts as a success','no');
 r=sc('v3cached',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs cached 20',r.out==='UNCHANGED'&&r.cacheAfter===20);row('Remote older than the cached list (replay by a stale mirror)','UNCHANGED; cache stays','no');
 const same=mk(20);r=sc('same',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:same.text,etag:'e',sig:same.sig}));ck('same version',r.out==='UNCHANGED'&&r.cacheAfter===20);row('Remote has the same version as the cache','UNCHANGED; not rewritten','no');
 const v21=mk(21);r=sc('newer',(fs,st)=>seed(fs,st,20,{etag:'old'}),()=>({k:'ok',body:v21.text,etag:'"e21"',sig:v21.sig}));
@@ -40,6 +40,10 @@ r=sc('etag but cache is the bundled version',(fs,st)=>seed(fs,st,5,{etag:'"e5"'}
 const dis=mk(30,{disabled:true});r=sc('disabled',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:dis.text,etag:'e',sig:dis.sig}));ck('disabled',r.out==='UPDATED'&&r.cacheAfter===30&&r.active===13);row('Signed list v30 with disabled=true','UPDATED and saved; NOT applied, bundled v13 is active; floor is now 30','the cached v20 is replaced, bundled applies');
 {const fs=r.fs,st=r.st;const mid=mk(25);const r2=update(effective(BUNDLED,st.loadList()),st,()=>({k:'ok',body:mid.text,etag:'e',sig:mid.sig}),NOW+DAY+1,false);ck('floor after disabled',r2==='UNCHANGED'&&ver(st)===30);row('After that, a signed v25 (above bundled, below the disabled v30)','UNCHANGED; the floor is 30, so the kill switch cannot be undone except by a version above 30','no');}
 r=sc('mirror2',(fs,st)=>seed(fs,st,20),(u)=>u==='u1'?{k:'ok',body:'garbage',etag:'e',sig:'sig:x'}:{k:'ok',body:v21.text,etag:'e',sig:v21.sig});ck('mirror2',r.out==='UPDATED'&&r.cacheAfter===21&&r.calls.length===2);row('First mirror serves garbage, second is good','UPDATED from the second mirror','no');
+const v22=mk(22);
+r=sc('stale-mirror-pinned',(fs,st)=>seed(fs,st,20),(u)=>u==='x1'?{k:'ok',body:v22.text,etag:'e',sig:v22.sig}:{k:'ok',body:same.text,etag:'e',sig:same.sig},{extra:()=>['x1']});
+ck('both mirrors not newer, pinned newer',r.out==='UPDATED'&&r.cacheAfter===22&&r.calls.join(',')==='u1,u2,x1');
+row('Both mirrors hold our version, the commit-pinned copy holds v22','UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain','no');
 r=sc('gate',(fs,st)=>{seed(fs,st,20);fs.f.set('/filters/filters.checked',String(NOW-1000));},()=>({k:'fail'}));ck('gate',r.out==='SKIPPED'&&r.calls.length===0);row('Checked less than 24 h ago, not forced','SKIPPED; no request','no');
 const rv=mk(22,{revoke:[20]});r=sc('revoke',(fs,st)=>seed(fs,st,20,{prev:19}),()=>({k:'ok',body:rv.text,etag:'e',sig:rv.sig}));ck('revoke',r.out==='UPDATED'&&r.cacheAfter===22&&r.fs.read('/filters/filters.json.prev')===mk(19).text);row('Remote v22 revokes the cached v20','UPDATED; v20 is not kept as .prev (the older v19 stays as .prev)','v20 on purpose');
 // ---- clock
