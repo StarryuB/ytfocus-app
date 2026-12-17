@@ -19,6 +19,12 @@ object JsonFilter {
     /* runs of 17+ marks are cut to 16 before NFKC/NFKD: canonical reordering is quadratic on long mark runs */
     private val LONG_MARKS = Regex("[\\p{M}$EXTRA_MARKS]{17,}")
     private val CF_RE = Regex("\\p{Cf}+")
+    /* Vietnamese writes the tone of a diphthong in either place: "hoà"/"hòa", "khoẻ"/"khỏe", "thuỷ"/"thủy". Both are
+       correct spelling, so the exact form puts the tone on the second vowel. Only these three pairs and only the tone
+       mark: a different tone still misses. Mirrors tonePos() in injection.js (owner's decision, 2026-12-17). */
+    private val TONE_MARKS = "[\u0300\u0301\u0309\u0303\u0323]"
+    private val TONE_OA = Regex("([oO])(" + TONE_MARKS + ")([aAeEyY])")
+    private val TONE_UY = Regex("([uU])(" + TONE_MARKS + ")([yY])")
     /* Combining marks and letter/digit folds added after Unicode 15.0 (the Java 21 tables stop at 15.0; the JS runtime
        on the page is newer, node v22 = Unicode 17). norm() must agree with injection.js (NormParityFixtureTest), so the
        delta is spelled out here: the ranges are marks to fold like \\p{M}; foldUnicodeNew maps the outlined letters
@@ -90,6 +96,10 @@ object JsonFilter {
         var t = Normalizer.normalize(capMarks(foldUnicodeNew(s).replace(CF_RE, "").replace("\u2122", "").replace("\u2120", "")), Normalizer.Form.NFKC)
         t = t.replace(CF_RE, "")
         t = Normalizer.normalize(t, Normalizer.Form.NFC)
+        var tp = Normalizer.normalize(t, Normalizer.Form.NFD)
+        tp = TONE_OA.replace(tp) { m -> m.groupValues[1] + m.groupValues[3] + m.groupValues[2] }
+        tp = TONE_UY.replace(tp) { m -> m.groupValues[1] + m.groupValues[3] + m.groupValues[2] }
+        t = Normalizer.normalize(tp, Normalizer.Form.NFC)
         return WS_RE.replace(t.lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i')
             .replace('\u2018', '\'').replace('\u2019', '\'').replace('\u201B', '\'').replace('\u2032', '\'')
             .replace('\u201C', '"').replace('\u201D', '"').replace('\u201F', '"'), " ").trim()
