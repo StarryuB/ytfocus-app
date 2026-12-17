@@ -99,35 +99,84 @@ class CDP {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 
-async function httpJson(url, tries = 100) {
-  for (let i = 0; i < tries; i++) {
-    try { const r = await fetch(url); if (r.ok) return await r.json(); } catch (_) {}
-    await sleep(100);
-  }
-  throw new Error('CDP endpoint did not answer: ' + url);
+/* How long Chrome gets to publish its DevTools endpoint. Bounded on purpose: a bench that waits forever hangs the job
+   instead of failing it, and a skip would hide a runner that cannot start Chrome at all. */
+const CDP_START_MS = +(process.env.YTF_CDP_START_MS || 30000);
+
+/* The port Chrome actually listens on, read from <user-data-dir>/DevToolsActivePort (line 1). Chrome writes that file
+   after it binds, so it is the only race-free source: a port picked here (bind :0, close, hand it over) can be taken by
+   anything in between, and Chrome then dies with "bind() failed: Address already in use" while this side waits on a
+   port nobody is listening on. 0 = the file is not there yet or does not parse. */
+function devToolsPort(dir) {
+  try {
+    const port = parseInt(readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0], 10);
+    return port > 0 && port < 65536 ? port : 0;
+  } catch (_) { return 0; }
+}
+
+/* Whether something accepts a TCP connection on the port. Separates "no port yet" from "a port that nothing listens on",
+   which is what the timeout message has to tell apart. */
+function tcpAnswers(port) {
+  return new Promise((res) => {
+    const s = net.connect({port, host: '127.0.0.1'});
+    const done = (v) => { try { s.destroy(); } catch (_) {} res(v); };
+    s.setTimeout(1000, () => done(false));
+    s.once('connect', () => done(true));
+    s.once('error', () => done(false));
+  });
 }
 
 async function withChrome(fn) {
-  const port = await freePort();
   const dir = mkdtempSync(path.join(tmpdir(), 'ytf-perf-'));
   const proc = spawn(CHROME, [
     '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--no-first-run',
     '--disable-extensions', '--disable-background-networking', '--mute-audio',
-    '--user-data-dir=' + dir, '--remote-debugging-port=' + port, 'about:blank'
+    /* 0: Chrome picks the port and writes it to DevToolsActivePort, which is what we read below */
+    '--user-data-dir=' + dir, '--remote-debugging-port=0', 'about:blank'
   ], {stdio: ['ignore', 'ignore', 'pipe']});
   let err = '';
-  proc.stderr.on('data', (d) => { err += d; });
+  proc.stderr.on('data', (d) => { err += d; if (err.length > 65536) err = err.slice(-65536); });
+  /* a missing binary emits 'error' and never 'exit': without this the run dies on an unhandled event instead of saying which path was not found */
+  let spawnError = null;
+  proc.once('error', (e) => { spawnError = e; });
+  const started = Date.now();
+  const stderrTail = () => err.trim() ? err.trim().split('\n').slice(-12).join('\n') : '(Chrome wrote nothing to stderr)';
+  const gone = () => proc.exitCode !== null || proc.signalCode !== null;
+  const how = () => spawnError ? `cannot run Chrome (${CHROME}): ${spawnError.code || spawnError.message}`
+    : gone() ? `Chrome ${proc.signalCode ? 'was killed by signal ' + proc.signalCode : 'exited with code ' + proc.exitCode}`
+    : 'Chrome is still running';
+  let port = 0, ver = null, sawPortFile = false, sawTcp = false;
   try {
-    const ver = await httpJson(`http://127.0.0.1:${port}/json/version`);
+    while (Date.now() - started < CDP_START_MS) {
+      if (spawnError) break;
+      if (gone()) break;
+      if (!port) { port = devToolsPort(dir); if (port) sawPortFile = true; }
+      if (port) {
+        if (!sawTcp) sawTcp = await tcpAnswers(port);
+        if (sawTcp) {
+          try {
+            const r = await fetch(`http://127.0.0.1:${port}/json/version`, {signal: AbortSignal.timeout(2000)});
+            if (r.ok) { ver = await r.json(); break; }
+          } catch (_) {}
+        }
+      }
+      await sleep(100);
+    }
+    if (!ver) {
+      const waited = ((Date.now() - started) / 1000).toFixed(1);
+      const why = spawnError || gone() ? how()
+        : !sawPortFile ? `${how()}, and it never wrote DevToolsActivePort in ${waited}s (${path.join(dir, 'DevToolsActivePort')})`
+        : !sawTcp ? `${how()}; DevToolsActivePort named port ${port}, but nothing accepted a TCP connection on 127.0.0.1:${port} in ${waited}s`
+        : `${how()}; DevToolsActivePort named port ${port} and it accepts TCP, but /json/version did not answer in ${waited}s`;
+      throw new Error(`CDP endpoint did not come up: ${why}\n--- Chrome stderr (last lines) ---\n${stderrTail()}`);
+    }
     const ws = new WebSocket(ver.webSocketDebuggerUrl);
     await new Promise((res, rej) => { ws.addEventListener('open', res); ws.addEventListener('error', rej); });
     const cdp = new CDP(ws);
     try { return await fn(cdp, ver); } finally { try { ws.close(); } catch (_) {} }
   } finally {
     proc.kill('SIGKILL');
-    if (!proc.killed && err) process.stderr.write(err.slice(0, 400));
   }
 }
 
