@@ -118,7 +118,13 @@ function cards(doc) {
   if (!sel) return [];
   try { return matchSel(doc, sel); } catch (e) { return []; }
 }
+/* An ad card is a card too. Measured 2026-12-17 on the desktop Explore capture: the
+ * in-feed ads there are ordinary yt-lockup-view-model cards sitting INSIDE
+ * <ytd-ad-slot-renderer> > <ytd-in-feed-ad-layout-renderer> and carrying a "Sponsored"
+ * badge. The ad slot is the card's ancestor, not its descendant, so the test is closest(). */
+const AD_MARKERS = 'ytd-ad-slot-renderer,ytd-in-feed-ad-layout-renderer,ytd-promoted-sparkles-web-renderer,ytd-display-ad-renderer,ytd-promoted-video-renderer,ytm-promoted-sparkles-web-renderer';
 function cardKind(el) {
+  try { if (el.closest && el.closest(AD_MARKERS)) return 'ad'; } catch (e) { /* bad selector */ }
   const tag = el.tagName.toLowerCase();
   const links = [...el.querySelectorAll('a[href]')].map(a => a.getAttribute('href') || '');
   const href = links[0] || '';
@@ -168,6 +174,7 @@ const CARD_TOGGLES = {
   hideSidebar: null,       // the desktop secondary column, any kind
   hideExplore: null,
   hideSubscriptions: null,
+  hideInapt: ['ad'],      // the ad/inapt toggle: an ad card may go, an organic card may not
 };
 /* Page types where a toggle must do nothing at all: the rule exists for another
  * page, and matching here means a selector leaked out of its page. */
