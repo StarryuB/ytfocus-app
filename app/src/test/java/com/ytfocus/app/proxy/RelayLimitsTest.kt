@@ -1762,15 +1762,19 @@ class RelayLimitsTest {
     }
     @Test fun aPlainBodyLabelledGzipIsRewrittenAsIdentityNotRelayedWithTheLabel() {
         /* the label used to travel with the plain bytes: the browser then fails to decode the page and shows nothing.
-           A body that does not start with the gzip header was never compressed, so it is rewritten as identity. */
+           A body that does not start with the gzip header was never compressed, so it is served as identity, and that makes
+           it a page the filter can and must rewrite: the bytes are the page with the payload spliced in, not the origin's
+           bytes untouched. Untouched bytes would render the page UNFILTERED, the silent pass this lane closes
+           (EncodingRewriteTest.aPageLabelledGzipThatIsNotCompressedReachesTheBrowserIntact pins the same rule). */
         val raw = PAGE.toByteArray()
+        val expect = String(raw, Charsets.UTF_8).replace("</head>", "<!--INJ--></head>").toByteArray(Charsets.UTF_8)
         for (req in listOf(html11, html10)) {
             seen.clear(); script.clear()
             script.add { s, _ -> rawSend(s, "text/html; charset=utf-8", "gzip", raw) }
             val (bytes, _) = relayAll(req, 1); val (a, left) = parseAnswers(bytes)
             assertEquals("mislabelled: one answer", 0, left)
             assertEquals("mislabelled: identity", listOf("Content-Encoding: identity"), a[0].h("Content-Encoding").map { it.trim() })
-            assertArrayEquals("mislabelled: the page bytes are the origin's", raw, a[0].body)
+            assertArrayEquals("mislabelled: served as identity it is a page the filter rewrites, so the bytes carry the payload and a fresh Content-Length", expect, a[0].body)
         }
     }
     @Test fun anEmptyBodyLabelledGzipIsRelayedAsIs() {
