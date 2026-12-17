@@ -445,7 +445,6 @@ object Http1 {
         } catch (e: java.nio.charset.CharacterCodingException) { false }
     }
 
-    /** True when [data] starts with the gzip member header (RFC 1952 2.3.1: ID1=0x1f, ID2=0x8b). A body that does not is not gzip whatever its Content-Encoding says. */
     /** The types a top-level answer may carry while the browser still renders HTML out of it, and the filter cannot splice
         into: plain text (shown as source) and the XML types. A download type is not in this list on purpose. */
     internal fun isTextishNonHtml(ctype: String): Boolean {
@@ -463,6 +462,7 @@ object Http1 {
         return head.startsWith("<!doctype html") || head.startsWith("<html")
     }
 
+    /** True when [data] starts with the gzip member header (RFC 1952 2.3.1: ID1=0x1f, ID2=0x8b). A body that does not is not gzip whatever its Content-Encoding says. */
     internal fun hasGzipMagic(data: ByteArray): Boolean = data.size >= 2 && data[0] == 0x1f.toByte() && data[1] == 0x8b.toByte()
 
     internal fun decodeForRewrite(contentEncoding: String?, raw: ByteArray, onBytes: (Long) -> Unit = {}, max: Long = rewriteCapHtml().toLong()): ByteArray? {
