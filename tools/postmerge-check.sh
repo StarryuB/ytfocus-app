@@ -83,7 +83,10 @@ doc_gates() {
   node tools/status-audit-test.js || return 1
   node tools/docs-links-test.js || return 1
   node tools/version-sync-test.js || return 1
-  node tools/vi-doc-quotes-test.js || return 1
+  # the Vietnamese doc quote pin (tools/vi-doc-quotes-test.js) is gone with the Vietnamese documents it pinned: neither it,
+  # nor tools/vi-doc-quotes.py, nor docs/vi-proposals.md, nor docs/RELEASE_NOTES_1.39.vi.md exists on main. Its successor for
+  # the strings that still exist is tools/strings-quotes-test.js, which runs the same matrix over the current checkers (it
+  # names vi-doc-quotes.py only as the older check, under CHECKER=). The step stays red if any of the five above fails.
 }
 
 # ---- 8 the fill / no-cut group: one red test fails the step and names itself
@@ -153,7 +156,7 @@ dom_fuzz() {
 }
 
 step "node checks (floor from tools/NODE_CHECKS_MIN.pin = $PIN)" node_suite || { note ""; note "stopped at step $STEPS: $RED"; exit 1; }
-step "doc gates (doc-sim, strings-quotes, status-audit, docs-links, version-sync, vi-doc-quotes)" doc_gates || { note ""; note "stopped at step $STEPS: $RED"; exit 1; }
+step "doc gates (doc-sim, strings-quotes, status-audit, docs-links, version-sync)" doc_gates || { note ""; note "stopped at step $STEPS: $RED"; exit 1; }
 step "fill / no-cut group ($FILL_TESTS)" fill_group || { note ""; note "stopped at step $STEPS: $RED"; exit 1; }
 step "JVM tests (new lane classes + LateSurvivorTest, RealContinuationTest)" jvm_tests || { note ""; note "stopped at step $STEPS: $RED"; exit 1; }
 step "dom-fuzz x3 (2 of 3 is a pass)" dom_fuzz || { note ""; note "stopped at step $STEPS: $RED"; exit 1; }
