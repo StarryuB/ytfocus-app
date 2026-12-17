@@ -432,7 +432,7 @@
   function onChannelPage() { pageFlags(); return pgChan; }
   function onLibraryPage() { pageFlags(); return pgLib; }
   
-  function cardBlocked(title, channel, noShow) {
+  function cardBlocked(title, channel, noShow, whiteCh) {
     blockReason = '';
     if (!title && !channel) return false;
     if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) { blockReason = 'kw'; return true; }
@@ -442,7 +442,8 @@
       return true;
     }
     
-    if (whiteOn && channel) { var wn = whiteName(channel); if (wn && !onWhite(wn)) { blockReason = 'whitelist'; return true; } }
+    var wch = whiteCh || channel;
+    if (whiteOn && wch) { var wn = whiteName(wch); if (wn && !onWhite(wn)) { blockReason = 'whitelist'; return true; } }
     return false;
   }
   function anyKw(hayNorm) {
@@ -488,6 +489,17 @@
   }
   var TITLE_SEL = selJoin('title');
   var CHANNEL_SEL = selJoin('channel');
+  /* The whitelist compares a channel name exactly, so it needs the byline's own item ("Name"), not the merged byline
+     ("Name•12K views•3 months ago") that a comma-joined selector can return first: the item is tried first and a
+     merged fallback is cut at the bullet. Keywords keep using `channel`, so their matching is unchanged. */
+  var CHANNEL_ITEM_SEL = '.ytmBadgeAndBylineRendererItemByline, .media-item-byline, .compact-media-item-byline, #channel-name, .ytd-channel-name, #byline';
+  function whiteChannelOf(el, channel) {
+    var t = textOf(el, CHANNEL_ITEM_SEL, false);
+    if (t) return t;
+    if (!channel) return '';
+    var cut = jtrim(String(channel).split('•')[0]);
+    return cut || channel;
+  }
 
   
 
@@ -755,7 +767,7 @@
     
 
     if (IS_MUSIC && channel) channel = jtrim(channel.split('\u2022')[0]);
-    if (cardBlocked(title, channel, IS_MUSIC)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', blockReason === 'whitelist' ? 'whitelist' : '1'); fillDirty = true; syncCell(el); }
+    if (cardBlocked(title, channel, IS_MUSIC, whiteChannelOf(el, channel))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', blockReason === 'whitelist' ? 'whitelist' : '1'); fillDirty = true; syncCell(el); }
     else { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; } syncCell(el); }
   }
 
