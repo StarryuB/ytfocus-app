@@ -108,6 +108,10 @@ n = len(fields)
 # against the shipped count while every doc about the current code stays on the code's count. Same split, same reason,
 # as tools/docs-numbers-test.js.
 RELEASE_1_0_TOGGLES = 29
+# Same split for the bundled filter list. The published v1.0 asset shipped filters.json version 17, and that is a
+# fact about the asset, not about this tree: the number below is a pin, so bumping filters.json in the tree can
+# never demand an edit to the 1.0 record. docs/GUIDE.md, which describes this tree, is held to the tree instead.
+RELEASE_1_0_FILTER_VERSION = 17
 DOC_TOGGLE_COUNT = [("docs/GUIDE.md", n), ("docs/RELEASE_NOTES_1.0.md", RELEASE_1_0_TOGGLES)]
 for p, want in DOC_TOGGLE_COUNT:
     for m in re.finditer(r'(\d+) (toggles|switches)', read(p)):
@@ -309,7 +313,12 @@ for c in ('filters/filters.json', 'app/filters/filters.json'):
     if os.path.isfile(os.path.join(root, c)):
         fj = c
 if fj:
-    check('Claims.filtersVersion', ('bundled filter list in this build is version %s' % find(r'"version"\s*:\s*(\d+)', read(fj)).group(1)) in notes)
+    _fv = find(r'"version"\s*:\s*(\d+)', read(fj)).group(1)
+    # the guide describes this tree; the 1.0 notes describe the build that shipped (see RELEASE_1_0_FILTER_VERSION)
+    check('Claims.filtersVersionInGuide', ('filters.json version %s' % _fv) in read('docs/GUIDE.md'), 'tree filters.json %s' % _fv)
+    check('Claims.filtersVersionInReleaseNotes',
+          ('bundled filter list in this build is version %d' % RELEASE_1_0_FILTER_VERSION) in notes,
+          'published v1.0 asset: filters.json %d' % RELEASE_1_0_FILTER_VERSION)
 
 # ---- toggles: the documents state the real count
 _tf = find(r'val TOGGLE_FIELDS = listOf\((.*?)\n\s*\)', src('inject/FilterConfig.kt'), re.S)
