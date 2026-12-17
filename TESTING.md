@@ -132,7 +132,7 @@ Most node tests need jsdom (plain `require("jsdom")`, the repo has no package.js
 
 Every item below was, at most, checked on the Android 14 emulator (redroid, Cromite 153) or with jsdom/JVM tests. None was checked on a physical phone. Each line says how to check it, in one line. Tick a box only with the date, the device, the app version, and a screenshot or log name.
 
-### A. Phone and system (release note A1 to A7)
+### A. Phone and system (release note A1 to A9; this list covers A1 to A7)
 - [ ] A1 Certificate install through Settings, incl. Honor / MagicOS path, and stock Chrome accepting it. Check: follow the setup wizard on the phone, open youtube.com in Chrome, expect no "Your connection is not private".
 - [ ] A2 Filtering in stock Chrome (the emulator used Cromite). Check: load search, home, watch and channel pages 20 times; expect the filter applied on 19 or more and no blank page.
 - [ ] A3 Android 15 and newer: foreground-service type, and restart after reboot. Check: start the filter, reboot, expect the VPN back within 120 s with no manual step.
