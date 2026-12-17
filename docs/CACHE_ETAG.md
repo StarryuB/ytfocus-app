@@ -8,7 +8,7 @@ A document that actually received the payload loses Cache-Control, Pragma, Expir
 
 ## Request direction: rewritable requests carry no validators upstream
 
-For a rewritable GET or HEAD (a document, or any api path), If-None-Match, If-Modified-Since, If-Match, If-Unmodified-Since and If-Range are dropped before the origin (Http1.kt:82 (CONDITIONAL_REQ), Http1.kt:1065 (relayImpl dropCond)); If-Range takes Range with it, so a range answer is never spliced from a changed file. A revalidation therefore always fetches fresh through the proxy, with the current filter state. Validators on a POST go through (they guard a state change, RFC 9110 13.1), and subresource requests keep theirs: a script or style is never rewritten, so its ETag still matches its bytes (rewritableKind: Http1.kt:416 (rewritableKind)).
+For a rewritable GET or HEAD (a document, or any api path), If-None-Match, If-Modified-Since, If-Match, If-Unmodified-Since and If-Range are dropped before the origin (Http1.kt:82 (CONDITIONAL_REQ), Http1.kt:1124 (relayImpl dropCond)); If-Range takes Range with it, so a range answer is never spliced from a changed file. A revalidation therefore always fetches fresh through the proxy, with the current filter state. Validators on a POST go through (they guard a state change, RFC 9110 13.1), and subresource requests keep theirs: a script or style is never rewritten, so its ETag still matches its bytes (rewritableKind: Http1.kt:416 (rewritableKind)).
 
 ## What survives, and why it cannot mismatch
 

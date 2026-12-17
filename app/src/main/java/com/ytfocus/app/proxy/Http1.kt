@@ -1241,6 +1241,11 @@ object Http1 {
                    not pages and are never held: they stream through untouched. */
                 val textishPage = tm.topLevel && !partial && !noBody && !isHtml && !isJson && isTextishNonHtml(ctype)
                 val candidate = (wantsJson || isHtml || sniffPage || textishPage) && !noBody
+                /* the answers that are a document the user sees: an HTML page, a page with no Content-Type that sniffs as
+                   HTML, and a page typed as text/plain or XML. Every place that gives up on rewriting one of these counts
+                   it as a skipped PAGE, never as a skipped response: the number on the Status line is about what the user
+                   looked at unfiltered, and a navigation carries Sec-Fetch-Dest: document, which is what pageSkipped needs. */
+                val documentLike = isHtml || sniffPage || textishPage
                 val chunkedIn = if (isChunked && !noBody) ChunkedIn(srvIn) { originAlive = false } else null   /* a trailer cut short leaves bytes on the socket: not for the pool */
                 val src0: java.io.InputStream? = when {
                     noBody -> null
@@ -1280,7 +1285,7 @@ object Http1 {
                 if (src != null && (!bufferIt || grewStopped[0] || head.size > rewriteCap)) {
                     val sh = clientResponseHeaders(respHeaders, stripCsp = false, close = !clientKeepAlive)
                     /* the same counting as every other unfiltered answer: a youtubei JSON or top-level page that streams past the cap is not evidence of filtering */
-                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if ((isHtml || sniffPage) && tm.topLevel) tm.pageSkipped()
+                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (documentLike && tm.topLevel) tm.pageSkipped()
                     if (candidate) ProxyLog.w("big-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + (if (bufferOk) " body budget exhausted" else " over " + rewriteCap + " bytes") + ", streamed unrewritten")
                     val framing = when { contentLen != null -> "Content-Length: $contentLen"; isChunked -> "Transfer-Encoding: chunked"; else -> "Connection: close" }
                     sh.add(framing)
@@ -1351,7 +1356,7 @@ object Http1 {
                     outHeaders.removeAll { it.startsWith("Content-Encoding", true) }
                     outHeaders.add("Content-Encoding: identity")
                 } else if (budgetSkip) {
-                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
+                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (documentLike && tm.topLevel) tm.pageSkipped()
                     ProxyLog.w("big-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " body budget exhausted, not rewritten")
                 } else if (textishPage && rawBody.isNotEmpty() && looksLikeHtml(rawBody)) {
                     /* a page the browser will render from a text/xml type: nothing the filter can safely splice into */
@@ -1362,7 +1367,7 @@ object Http1 {
                     if (tm.topLevel) tm.pageSkipped()
                     ProxyLog.w("no-ctype-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " no Content-Type and the body is not HTML, passed through unfiltered")
                 } else if ((wantsJson || isHtml) && rawBody.isNotEmpty()) {
-                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
+                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (documentLike && tm.topLevel) tm.pageSkipped()
                     /* origin ignored our Accept-Encoding: gzip, identity and sent br/zstd (or the gzip is
                        corrupt): this page goes through UNFILTERED. Loud, not silent. */
                     ProxyLog.w(brSkipMessage(host, logPath(reqLine.substringAfter(' ').substringBefore(' ')), encHeader, ctype, upstreamAcceptEncoding(reqLine, reqHeaders)))

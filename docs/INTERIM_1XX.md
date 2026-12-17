@@ -6,14 +6,14 @@ What the HTTP/1 relay does with every informational answer in both directions, w
 
 | Case | Behavior | Where | Pinned by |
 | --- | --- | --- | --- |
-| `Expect: 100-continue` | the relay answers `HTTP/1.1 100 Continue` itself, before reading the body, so a client that waits for it sends the body right away; the Expect field is hop-by-hop (SKIP_REQ) and never reaches the origin, so the origin sends no 100 of its own | Http1.kt:976 (relayImpl), Http1.kt:76 (SKIP_REQ) | RelayLimitsTest.expectContinueGets100ThenTheAnswerAndTheBodyArrivesWholeWithoutExpectUpstream, RelayLimitsTest.expect100ContinueIsAnsweredLocallyAndNeverReachesTheOrigin |
-| `Upgrade` request (WebSocket) or a nested CONNECT | refused 501 + close before the origin is contacted; the buffered path cannot relay a protocol switch and says so instead of hanging. YouTube live features are long-polled /youtubei POSTs, not WebSockets, so no YouTube page needs the tunnel | Http1.kt:964 (relayImpl), Http1.kt:526 (isUpgrade) | WsUpgradeTimeoutTest |
+| `Expect: 100-continue` | the relay answers `HTTP/1.1 100 Continue` itself, before reading the body, so a client that waits for it sends the body right away; the Expect field is hop-by-hop (SKIP_REQ) and never reaches the origin, so the origin sends no 100 of its own | Http1.kt:989 (relayImpl), Http1.kt:76 (SKIP_REQ) | RelayLimitsTest.expectContinueGets100ThenTheAnswerAndTheBodyArrivesWholeWithoutExpectUpstream, RelayLimitsTest.expect100ContinueIsAnsweredLocallyAndNeverReachesTheOrigin |
+| `Upgrade` request (WebSocket) or a nested CONNECT | refused 501 + close before the origin is contacted; the buffered path cannot relay a protocol switch and says so instead of hanging. YouTube live features are long-polled /youtubei POSTs, not WebSockets, so no YouTube page needs the tunnel | Http1.kt:989 (relayImpl), Http1.kt:582 (isUpgrade) | WsUpgradeTimeoutTest |
 
 ## Response direction (origin to relay)
 
 | Case | Behavior | Where | Pinned by |
 | --- | --- | --- | --- |
-| 100 / 102 / 103 ahead of the final answer | read and discarded in one loop; a 103's Link preload hints are not forwarded (a hint only, never correctness) | Http1.kt:1140 (relayImpl interim loop) | RelayLimitsTest.interimAnswersFrom100To103AreSwallowedAndOneFinalAnswerIsSent, HttpStreamFuzz2Test |
+| 100 / 102 / 103 ahead of the final answer | read and discarded in one loop; a 103's Link preload hints are not forwarded (a hint only, never correctness) | Http1.kt:1196 (relayImpl interim loop) | RelayLimitsTest.interimAnswersFrom100To103AreSwallowedAndOneFinalAnswerIsSent, HttpStreamFuzz2Test |
 | chain of several 1xx then 200 | the same loop; the browser gets exactly one final answer | Http1.kt:1141 (relayImpl) | RelayLimitsTest.interimAnswersFrom100To103AreSwallowedAndOneFinalAnswerIsSent, fuzz: Http1ResponseKeepAliveFuzzTest, Http1SeedFuzzTest |
 | 101 Switching Protocols from the origin | never swallowed and never relayed: the loop throws and the browser gets a clean 502 | Http1.kt:1142 (relayImpl) | RelayFuzzTest.anUnsolicited101IsNotSwallowedAsInformational, RelayLimitsTest.originSwitchingProtocols101IsAnswered502NotRelayed |
 | an interim's Content-Length | shapes nothing: the final answer is framed by its own head | Http1.kt:1141 (relayImpl) | RelayLimitsTest.anInterimAnswersContentLengthDoesNotShapeTheFinalAnswer |
