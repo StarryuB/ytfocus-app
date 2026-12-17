@@ -15167,6 +15167,173 @@
 "disabled_applied": null
 },
 {
+"name": "json null on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "null"
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json array on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "[]"
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json number on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "42"
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json string on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "\"x\""
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json true on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "true"
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "a cut list body (a transfer cut in the middle)",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "{\"schema\":1,\"vers"
+}
+],
+"extra": [],
+"outcome": "OFFLINE",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json null, then a good mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "null"
+},
+{
+"k": "ok",
+"v": 6,
+"sig": "good",
+"disabled": false
+}
+],
+"extra": [],
+"outcome": "UPDATED",
+"applied": 6,
+"stored": 6,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
 "name": "a portal page, then a good mirror",
 "cur": 5,
 "cached": null,

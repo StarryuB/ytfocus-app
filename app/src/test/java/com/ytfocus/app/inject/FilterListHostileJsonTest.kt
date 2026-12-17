@@ -143,23 +143,28 @@ class FilterListHostileJsonTest {
     @Test fun everyHostileBodyIsRejectedAndTheCachedListStaysByteForByte() {
         val v = shipped.version
         fun newer(f: (JSONObject) -> Unit): String = obj().also { it.put("version", v + 1); f(it) }.toString()
-        val hostile = mapOf(
-            "truncated" to newer { }.let { it.substring(0, it.length * 6 / 10) },
-            "double BOM" to "\uFEFF\uFEFF" + newer { },
-            "NUL css" to newer { it.put("css", it.getString("css") + "/*\u0000*/") },
-            "lone surrogate keyword" to newer { it.put("presets", JSONArray().put(JSONObject().put("id", "p").put("keywords", JSONArray().put("a\uD800")))) },
-            "deep" to injectTop("deep", nest(10_000)).replace("\"version\":$v", "\"version\":${v + 1}"),
-            "huge version" to base.replace(Regex("\"version\"\\s*:\\s*[^,}]+"), "\"version\":99999999999999999999"),
-            "json null" to "null", "empty" to "", "array" to "[]", "string" to "\"x\""
+        /* Who is at fault is FilterList.shapeOf's call: a body that is not JSON at all (a cut transfer, an empty 200, a nesting
+           bomb) is the network answering and ends OFFLINE; a JSON body of any shape is a list attempt and ends REJECTED, whether it
+           is an object that breaks the field rules or a null / array / string that is not a list. Either way nothing is applied and
+           the cached pair stays byte for byte. */
+        val hostile = listOf(
+            Triple("truncated", newer { }.let { it.substring(0, it.length * 6 / 10) }, FilterUpdater.Outcome.OFFLINE),
+            Triple("double BOM", "\uFEFF\uFEFF" + newer { }, FilterUpdater.Outcome.REJECTED),
+            Triple("NUL css", newer { it.put("css", it.getString("css") + "/*\u0000*/") }, FilterUpdater.Outcome.REJECTED),
+            Triple("lone surrogate keyword", newer { it.put("presets", JSONArray().put(JSONObject().put("id", "p").put("keywords", JSONArray().put("a\uD800")))) }, FilterUpdater.Outcome.REJECTED),
+            Triple("deep", injectTop("deep", nest(10_000)).replace("\"version\":$v", "\"version\":${v + 1}"), FilterUpdater.Outcome.OFFLINE),
+            Triple("huge version", base.replace(Regex("\"version\"\\s*:\\s*[^,}]+"), "\"version\":99999999999999999999"), FilterUpdater.Outcome.REJECTED),
+            Triple("json null", "null", FilterUpdater.Outcome.REJECTED), Triple("empty", "", FilterUpdater.Outcome.OFFLINE),
+            Triple("array", "[]", FilterUpdater.Outcome.REJECTED), Triple("string", "\"x\"", FilterUpdater.Outcome.REJECTED)
         )
-        for ((name, body) in hostile) {
+        for ((name, body, want) in hostile) {
             val dir = tmp.newFolder()
             val store = FilterStore(dir) { _, _ -> true }
             store.save(base, "\"e1\"", "sig")
             val before = File(dir, "filters.json").readBytes()
             val fetcher = Fake(body); var got: FilterList? = null
             val out = FilterUpdater.update(shipped, store, fetcher, 1_000_000_000_000L, true, listOf("u1")) { got = it }
-            assertEquals("$name outcome", FilterUpdater.Outcome.REJECTED, out)
+            assertEquals("$name outcome", want, out)
             assertNull("$name onNew", got)
             assertArrayEquals("$name cache bytes", before, File(dir, "filters.json").readBytes())
             assertEquals("$name cached list", shipped, store.loadList())

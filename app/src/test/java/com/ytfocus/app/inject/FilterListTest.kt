@@ -80,7 +80,8 @@ class FilterListTest {
         val cur = FilterList.parse(withVersion(4))!!
         val store = FilterStore(verify = ALLOW, dir = File(tmp.root, "b")); store.save(withVersion(4), "\"e4\"")
         var called = false
-        val out = FilterUpdater.update(cur, store, Fake(listOf(FilterFetcher.R.Ok("{oops", "\"bad\""))), 5L, true, listOf("u1")) { called = true }
+        /* a JSON object with no schema/css/selectors is a list attempt that is wrong, so REJECTED (not JSON at all is OFFLINE: FilterBodyShapeTest) */
+        val out = FilterUpdater.update(cur, store, Fake(listOf(FilterFetcher.R.Ok("{}", "\"bad\""))), 5L, true, listOf("u1")) { called = true }
         assertEquals(FilterUpdater.Outcome.REJECTED, out); assertFalse(called)
         assertEquals(4, store.loadList()!!.version); assertEquals("\"e4\"", store.etag())
     }

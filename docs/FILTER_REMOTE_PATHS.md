@@ -14,9 +14,9 @@ How this was checked: `tools/filters-remote-model.js` is a node port of FilterSt
 | Network error on every URL | OFFLINE; nothing saved; next try in 1 h | no |
 | Fetcher throws (heap error, bug) | OFFLINE (caught); bundled stays | no |
 | Offline with a cached v20 (bundled 13) | OFFLINE; cached v20 stays active | no |
-| Broken JSON, correct signature | REJECTED; cache untouched; retry in 1 h | no |
+| Broken JSON, correct signature (never parses) | OFFLINE: a body that is not JSON at all is the network, not the list; cache untouched; retry in 1 h | no |
 | Valid JSON, wrong signature | REJECTED; never parsed or saved | no |
-| Body cut short (signature is for the whole file) | REJECTED; cache untouched | no |
+| Body cut short (a transfer cut in the middle) | OFFLINE: it never parses as JSON, so it is the network; cache untouched | no |
 | Remote v3 below bundled v13 (the real remote today) | STALE; not saved; next check in 24 h; NOT a successful refresh | no |
 | Remote older than the cached list (replay by a stale mirror) | STALE; cache stays | no |
 | Remote has the same version as the cache | UNCHANGED; not rewritten | no |
@@ -28,6 +28,11 @@ How this was checked: `tools/filters-remote-model.js` is a node port of FilterSt
 | After that, a signed v25 (above bundled, below the disabled v30) | STALE; the floor is 30, so the kill switch cannot be undone except by a version above 30 | no |
 | First mirror serves garbage, second is good | UPDATED from the second mirror | no |
 | Both mirrors hold our version, the commit-pinned copy holds v22 | UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain | no |
+| A 200 whose body is json null | REJECTED: valid JSON that is not an object, so a body that is not a list | no |
+| A 200 whose body is json array | REJECTED: valid JSON that is not an object, so a body that is not a list | no |
+| A 200 whose body is json number | REJECTED: valid JSON that is not an object, so a body that is not a list | no |
+| A 200 whose body is json string | REJECTED: valid JSON that is not an object, so a body that is not a list | no |
+| A 200 whose body is json true | REJECTED: valid JSON that is not an object, so a body that is not a list | no |
 | A captive portal answers 200 with an HTML page | OFFLINE; not a rejected list, no filter-list row; next try in 1 h | no |
 | Checked less than 24 h ago, not forced | SKIPPED; no request | no |
 | Which outcomes stamp lastSuccess | UPDATED and UNCHANGED only; a publisher that is behind (STALE) does not | no |

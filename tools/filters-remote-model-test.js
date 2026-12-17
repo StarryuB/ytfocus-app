@@ -26,9 +26,9 @@ ck('offline',r.out==='OFFLINE'&&r.cacheAfter===null&&r.stamp===NOW-(DAY-RETRY));
 r=sc('throws',null,()=>{throw new Error('boom');},{});ck('throws',r.out==='OFFLINE'&&r.active===13);row('Fetcher throws (heap error, bug)','OFFLINE (caught); bundled stays','no');
 r=sc('cached+offline',(fs,st)=>seed(fs,st,20),()=>({k:'fail'}),{});ck('cached offline',r.out==='OFFLINE'&&r.cacheAfter===20&&r.active===20);row('Offline with a cached v20 (bundled 13)','OFFLINE; cached v20 stays active','no');
 const bj='{"schema":1,"version":99,';r=sc('broken',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:bj,etag:'e',sig:signOf(bj)}));
-ck('broken json',r.out==='REJECTED'&&r.cacheAfter===20&&r.stamp===NOW-(DAY-RETRY));row('Broken JSON, correct signature','REJECTED; cache untouched; retry in 1 h','no');
+ck('broken json',r.out==='OFFLINE'&&r.cacheAfter===20&&r.stamp===NOW-(DAY-RETRY));row('Broken JSON, correct signature (never parses)','OFFLINE: a body that is not JSON at all is the network, not the list; cache untouched; retry in 1 h','no');
 r=sc('badsig',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:good.text,etag:'e',sig:'sig:bad'}));ck('bad sig',r.out==='REJECTED'&&r.cacheAfter===20);row('Valid JSON, wrong signature','REJECTED; never parsed or saved','no');
-const cut=good.text.slice(0,good.text.length>>1);r=sc('cut',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:cut,etag:'e',sig:good.sig}));ck('cut body',r.out==='REJECTED'&&r.cacheAfter===20);row('Body cut short (signature is for the whole file)','REJECTED; cache untouched','no');
+const cut=good.text.slice(0,good.text.length>>1);r=sc('cut',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:cut,etag:'e',sig:good.sig}));ck('cut body',r.out==='OFFLINE'&&r.cacheAfter===20);row('Body cut short (a transfer cut in the middle)','OFFLINE: it never parses as JSON, so it is the network; cache untouched','no');
 const v3=mk(3);r=sc('v3',null,()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs 13',r.out==='STALE'&&r.cacheAfter===null&&r.active===13&&r.stamp===NOW&&r.calls.length===2);row('Remote v3 below bundled v13 (the real remote today)','STALE; not saved; next check in 24 h; NOT a successful refresh','no');
 r=sc('v3cached',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs cached 20',r.out==='STALE'&&r.cacheAfter===20);row('Remote older than the cached list (replay by a stale mirror)','STALE; cache stays','no');
 const same=mk(20);r=sc('same',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:same.text,etag:'e',sig:same.sig}));ck('same version',r.out==='UNCHANGED'&&r.cacheAfter===20);row('Remote has the same version as the cache','UNCHANGED; not rewritten','no');
@@ -44,6 +44,9 @@ const v22=mk(22);
 r=sc('stale-mirror-pinned',(fs,st)=>seed(fs,st,20),(u)=>u==='x1'?{k:'ok',body:v22.text,etag:'e',sig:v22.sig}:{k:'ok',body:same.text,etag:'e',sig:same.sig},{extra:()=>['x1']});
 ck('both mirrors not newer, pinned newer',r.out==='UPDATED'&&r.cacheAfter===22&&r.calls.join(',')==='u1,u2,x1');
 row('Both mirrors hold our version, the commit-pinned copy holds v22','UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain','no');
+for(const [label,body] of [['json null','null'],['json array','[]'],['json number','42'],['json string','"x"'],['json true','true']]){
+  r=sc('shape '+label,null,()=>({k:'ok',body,etag:'e',sig:null}));
+  ck('shape '+label,r.out==='REJECTED'&&r.cacheAfter===null);row('A 200 whose body is '+label,'REJECTED: valid JSON that is not an object, so a body that is not a list','no');}
 r=sc('portal',null,()=>({k:'ok',body:'<html><body>Log in to Wi-Fi</body></html>',etag:'e',sig:null}));
 ck('captive portal',r.out==='OFFLINE'&&r.cacheAfter===null&&r.stamp===NOW-(DAY-RETRY));row('A captive portal answers 200 with an HTML page','OFFLINE; not a rejected list, no filter-list row; next try in 1 h','no');
 r=sc('gate',(fs,st)=>{seed(fs,st,20);fs.f.set('/filters/filters.checked',String(NOW-1000));},()=>({k:'fail'}));ck('gate',r.out==='SKIPPED'&&r.calls.length===0);row('Checked less than 24 h ago, not forced','SKIPPED; no request','no');

@@ -119,7 +119,7 @@ class FilterVerifierFuzzTest {
         for ((name, b) in bodies) {
             var out: FilterUpdater.Outcome? = null
             timed("signed $name", 20_000) { out = run(FilterFetcher.R.Ok(b, null, sig(b))).also { same(it.third); assertNull(name, it.second) }.first }
-            assertEquals(name, if (FilterList.looksLikeList(b)) FilterUpdater.Outcome.REJECTED else FilterUpdater.Outcome.OFFLINE, out)
+            assertEquals(name, if (FilterList.shapeOf(b) == FilterList.Shape.LIST) FilterUpdater.Outcome.REJECTED else FilterUpdater.Outcome.OFFLINE, out)
         }
     }
     @Test fun aSignedReplayOfTheSameOrOlderVersionIsUnchanged() {

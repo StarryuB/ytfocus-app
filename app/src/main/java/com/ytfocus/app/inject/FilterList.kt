@@ -25,6 +25,9 @@ data class FilterList(
     /** Optional JSON renderer-key overrides (filters.json "renderers"); a group the list does not name keeps its built-in set. */
     val rendererKeys: Map<String, List<String>> = emptyMap()
 ) {
+    /** What a 200 body is, decided before the signature is consulted (see [Companion.shapeOf]). */
+    enum class Shape { LIST, NOT_A_LIST, NOT_JSON }
+
     companion object {
         const val SCHEMA = 1
         const val MAX_BYTES = 1_000_000
@@ -251,11 +254,32 @@ data class FilterList(
         private val SELECTOR_SEP = Regex("[\\s>+~]+")
 
         /**
-         * A filter list is a JSON object. A 200 whose body is not even that - an HTML page from a captive portal, a proxy error
-         * page, an empty body - is the network answering, not the publisher, so the caller must not report it as a list problem.
-         * Cheap on purpose: the first non-space character, no parsing of an unverified body.
+         * Three answers, because the row the user sees depends on which one it is:
+         *  - [Shape.LIST]: a JSON object. The signature and the field rules decide from here; a bad signature or a missing field
+         *    is REJECTED, because the list is wrong.
+         *  - [Shape.NOT_A_LIST]: valid JSON that is not an object (null, an array, a number, a string, a boolean). Something
+         *    answered with JSON and a filter list is always an object, so this is also REJECTED: a body that is not a list.
+         *  - [Shape.NOT_JSON]: not JSON at all - an HTML page from a captive portal, a proxy error line, an empty body, a body
+         *    over [MAX_BYTES], a body nested past [MAX_DEPTH], a cut transfer. The network answered, not the publisher, so the
+         *    caller counts the mirror as failed instead of reporting a list problem.
+         * org.json's tokener reads a bare word as a string, so a string answer only counts when it is quoted; and the value must
+         * be the whole body, or "404 Not Found" would classify as the number 404.
          */
-        fun looksLikeList(body: String): Boolean = body.trimStart('\uFEFF', ' ', '\t', '\r', '\n').startsWith("{")
+        fun shapeOf(body: String): Shape {
+            if (body.length > MAX_BYTES) return Shape.NOT_JSON
+            val t = body.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
+            if (t.isEmpty() || !depthOk(t)) return Shape.NOT_JSON
+            return try {
+                val tk = org.json.JSONTokener(t)
+                val v = tk.nextValue()
+                if (tk.nextClean() != '\u0000') return Shape.NOT_JSON   /* trailing text: a page, not one JSON document */
+                when {
+                    v is JSONObject -> Shape.LIST
+                    v is String -> if (t[0] == '"') Shape.NOT_A_LIST else Shape.NOT_JSON
+                    else -> Shape.NOT_A_LIST                                /* array, number, boolean, null */
+                }
+            } catch (_: Throwable) { Shape.NOT_JSON }
+        }
 
         fun parse(text0: String?): FilterList? {
             if (text0 == null || text0.length > MAX_BYTES) return null
@@ -603,10 +627,14 @@ object FilterUpdater {
                     is FilterFetcher.R.NotModified -> { if (etag == null) continue; sawNotModified = true; return null }
                     is FilterFetcher.R.Fail -> continue
                     is FilterFetcher.R.Ok -> {
-                        /* a 200 that is not a JSON object is not a list at all: a captive portal or a proxy interstitial answered. The
-                           signature is not consulted and this is not a rejection, so the attempt ends as OFFLINE (no "filter list
-                           problem" row for a page the publisher never wrote); the next mirror is still asked. */
-                        if (!FilterList.looksLikeList(r.body)) continue
+                        /* What answered decides who is at fault (FilterList.shapeOf): JSON that is not an object is a body that is
+                           not a list, so it is a rejection; something that is not JSON at all is a captive portal, a proxy page or a
+                           cut transfer, so the mirror counts as failed and the attempt can end as OFFLINE with no list-problem row. */
+                        when (FilterList.shapeOf(r.body)) {
+                            FilterList.Shape.NOT_JSON -> continue
+                            FilterList.Shape.NOT_A_LIST -> { sawRejected = true; continue }
+                            FilterList.Shape.LIST -> {}
+                        }
                         /* signature first: a body not signed by the maintainer key is never parsed, saved or applied; try the next mirror */
                         if (!store.accepts(r.body, r.sig)) { sawRejected = true; continue }
                         val parsed = FilterList.parse(r.body)

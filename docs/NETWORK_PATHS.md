@@ -30,7 +30,8 @@ The tun, the DNS relay and the origin connections are the user's own traffic, ma
 | 200 with a signed list older than ours (the publisher is behind) | `STALE`; nothing saved, and the refresh does not stamp `lastSuccess`, so the 14 day row counts from the last list that actually arrived | 24 h |
 | 4xx, 5xx, timeout, offline, DNS failure, cut body | failure on every mirror: `OFFLINE` | 1 h |
 | Corrupt JSON, bad signature, hostile content | `REJECTED`, nothing saved | 1 h |
-| 200 whose body is not a JSON object (a captive portal or a proxy page) | not a list at all: the signature is not consulted and this is not a rejection, the mirror counts as failed -> `OFFLINE`, so no filter-list row accuses the list of a network fault | 1 h |
+| 200 whose body is not JSON at all (a captive portal page, a proxy error line, an empty body, a cut transfer, over the cap) | not a list at all: the signature is not consulted and this is not a rejection, the mirror counts as failed -> `OFFLINE`, so no filter-list row accuses the list of a network fault | 1 h |
+| 200 whose body is JSON but not an object (`null`, `[]`, `42`, `"x"`, `true`) | `REJECTED`: something answered with JSON and a filter list is always an object, so the body is a list attempt that is wrong | 1 h |
 | The fetcher throws something that is not an exception (heap error, a bug), or the fallback resolver throws | `OFFLINE` (see below) | 1 h |
 
 Offline, the bundled list or the last good cached pair keeps working. Home shows a failed refresh from the last outcome.

@@ -60,7 +60,8 @@ class FilterSafeTest {
     /* ---- (2) REJECTED waits the short retry, not 24 h and not zero ---- */
 
     @Test fun aRejectedBodyIsRetriedAfterTheShortDelayNotEveryPageLoad() {
-        for (r in listOf(FilterFetcher.R.Ok("{not a list", null, "x"), FilterFetcher.R.Ok(ver(30), null, "bad-signature"))) {
+        /* two rejected bodies: a JSON object with no fields, and a good list with a bad signature (a body that is not JSON at all is OFFLINE) */
+        for (r in listOf(FilterFetcher.R.Ok("{}", null, "x"), FilterFetcher.R.Ok(ver(30), null, "bad-signature"))) {
             val s = FilterStore(tmp.newFolder(), { t, sg -> sg == "x" })
             val f = Fixed(r)
             assertEquals(FilterUpdater.Outcome.REJECTED, FilterUpdater.update(cur, s, f, t0, false) {})

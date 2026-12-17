@@ -49,9 +49,10 @@ pinned by unit tests; not run against the live endpoints in this audit.
 
 ## Corrupt, truncated or wrong-shape downloads
 
-- A 200 whose body is not a JSON object (a captive portal, a proxy error page, an empty body) is the network
-  answering, not the publisher: `FilterList.looksLikeList` sends it down the failure path, so the attempt ends
-  as OFFLINE and Home/Status raise no filter-list row (FilterPortalInterstitialTest).
+- Who is at fault for a refused body is `FilterList.shapeOf`: a body that is not JSON at all (a captive portal page,
+  a proxy error line, an empty body, a cut transfer, a body over the cap, a nesting bomb) is the network answering, so
+  the attempt ends OFFLINE and Home/Status raise no filter-list row; valid JSON that is not an object (`null`, `[]`,
+  `42`, `"x"`, `true`) is a body that is not a list, so it is REJECTED (FilterBodyShapeTest, FilterPortalInterstitialTest).
 
 - Fetch: hard cap at 1 MB (FilterList.MAX_BYTES), strict UTF-8 (malformed bytes fail, no silent
   U+FFFD), both over-long and undecodable bodies are Fail (FilterFetcherHttpTest).
