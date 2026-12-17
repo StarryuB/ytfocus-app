@@ -52,9 +52,9 @@ async function one(seed,mode){
   const kwOn=!!(mode&4),chOn=!!(mode&8),showOn=!!(mode&16);
   if(kwOn)cfg.keywords=[pickw()];if(chOn){const cw=picks.map(p=>words(p.chan)).flat();cfg.hideChannels=[cw.length?cw[Math.floor(R()*cw.length)]:'zzqq']}
   if(showOn)cfg.showKeywords=[pickw()];
-  const errs=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.message||e).split('\n')[0]));
+  const errs=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.message||e).split('\n')[0]+' @ '+String((e.detail&&e.detail.stack)||e.stack||'').split('\n').slice(1,4).join(' | ')));
   const dom=new JSDOM('<!doctype html><body><div id="hostA"></div><div id="hostB"></div></body>',{url:'https://m.youtube.com/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
-  const w=dom.window,d=w.document;w.addEventListener('error',e=>errs.push(String(e.message)));
+  const w=dom.window,d=w.document;w.addEventListener('error',e=>errs.push(String(e.message)+' @ '+String((e.error&&e.error.stack)||'').split('\n').slice(1,4).join(' | ')));
   const A=d.getElementById('hostA'),B=d.getElementById('hostB');
   const cards=picks.map(p=>{const el=mkEl(d,p);A.appendChild(el);return {el,truth:p}});
   try{w.eval(src.replace('__YTF_SELECTORS__',sel).replace('__YTF_CONFIG__',JSON.stringify(cfg)))}catch(e){errs.push('eval '+e.message)}
@@ -84,12 +84,17 @@ async function one(seed,mode){
     const h=hid(c.el);
     if(want!==h)fails.push({k:want?'MISS not hidden':'FALSE-POSITIVE hidden',seed,mode,ops:ops.join(','),fx:p.fx,tag:p.tag,kind:p.kind,lib,cfg:JSON.stringify([K,H,S]),title:p.title.slice(0,50),chan:p.chan.slice(0,30)});
   }
-  if(errs.length)fails.push({k:'THROW',seed,mode,msg:errs[0]});
-  w.close();return {fails,hidden:cards.filter(c=>hid(c.el)).length,n:cards.length};
+  /* An error thrown inside the page script is a finding of its own: it is counted apart from the verdicts so one
+     recycled card cannot cost the whole seed's numbers (2026-12-17: endEmptied() throws on a re-entrant MutationObserver
+     pass, on main as well as here). */
+  const pageErr=errs.length?errs[0]:null;
+  w.close();return {fails,pageErr,hidden:cards.filter(c=>hid(c.el)).length,n:cards.length};
 }
-(async()=>{POOL=loadPool();const F=[];const t0=Date.now();let hid=0,tot=0;
- for(let s=FIRST;s<FIRST+SEEDS;s++)for(let m=0;m<32;m++){const r=await one(s,m);F.push(...r.fails);hid+=r.hidden;tot+=r.n}
+(async()=>{POOL=loadPool();const F=[],PE=[];const t0=Date.now();let hid=0,tot=0;
+ for(let s=FIRST;s<FIRST+SEEDS;s++){let sh=0,sn=0,se=0;for(let m=0;m<32;m++){const r=await one(s,m);F.push(...r.fails);if(r.pageErr){se++;PE.push({seed:s,mode:m,msg:r.pageErr})}hid+=r.hidden;tot+=r.n;sh+=r.hidden;sn+=r.n}
+   console.log('seed '+s+': hidden '+sh+'/'+sn+' cards, page errors '+se+'/32 configs');}
  const cnt={};F.forEach(x=>{const k=x.k+' ['+(x.fx||'')+' '+(x.kind||'')+(x.lib?' lib':'')+']';cnt[k]=(cnt[k]||0)+1});
  console.log('pool',POOL.length,'real cards from',new Set(POOL.map(p=>p.fx)).size,'fixtures; seeds',SEEDS,'x 32 configs; checked',tot,'cards,',hid,'hidden by the app',(Date.now()-t0)+' ms');
  console.log('FAIL counts',JSON.stringify(cnt,null,1));F.slice(0,6).forEach(x=>console.log('  ',JSON.stringify(x)));
- console.log(F.length?'FAIL dom-fuzz-real-cards: '+F.length:'PASS dom-fuzz-real-cards');process.exit(F.length?1:0)})();
+ if(PE.length)console.log('page errors (a finding, not a verdict): '+PE.length+' configs, first: '+PE[0].msg.slice(0,140));
+ console.log(F.length||PE.length?'FAIL dom-fuzz-real-cards: '+(F.length?F.length+' verdicts, ':'')+PE.length+' page errors':'PASS dom-fuzz-real-cards');process.exit(F.length||PE.length?1:0)})();
