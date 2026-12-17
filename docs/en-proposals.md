@@ -108,7 +108,7 @@ From docs/EMPTY_ERROR_STATES.md. Three taps do nothing and say nothing; each nee
 |---|---|---|---|
 | Topics, Add topic or a preset when the stored list cannot be read | nothing happens | "Topics could not be read. Nothing was changed." under the Add row | The page looks empty and the button looks dead. |
 | Topics, Add topic at 100 topics | nothing happens | "The topic limit is 100." | Same. |
-| A saved setting or keyword list that fails to write | looks saved | "Could not save. Try again." as a line on the page | The text stays in the box and is lost on leave. |
+| A saved setting or keyword list that fails to write | the keywords page says "Could not save the keywords." in one line (closed 2026-12-17); the other settings screens still look saved | "Could not save. Try again." as a line on the page | The text stays in the box and is lost on leave. |
 | Language page, Reset filters with no cached filters | nothing happens | show the existing "Filters reset" line without Undo (no new string) | One tap, no sign it ran. |
 
 

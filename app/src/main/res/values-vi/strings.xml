@@ -17,6 +17,7 @@
     <string name="whitelist_hint">Tên kênh, mỗi dòng một tên</string>
     <string name="whitelist_count">%1$d kênh</string>
     <string name="keywords_hint">skibidi\n=game\n^đánh giá</string>
+    <string name="keywords_save_failed">Không lưu được từ khóa.</string>
     <string name="keywords_help">Mỗi dòng một từ khóa. Từ thường khớp ở bất kỳ đâu trong tiêu đề hoặc tên kênh. =từ chỉ khớp đúng từ đó. ^từ khớp tiêu đề hoặc tên kênh bắt đầu bằng từ đó.</string>
     <string name="section_blocks">Ẩn thành phần trang</string>
     <string name="vpn_denied">Quyền VPN bị từ chối</string>

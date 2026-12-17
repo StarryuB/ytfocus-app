@@ -17,6 +17,7 @@
     <string name="whitelist_hint">Channel names, one per line</string>
     <string name="whitelist_count">%1$d channels</string>
     <string name="keywords_hint">skibidi\n=game\n^review</string>
+    <string name="keywords_save_failed">Could not save the keywords.</string>
     <string name="keywords_help">One keyword per line. A plain word matches anywhere in a title or channel name. =word matches that exact word only. ^word matches titles or channel names that start with it.</string>
     <string name="section_blocks">Hide page elements</string>
     <string name="vpn_denied">VPN permission denied</string>

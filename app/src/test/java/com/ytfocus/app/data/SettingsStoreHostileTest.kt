@@ -165,12 +165,12 @@ class SettingsStoreHostileTest {
     // ---------------- write permission lost (RED by reading) and read permission lost (RED by reading)
     private fun readOnlyDirIsEnforced(): Boolean { dir.setWritable(false); return com.ytfocus.app.Perms.createBlocked(dir) }
     @Test fun aReadOnlyDirectoryKeepsTheOldSettingsAndNeverThrowsFromAMutator() = runBlocking {
-        var ds = open(); SettingsStore.addTopic(ds, Topic("old")); SettingsStore.setKeywords(ds, "old kw"); SettingsStore.setToggle(ds, Config.TOGGLE_FIELDS.first(), true)
+        var ds = open(); SettingsStore.addTopic(ds, Topic("old")); assertTrue("a write that lands says so", SettingsStore.setKeywords(ds, "old kw")); SettingsStore.setToggle(ds, Config.TOGGLE_FIELDS.first(), true)
         val before = file.readBytes()
         assumeTrue("directory permissions are not enforced here (running as root?)", readOnlyDirIsEnforced())
         val thrown = ArrayList<String>()
         suspend fun attempt(n: String, f: suspend () -> Unit) { try { f() } catch (e: Throwable) { thrown.add("$n: ${e.javaClass.simpleName}") } }
-        attempt("setKeywords") { SettingsStore.setKeywords(ds, "new kw") }
+        attempt("setKeywords") { assertFalse("a refused write must say it did not land", SettingsStore.setKeywords(ds, "new kw")) }
         attempt("addTopic") { SettingsStore.addTopic(ds, Topic("new")) }
         attempt("addPreset") { SettingsStore.addPreset(ds, "p", com.ytfocus.app.inject.Preset("id", false, listOf("k"))) }
         attempt("updateTopic") { SettingsStore.updateTopic(ds, 0) { it.copy(name = "renamed") } }

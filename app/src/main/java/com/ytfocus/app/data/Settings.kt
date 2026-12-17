@@ -119,6 +119,15 @@ internal object SettingsStore {
         com.ytfocus.app.proxy.SwallowLog.w("prefs read", e); emit(emptyPreferences())
     }
 
+    /** [guarded] with an answer: true when the write landed, false when the failure was swallowed into the log. A screen that shows the saved
+        text must read this, so a write that did not land is said in one line instead of looking saved. Callers that do not need the answer keep
+        using [guarded], whose behaviour is unchanged. */
+    private suspend fun guardedOr(what: String, block: suspend () -> Unit): Boolean {
+        try { block(); return true } catch (e: java.io.IOException) { com.ytfocus.app.proxy.SwallowLog.w("prefs write $what", e); return false }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { com.ytfocus.app.proxy.SwallowLog.w("prefs write $what", e); return false }   /* a throwing transform must not end the app from a UI coroutine */
+    }
+
     /**
      * What YtVpnService runs for the life of the service: every Config of [flow] goes to [apply] (FilterConfig.update). Nothing that leaves the flow may kill the
      * process (an uncaught exception on a Default thread) or end the collection (settings frozen until a restart): a failure is logged and the flow is collected again
@@ -234,9 +243,9 @@ internal object SettingsStore {
     suspend fun removeTopicIfEmpty(ds: DataStore<Preferences>, index: Int, defaultName: String, altDefault: String = defaultName) {
         guarded("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.removeIfEmpty(cur, index, defaultName, altDefault) } }
     }
-    suspend fun setKeywords(ds: DataStore<Preferences>, text: String) {
-        guarded("edit") { ds.edit { it[KEYWORDS] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
-    }
+    /** true when the list was written; false when the store refused it (the page says so in one line). */
+    suspend fun setKeywords(ds: DataStore<Preferences>, text: String): Boolean =
+        guardedOr("edit") { ds.edit { it[KEYWORDS] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
 
     suspend fun setWhitelist(ds: DataStore<Preferences>, text: String) {
         guarded("edit") { ds.edit { it[WHITELIST] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
@@ -320,7 +329,7 @@ object Settings {
     suspend fun insertTopic(ctx: Context, index: Int, t: Topic) = SettingsStore.insertTopic(ctx.dataStore, index, t)
     suspend fun removeTopicIfEmptyById(ctx: Context, id: String, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmptyById(ctx.dataStore, id, defaultName, altDefault)
     suspend fun removeTopicIfEmpty(ctx: Context, index: Int, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmpty(ctx.dataStore, index, defaultName, altDefault)
-    suspend fun setKeywords(ctx: Context, text: String) = SettingsStore.setKeywords(ctx.dataStore, text)
+    suspend fun setKeywords(ctx: Context, text: String): Boolean = SettingsStore.setKeywords(ctx.dataStore, text)
 
     suspend fun setWhitelist(ctx: Context, text: String) = SettingsStore.setWhitelist(ctx.dataStore, text)
     suspend fun setToggle(ctx: Context, field: String, value: Boolean) = SettingsStore.setToggle(ctx.dataStore, field, value)

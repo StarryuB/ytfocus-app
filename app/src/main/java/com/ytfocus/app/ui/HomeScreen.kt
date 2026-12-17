@@ -389,18 +389,20 @@ fun KeywordsPage(back: () -> Unit) {
     /* debounce: a keystroke is not a DataStore write */
     /* kwCommitted: only text the IME has committed is written while typing; keywords holds the latest text (composing too) for leave */
     var kwCommitted by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
+    /* the last write said it did not land: one short line under the box, in the same polite live region the over-limit note uses */
+    var kwSaveFailed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(kwCommitted) {
         val k = kwCommitted ?: return@LaunchedEffect
         delay(300)
-        Settings.setKeywords(ctx, k)
+        kwSaveFailed = !Settings.setKeywords(ctx, k)
     }
     /* flush pending text so backing out inside the debounce window does not drop the last keystrokes */
-    val leave: () -> Unit = { scope.launch { keywords?.let { Settings.setKeywords(ctx, it) }; back() } }
+    val leave: () -> Unit = { scope.launch { keywords?.let { if (!Settings.setKeywords(ctx, it)) kwSaveFailed = true }; back() } }
     /* Home or a recents swipe while the IME still composes the last word: that text is never "committed", so save it when the app stops, not only on Back */
     val stopOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(stopOwner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) { kwCommitted = null; scope.launch(kotlinx.coroutines.NonCancellable) { keywords?.let { Settings.setKeywords(ctx, it) } } }   /* kwCommitted = null cancels the pending debounce: an older committed text must not overwrite this flush of the latest (composing) text; NonCancellable: on a recreate the composition is destroyed in the same task, before this posted write would run */
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) { kwCommitted = null; scope.launch(kotlinx.coroutines.NonCancellable) { keywords?.let { if (!Settings.setKeywords(ctx, it)) kwSaveFailed = true } } }   /* kwCommitted = null cancels the pending debounce: an older committed text must not overwrite this flush of the latest (composing) text; NonCancellable: on a recreate the composition is destroyed in the same task, before this posted write would run */
         }
         stopOwner.lifecycle.addObserver(obs)
         onDispose { stopOwner.lifecycle.removeObserver(obs) }
@@ -459,6 +461,7 @@ fun KeywordsPage(back: () -> Unit) {
             )
             }
         }
+        if (kwSaveFailed) Label(stringResource(R.string.keywords_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         val kwText = remember(rawKw, keywords) { keywords ?: rawKw!!.joinToString("\n") }
         val kwOver = remember(kwText) { com.ytfocus.app.inject.KeywordText.overLimit(kwText) }
         if (kwOver) Label(nbspAfterNumbers(stringResource(R.string.kw_truncated, com.ytfocus.app.inject.KeywordText.MAX_LINES, com.ytfocus.app.inject.KeywordText.MAX_LINE_CHARS)), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
