@@ -67,7 +67,7 @@ Note: the id 4 notice ("no restart alarm") needs both alarm calls to fail and ca
 Why: if a tun or proxy thread dies while a start is still opening the tunnel, the run is torn down from another thread and the start ends as "stale". That path used to schedule no retry.
 Steps:
 1. Armed filter, user stop, kill the process.
-2. Occupy the proxy port so the proxy thread dies right after the start begins: `su -c "nc -l -p $PORT"` in the background. The port is `PROXY_PORT` in `YtVpnService.kt`; the script has it as a default.
+2. Hold the port the 1.0 build bound (8964) so a build that still bound a fixed port would fail: `su -c "nc -l -p $R5_PORT"` in the background. A current build picks a port the OS chooses, so the filter must come up anyway, on a port of its own; that is what R5 now checks. The stale-start race R5 used to provoke needs another trigger (a `kill -9` of a `ytfocus-tun` thread, by hand).
 3. Boot start. Wait 6 s.
 4. `adb logcat -d -s YTFocus | grep -iE "stale|a tearDown ran while this start was opening"`, then the alarms.
 5. Kill the `nc`. Wait 60 s.
