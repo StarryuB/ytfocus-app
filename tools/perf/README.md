@@ -45,6 +45,13 @@ ADB="adb -s 127.0.0.1:5555" tools/perf/device-perf.py --reps 3 --out perf-dev.js
 `host-bench.mjs` needs no npm packages (node 22 has `WebSocket`); it launches `$CHROME` (default `google-chrome`)
 headless against a fixture built from the real `filters/filters.json` and the real `injection.js`.
 
+Chrome starts with `--remote-debugging-port=0` and the bench reads the port Chrome actually bound from
+`<user-data-dir>/DevToolsActivePort`; it never picks a port itself, because a port picked here and closed again can be
+taken by anything in between, and Chrome then dies on `bind()` while the bench waits on a port nobody listens on.
+The wait is bounded (`YTF_CDP_START_MS`, default 30000 ms) and a timeout fails the run with the state it saw: Chrome
+gone with its exit code, no `DevToolsActivePort`, a port nothing accepts on, or a port that accepts but never answers
+`/json/version` - followed by Chrome's own stderr. A runner that cannot start Chrome is a red gate, never a skip.
+
 ## Rig rules this harness follows
 
 One job at a time (`flock /tmp/rig.lock`). `device-perf.py` force-stops the app to time a cold start, which drops
