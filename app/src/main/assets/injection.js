@@ -218,8 +218,21 @@
       return ms.length > 16 ? b + Array.from(ms).slice(0, 16).join('') : m;
     });
   }
+  /* Vietnamese writes the tone of a diphthong in either place: "hoà"/"hòa", "khoẻ"/"khỏe", "thuỷ"/"thủy". Both are
+     correct spelling, so the exact form puts the tone on the second vowel; the fold form drops the tone anyway, so it
+     needs nothing. Only these three pairs, and only the tone mark: a different tone still misses (the owner's rule of
+     2026-12-17 keeps an accented keyword on its own accents). */
+  var TONE_MARKS = '[\u0300\u0301\u0309\u0303\u0323]';
+  var TONE_OA = new RegExp('([oO])(' + TONE_MARKS + ')([aAeEyY])', 'g');
+  var TONE_UY = new RegExp('([uU])(' + TONE_MARKS + ')([yY])', 'g');
+  function tonePos(t) {
+    return t.normalize('NFD')
+      .replace(TONE_OA, '$1$3$2')
+      .replace(TONE_UY, '$1$3$2')
+      .normalize('NFC');
+  }
   function normExact(s) {
-    return jtrim(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, ''))
+    return jtrim(tonePos(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, ''))
       .normalize('NFKC')
       .toLowerCase()
       .replace(/\u00DF/g, 'ss')
@@ -227,7 +240,7 @@
       .replace(/\u0131/g, 'i')
       .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
       .replace(/[\u201C\u201D\u201F]/g, '"')
-      .replace(/\s+/g, ' '));
+      .replace(/\s+/g, ' ')));
   }
   /* Does the text carry an accent of its own? A combining mark after any base (NFD), or a d-stroke. That is what makes a
      keyword exact: the accent is part of what the user asked for. */
