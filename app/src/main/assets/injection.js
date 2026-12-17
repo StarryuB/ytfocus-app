@@ -1394,6 +1394,11 @@
   }
   
 
+  /* The Short's channel name from the same source checkShortsPage reads. shortsStillBlocked() asked for it and the
+     function did not exist (called, never defined, since 1.0): the call threw a ReferenceError on the give-up path
+     whenever the block came from the channel name alone, so the give-up never landed and the page kept the skipping
+     state into the next Short. */
+  function shortsChannelText() { return textOf(document.body || document, selJoin('shortsChannel'), false); }
   function shortsStillBlocked() {
     if (!kws.n && !kwsX.n) return false;
     if (location.pathname.indexOf('/shorts/') !== 0) return false;
