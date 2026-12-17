@@ -92,4 +92,28 @@ try {
   fs.rmSync(root, { recursive: true, force: true });
 }
 console.log(bad ? 'FAIL ' + bad : 'ALL GREEN');
+
+// The signer digest must be read by field, not by apksigner's prefix. The classic line is
+// "Signer #1 certificate SHA-256 digest:" with no colon after "Signer #1", so a pattern that
+// demands one reads a correctly signed APK as "apksigner reported no signer certificate" and
+// stops the caller before it reads the badging. These are the three forms apksigner has printed.
+{
+  const sc = path.join(REPO, 'tools', 'release', 'signer-cert.sh');
+  const DIG = 'ddaa4797c51f2385fd70320979ad6e33e682fa73e61dbb98012c121de1a86818';
+  const run = (input) => cp.spawnSync('sh', [sc], { input, encoding: 'utf8' });
+  const forms = [
+    ['v3 block, build-tools 36', 'Verifies\nVerified using v3 scheme (APK Signature Scheme v3): true\nV3.0 Signer: certificate DN: CN=YTFocus, O=YTFocus\nV3.0 Signer: certificate SHA-256 digest: ' + DIG + '\n'],
+    ['classic Signer #1, no colon after the signer', 'Verifies\nVerified using v2 scheme (APK Signature Scheme v2): true\nSigner #1 certificate DN: CN=YTFocus, O=YTFocus\nSigner #1 certificate SHA-256 digest: ' + DIG + '\nSigner #1 public key SHA-256 digest: ' + '0'.repeat(64) + '\n'],
+    ['v3 signer with an SDK range', 'Verifies\nSigner (minSdkVersion=30, maxSdkVersion=2147483647) certificate SHA-256 digest: ' + DIG + '\n'],
+  ];
+  for (const [name, input] of forms) {
+    const r = run(input);
+    ok(r.status === 0 && r.stdout.trim() === DIG, 'signer-cert.sh reads the digest: ' + name);
+  }
+  const pub = run('Verifies\nSigner #1 public key SHA-256 digest: ' + '0'.repeat(64) + '\n');
+  ok(pub.status !== 0 && pub.stdout.trim() === '', 'signer-cert.sh refuses output with no certificate line');
+  const short = run('Signer #1 certificate SHA-256 digest: deadbeef\n');
+  ok(short.status !== 0, 'signer-cert.sh refuses a digest that is not 64 hex characters');
+}
+
 process.exit(bad ? 1 : 0);

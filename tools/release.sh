@@ -260,10 +260,10 @@ if signed_same and 0x504b4453 in bb: sys.exit(5)
 sys.exit(3 if signed_same else 4)
 PY
   local cert_built cert_given cert_same
-  # both the old ('Signer #1 certificate ...') and the current ('V3.0 Signer: certificate ...')
-  # apksigner wording; an unparseable output must not read as "same" or as "different"
-  cert_built=$("$APKSIGNER" verify --print-certs "$built" 2>/dev/null | sed -n 's/^[[:space:]]*\(Signer #1\|V[0-9][0-9.]* Signer\): certificate SHA-256 digest: //p' | head -1)
-  cert_given=$("$APKSIGNER" verify --print-certs "$file" 2>/dev/null | sed -n 's/^[[:space:]]*\(Signer #1\|V[0-9][0-9.]* Signer\): certificate SHA-256 digest: //p' | head -1)
+  # the digest is read by field, not by apksigner's prefix (tools/release/signer-cert.sh); an
+  # output this cannot read is an error, never "same" and never "different"
+  cert_built=$("$APKSIGNER" verify --print-certs "$built" 2>/dev/null | "$ROOT/tools/release/signer-cert.sh")
+  cert_given=$("$APKSIGNER" verify --print-certs "$file" 2>/dev/null | "$ROOT/tools/release/signer-cert.sh")
   [ -n "$cert_built" ] && [ -n "$cert_given" ] || die "cannot read a signer certificate from one of the APKs (apksigner output not understood)" 4
   if [ "$cert_built" = "$cert_given" ]; then cert_same=yes; else cert_same=no; fi
   say "certificate  rebuild ${cert_built:-none}"
@@ -374,7 +374,7 @@ if ! VOUT=$("$APKSIGNER" verify --print-certs --verbose "$APK" 2>&1); then
   printf '%s\n' "$VOUT" >&2
   die "apksigner verify failed: the APK is not correctly signed" 4
 fi
-CERT=$(printf '%s\n' "$VOUT" | sed -n 's/^[[:space:]]*\(Signer #1\|V[0-9][0-9.]* Signer\): certificate SHA-256 digest: //p' | head -1)
+CERT=$(printf '%s\n' "$VOUT" | "$ROOT/tools/release/signer-cert.sh")
 SCHEMES=$(printf '%s\n' "$VOUT" | sed -n 's/^[[:space:]]*Verified using \(v[0-9]\) scheme.*: true.*$/\1/p' | sort -u | tr '\n' ' ')
 [ -n "$CERT" ] || { printf '%s\n' "$VOUT" >&2; die "apksigner reported no signer certificate" 4; }
 case " $SCHEMES " in
