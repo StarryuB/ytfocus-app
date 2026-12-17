@@ -573,12 +573,25 @@
   var EXTRA_CHANNEL = ['.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child .ytContentMetadataViewModelMetadataText'];
   /* A lockup byline row can put the channel in a link and the live viewer count in the row's metadata-text span:
      search-mixcards-desktop's Mix card reads <a href="/channel/...">Lofi Girl</a> then "498 watching". The span was
-     chosen, STATS_CH threw it out as a stat line, and the card was left with no channel at all, so hiding the
-     channel "Lofi Girl" (or a keyword in that name) did not hide it. When the chosen text is a stat line, read the
-     row's link to the channel instead; when that reads as a label too ("Playlist", the byline of a playlist lockup
-     whose link points at /@3blue1brown), the card has no channel name. */
-  var BYLINE_CH_SEL = ['.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child a[href^="/channel/"]',
-    '.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child a[href^="/@"]'].join(',');
+     chosen, the stat rule threw it out, and the card was left with no channel at all, so hiding the channel
+     "Lofi Girl" (or a keyword in that name) did not hide it. When the chosen text is a stat line, read the row's
+     link to the channel instead. The link prefixes are the four onChannelPage() accepts, so /c/ and /user/ work too;
+     a /watch, /playlist or /hashtag link in the row never names the channel. */
+  var BYLINE_CH_SEL = ['a[href^="/channel/"]', 'a[href^="/@"]', 'a[href^="/c/"]', 'a[href^="/user/"]'].map(function (x) {
+    return '.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child ' + x; }).join(',');
+  /* What makes a byline text a stat line rather than a channel NAME: a real stats word ("views", "lượt xem",
+     "watching", "viewers", "ago", "trước"), or a bare number when the same row links to a channel. A channel named
+     "Mix", "Album" or "1.2K" keeps its name: with no channel the card cannot match a whitelist, so it is hidden for
+     the wrong reason (2026-12-17). */
+  var STAT_WORD = /^(?:\d[\d.,]*\s*(?:[kmb]|tr|nghin|trieu)?\s*)?(?:luot xem|views?|watching|viewers?|nguoi xem)\b|^\d[\d.,]*\s*(?:giay|phut|gio|ngay|tuan|thang|nam|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s*(?:truoc|ago)\b|^\d[\d.,]*\s*(?:videos?|shorts?|bai hat|tap)\b/;
+  var PURE_NUM = /^\d[\d.,]*\s*[kmb]?$/;
+  var KIND_LABEL = /^(?:playlist|mix|album|podcast|course|view full playlist|xem toan bo danh sach phat|danh sach phat)$/;
+  /* A row that shows a kind label while its link points at a DIFFERENT channel handle is showing a label, not the
+     name (the 3b1b playlist lockup: link /@3blue1brown, text "Playlist"). */
+  function foreignHandle(a, text) {
+    var m = /^\/@([^\/?#]+)/.exec(a.getAttribute('href') || '');
+    return !!(m && norm(m[1]) !== text);
+  }
   if (SEL && typeof SEL === 'object') { if (!Array.isArray(SEL.channel)) SEL.channel = []; for (var xh = 0; xh < EXTRA_CHANNEL.length; xh++) if (SEL.channel.indexOf(EXTRA_CHANNEL[xh]) < 0) SEL.channel.push(EXTRA_CHANNEL[xh]); }
   
 
@@ -879,7 +892,13 @@
     if (!title) return;
     var cp = textForms(el, CHANNEL_SEL, false);
     if (!cp.f && onChannelPage()) cp = ariaForms(el);   
-    if (cp.f && STATS_CH.test(cp.f)) { var bcp = textForms(el, BYLINE_CH_SEL, false); cp = (bcp.f && !STATS_CH.test(bcp.f)) ? bcp : EMPTY_FORMS; }
+    if (cp.f) {
+      var bl = el.querySelector ? el.querySelector(BYLINE_CH_SEL) : null;
+      var bcp = bl ? { f: norm(bl.textContent || ''), e: exOn ? normExact(bl.textContent || '') : '' } : EMPTY_FORMS;
+      if (STAT_WORD.test(cp.f)) cp = (bcp.f && !STAT_WORD.test(bcp.f)) ? bcp : EMPTY_FORMS;
+      else if (PURE_NUM.test(cp.f)) { if (bcp.f && !STAT_WORD.test(bcp.f)) cp = bcp; }
+      else if (KIND_LABEL.test(cp.f) && bl && foreignHandle(bl, cp.f)) cp = EMPTY_FORMS;
+    }
     if (!cp.f) cp = pageChanForms();
     var channel = cp.f, channelX = cp.e;
     
