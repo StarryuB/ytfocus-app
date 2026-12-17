@@ -15,9 +15,9 @@ Roles: one person builds and signs the APK. The filter-list owner holds the filt
 - [ ] Any test marked skipped has a reason in TESTING.md. A failing test is never skipped to get green.
 
 ## 3. Version
-- [ ] `app/build.gradle.kts`: `versionName = "1.0"`, `versionCode` above every APK ever shipped (it is 79 at 1.1; check the current value first. Android refuses a lower code over a higher one).
+- [ ] `app/build.gradle.kts`: `versionName = "1.1"`, `versionCode` above every APK ever shipped (it is 79 at 1.1; check the current value first. Android refuses a lower code over a higher one).
 - [ ] CHANGELOG.md: "Verified" only for what a test or rig run backs; the rest under "Not verified".
-- [ ] Commit "release 1.0", tag `v1.0`, record the SHA. Run section 2 again on this commit if anything but version files changed.
+- [ ] Commit "release 1.1", tag `v1.1`, record the SHA. Run section 2 again on this commit if anything but version files changed.
 
 ## 4. Filter list: check now, publish later (RELEASING.md section 2; skip only if `filters/filters.json` equals the published list)
 - [ ] `python3 tools/filters/precheck.py filters/filters.json --same-as ../ytfocus-filters/filters.json`: `PRECHECK OK`.

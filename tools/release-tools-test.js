@@ -16,7 +16,9 @@ function fixture() {
   w('docs/RELEASE_NOTES_1.48.md', '# YTFocus 1.48 release notes (DRAFT)\n\nversionCode 58, versionName 1.48.\n');
   w('docs/RELEASE_NOTES_1.48.vi.md', '# YTFocus 1.48 ghi chú phát hành (DRAFT)\n\nversionCode 58, versionName 1.48.\n');
   w('STATUS.md', '# YTFocus status\n\n- Current RC: 1.48 vc58 on the premerge lanes.\n');
-  w('docs/RC_CHECKLIST.md', '# RC checklist\n\n- [ ] DocClaimsTest wants it is 58 at 1.48 written here.\n');
+  w('docs/RC_CHECKLIST.md', '# RC checklist\n\n- [ ] DocClaimsTest wants it is 58 at 1.48 written here.\n'
+    + '- [ ] `app/build.gradle.kts`: `versionName = "1.48"`, `versionCode` above every APK ever shipped.\n'
+    + '- [ ] Commit "release 1.48", tag `v1.48`, record the SHA.\n');
   w('docs/RC_CHECKLIST.vi.md', '# RC checklist\n\n- [ ] DocClaimsTest muốn (1.48 là 58) ở đây.\n');
   w('docs/RC_STATUS.md', '| 3. versionName | CHUA | app/build.gradle.kts hiện versionCode 58, versionName 1.48 | coordinator |\n');
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true });
@@ -37,6 +39,17 @@ const pkg = path.join(REPO, 'tools', 'release', 'package.py');
 const norm = path.join(REPO, 'tools', 'release', 'normalize-apk.py');
 const root = fixture();
 try {
+  // --bump none must not move the numbers: a tree that already states the build is built as it
+  // stands, so one tag has one versionCode and re-running the same commit cannot produce another.
+  const gBefore = fs.readFileSync(path.join(root, 'app/build.gradle.kts'), 'utf8');
+  const cBefore = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  let rNone = sh('python3', [prep, '--bump', 'none'], root);
+  ok(rNone.status === 0 && /ALREADY 1\.48 vc58/.test(rNone.stdout), '--bump none on a tree that already states the build is a no-op' + (rNone.status ? ': ' + (rNone.stdout + rNone.stderr).slice(-300) : ''));
+  ok(fs.readFileSync(path.join(root, 'app/build.gradle.kts'), 'utf8') === gBefore, '--bump none leaves app/build.gradle.kts alone');
+  ok(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8') === cBefore, '--bump none writes no second CHANGELOG section');
+  rNone = sh('python3', [prep, '--version', '1.48', '--bump', 'none'], root);
+  ok(rNone.status === 0 && /ALREADY 1\.48 vc58/.test(rNone.stdout), 'an explicit --version equal to the tree is a no-op too, not a new versionCode');
+
   let r = sh('python3', [prep, '--bump', 'next'], root);
   ok(r.status === 0, 'prepare --bump next exits 0' + (r.status ? ': ' + (r.stdout + r.stderr).slice(-300) : ''));
   ok(/VERSION 1\.49 vc59 \(was 1\.48 vc58\), 3 commits/.test(r.stdout), "prepare reports 1.49 vc59 from 1.48 vc58 and counts the commits after the base");
@@ -53,6 +66,8 @@ try {
   ok(!fs.existsSync(path.join(root, 'docs/RELEASE_NOTES_1.49.vi.md')), 'no Vietnamese release notes are written: the published text is English only');
   ok(/Current RC: 1\.49 vc59/.test(rd('STATUS.md')), 'STATUS.md Current RC moved');
   ok(/it is 59 at 1\.49/.test(rd('docs/RC_CHECKLIST.md')), 'RC_CHECKLIST.md moved');
+  ok(/`versionName = "1\.49"`/.test(rd('docs/RC_CHECKLIST.md')), 'the checklist prose versionName literal moved too');
+  ok(/Commit "release 1\.49", tag `v1\.49`/.test(rd('docs/RC_CHECKLIST.md')), 'the checklist commit and tag line moved too');
   ok(/\(1\.49 là 59\)/.test(rd('docs/RC_CHECKLIST.vi.md')), 'RC_CHECKLIST.vi.md moved');
   ok(/hiện versionCode 59, versionName 1\.49/.test(rd('docs/RC_STATUS.md')), 'RC_STATUS.md moved');
   ok(/no verification claim|nothing in this section is a verification claim/i.test(cl), 'the generated section says it is not evidence');
@@ -67,6 +82,12 @@ try {
   r = sh('python3', [prep, '--check'], root);
   ok(r.status !== 0 && /STATUS\.md says 1\.49 vc58/.test(r.stdout), 'prepare --check fails and names the drift when a place disagrees');
   fs.writeFileSync(path.join(root, 'STATUS.md'), '# YTFocus status\n\n- Current RC: 1.49 vc59 on the premerge lanes.\n');
+
+  const rcNow = rd('docs/RC_CHECKLIST.md');
+  fs.writeFileSync(path.join(root, 'docs/RC_CHECKLIST.md'), rcNow.replace('`versionName = "1.49"`', '`versionName = "1.48"`'));
+  r = sh('python3', [prep, '--check'], root);
+  ok(r.status !== 0 && /tells the reader to set versionName = "1\.48"/.test(r.stdout), 'prepare --check fails when the checklist still tells the reader the old versionName');
+  fs.writeFileSync(path.join(root, 'docs/RC_CHECKLIST.md'), rcNow);
 
   const before = rd('app/build.gradle.kts');
   r = sh('python3', [prep, '--bump', 'next', '--dry-run'], root);
@@ -92,4 +113,36 @@ try {
   fs.rmSync(root, { recursive: true, force: true });
 }
 console.log(bad ? 'FAIL ' + bad : 'ALL GREEN');
+
+
+// One versionName, one versionCode: a tag that already carries ytfocus-<name>-vc<other>.apk must
+// stop a build of the same name with another code. The published side is driven by a fake gh.
+{
+  const vi = path.join(REPO, 'tools', 'release', 'version-identity.sh');
+  const dir = (script) => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'vid-'));
+    const p = path.join(d, 'gh');
+    fs.writeFileSync(p, script);
+    fs.chmodSync(p, 0o755);
+    return d;
+  };
+  const run = (d, name, code, token) => cp.spawnSync('sh', [vi, name, code, 'o/r'], {
+    encoding: 'utf8',
+    env: Object.assign({}, process.env, { PATH: d + ':' + process.env.PATH, GITHUB_TOKEN: token === undefined ? 'x' : token, GH_TOKEN: '' }),
+  });
+  const withAssets = dir('#!/bin/sh\ncase "$*" in *"--jq"*) printf "ytfocus-1.1-vc79.apk\\nytfocus-1.1-vc79.apk.sha256\\n" ;; *) printf "{}\\n" ;; esac\n');
+  const noRelease = dir('#!/bin/sh\nexit 1\n');
+  const halfRead = dir('#!/bin/sh\ncase "$*" in *"--jq"*) exit 1 ;; *) printf "{}\\n" ;; esac\n');
+  let v = run(withAssets, '1.1', '79');
+  ok(v.status === 0 && /no other versionCode/.test(v.stdout), 'version-identity: the published versionCode is the one being built');
+  v = run(withAssets, '1.1', '80');
+  ok(v.status === 1 && /already carries ytfocus-1\.1-vc79\.apk/.test(v.stdout), 'version-identity: another versionCode under the same versionName is refused');
+  v = run(noRelease, '1.2', '80');
+  ok(v.status === 0 && /has no release yet/.test(v.stdout), 'version-identity: a version that was never released passes');
+  v = run(halfRead, '1.1', '80');
+  ok(v.status === 2, 'version-identity: a release it cannot read is exit 2, never a pass');
+  v = run(withAssets, '1.1', '79', '');
+  ok(v.status === 2 && /no gh token/.test(v.stdout), 'version-identity: no token is exit 2, never a pass');
+}
+
 process.exit(bad ? 1 : 0);
