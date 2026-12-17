@@ -29,16 +29,16 @@ const MERGE=val('merge',null);
 if (MERGE) {
   const fs=require('fs');
   const files=argv.slice(argv.indexOf('--merge')+1).filter(a=>!a.startsWith('--'));
-  const tot={pages:0,byType:{},violations:[],loadFailures:[],ms:0};
+  const tot={pages:0,byType:{},violations:[],loadFailures:[],blockedPages:[],ms:0};
   for (const f of files){ const d=JSON.parse(fs.readFileSync(f,'utf8'));
-    tot.pages+=d.pages; tot.ms+=d.ms; tot.violations.push(...d.violations); tot.loadFailures.push(...d.loadFailures);
+    tot.pages+=d.pages; tot.ms+=d.ms; tot.violations.push(...d.violations); tot.loadFailures.push(...d.loadFailures); tot.blockedPages.push(...(d.blockedPages||[]));
     for (const [t,v] of Object.entries(d.byType)){ const b=tot.byType[t]||(tot.byType[t]={pages:0,cards:0,overHide:0,underHide:0});
       for (const k of Object.keys(b)) b[k]+=v[k]; } }
   const cards=Object.values(tot.byType).reduce((s,v)=>s+v.cards,0);
   const over=Object.values(tot.byType).reduce((s,v)=>s+v.overHide,0);
   const under=Object.values(tot.byType).reduce((s,v)=>s+v.underHide,0);
   for (const [t,v] of Object.entries(tot.byType).sort()) console.log(t.padEnd(16), 'pages',String(v.pages).padStart(4),'cards',String(v.cards).padStart(6),'over',String(v.overHide).padStart(3),'under',String(v.underHide).padStart(3));
-  console.log('TOTAL pages '+tot.pages+', real cards '+cards+', over-hide '+over+' ('+(cards?(100*over/cards).toFixed(4):'0')+'%), under-hide '+under+' ('+(cards?(100*under/cards).toFixed(4):'0')+'%), load failures '+tot.loadFailures.length+', scan '+Math.round(tot.ms/1000)+'s');
+  console.log('TOTAL pages '+tot.pages+', real cards '+cards+', over-hide '+over+' ('+(cards?(100*over/cards).toFixed(4):'0')+'%), under-hide '+under+' ('+(cards?(100*under/cards).toFixed(4):'0')+'%), blocked pages '+tot.blockedPages.length+', load failures '+tot.loadFailures.length+', scan '+Math.round(tot.ms/1000)+'s');
   process.exit(0);
 }
 const sh=val('shard','0/1').split('/').map(Number); /* The keyword for a page comes from its own first card title, but a title is not a keyword a
@@ -57,7 +57,7 @@ function safeKeyword(title){
 const [si,sn]=sh;
 const all=[]; for(const t of C.types()) all.push(...C.byType(t));
 const pages=all.filter((_,i)=>i%sn===si);
-const out={shard:si+'/'+sn,pages:pages.length,byType:{},violations:[],loadFailures:[],ms:0};
+const out={shard:si+'/'+sn,pages:pages.length,byType:{},violations:[],loadFailures:[],blockedPages:[],ms:0};
 const t0=Date.now();
 (async()=>{
 for(const row of pages){
@@ -75,6 +75,12 @@ for(const row of pages){
   if(kw) kws.push(kw);
   let run;
   try{ run=await H.runInjection(row,{keywords:kws},{settle:200,dom}); }catch(e){ out.loadFailures.push(row.file+': injection '+e.message); dom.window.close(); continue; }
+  /* A blocked page hides everything with CSS (html.ytf-blocked + #ytf-unavailable) and no card
+   * carries the hide class, so scoring it by card class would read as "hid nothing". It is not
+   * scored at all: the watched video matched the keyword, every related card is hidden by the
+   * rule, so those cards are neither "real cards showing" nor an over-hide. */
+  const blockedPage = (run.doc.documentElement && run.doc.documentElement.classList.contains('ytf-blocked')) || !!run.doc.getElementById('ytf-unavailable');
+  if (blockedPage) { out.blockedPages.push(row.file); bt.blocked=(bt.blocked||0)+1; run.window.close(); continue; }
   const now=H.cards(run.doc);
   const got=new Set([...run.doc.querySelectorAll('.ytf-keyword-hidden')]);
   const hidden=now.filter(c=>H.cardHidden(c,got));

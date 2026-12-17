@@ -56,3 +56,17 @@ So the sweep cuts the prefix at the first `\s+[!‼]` after NFKC, refuses a pref
 `=` or `^` (the other operators), and keeps the first 60 characters. The oracle must avoid the
 keyword syntax before it can expect a literal match. Measured before this fix: 7 under-hide;
 after it: 1 (2026-12-17).
+
+## A blocked page is not scored
+
+When the watched video matches a keyword the app hides the whole page with CSS: `html` gets
+`ytf-blocked` and an `#ytf-unavailable` panel replaces the body. Every card on that page is then
+hidden by the stylesheet, and **no card carries `.ytf-keyword-hidden`**, so scoring by card class
+would read the page as "hid nothing" and count its related cards as real cards showing.
+
+Such a page is therefore not scored at all: the video matched the keyword, the related cards are
+hidden by rule, and they are neither "cards showing" nor an over-hide. The sweep records the file
+in `blockedPages` and the merge prints the count. Measured 2026-12-17 over 1,155 pages: 1 blocked
+page, `watch-comments/watch-comments-08-d11e120e049cbc2c.html.gz`, and it was the single
+under-hide the run reported before this rule; with the rule the run reads 0 over-hide and 0
+under-hide.
