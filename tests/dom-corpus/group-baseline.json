@@ -2,62 +2,62 @@
  "groups": {
   "home": {
    "containers": {
-    "matched": 0,
+    "matched": 1,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
-    "min": null,
-    "max": 0,
+    "min": 35,
+    "max": 35,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
     "sampleZeroCard": null,
-    "sampleMatched": null
+    "sampleMatched": "home/home-root-m20-c65881a6.html.gz"
    },
    "title": {
-    "matched": 0,
+    "matched": 1,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
-    "min": null,
-    "max": 0,
+    "min": 22,
+    "max": 22,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
     "sampleZeroCard": null,
-    "sampleMatched": null
+    "sampleMatched": "home/home-root-m20-c65881a6.html.gz"
    },
    "channel": {
-    "matched": 0,
+    "matched": 1,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
-    "min": null,
-    "max": 0,
+    "min": 2,
+    "max": 2,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
     "sampleZeroCard": null,
-    "sampleMatched": null
+    "sampleMatched": "home/home-root-m20-c65881a6.html.gz"
    },
    "shortsLink": {
-    "matched": 0,
+    "matched": 1,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
-    "min": null,
-    "max": 0,
+    "min": 16,
+    "max": 16,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
     "sampleZeroCard": null,
-    "sampleMatched": null
+    "sampleMatched": "home/home-root-m20-c65881a6.html.gz"
    },
    "shortsTags": {
-    "matched": 0,
+    "matched": 1,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
-    "min": null,
-    "max": 0,
+    "min": 8,
+    "max": 8,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
     "sampleZeroCard": null,
-    "sampleMatched": null
+    "sampleMatched": "home/home-root-m20-c65881a6.html.gz"
    },
    "searchResults": {
-    "matched": 10,
+    "matched": 11,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
@@ -69,186 +69,186 @@
    },
    "searchCards": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    },
    "watchChannel": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    },
    "watchChannelBar": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    },
    "shortsChannel": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    },
    "commentText": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    },
    "comments": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    },
    "autonav": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    },
    "guideTitle": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    },
    "guideSection": {
     "matched": 0,
-    "zero": 10,
-    "zeroCard": 0,
+    "zero": 11,
+    "zeroCard": 1,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleZeroCard": null,
+    "sampleZeroCard": "home/home-root-m20-c65881a6.html.gz",
     "sampleMatched": null
    }
   },
   "search": {
    "containers": {
-    "matched": 561,
+    "matched": 551,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
     "min": 3,
     "max": 40,
-    "sampleZero": "search/search-results-c8d53ae8.html.gz",
+    "sampleZero": "search/search-results-8db1bc7a.html.gz",
     "sampleZeroCard": null,
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "title": {
-    "matched": 561,
+    "matched": 551,
     "zero": 10,
     "zeroCard": 0,
     "zeroEmpty": 10,
     "min": 3,
     "max": 60,
-    "sampleZero": "search/search-results-c8d53ae8.html.gz",
+    "sampleZero": "search/search-results-8db1bc7a.html.gz",
     "sampleZeroCard": null,
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "channel": {
-    "matched": 535,
+    "matched": 525,
     "zero": 36,
     "zeroCard": 26,
     "zeroEmpty": 10,
     "min": 2,
     "max": 103,
-    "sampleZero": "search/search-results-bb85f332.html.gz",
-    "sampleZeroCard": "search/search-results-bb85f332.html.gz",
+    "sampleZero": "search/search-results-6ec9a387.html.gz",
+    "sampleZeroCard": "search/search-results-6ec9a387.html.gz",
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "shortsLink": {
-    "matched": 127,
-    "zero": 444,
-    "zeroCard": 434,
+    "matched": 124,
+    "zero": 437,
+    "zeroCard": 427,
     "zeroEmpty": 10,
     "min": 12,
     "max": 72,
     "sampleZero": "search/search-results-4c54b880.html.gz",
     "sampleZeroCard": "search/search-results-4c54b880.html.gz",
-    "sampleMatched": "search/search-results-1077971e.html.gz"
+    "sampleMatched": "search/search-results-f9749915.html.gz"
    },
    "shortsTags": {
-    "matched": 125,
-    "zero": 446,
-    "zeroCard": 436,
+    "matched": 122,
+    "zero": 439,
+    "zeroCard": 429,
     "zeroEmpty": 10,
     "min": 4,
     "max": 24,
     "sampleZero": "search/search-results-4c54b880.html.gz",
     "sampleZeroCard": "search/search-results-4c54b880.html.gz",
-    "sampleMatched": "search/search-results-1077971e.html.gz"
+    "sampleMatched": "search/search-results-f9749915.html.gz"
    },
    "searchResults": {
-    "matched": 564,
+    "matched": 554,
     "zero": 7,
     "zeroCard": 0,
     "zeroEmpty": 7,
     "min": 1,
     "max": 1,
-    "sampleZero": "search/search-results-c8d53ae8.html.gz",
+    "sampleZero": "search/search-results-8db1bc7a.html.gz",
     "sampleZeroCard": null,
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "searchCards": {
-    "matched": 509,
+    "matched": 499,
     "zero": 62,
     "zeroCard": 52,
     "zeroEmpty": 10,
     "min": 1,
     "max": 36,
-    "sampleZero": "search/search-results-1952fe2f.html.gz",
-    "sampleZeroCard": "search/search-results-1952fe2f.html.gz",
+    "sampleZero": "search/search-results-562f08ec.html.gz",
+    "sampleZeroCard": "search/search-results-562f08ec.html.gz",
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "watchChannel": {
     "matched": 0,
-    "zero": 571,
-    "zeroCard": 561,
+    "zero": 561,
+    "zeroCard": 551,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -258,8 +258,8 @@
    },
    "watchChannelBar": {
     "matched": 0,
-    "zero": 571,
-    "zeroCard": 561,
+    "zero": 561,
+    "zeroCard": 551,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -269,8 +269,8 @@
    },
    "shortsChannel": {
     "matched": 0,
-    "zero": 571,
-    "zeroCard": 561,
+    "zero": 561,
+    "zeroCard": 551,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -280,8 +280,8 @@
    },
    "commentText": {
     "matched": 0,
-    "zero": 571,
-    "zeroCard": 561,
+    "zero": 561,
+    "zeroCard": 551,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -291,8 +291,8 @@
    },
    "comments": {
     "matched": 0,
-    "zero": 571,
-    "zeroCard": 561,
+    "zero": 561,
+    "zeroCard": 551,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -302,8 +302,8 @@
    },
    "autonav": {
     "matched": 0,
-    "zero": 571,
-    "zeroCard": 561,
+    "zero": 561,
+    "zeroCard": 551,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -313,8 +313,8 @@
    },
    "guideTitle": {
     "matched": 0,
-    "zero": 571,
-    "zeroCard": 561,
+    "zero": 561,
+    "zeroCard": 551,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -324,8 +324,8 @@
    },
    "guideSection": {
     "matched": 0,
-    "zero": 571,
-    "zeroCard": 561,
+    "zero": 561,
+    "zeroCard": 551,
     "zeroEmpty": 10,
     "min": null,
     "max": 0,
@@ -377,7 +377,7 @@
     "max": 96,
     "sampleZero": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
     "sampleZeroCard": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
-    "sampleMatched": "channel/channel-Shinjiru1-shorts-ea35a2a5.html.gz"
+    "sampleMatched": "channel/channel-BekBrace-shorts-58018bba.html.gz"
    },
    "shortsTags": {
     "matched": 65,
@@ -388,7 +388,7 @@
     "max": 48,
     "sampleZero": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
     "sampleZeroCard": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
-    "sampleMatched": "channel/channel-Shinjiru1-shorts-ea35a2a5.html.gz"
+    "sampleMatched": "channel/channel-BekBrace-shorts-58018bba.html.gz"
    },
    "searchResults": {
     "matched": 399,
@@ -509,7 +509,7 @@
     "zeroEmpty": 5,
     "min": 4,
     "max": 7,
-    "sampleZero": "watch/watch-watch-5cf0fecc.html.gz",
+    "sampleZero": "watch/watch-watch-8c4ebdcd.html.gz",
     "sampleZeroCard": null,
     "sampleMatched": "watch/watch-watch-d4b297f9.html.gz"
    },
@@ -520,7 +520,7 @@
     "zeroEmpty": 5,
     "min": 4,
     "max": 7,
-    "sampleZero": "watch/watch-watch-5cf0fecc.html.gz",
+    "sampleZero": "watch/watch-watch-8c4ebdcd.html.gz",
     "sampleZeroCard": "watch/watch-watch-832cc642.html.gz",
     "sampleMatched": "watch/watch-watch-d4b297f9.html.gz"
    },
@@ -531,7 +531,7 @@
     "zeroEmpty": 5,
     "min": 11,
     "max": 22,
-    "sampleZero": "watch/watch-watch-5cf0fecc.html.gz",
+    "sampleZero": "watch/watch-watch-8c4ebdcd.html.gz",
     "sampleZeroCard": "watch/watch-watch-832cc642.html.gz",
     "sampleMatched": "watch/watch-watch-d4b297f9.html.gz"
    },
@@ -575,7 +575,7 @@
     "zeroEmpty": 5,
     "min": 3,
     "max": 7,
-    "sampleZero": "watch/watch-watch-5cf0fecc.html.gz",
+    "sampleZero": "watch/watch-watch-8c4ebdcd.html.gz",
     "sampleZeroCard": "watch/watch-watch-832cc642.html.gz",
     "sampleMatched": "watch/watch-watch-d4b297f9.html.gz"
    },
@@ -624,15 +624,15 @@
     "sampleMatched": null
    },
    "comments": {
-    "matched": 0,
-    "zero": 74,
-    "zeroCard": 69,
-    "zeroEmpty": 5,
-    "min": null,
-    "max": 0,
-    "sampleZero": "watch/watch-watch-d4b297f9.html.gz",
-    "sampleZeroCard": "watch/watch-watch-d4b297f9.html.gz",
-    "sampleMatched": null
+    "matched": 65,
+    "zero": 9,
+    "zeroCard": 8,
+    "zeroEmpty": 1,
+    "min": 1,
+    "max": 2,
+    "sampleZero": "watch/watch-watch-322cd73d.html.gz",
+    "sampleZeroCard": "watch/watch-watch-322cd73d.html.gz",
+    "sampleMatched": "watch/watch-watch-d4b297f9.html.gz"
    },
    "autonav": {
     "matched": 0,
@@ -838,9 +838,9 @@
   "music": {
    "containers": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -848,7 +848,7 @@
     "sampleMatched": null
    },
    "title": {
-    "matched": 12,
+    "matched": 10,
     "zero": 1,
     "zeroCard": 0,
     "zeroEmpty": 1,
@@ -859,7 +859,7 @@
     "sampleMatched": "music/music-search-dee18a21.html.gz"
    },
    "channel": {
-    "matched": 13,
+    "matched": 11,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
@@ -871,9 +871,9 @@
    },
    "shortsLink": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -882,9 +882,9 @@
    },
    "shortsTags": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -893,9 +893,9 @@
    },
    "searchResults": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -904,9 +904,9 @@
    },
    "searchCards": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -915,9 +915,9 @@
    },
    "watchChannel": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -926,9 +926,9 @@
    },
    "watchChannelBar": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -937,9 +937,9 @@
    },
    "shortsChannel": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -948,9 +948,9 @@
    },
    "commentText": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -959,9 +959,9 @@
    },
    "comments": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -970,9 +970,9 @@
    },
    "autonav": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -980,7 +980,7 @@
     "sampleMatched": null
    },
    "guideTitle": {
-    "matched": 12,
+    "matched": 10,
     "zero": 1,
     "zeroCard": 0,
     "zeroEmpty": 1,
@@ -992,9 +992,9 @@
    },
    "guideSection": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 13,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -1173,7 +1173,7 @@
  "toggles": {
   "home": {
    "hideHome": {
-    "matched": 10,
+    "matched": 11,
     "zero": 0,
     "min": 4,
     "max": 4,
@@ -1184,7 +1184,7 @@
    },
    "hideSidebar": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1194,7 +1194,7 @@
    },
    "hideRecommended": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1204,7 +1204,7 @@
    },
    "hideChat": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1213,7 +1213,7 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 10,
+    "matched": 11,
     "zero": 0,
     "min": 1,
     "max": 1,
@@ -1224,7 +1224,7 @@
    },
    "hideFundraiser": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1234,7 +1234,7 @@
    },
    "hideEndscreen": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1244,7 +1244,7 @@
    },
    "hideEndcards": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1253,10 +1253,10 @@
     "zeroEmpty": 0
    },
    "hideShorts": {
-    "matched": 8,
+    "matched": 9,
     "zero": 2,
     "min": 1,
-    "max": 1,
+    "max": 11,
     "sampleZero": "home/home-root-0b21646b.html.gz",
     "sampleMatched": "home/home-root-1ee48f86.html.gz",
     "zeroCard": 0,
@@ -1264,7 +1264,7 @@
    },
    "hideComments": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1274,7 +1274,7 @@
    },
    "hideMixes": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1284,7 +1284,7 @@
    },
    "hideMerch": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1294,7 +1294,7 @@
    },
    "hideVideoInfo": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1303,7 +1303,7 @@
     "zeroEmpty": 0
    },
    "hideHeader": {
-    "matched": 10,
+    "matched": 11,
     "zero": 0,
     "min": 1,
     "max": 1,
@@ -1314,7 +1314,7 @@
    },
    "hideNotifications": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1323,18 +1323,18 @@
     "zeroEmpty": 0
    },
    "hideInapt": {
-    "matched": 0,
+    "matched": 1,
     "zero": 10,
-    "min": null,
-    "max": 0,
+    "min": 1,
+    "max": 1,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
-    "sampleMatched": null,
+    "sampleMatched": "home/home-root-m20-c65881a6.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideExplore": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1344,7 +1344,7 @@
    },
    "hideSubscriptions": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1354,7 +1354,7 @@
    },
    "hideActionBar": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1364,7 +1364,7 @@
    },
    "hideChannelBar": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1374,7 +1374,7 @@
    },
    "hideDescription": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1384,7 +1384,7 @@
    },
    "hideCommentAvatars": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1394,7 +1394,7 @@
    },
    "disableAnnotations": {
     "matched": 0,
-    "zero": 10,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "home/home-root-1ee48f86.html.gz",
@@ -1406,7 +1406,7 @@
   "search": {
    "hideHome": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1416,7 +1416,7 @@
    },
    "hideSidebar": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1426,7 +1426,7 @@
    },
    "hideRecommended": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1436,7 +1436,7 @@
    },
    "hideChat": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1445,18 +1445,18 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 569,
+    "matched": 559,
     "zero": 2,
     "min": 1,
     "max": 1,
-    "sampleZero": "search/search-results-7dd21310.html.gz",
+    "sampleZero": "search/search-results-136ad90c.html.gz",
     "sampleMatched": "search/search-results-4c54b880.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideFundraiser": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1466,7 +1466,7 @@
    },
    "hideEndscreen": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1476,7 +1476,7 @@
    },
    "hideEndcards": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1485,18 +1485,18 @@
     "zeroEmpty": 0
    },
    "hideShorts": {
-    "matched": 241,
-    "zero": 330,
+    "matched": 236,
+    "zero": 325,
     "min": 1,
     "max": 31,
     "sampleZero": "search/search-results-4c54b880.html.gz",
-    "sampleMatched": "search/search-results-1077971e.html.gz",
+    "sampleMatched": "search/search-results-f9749915.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideComments": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1506,17 +1506,17 @@
    },
    "hideMixes": {
     "matched": 4,
-    "zero": 567,
+    "zero": 557,
     "min": 1,
     "max": 1,
     "sampleZero": "search/search-results-4c54b880.html.gz",
-    "sampleMatched": "search/search-results-1077971e.html.gz",
+    "sampleMatched": "search/search-results-296e7faf.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideMerch": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1526,7 +1526,7 @@
    },
    "hideVideoInfo": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1535,18 +1535,18 @@
     "zeroEmpty": 0
    },
    "hideHeader": {
-    "matched": 569,
+    "matched": 559,
     "zero": 2,
     "min": 1,
     "max": 1,
-    "sampleZero": "search/search-results-7dd21310.html.gz",
+    "sampleZero": "search/search-results-136ad90c.html.gz",
     "sampleMatched": "search/search-results-4c54b880.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideNotifications": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1556,7 +1556,7 @@
    },
    "hideInapt": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1566,7 +1566,7 @@
    },
    "hideExplore": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1576,7 +1576,7 @@
    },
    "hideSubscriptions": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1586,7 +1586,7 @@
    },
    "hideActionBar": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1596,7 +1596,7 @@
    },
    "hideChannelBar": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1606,7 +1606,7 @@
    },
    "hideDescription": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1616,7 +1616,7 @@
    },
    "hideCommentAvatars": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1626,7 +1626,7 @@
    },
    "disableAnnotations": {
     "matched": 0,
-    "zero": 571,
+    "zero": 561,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1722,7 +1722,7 @@
     "min": 1,
     "max": 50,
     "sampleZero": "channel/channel-BrightSideMystery-videos-3a681a98.html.gz",
-    "sampleMatched": "channel/channel-Shinjiru1-shorts-ea35a2a5.html.gz",
+    "sampleMatched": "channel/channel-BekBrace-shorts-58018bba.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -1964,7 +1964,7 @@
     "min": 3,
     "max": 3,
     "sampleZero": "watch/watch-watch-d4b297f9.html.gz",
-    "sampleMatched": "watch/watch-watch-696b5af0.html.gz",
+    "sampleMatched": "watch/watch-watch-7cec28d8.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -2073,7 +2073,7 @@
     "zero": 4,
     "min": 1,
     "max": 1,
-    "sampleZero": "watch/watch-watch-5afd7825.html.gz",
+    "sampleZero": "watch/watch-watch-c2539b0c.html.gz",
     "sampleMatched": "watch/watch-watch-d4b297f9.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
@@ -2084,7 +2084,7 @@
     "min": 1,
     "max": 1,
     "sampleZero": "watch/watch-watch-d4b297f9.html.gz",
-    "sampleMatched": "watch/watch-watch-696b5af0.html.gz",
+    "sampleMatched": "watch/watch-watch-7cec28d8.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
@@ -2185,7 +2185,7 @@
     "zero": 36,
     "min": 1,
     "max": 1,
-    "sampleZero": "playlist/playlist-playlist-485ca4ee.html.gz",
+    "sampleZero": "playlist/playlist-playlist-77e46abc.html.gz",
     "sampleMatched": "playlist/playlist-playlist-269c4480.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
@@ -2334,7 +2334,7 @@
   "music": {
    "hideHome": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2344,7 +2344,7 @@
    },
    "hideSidebar": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2354,7 +2354,7 @@
    },
    "hideRecommended": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2364,7 +2364,7 @@
    },
    "hideChat": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2374,7 +2374,7 @@
    },
    "hidePlaylist": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2384,7 +2384,7 @@
    },
    "hideFundraiser": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2394,7 +2394,7 @@
    },
    "hideEndscreen": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2404,7 +2404,7 @@
    },
    "hideEndcards": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2414,7 +2414,7 @@
    },
    "hideShorts": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2424,7 +2424,7 @@
    },
    "hideComments": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2434,7 +2434,7 @@
    },
    "hideMixes": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2444,7 +2444,7 @@
    },
    "hideMerch": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2454,7 +2454,7 @@
    },
    "hideVideoInfo": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2464,7 +2464,7 @@
    },
    "hideHeader": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2474,7 +2474,7 @@
    },
    "hideNotifications": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2484,7 +2484,7 @@
    },
    "hideInapt": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2494,7 +2494,7 @@
    },
    "hideExplore": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2504,7 +2504,7 @@
    },
    "hideSubscriptions": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2514,7 +2514,7 @@
    },
    "hideActionBar": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2524,7 +2524,7 @@
    },
    "hideChannelBar": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2534,7 +2534,7 @@
    },
    "hideDescription": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2544,7 +2544,7 @@
    },
    "hideCommentAvatars": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2554,7 +2554,7 @@
    },
    "disableAnnotations": {
     "matched": 0,
-    "zero": 13,
+    "zero": 11,
     "min": null,
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
@@ -2798,12 +2798,12 @@
  },
  "byType": {
   "home": {
-   "pages": 10,
-   "cardPages": 0
+   "pages": 11,
+   "cardPages": 1
   },
   "search": {
-   "pages": 571,
-   "cardPages": 561
+   "pages": 561,
+   "cardPages": 551
   },
   "channel": {
    "pages": 399,
@@ -2818,7 +2818,7 @@
    "cardPages": 55
   },
   "music": {
-   "pages": 13,
+   "pages": 11,
    "cardPages": 0
   },
   "embed": {
@@ -2826,17 +2826,17 @@
    "cardPages": 0
   }
  },
- "generated": "2026-12-15",
+ "generated": "2026-12-17",
  "perType": 0,
  "corpus": {
-  "pages": 1131,
+  "pages": 1120,
   "byType": {
-   "home": 10,
-   "search": 571,
+   "home": 11,
+   "search": 561,
    "channel": 399,
    "watch": 74,
    "playlist": 55,
-   "music": 13,
+   "music": 11,
    "embed": 8
   }
  }
