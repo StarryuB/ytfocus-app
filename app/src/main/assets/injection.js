@@ -599,11 +599,13 @@
   var CONT_ALL = CONTAINERS.join(',');
   var SHORTS_TAGS = selList('shortsTags'), SHORTS_LINK = selJoin('shortsLink');   
   function firstItemIsShort(el) {
-    var first = el.querySelector(selJoin('shortsLink') + ', a[href*="/watch?v="]');
-    if (!first) return null;
-    if (first.matches(selJoin('shortsLink'))) return first;
-    
-    return first.tagName === 'A' ? first.querySelector(selJoin('shortsLink')) : null;
+    /* A card that carries a Shorts link IS a Short: the old single query returned whichever link the DOM put
+       first, so a card with both a /watch and a /shorts link was a Short only while the Shorts link came first. */
+    var s = null;
+    try { s = el.querySelector(selJoin('shortsLink')); } catch (e) { s = null; }
+    if (s) return s;
+    var first = el.querySelector('a[href*="/watch?v="]');
+    return first && first.querySelector ? first.querySelector(selJoin('shortsLink')) : null;
   }
   
   function scanSections(scope) {
@@ -638,8 +640,15 @@
       return '';
     }
     if (LOCKUP_TAGS.indexOf(el.tagName) !== -1) {
-      
-      var a = el.querySelector('a[href]'), h = a ? a.getAttribute('href') || '' : '';
+      /* The kind follows the playlist link, not the first anchor: a lockup whose thumbnail link came first used
+         to be judged a plain video. */
+      var h = '';
+      var as = el.querySelectorAll ? el.querySelectorAll('a[href]') : [];
+      for (var ai = 0; ai < as.length && ai < 12; ai++) {
+        var ah = as[ai].getAttribute('href') || '';
+        if (ah.indexOf('/playlist?list=') !== -1) { h = ah; break; }
+      }
+      if (!h) { var a = el.querySelector('a[href]'); h = a ? a.getAttribute('href') || '' : ''; }
       var m = /^(?:https?:\/\/[^\/]*)?\/playlist\?list=(RD)?/.exec(h);
       if (m) return m[1] ? 'mix' : 'playlist';
     }
@@ -647,8 +656,13 @@
   }
   
   function firstItemKind(el) {
-    var first = el.querySelector(KIND_SEL + ', a[href*="/watch?v="]');
-    return first && first.tagName.indexOf('-') !== -1 ? (listKind(first) || (isListLockup(first) ? 'playlist' : '')) : '';   
+    /* Same order trap as firstItemIsShort: a playlist lockup that sat after the card's watch link was missed. */
+    var k = null;
+    try { k = el.querySelector(KIND_SEL); } catch (e) { k = null; }
+    if (k) return listKind(k) || (isListLockup(k) ? 'playlist' : '');
+    var first = el.querySelector('a[href*="/watch?v="]');
+    var inner = first && first.querySelector ? first.querySelector(KIND_SEL) : null;
+    return inner ? (listKind(inner) || (isListLockup(inner) ? 'playlist' : '')) : '';
   }
   function firstItemIsPlaylist(el) { return firstItemKind(el) === 'playlist'; }
   
@@ -670,8 +684,9 @@
     if (el.classList.contains('ytf-keyword-hidden') && !autoHid) return;   
     if (autoHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-auto'); }   
     if (!CFG.hideMixes) return;
-    var a = el.querySelector('a[href]'), h = a ? a.getAttribute('href') || '' : '';
-    if (MIXHERO_RE.test(h)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); }
+    var as = el.querySelectorAll ? el.querySelectorAll('a[href]') : [], hit = false;
+    for (var ai = 0; ai < as.length && ai < 12; ai++) if (MIXHERO_RE.test(as[ai].getAttribute('href') || '')) { hit = true; break; }
+    if (hit) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); }
   }
   var CHAN_CARD_TAGS = ['YTM-COMPACT-CHANNEL-RENDERER', 'YTD-CHANNEL-RENDERER', 'YTD-GRID-CHANNEL-RENDERER'];   
     var swEp = 1;   
