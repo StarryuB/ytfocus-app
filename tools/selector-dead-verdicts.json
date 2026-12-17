@@ -583,8 +583,9 @@
  },
  "#guide-section-title": {
   "verdict": "(c) KEEP",
-  "reason": "matches in the real desktop guide: 4 nodes in trending-desktop.html.gz (Explore, More from YouTube). DEAD only where the capture set has no expanded desktop guide.",
-  "remeasure": "a capture of a desktop page with the guide expanded",
+  "status": "LIVE",
+  "capture": "trending-desktop.html.gz:4",
+  "reason": "LIVE in the committed captures: 4 nodes in trending-desktop.html.gz (Explore, More from YouTube), and the same count with <style>/<script> stripped, so it is not a match inside a style or JSON blob; music-home.html.gz and music-search.html.gz hold 2 each. The old reason still framed it as DEAD wherever the capture set had no expanded desktop guide.",
   "sources": [
    "css"
   ]
