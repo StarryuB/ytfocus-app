@@ -8,6 +8,7 @@ import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -24,7 +25,9 @@ import org.junit.Test
  *
  * (1) is also checked at runtime, twice: the assertions run on the app's own socket, and a control runs the same assertions on
  * a wildcard bind and requires the opposite answer. A wrong assertion would pass the first and fail the control, so the pair
- * says something a grep cannot: this build's listener cannot be reached from another host on the network.
+ * says something a grep cannot: this build's listener cannot be reached from another host on the network. The two runtime
+ * cases need no network beyond the machine itself. The LAN probe inside them can only run on a host that has a non-loopback
+ * address and can reach it; where it cannot, the test reports a skip and never a pass (see docs/GATE-SKIPS.md).
  */
 class ProxyBindTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
@@ -89,21 +92,26 @@ class ProxyBindTest {
             Socket().use { c -> c.connect(InetSocketAddress(InetAddress.getByName("127.0.0.1"), s.localPort), 2_000) }
 
             /* what another machine on the same network would try: the phone's own LAN address, same port */
-            val lan = java.util.Collections.list(NetworkInterface.getNetworkInterfaces())
+            val lan: InetAddress? = java.util.Collections.list(NetworkInterface.getNetworkInterfaces())
                 .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
                 .flatMap { java.util.Collections.list(it.inetAddresses) }
-                .firstOrNull { it is Inet4Address && !it.isLoopbackAddress && !it.isLinkLocalAddress } ?: return
+                .firstOrNull { it is Inet4Address && !it.isLoopbackAddress && !it.isLinkLocalAddress }
+            /* a host with no LAN address cannot check this path. That is a skip, not a pass: an absent address must never
+               read as "the loopback listener is safe". */
+            assumeTrue("no non-loopback IPv4 address on this host: the LAN path cannot be checked here", lan != null)
+            val lanAddr = lan!!
             /* the control, on the same address and the same probe: a wildcard listener must be reachable here. Without it a
                "refused" below could just as well mean the probe itself is wrong, which is the usual way a negative check
-               turns green for no reason. */
+               turns green for no reason. A host that cannot reach its own address says so as a skip, for the same reason:
+               the check cannot run here, so it must not pass here either. */
             ServerSocket(0, 64, InetAddress.getByName(anyV4())).use { w ->
-                val reached = try { Socket().use { c -> c.connect(InetSocketAddress(lan, w.localPort), 1_000) }; true }
+                val reached = try { Socket().use { c -> c.connect(InetSocketAddress(lanAddr, w.localPort), 1_000) }; true }
                 catch (_: java.io.IOException) { false }
-                assertTrue("the probe must reach a wildcard listener on $lan, or the check below proves nothing", reached)
+                assumeTrue("this host cannot reach its own LAN address $lanAddr (a wildcard listener there was refused): the LAN path cannot be checked here", reached)
             }
-            val answered = try { Socket().use { c -> c.connect(InetSocketAddress(lan, s.localPort), 1_000) }; true }
+            val answered = try { Socket().use { c -> c.connect(InetSocketAddress(lanAddr, s.localPort), 1_000) }; true }
             catch (_: java.io.IOException) { false }
-            assertFalse("a loopback listener answered on the LAN address $lan", answered)
+            assertFalse("a loopback listener answered on the LAN address $lanAddr", answered)
         }
     }
 
