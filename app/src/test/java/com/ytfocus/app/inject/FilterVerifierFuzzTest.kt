@@ -114,10 +114,16 @@ class FilterVerifierFuzzTest {
         val v = shipped.version + 1
         val bodies = mapOf("16 MiB" to "a".repeat(16 shl 20), "just over the cap" to "a".repeat(FilterList.MAX_BYTES + 1), "truncated" to listText(v).let { it.substring(0, it.length / 2) },
             "double BOM" to "\uFEFF\uFEFF" + listText(v), "NUL css" to listText(v).replaceFirst(Regex("\"css\"\\s*:\\s*\""), "\"css\":\"\\\\u0000").also { assertNotEquals(listText(v), it) }, "deep" to "{\"d\":" + "[".repeat(10_000) + "]".repeat(10_000) + "," + listText(v).substring(1))
-        for ((name, b) in bodies) { var out: FilterUpdater.Outcome? = null; timed("signed $name", 20_000) { out = run(FilterFetcher.R.Ok(b, null, sig(b))).also { same(it.third); assertNull(name, it.second) }.first }; assertEquals(name, FilterUpdater.Outcome.REJECTED, out) }
+        /* a body that is not even a JSON object is the network answering, not a list this app refuses (FilterList.looksLikeList), so the
+           two blobs of 'a' end as OFFLINE; every JSON-object body is a list attempt and stays a rejection */
+        for ((name, b) in bodies) {
+            var out: FilterUpdater.Outcome? = null
+            timed("signed $name", 20_000) { out = run(FilterFetcher.R.Ok(b, null, sig(b))).also { same(it.third); assertNull(name, it.second) }.first }
+            assertEquals(name, if (FilterList.shapeOf(b) == FilterList.Shape.LIST) FilterUpdater.Outcome.REJECTED else FilterUpdater.Outcome.OFFLINE, out)
+        }
     }
     @Test fun aSignedReplayOfTheSameOrOlderVersionIsUnchanged() {
-        for (v in listOf(shipped.version, shipped.version - 1).filter { it >= 1 }) { val t = listText(v); val (o, got, st) = run(FilterFetcher.R.Ok(t, null, sig(t))); assertEquals(v.toString(), FilterUpdater.Outcome.UNCHANGED, o); assertNull(got); same(st) }
+        for (v in listOf(shipped.version, shipped.version - 1).filter { it >= 1 }) { val t = listText(v); val (o, got, st) = run(FilterFetcher.R.Ok(t, null, sig(t))); assertEquals(v.toString(), if (v == shipped.version) FilterUpdater.Outcome.UNCHANGED else FilterUpdater.Outcome.STALE, o); assertNull(got); same(st) }
     }
     @Test fun aBadFirstMirrorFallsThroughToAGoodSecondOne() {
         val t = listText(shipped.version + 1)

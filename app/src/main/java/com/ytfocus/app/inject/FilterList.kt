@@ -25,6 +25,9 @@ data class FilterList(
     /** Optional JSON renderer-key overrides (filters.json "renderers"); a group the list does not name keeps its built-in set. */
     val rendererKeys: Map<String, List<String>> = emptyMap()
 ) {
+    /** What a 200 body is, decided before the signature is consulted (see [Companion.shapeOf]). */
+    enum class Shape { LIST, NOT_A_LIST, NOT_JSON }
+
     companion object {
         const val SCHEMA = 1
         const val MAX_BYTES = 1_000_000
@@ -249,6 +252,34 @@ data class FilterList(
             return core.isNotEmpty() && core != last && EVERYTHING.matches(core) || (core.isEmpty() && last.startsWith(":")) || EVERYTHING.matches(last) || sel.split(SELECTOR_SEP).filter { it.isNotEmpty() }.let { segs -> segs.isNotEmpty() && segs.all { GENERIC_TAG.matches(it) || EVERYTHING.matches(it) } }
         }
         private val SELECTOR_SEP = Regex("[\\s>+~]+")
+
+        /**
+         * Three answers, because the row the user sees depends on which one it is:
+         *  - [Shape.LIST]: a JSON object. The signature and the field rules decide from here; a bad signature or a missing field
+         *    is REJECTED, because the list is wrong.
+         *  - [Shape.NOT_A_LIST]: valid JSON that is not an object (null, an array, a number, a string, a boolean). Something
+         *    answered with JSON and a filter list is always an object, so this is also REJECTED: a body that is not a list.
+         *  - [Shape.NOT_JSON]: not JSON at all - an HTML page from a captive portal, a proxy error line, an empty body, a body
+         *    over [MAX_BYTES], a body nested past [MAX_DEPTH], a cut transfer. The network answered, not the publisher, so the
+         *    caller counts the mirror as failed instead of reporting a list problem.
+         * org.json's tokener reads a bare word as a string, so a string answer only counts when it is quoted; and the value must
+         * be the whole body, or "404 Not Found" would classify as the number 404.
+         */
+        fun shapeOf(body: String): Shape {
+            if (body.length > MAX_BYTES) return Shape.NOT_JSON
+            val t = body.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
+            if (t.isEmpty() || !depthOk(t)) return Shape.NOT_JSON
+            return try {
+                val tk = org.json.JSONTokener(t)
+                val v = tk.nextValue()
+                if (tk.nextClean() != '\u0000') return Shape.NOT_JSON   /* trailing text: a page, not one JSON document */
+                when {
+                    v is JSONObject -> Shape.LIST
+                    v is String -> if (t[0] == '"') Shape.NOT_A_LIST else Shape.NOT_JSON
+                    else -> Shape.NOT_A_LIST                                /* array, number, boolean, null */
+                }
+            } catch (_: Throwable) { Shape.NOT_JSON }
+        }
 
         fun parse(text0: String?): FilterList? {
             if (text0 == null || text0.length > MAX_BYTES) return null
@@ -556,43 +587,68 @@ object FilterUpdater {
     /** After a failed (offline) attempt, try again no sooner than this. */
     const val OFFLINE_RETRY_MS = 60L * 60 * 1000
 
-    enum class Outcome { UPDATED, UNCHANGED, REJECTED, OFFLINE, SKIPPED }
+    enum class Outcome { UPDATED, UNCHANGED, STALE, REJECTED, OFFLINE, SKIPPED }
+
+    /**
+     * A refresh worked when it took a newer list (UPDATED) or the server confirmed the one we run: a 304, or a body at
+     * exactly our version (UNCHANGED). STALE is the publisher's copy being OLDER than ours: nothing was delivered, so it is
+     * not a success - the 14 day "filters are stale" row counts from the last success, and stamping one here would hide a
+     * channel that has stopped delivering for as long as the app keeps checking.
+     */
+    internal fun recordsSuccess(o: Outcome?): Boolean = o == Outcome.UPDATED || o == Outcome.UNCHANGED
 
     /**
      * One update attempt. Tries each URL in order; an accepted list (valid signature, version above [current]) is saved and
      * returned through [onNew]. A bad body never replaces the current list. [force] ignores the 24 h spacing.
-     * [extraUrls] is resolved lazily and tried only when every URL in [urls] failed or was rejected (never on 304).
+     * [extraUrls] is resolved lazily and tried only when no URL in [urls] delivered a newer list: every one of them failed, was
+     * rejected, or held a list that is not newer than ours (never on 304).
      */
     fun update(current: FilterList, store: FilterStore, fetcher: FilterFetcher, now: Long, force: Boolean,
                urls: List<String> = URLS, extraUrls: () -> List<String> = { emptyList() }, onNew: (FilterList) -> Unit): Outcome {
         if (!force && now - store.lastCheckedAt(now) < INTERVAL_MS) return Outcome.SKIPPED
         var sawRejected = false
         var sawNotModified = false
+        /* A mirror that answers a signed list which is not newer (the same version, or an older one) has not finished the job: the
+           next mirror, and then the commit-pinned URL, can hold the newer list (jsDelivr @main is cached per PoP and serves a file
+           from before the last push). The answer is final only after every source has been asked. */
+        var sawSame = false
+        var sawOlder = false
+        /* a mirror that did not answer with a list at all (a failure, a cut transfer, a portal page): the mirrors cannot say what
+           main holds, which is the only case where the commit-pinned copy is worth a GitHub API call and two more fetches */
+        var sawFailure = false
         /* Conditional GET only while the cache really holds the list that ETag belongs to; otherwise a 304 would pin a missing or corrupt cache. */
         val etag = store.etag()?.takeIf { store.loadList()?.version == current.version }
         /* the floor is the highest version ever accepted, not only the one in use: a cached list with disabled=true is not applied (current is then the bundled list) but it still blocks an older signed list replayed by a stale mirror */
         val cachedVersion = store.loadList()?.version
         val floor = maxOf(current.version, cachedVersion ?: 0)
-        /* One pass over a URL list; null means "keep going" (all failed or rejected) or "stop on 304" (sawNotModified set). */
+        /* One pass over a URL list; null means "nothing newer here" (failed, rejected, or not newer) or "stop on 304" (sawNotModified set). */
         fun attempt(us: List<String>): Outcome? {
             for (u in us) {
                 /* heap exhausted or a bug in a fetcher: an offline attempt, never an uncaught throwable (it would end the app process, which hosts the VPN) */
                 val got = try { fetcher.get(u, etag) } catch (e: Throwable) { com.ytfocus.app.proxy.SwallowLog.w("filter fetch", e); FilterFetcher.R.Fail }
                 when (val r = got) {
-                    is FilterFetcher.R.NotModified -> { if (etag == null) continue; sawNotModified = true; return null }
-                    is FilterFetcher.R.Fail -> continue
+                    is FilterFetcher.R.NotModified -> { if (etag == null) { sawFailure = true; continue }; sawNotModified = true; return null }   /* a 304 without a conditional request is a protocol error: the mirror said nothing */
+                    is FilterFetcher.R.Fail -> { sawFailure = true; continue }
                     is FilterFetcher.R.Ok -> {
+                        /* What answered decides who is at fault (FilterList.shapeOf): JSON that is not an object is a body that is
+                           not a list, so it is a rejection; something that is not JSON at all is a captive portal, a proxy page or a
+                           cut transfer, so the mirror counts as failed and the attempt can end as OFFLINE with no list-problem row. */
+                        when (FilterList.shapeOf(r.body)) {
+                            FilterList.Shape.NOT_JSON -> { sawFailure = true; continue }
+                            FilterList.Shape.NOT_A_LIST -> { sawRejected = true; continue }
+                            FilterList.Shape.LIST -> {}
+                        }
                         /* signature first: a body not signed by the maintainer key is never parsed, saved or applied; try the next mirror */
                         if (!store.accepts(r.body, r.sig)) { sawRejected = true; continue }
                         val parsed = FilterList.parse(r.body)
+                        /* signed by the maintainer, yet this version cannot use it (a list for a newer app): the next mirror may hold one it can */
+                        if (parsed == null) { sawRejected = true; continue }
                         /* a signed list that names the cached version in revoke[] passes the floor even with a lower version: otherwise a runaway version (up to 1,000,000) could never be replaced.
                            Safe against replay: an old list only ever revokes versions older than itself, never the later one in the cache. */
-                        val revokesCache = parsed != null && cachedVersion != null && cachedVersion in parsed.revoke
-                        if (parsed == null || (parsed.version <= floor && !revokesCache)) {
-                            sawRejected = sawRejected || parsed == null
-                            /* a rejected list waits the short retry (a mirror usually fixes it within hours), never the whole 24 h and never zero */
-                            store.markChecked(if (parsed == null) now - (INTERVAL_MS - OFFLINE_RETRY_MS) else now)
-                            return if (parsed == null) Outcome.REJECTED else Outcome.UNCHANGED
+                        val revokesCache = cachedVersion != null && cachedVersion in parsed.revoke
+                        if (parsed.version <= floor && !revokesCache) {
+                            if (parsed.version < floor) sawOlder = true else sawSame = true
+                            continue
                         }
                         store.save(r.body, r.etag, r.sig)
                         store.markChecked(now)
@@ -605,8 +661,15 @@ object FilterUpdater {
         }
         attempt(urls)?.let { return it }
         /* Pinned fallback (jsDelivr by commit sha, immutable so json and .sig cannot be mixed-age) only when the plain mirrors failed or were rejected, never on 304. */
-        if (!sawNotModified) attempt(try { extraUrls() } catch (e: Throwable) { com.ytfocus.app.proxy.SwallowLog.w("filter fallback urls", e); emptyList() })?.let { return it }
-        if (sawNotModified) { store.markChecked(now); return Outcome.UNCHANGED }
+        /* The pinned copy (jsDelivr by commit sha) is the only source that cannot be mixed-age, but it costs a GitHub API call and two
+           fetches: ask it only when the mirrors could not say what main holds. When every mirror answered a valid list, main IS that
+           list - even an older one - and the pinned URL is the same commit, so asking it only spends requests (and a rate-limited API). */
+        if (!sawNotModified && (sawFailure || sawRejected)) attempt(try { extraUrls() } catch (e: Throwable) { com.ytfocus.app.proxy.SwallowLog.w("filter fallback urls", e); emptyList() })?.let { return it }
+        if (sawNotModified || sawSame) { store.markChecked(now); return Outcome.UNCHANGED }
+        /* a signed list that is older than ours: the publisher is behind, nothing was delivered. The next check waits the normal
+           24 h (an app start forces one), and lastSuccess is not touched, so the staleness row can finally count from the truth. */
+        if (sawOlder) { store.markChecked(now); return Outcome.STALE }
+        /* no source had a usable list and at least one body claimed to be one: the short retry (a mirror usually fixes it within hours), never the whole 24 h */
         if (sawRejected) { store.markChecked(now - (INTERVAL_MS - OFFLINE_RETRY_MS)); return Outcome.REJECTED }
         /* offline: remember the attempt so the next page load does not fetch again; the 24 h gate then opens after OFFLINE_RETRY_MS */
         store.markChecked(now - (INTERVAL_MS - OFFLINE_RETRY_MS))
@@ -722,7 +785,7 @@ object Filters {
                     resetGuard.runIfValid(gen) { current = FilterList.effective(bundledList ?: fallback(), n); RendererKeys.applyFrom(current.rendererKeys); FilterConfig.reload() }
                 }
                 if (!resetGuard.stillValid(gen)) { if (resetGuard.clearsStale(gen)) s.clear(); return@Thread }   /* Reset ran while this download was in flight: what it saved goes too, unless Undo put the old cache back since */
-                if (o == FilterUpdater.Outcome.UPDATED || o == FilterUpdater.Outcome.UNCHANGED) s.markSuccess(System.currentTimeMillis())
+                if (FilterUpdater.recordsSuccess(o)) s.markSuccess(System.currentTimeMillis())
                 lastOutcome = o
             } catch (e: Throwable) {
                 /* anything that escaped update (a failing apply, a heap error): the attempt failed, the process must not */

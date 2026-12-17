@@ -15105,7 +15105,7 @@
 }
 ],
 "extra": [],
-"outcome": "UNCHANGED",
+"outcome": "STALE",
 "applied": null,
 "stored": null,
 "checked": "now",
@@ -15115,7 +15115,7 @@
 "disabled_applied": null
 },
 {
-"name": "signed but unparsable",
+"name": "signed but unparsable (a JSON object this version cannot use)",
 "cur": 5,
 "cached": null,
 "cached_disabled": false,
@@ -15124,7 +15124,7 @@
 "k": "ok",
 "v": null,
 "sig": "good",
-"raw": "not json"
+"raw": "{\"schema\":1,\"version\":99}"
 }
 ],
 "extra": [],
@@ -15135,6 +15135,261 @@
 "force": true,
 "last_checked": null,
 "extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "a captive portal page on every mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "<html><body>Log in to Wi-Fi</body></html>"
+},
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "<html><body>Log in to Wi-Fi</body></html>"
+}
+],
+"extra": [],
+"outcome": "OFFLINE",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json null on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "null"
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json array on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "[]"
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json number on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "42"
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json string on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "\"x\""
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json true on the only mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "true"
+}
+],
+"extra": [],
+"outcome": "REJECTED",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "a cut list body (a transfer cut in the middle)",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "{\"schema\":1,\"vers"
+}
+],
+"extra": [],
+"outcome": "OFFLINE",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "json null, then a good mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "null"
+},
+{
+"k": "ok",
+"v": 6,
+"sig": "good",
+"disabled": false
+}
+],
+"extra": [],
+"outcome": "UPDATED",
+"applied": 6,
+"stored": 6,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "a portal page, then a good mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "<html><body>Log in to Wi-Fi</body></html>"
+},
+{
+"k": "ok",
+"v": 6,
+"sig": "good",
+"disabled": false
+}
+],
+"extra": [],
+"outcome": "UPDATED",
+"applied": 6,
+"stored": 6,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "a portal page on every mirror: the pinned extra is asked (a mirror failed)",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "<html><body>Log in to Wi-Fi</body></html>"
+}
+],
+"extra": [
+{
+"k": "ok",
+"v": 9,
+"sig": "good",
+"disabled": false
+}
+],
+"outcome": "UPDATED",
+"applied": 9,
+"stored": 9,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": true,
 "disabled_applied": null
 },
 {
@@ -15371,7 +15626,7 @@
 "disabled_applied": null
 },
 {
-"name": "mirror answers UNCHANGED: the extra is not asked",
+"name": "a mirror with our own version: the pinned extra is not asked",
 "cur": 5,
 "cached": null,
 "cached_disabled": false,
@@ -15398,6 +15653,65 @@
 "force": true,
 "last_checked": null,
 "extra_called": false,
+"disabled_applied": null
+},
+{
+"name": "a mirror with an older version: the pinned extra is not asked",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": 4,
+"sig": "good",
+"disabled": false
+}
+],
+"extra": [
+{
+"k": "ok",
+"v": 9,
+"sig": "good",
+"disabled": false
+}
+],
+"outcome": "STALE",
+"applied": null,
+"stored": null,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": false,
+"disabled_applied": null
+},
+{
+"name": "a mirror with a signed list this version cannot parse: the second mirror is still asked",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "good",
+"raw": "{\"schema\":1,\"version\":99}"
+},
+{
+"k": "ok",
+"v": 6,
+"sig": "good",
+"disabled": false
+}
+],
+"extra": [],
+"outcome": "UPDATED",
+"applied": 6,
+"stored": 6,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": null,
 "disabled_applied": null
 },
 {
@@ -15513,7 +15827,7 @@
 }
 ],
 "extra": [],
-"outcome": "UNCHANGED",
+"outcome": "STALE",
 "applied": null,
 "stored": 9,
 "checked": "now",

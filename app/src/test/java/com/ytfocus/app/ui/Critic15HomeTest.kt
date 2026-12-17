@@ -18,7 +18,7 @@ class Critic15HomeTest {
 
     @Test fun onlyUpdatedOrUnchangedCountAsRefreshOk() {
         assertTrue(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.UPDATED)); assertTrue(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.UNCHANGED))
-        assertFalse(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.REJECTED)); assertFalse(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.OFFLINE)); assertFalse(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.SKIPPED)); assertFalse(filtersRefreshOk(null))
+        assertFalse(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.REJECTED)); assertFalse(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.STALE)); assertFalse(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.OFFLINE)); assertFalse(filtersRefreshOk(com.ytfocus.app.inject.FilterUpdater.Outcome.SKIPPED)); assertFalse(filtersRefreshOk(null))
     }
     @Test fun pollIsBounded() { assertTrue(FILTERS_POLL_MAX in 5..30) }
     @Test fun pollStopSourcePin() {

@@ -1,5 +1,5 @@
 'use strict';
-const M=require('./filters-remote-model.js');const {Fs,Store,update,effective,refreshGate,mk,drive,runUntil,signOf,INTERVAL_MS:DAY,OFFLINE_RETRY_MS:RETRY}=M;
+const M=require('./filters-remote-model.js');const {Fs,Store,update,effective,refreshGate,recordsSuccess,mk,drive,runUntil,signOf,INTERVAL_MS:DAY,OFFLINE_RETRY_MS:RETRY}=M;
 const NOW=1_765_190_000_000;
 const BUNDLED={version:13,css:'b',disabled:false,revoke:[]};
 function seed(fs,st,v,opts={}){ // put a valid cached pair (and optionally prev) in place
@@ -13,7 +13,7 @@ function sc(name,setup,fetcher,o={}){
   const fs=new Fs(),st=new Store(fs);setup&&setup(fs,st);
   const before=ver(st);const calls=[];
   const cur=effective(BUNDLED,st.loadList());
-  const out=update(cur,st,(u,e)=>{calls.push(u+(e?'+etag':''));return fetcher(u,e);},o.now||NOW,!!o.force);
+  const out=update(cur,st,(u,e)=>{calls.push(u+(e?'+etag':''));return fetcher(u,e);},o.now||NOW,!!o.force,['u1','u2'],o.extra||(()=>[]));
   return {name,out,cacheBefore:before,cacheAfter:ver(st),active:active(st),stamp:fs.exists('/filters/filters.checked')?Number(fs.read('/filters/filters.checked')):null,calls,fs,st};
 }
 const rows=[];const bad=[];const ck=(n,c)=>{if(!c)bad.push(n);};
@@ -26,11 +26,11 @@ ck('offline',r.out==='OFFLINE'&&r.cacheAfter===null&&r.stamp===NOW-(DAY-RETRY));
 r=sc('throws',null,()=>{throw new Error('boom');},{});ck('throws',r.out==='OFFLINE'&&r.active===13);row('Fetcher throws (heap error, bug)','OFFLINE (caught); bundled stays','no');
 r=sc('cached+offline',(fs,st)=>seed(fs,st,20),()=>({k:'fail'}),{});ck('cached offline',r.out==='OFFLINE'&&r.cacheAfter===20&&r.active===20);row('Offline with a cached v20 (bundled 13)','OFFLINE; cached v20 stays active','no');
 const bj='{"schema":1,"version":99,';r=sc('broken',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:bj,etag:'e',sig:signOf(bj)}));
-ck('broken json',r.out==='REJECTED'&&r.cacheAfter===20&&r.stamp===NOW-(DAY-RETRY));row('Broken JSON, correct signature','REJECTED; cache untouched; retry in 1 h','no');
+ck('broken json',r.out==='OFFLINE'&&r.cacheAfter===20&&r.stamp===NOW-(DAY-RETRY));row('Broken JSON, correct signature (never parses)','OFFLINE: a body that is not JSON at all is the network, not the list; cache untouched; retry in 1 h','no');
 r=sc('badsig',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:good.text,etag:'e',sig:'sig:bad'}));ck('bad sig',r.out==='REJECTED'&&r.cacheAfter===20);row('Valid JSON, wrong signature','REJECTED; never parsed or saved','no');
-const cut=good.text.slice(0,good.text.length>>1);r=sc('cut',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:cut,etag:'e',sig:good.sig}));ck('cut body',r.out==='REJECTED'&&r.cacheAfter===20);row('Body cut short (signature is for the whole file)','REJECTED; cache untouched','no');
-const v3=mk(3);r=sc('v3',null,()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs 13',r.out==='UNCHANGED'&&r.cacheAfter===null&&r.active===13&&r.stamp===NOW&&r.calls.length===1);row('Remote v3 below bundled v13 (the real remote today)','UNCHANGED; not saved; next check in 24 h; refresh counts as a success','no');
-r=sc('v3cached',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs cached 20',r.out==='UNCHANGED'&&r.cacheAfter===20);row('Remote older than the cached list (replay by a stale mirror)','UNCHANGED; cache stays','no');
+const cut=good.text.slice(0,good.text.length>>1);r=sc('cut',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:cut,etag:'e',sig:good.sig}));ck('cut body',r.out==='OFFLINE'&&r.cacheAfter===20);row('Body cut short (a transfer cut in the middle)','OFFLINE: it never parses as JSON, so it is the network; cache untouched','no');
+const v3=mk(3);r=sc('v3',null,()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs 13',r.out==='STALE'&&r.cacheAfter===null&&r.active===13&&r.stamp===NOW&&r.calls.length===2);row('Remote v3 below bundled v13 (the real remote today)','STALE; not saved; next check in 24 h; NOT a successful refresh','no');
+r=sc('v3cached',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:v3.text,etag:'e',sig:v3.sig}));ck('v3 vs cached 20',r.out==='STALE'&&r.cacheAfter===20);row('Remote older than the cached list (replay by a stale mirror)','STALE; cache stays','no');
 const same=mk(20);r=sc('same',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:same.text,etag:'e',sig:same.sig}));ck('same version',r.out==='UNCHANGED'&&r.cacheAfter===20);row('Remote has the same version as the cache','UNCHANGED; not rewritten','no');
 const v21=mk(21);r=sc('newer',(fs,st)=>seed(fs,st,20,{etag:'old'}),()=>({k:'ok',body:v21.text,etag:'"e21"',sig:v21.sig}));
 ck('newer',r.out==='UPDATED'&&r.cacheAfter===21&&r.active===21&&r.fs.read('/filters/filters.json.prev')===mk(20).text&&r.stamp===NOW);row('Remote v21 above the cached v20','UPDATED; v20 kept as .prev','no');
@@ -38,9 +38,22 @@ r=sc('304',(fs,st)=>seed(fs,st,20,{etag:'"e20"'}),(u,e)=>e?{k:'304'}:{k:'fail'})
 r=sc('304 no cond',null,()=>({k:'304'}));ck('304 unconditional',r.out==='OFFLINE'&&r.calls.length===2);row('304 although no conditional request was sent','treated as a failed fetch (OFFLINE)','no');
 r=sc('etag but cache is the bundled version',(fs,st)=>seed(fs,st,5,{etag:'"e5"'}),(u,e)=>({k:'fail'}));ck('etag unused when cache differs from active',r.calls[0]==='u1');row('ETag on disk, but the active list is the bundled v13 (cache v5)','full download, no If-None-Match','no');
 const dis=mk(30,{disabled:true});r=sc('disabled',(fs,st)=>seed(fs,st,20),()=>({k:'ok',body:dis.text,etag:'e',sig:dis.sig}));ck('disabled',r.out==='UPDATED'&&r.cacheAfter===30&&r.active===13);row('Signed list v30 with disabled=true','UPDATED and saved; NOT applied, bundled v13 is active; floor is now 30','the cached v20 is replaced, bundled applies');
-{const fs=r.fs,st=r.st;const mid=mk(25);const r2=update(effective(BUNDLED,st.loadList()),st,()=>({k:'ok',body:mid.text,etag:'e',sig:mid.sig}),NOW+DAY+1,false);ck('floor after disabled',r2==='UNCHANGED'&&ver(st)===30);row('After that, a signed v25 (above bundled, below the disabled v30)','UNCHANGED; the floor is 30, so the kill switch cannot be undone except by a version above 30','no');}
+{const fs=r.fs,st=r.st;const mid=mk(25);const r2=update(effective(BUNDLED,st.loadList()),st,()=>({k:'ok',body:mid.text,etag:'e',sig:mid.sig}),NOW+DAY+1,false);ck('floor after disabled',r2==='STALE'&&ver(st)===30);row('After that, a signed v25 (above bundled, below the disabled v30)','STALE; the floor is 30, so the kill switch cannot be undone except by a version above 30','no');}
 r=sc('mirror2',(fs,st)=>seed(fs,st,20),(u)=>u==='u1'?{k:'ok',body:'garbage',etag:'e',sig:'sig:x'}:{k:'ok',body:v21.text,etag:'e',sig:v21.sig});ck('mirror2',r.out==='UPDATED'&&r.cacheAfter===21&&r.calls.length===2);row('First mirror serves garbage, second is good','UPDATED from the second mirror','no');
+const v22=mk(22);
+r=sc('stale-mirror-pinned',(fs,st)=>seed(fs,st,20),(u)=>u==='x1'?{k:'ok',body:v22.text,etag:'e',sig:v22.sig}:{k:'ok',body:same.text,etag:'e',sig:same.sig},{extra:()=>['x1']});
+ck('both mirrors not newer, pinned not asked',r.out==='UNCHANGED'&&r.cacheAfter===20&&r.calls.join(',')==='u1,u2');
+row('Both mirrors hold our version, the commit-pinned copy holds v22','UNCHANGED and the pinned copy is NOT asked: the mirrors answered, so main is v20','no');
+r=sc('one-mirror-down-pinned',(fs,st)=>seed(fs,st,20),(u)=>u==='x1'?{k:'ok',body:v22.text,etag:'e',sig:v22.sig}:{k:'fail'},{extra:()=>['x1']});
+ck('one mirror down, pinned newer',r.out==='UPDATED'&&r.cacheAfter===22&&r.calls.join(',')==='u1,u2,x1');
+row('One mirror is down, the commit-pinned copy holds v22','UPDATED from the pinned copy: a failed mirror is what it exists for','no');
+for(const [label,body] of [['json null','null'],['json array','[]'],['json number','42'],['json string','"x"'],['json true','true']]){
+  r=sc('shape '+label,null,()=>({k:'ok',body,etag:'e',sig:null}));
+  ck('shape '+label,r.out==='REJECTED'&&r.cacheAfter===null);row('A 200 whose body is '+label,'REJECTED: valid JSON that is not an object, so a body that is not a list','no');}
+r=sc('portal',null,()=>({k:'ok',body:'<html><body>Log in to Wi-Fi</body></html>',etag:'e',sig:null}));
+ck('captive portal',r.out==='OFFLINE'&&r.cacheAfter===null&&r.stamp===NOW-(DAY-RETRY));row('A captive portal answers 200 with an HTML page','OFFLINE; not a rejected list, no filter-list row; next try in 1 h','no');
 r=sc('gate',(fs,st)=>{seed(fs,st,20);fs.f.set('/filters/filters.checked',String(NOW-1000));},()=>({k:'fail'}));ck('gate',r.out==='SKIPPED'&&r.calls.length===0);row('Checked less than 24 h ago, not forced','SKIPPED; no request','no');
+ck('recordsSuccess',recordsSuccess('UPDATED')&&recordsSuccess('UNCHANGED')&&!recordsSuccess('STALE')&&!recordsSuccess('REJECTED')&&!recordsSuccess('OFFLINE')&&!recordsSuccess('SKIPPED')&&!recordsSuccess(null));row('Which outcomes stamp lastSuccess','UPDATED and UNCHANGED only; a publisher that is behind (STALE) does not','no');
 const rv=mk(22,{revoke:[20]});r=sc('revoke',(fs,st)=>seed(fs,st,20,{prev:19}),()=>({k:'ok',body:rv.text,etag:'e',sig:rv.sig}));ck('revoke',r.out==='UPDATED'&&r.cacheAfter===22&&r.fs.read('/filters/filters.json.prev')===mk(19).text);row('Remote v22 revokes the cached v20','UPDATED; v20 is not kept as .prev (the older v19 stays as .prev)','v20 on purpose');
 // ---- clock
 {const fs=new Fs(),st=new Store(fs);fs.f.set('/filters/filters.checked',String(NOW+10*DAY));ck('future stamp',st.lastCheckedAt(NOW)===0);row('Stamp from the future (clock was ahead when written)','counts as never checked; next page load refreshes','no');

@@ -172,7 +172,7 @@ On Android 12 and 12L the user can switch "Alarms and reminders" off. The inexac
 
 ## 13. The filter-list signing key cannot be rotated (score 4)
 
-One ECDSA public key is built into the app (`FilterList.kt:361 (PUBLIC_KEY_B64)`). If the private key leaks or is lost, the list can no longer be updated, or a forged list could be signed, until a new app version ships. Frequency (estimate): very low. Impact is high but limited to the filter list: it cannot change the app or open the CA. Recovery: a new release. The list is checked at most every 24 hours, 1 hour after a failed try (`FilterList.kt:555 (INTERVAL_MS)`, `FilterList.kt:557 (OFFLINE_RETRY_MS)`).
+One ECDSA public key is built into the app (`FilterList.kt:392 (PUBLIC_KEY_B64)`). If the private key leaks or is lost, the list can no longer be updated, or a forged list could be signed, until a new app version ships. Frequency (estimate): very low. Impact is high but limited to the filter list: it cannot change the app or open the CA. Recovery: a new release. The list is checked at most every 24 hours, 1 hour after a failed try (`FilterList.kt:586 (INTERVAL_MS)`, `FilterList.kt:588 (OFFLINE_RETRY_MS)`).
 
 ## 14. Private DNS or an unlisted DoH server hides names (score 3)
 

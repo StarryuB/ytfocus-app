@@ -46,7 +46,10 @@ class UxEmptyStatesTest {
 
     @Test fun failedFilterDownloadIsOnStatusWithARetryTap() {
         assertTrue(filtersFailed(FilterUpdater.Outcome.REJECTED))
-        for (o in listOf(null, FilterUpdater.Outcome.UPDATED, FilterUpdater.Outcome.UNCHANGED, FilterUpdater.Outcome.OFFLINE, FilterUpdater.Outcome.SKIPPED)) assertFalse("$o", filtersFailed(o))
+        /* the row means "the list we were sent is bad". OFFLINE now also covers a captive portal or a proxy page (a 200 that is not a
+           JSON object), which is the network's fault and must not accuse the list; STALE is the publisher being behind, which the 14 day
+           staleness row owns. Neither raises this one. */
+        for (o in listOf(null, FilterUpdater.Outcome.UPDATED, FilterUpdater.Outcome.UNCHANGED, FilterUpdater.Outcome.STALE, FilterUpdater.Outcome.OFFLINE, FilterUpdater.Outcome.SKIPPED)) assertFalse("$o", filtersFailed(o))
         assertEquals(setOf(Attn.FILTERS_FAILED), attentionSet(CaNote.NONE, false, emptyList(), BackgroundLimits.Note.NONE, filters = true))
         assertEquals(2, Attn.FILTERS_FAILED.tier)
         assertEquals(listOf(Attn.FILTERS_FAILED), pickAttention(setOf(Attn.FILTERS_FAILED)).rows)

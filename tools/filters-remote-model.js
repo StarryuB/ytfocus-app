@@ -52,29 +52,42 @@ class Store{
     if(etag!=null&&this.validEtag(etag.trim())) yield* fs.writeText(P('filters.etag'),etag.trim()); else yield* fs.delete(P('filters.etag'));
   }
 }
+/* shapeOf, the model of FilterList.shapeOf: not-json (a portal page, a proxy line, an empty body, over the cap, a cut transfer),
+   not-a-list (valid JSON that is not an object) or list. JSON.parse is strict here, so a bare word or trailing text throws. */
+const shapeOf=b=>{ if(typeof b!=='string'||b.length>1_000_000) return 'not-json';
+  const t=b.replace(/^[\uFEFF\s]+/,''); if(!t) return 'not-json';
+  let v; try{ v=JSON.parse(t); }catch(e){ return 'not-json'; }
+  return (v!==null&&typeof v==='object'&&!Array.isArray(v))?'list':'not-a-list'; };
 const effective=(bundled,cand)=>(cand==null||cand.disabled||cand.version<=bundled.version)?bundled:cand;
 // FilterUpdater.update. fetcher(url,etag) -> {k:'ok',body,etag,sig} | {k:'304'} | {k:'fail'} | throws
 function update(current,store,fetcher,now,force,urls=['u1','u2'],extra=()=>[],onNew=()=>{}){
   if(!force&&now-store.lastCheckedAt(now)<INTERVAL_MS) return 'SKIPPED';
-  let sawRejected=false,sawNM=false;
+  let sawRejected=false,sawNM=false,sawSame=false,sawOlder=false,sawFailure=false;  /* sawSame/sawOlder: a mirror that is not newer does not end the chain (the next mirror, then the pinned copy, may have the newer list) */
   const cached=store.loadList(); const etag=(store.etag()&&cached&&cached.version===current.version)?store.etag():null;
   const floor=Math.max(current.version,cached?cached.version:0);
   const attempt=us=>{ for(const u of us){ let got; try{got=fetcher(u,etag);}catch(e){ got={k:'fail'}; }
       if(got.k==='304'){ if(etag==null) continue; sawNM=true; return null; }
-      if(got.k==='fail') continue;
+      if(got.k==='fail'){ sawFailure=true; continue; }
+      const shape=shapeOf(got.body);
+      if(shape==='not-json'){ sawFailure=true; continue; }            /* a captive portal or a proxy page: the network's answer, not a rejection */
+      if(shape==='not-a-list'){ sawRejected=true; continue; }  /* JSON, but not an object: a body that is not a list */
       if(!verify(got.body,got.sig)){ sawRejected=true; continue; }
       const parsed=parse(got.body);
-      if(parsed==null||parsed.version<=floor){ sawRejected=sawRejected||parsed==null; store.markChecked(parsed==null?now-(INTERVAL_MS-OFFLINE_RETRY_MS):now); return parsed==null?'REJECTED':'UNCHANGED'; }
+      if(parsed==null){ sawRejected=true; continue; }
+      if(parsed.version<=floor){ if(parsed.version<floor) sawOlder=true; else sawSame=true; continue; }
       store.save(got.body,got.etag,got.sig); store.markChecked(now); onNew(parsed); return 'UPDATED'; }
     return null; };
   let r=attempt(urls); if(r) return r;
-  if(!sawNM){ r=attempt(extra()); if(r) return r; }
-  if(sawNM){ store.markChecked(now); return 'UNCHANGED'; }
+  if(!sawNM&&(sawFailure||sawRejected)){ r=attempt(extra()); if(r) return r; }  /* the pinned copy only when a mirror could not say what main holds */
+  if(sawNM||sawSame){ store.markChecked(now); return 'UNCHANGED'; }
+  if(sawOlder){ store.markChecked(now); return 'STALE'; }  /* the publisher is behind: nothing was delivered */
   if(sawRejected){ store.markChecked(now-(INTERVAL_MS-OFFLINE_RETRY_MS)); return 'REJECTED'; }
   store.markChecked(now-(INTERVAL_MS-OFFLINE_RETRY_MS)); return 'OFFLINE';
 }
 // Filters.refresh gate (non-forced): the stamp gate and the in-process attempt gate
 const refreshGate=(store,now,lastAttemptMs,force)=>force?'RUN':((now-store.lastCheckedAt(now)<INTERVAL_MS||now-lastAttemptMs<OFFLINE_RETRY_MS)?'SKIP':'RUN');
 const mk=(version,extra={})=>{const o=Object.assign({schema:1,version,css:'a{display:none}'},extra);const t=JSON.stringify(o);return {text:t,sig:signOf(t),obj:o};};
-module.exports={drive,runUntil,Fs,Store,Crash,update,effective,refreshGate,parse,verify,signOf,mk,INTERVAL_MS,OFFLINE_RETRY_MS};
+/* Filters.refresh stamps lastSuccess only for these: STALE (the publisher is behind) is not a success, or the 14 day staleness row could never appear */
+const recordsSuccess=o=>o==='UPDATED'||o==='UNCHANGED';
+module.exports={drive,runUntil,Fs,Store,Crash,update,effective,refreshGate,recordsSuccess,shapeOf,parse,verify,signOf,mk,INTERVAL_MS,OFFLINE_RETRY_MS};
 

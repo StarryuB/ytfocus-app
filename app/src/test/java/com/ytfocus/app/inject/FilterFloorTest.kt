@@ -26,7 +26,7 @@ class FilterFloorTest {
         val replay = ver(30)
         val out = FilterUpdater.update(bundled, s, Fixed(FilterFetcher.R.Ok(replay, null, sigOf(replay))), t0, true, listOf("u")) { got = it }
         assertNull("the v30 list must not be applied", got)
-        assertEquals(FilterUpdater.Outcome.UNCHANGED, out)
+        assertEquals(FilterUpdater.Outcome.STALE, out)
         assertEquals("the cached kill switch must stay", 40, s.loadList()!!.version)
         assertTrue(s.loadList()!!.disabled)
     }
