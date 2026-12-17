@@ -14,6 +14,7 @@ import org.junit.Test
  * The page script's tonePos() is the mirror of this, and tools/tone-position-test.js holds both to the same cases.
  */
 class TonePositionTest {
+    @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()   /* ProcessStateRulePinTest: every test class carries a deadline */
     private fun m(kw: String, title: String) = JsonFilter.Kw(kw).matches(title)
 
     @Test fun bothSpellingsFoldToTheSameExactForm() {
