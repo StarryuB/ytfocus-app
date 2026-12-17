@@ -384,12 +384,26 @@ jobs:
       # Both variants: release turns on R8 (isMinifyEnabled/isShrinkResources) and debug does not,
       # so a release-only rule would otherwise have no gate at all. app/build.gradle.kts keeps
       # checkReleaseBuilds = false so assembleRelease does not lint a second time.
-      - name: gradle :app:lintDebug :app:lintRelease (fails on Error severity only)
-        run: gradle :app:lintDebug :app:lintRelease --no-daemon
-      - name: Upload the lint report
+      # Two separate runs, not one line with both tasks: gradle stops at the first failing task, so
+      # an Error in debug hid a release-only Error, which is the one case this gate exists for.
+      # `if: always()` on the release run gives the "both always run" property `--continue` would,
+      # and keeps one log and one report per variant instead of a merged exit code.
+      - name: gradle :app:lintDebug (fails on Error severity only)
+        run: gradle :app:lintDebug --no-daemon
+      - name: gradle :app:lintRelease (fails on Error severity only)
+        if: always()
+        run: gradle :app:lintRelease --no-daemon
+      - name: Upload the debug lint report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lint-results-debug
           path: app/build/reports/lint-results-debug.*
+          if-no-files-found: warn
+      - name: Upload the release lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-results-release
+          path: app/build/reports/lint-results-release.*
           if-no-files-found: warn
