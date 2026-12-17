@@ -68,7 +68,7 @@ tools/heap-probe.sh | tool: run by hand for a one-off measurement or report
 tools/heap-sample.sh | tool: run by hand for a one-off measurement or report
 tools/heap-worst-table.py | tool: run by hand for a one-off measurement or report
 tools/hidden-set-dump.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/home-error-actions.js | GATE, RED on main 2026-12-17, owned by another lane; wire it into EXTRA_GATES when that lane lands it green
+tools/home-error-actions.js | GATE, GREEN since area-fix13 (its pins read the ids from the code); the gate-audit lane adds it to EXTRA_GATES, and this line goes away then
 tools/home-filters-failed-reach.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/home-keywords-box-states.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/i18n-table.py | tool: run by hand for a one-off measurement or report
@@ -136,7 +136,7 @@ tools/scripts-live-scenarios.sh | tool: run by hand for a one-off measurement or
 tools/scroll-continuation-bench.js | bench: prints measurements, exits non-zero only on a bad argument
 tools/scroll-state-audit.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/selector-audit.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/settings-language-switch.js | GATE, RED on main 2026-12-17, owned by another lane; wire it into EXTRA_GATES when that lane lands it green
+tools/settings-language-switch.js | GATE, GREEN since area-fix13 (L8 follows the fallback chain); the gate-audit lane adds it to EXTRA_GATES, and this line goes away then
 tools/settings-rows-states.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/settings-store-model.js | model/oracle: one case supplied by the caller, not a suite gate
 tools/settings-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
