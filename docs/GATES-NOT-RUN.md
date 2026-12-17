@@ -1,6 +1,6 @@
 # Gates that never run
 
-A gate in this list is wired into the pipeline but cannot pass or fail. A green board does not mean these passed: each one reports SKIP, and some of them SKIP every time. Read the SKIP line as "not checked", never as green.
+A gate in this list is wired into the pipeline but cannot pass or fail. A green board does not mean these passed: each one reports SKIP, and some of them SKIP every time. Read the SKIP line as "not checked", never as green. One entry below is closed and kept for its measurement note; its heading says so.
 
 Add a gate here when it is found to skip for a reason that no run can clear, and remove it once a run actually executes it.
 
@@ -11,9 +11,12 @@ Add a gate here when it is found to skip for a reason that no run can clear, and
 - A second reason it cannot run today: the workflow signs with `signing: ephemeral` (the default), and its own step says `ephemeral key in this run: no certificate pin to hold to`. A certificate generated inside the run cannot be held to a pin recorded in the repo. The workflow also passes `--allow-skip apk-cert-continuity`, so the SKIP does not fail the run.
 - What would make it run: sign with a stable key, and commit the fingerprint the pack step already prints ("certificate pin for the next release: <sha256>" in the step summary) as `tools/release/cert-pin.txt`.
 
-## fd leak on the relay truncated-body path (JVM tests)
+## fd leak on the relay truncated-body path (JVM tests): closed 2026-12-17, now gated
 
-- What it would catch: an early `return false` in `Http1.kt`'s truncated-body branch (the branch for an origin that closes before its own Content-Length) sits inside the `try`, so it skips both paths that own the origin socket, `pool.giveBack` on the success path and `sock.close()` in the catch. `finally` only releases the body budget and the watchdog, so one descriptor of a dead origin stays open per truncated answer.
-- Why there is no gate: no test goes red if that early return comes back. Counting file descriptors on the JVM side does not work as a gate: the JVM reclaims a dropped Socket's descriptor through a Cleaner, so the count settles back to baseline and a real leak reads as clean. The mutant run showed exactly that: with the fix removed and only the fd-count assertion left, the test stayed green.
-- How to measure it instead: ask the origin side whether it saw the connection close, rather than counting descriptors on this side. That measurement does not exist yet; when it lands it gets its own bundle.
-- State today: the fix is in, and the gap is open. Do not read a green relay fuzz run as proof that this path is covered.
+Kept here because the measurement method is the part that is easy to get wrong.
+
+- The gate: `RelayFuzzTest.aTruncatedBodyOnAHeldAnswerClosesTheOriginSocketInsteadOfAbandoningIt`.
+- How it measures: the origin answers a document request with `text/html` over HTTP/1.0, so the body takes the buffered path that holds the early return; it then calls `shutdownOutput()` so the relay sees the body truncated, keeps the socket and reads from it. `-1` means the relay closed the connection, a timeout means the socket was abandoned. No descriptor counting, no dependence on GC, no counter added to production code.
+- It has teeth: with the fix removed the case fails with `read=-2 (still open)`; with the fix it passes.
+- Why counting descriptors cannot be the measurement: the JVM reclaims a dropped Socket's descriptor through a Cleaner, so a real leak settles back to baseline and reads as clean. An fd-count assertion stayed green with the fix removed, which is why it was withdrawn.
+- Without `shutdownOutput()` the relay never sees the truncation: it waits, logs "Read timed out" twice and takes the 502 path, so the case would not measure what its name says.
