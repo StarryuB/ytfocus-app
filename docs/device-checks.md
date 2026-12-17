@@ -326,3 +326,15 @@ What the code does (read, not run):
 - If the service is not restarted, the recorded flags stay true while the filter runs. Two effects follow: the healthy watchdog tick stays at 60 s instead of 5 min (the lockdown interval), and the off button on Home opens the VPN settings instead of stopping the filter (`AlwaysOn.stopAction`), until the next start, Stop or revoke refreshes the flags.
 Status: not verified, needs a real device. No code change was made.
 Check on a device: with the filter running, turn Always-on off (and separately Block connections without VPN) in the system VPN settings. Return to Home without restarting the app. Record whether the off button stops the filter or opens the VPN settings, and run `adb shell dumpsys alarm | grep -i ytfocus` to see whether the next watchdog alarm is about 60 s or about 5 min away. Then press Start once and repeat the observation.
+
+## K. The proxy cannot be reached from another host (manual, on a device)
+What the code does (read, not run):
+- The proxy binds one socket, on `127.0.0.1` with a port the OS picks. `ProxyBindTest` asserts the address object is a loopback address and not the any-local address, and a control case runs the same assertions on a wildcard bind and requires the opposite answer, so the pair cannot pass by accident.
+- A loopback bind is not reachable from another host: the socket is not on the Wi-Fi interface at all, so there is nothing for a host on the same network to connect to.
+
+Check on a device, with the filter running:
+1. `adb shell su -c 'ss -ltnp | grep -i ytfocus'` prints one listener, its address `127.0.0.1:<port>`. Nothing on `0.0.0.0` or on `[::]`.
+2. From another machine on the same Wi-Fi: `nc -vz <phone-lan-ip> <port>` must be refused, and so must `nc -6 -vz <phone-link-local> <port>`.
+3. From the phone itself, as another app's uid: `adb shell su -c 'toybox nc -w 2 127.0.0.1 <port>'` connects, and the request comes back `407` because it carries no token.
+
+Status: the runtime facts are pinned by `ProxyBindTest` in CI. This section covers the one thing a JVM test cannot show: that the phone's own interfaces really carry no listener on that port.
