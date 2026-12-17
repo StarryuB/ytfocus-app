@@ -94,7 +94,7 @@ async function pageChecks(row) {
     if (wrongHide.length) v.push({ page: row.file, kind: 'kw-false-positive', toggle: '-', detail: `hid ${wrongHide.length} card(s) whose text has no keyword: "${H.cardText(wrongHide[0]).title.slice(0, 60)}"` });
     if (missed.length) v.push({ page: row.file, kind: 'kw-miss', toggle: '-', detail: `${missed.length} card(s) contain the keyword but stayed: "${H.cardText(missed[0]).title.slice(0, 60)}"` });
     /* nothing but cards and their sections may carry the hide class */
-    const stray = [...got].filter(el => !allCards.includes(el) && !H.isInsideAny(el, new Set(allCards)) && !KEYWORD_TARGETS.has(el.tagName.toLowerCase()) && !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb'));
+    const stray = [...got].filter(el => !allCards.includes(el) && !H.isInsideAny(el, new Set(allCards)) && !KEYWORD_TARGETS.has(el.tagName.toLowerCase()) && !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb') && !el.hasAttribute('data-ytf-cell'));
     if (stray.length) v.push({ page: row.file, kind: 'kw-stray', toggle: '-', detail: `hide class on <${stray[0].tagName.toLowerCase()}> ${(stray[0].className || '').toString().slice(0, 60)}` });
     const box = run.doc.querySelector('ytm-searchbox,ytd-searchbox,#search-form,input[name="search_query"]');
     if (box && (box.classList.contains('ytf-keyword-hidden') || H.isInsideAny(box, got))) v.push({ page: row.file, kind: 'kw-searchbox', toggle: '-', detail: 'search box removed by the keyword layer' });

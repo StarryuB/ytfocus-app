@@ -178,7 +178,10 @@ async function main() {
         const tag = el.tagName.toLowerCase();
         return !cardsNow.includes(el) && !H.isInsideAny(el, new Set(cardsNow)) &&
           !['ytm-item-section-renderer', 'ytd-item-section-renderer', 'ytm-rich-section-renderer', 'ytd-rich-section-renderer', 'ytm-rich-grid-renderer', 'grid-shelf-view-model'].includes(tag) &&
-          !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb');
+          /* data-ytf-cell marks a grid cell the filter owns: on a Shorts shelf the hide class lands
+           * on the cell wrapper and on the card inside it, and the cell holds that one card only, so
+           * it is not a stray. The marker is the filter's own (injection.js, the cell bookkeeping). */
+          !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb') && !el.hasAttribute('data-ytf-cell');
       });
       if (stray.length) failures.push({ seed, page: row.file, label, kind: 'kw-stray', detail: `hide class on <${stray[0].tagName.toLowerCase()}>` });
       const box = run.doc.querySelector('ytm-searchbox,ytd-searchbox,#search-form,input[name="search_query"]');
