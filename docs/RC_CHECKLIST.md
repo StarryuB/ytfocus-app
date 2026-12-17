@@ -31,7 +31,7 @@ Roles: one person builds and signs the APK. The filter-list owner holds the filt
 - [ ] `gradle assembleRelease` (the gradle under `/work/ytf/build`, under `flock /tmp/ytf-build.lock`). An unsigned result (no `YTF_KEYSTORE`) is a failed build.
 - [ ] `apksigner verify --print-certs <apk>` shows the release certificate. Record the SHA-256 fingerprint and compare with the previous release: a different one means Android refuses the update. They are not on PATH; on rig-a they live in the SDK at `/work/ytf/build/android-sdk/build-tools/36.0.0/` (35.0.0 also there): `BT=/work/ytf/build/android-sdk/build-tools/36.0.0; $BT/apksigner verify --print-certs <apk>` (needs `java`, found at /usr/bin/java, 21). Tried 2026-12-08 on an old test release APK: prints the signer DN and SHA-256 digest, rc=0.
 - [ ] `$BT/aapt dump badging <apk>` (tried on the same APK: first line shows package, versionCode, versionName): versionName 1.2 and the new versionCode.
-- [ ] `sha256sum ytfocus-1.2.apk > ytfocus-1.2.apk.sha256`. Put the hash in RELEASE_NOTES_1.2.md, STATUS.md and the release page.
+- [ ] `sha256sum ytfocus-1.2-vc80.apk > ytfocus-1.2-vc80.apk.sha256`. Put the hash in RELEASE_NOTES_1.2.md, STATUS.md and the release page.
 - [ ] Copy `app/build/outputs/mapping/release/mapping.txt` next to the APK and keep it with this RC (same folder as the `.sha256`). Release builds rename classes; without this file the class names in `lastFailure` and logs cannot be decoded back to source names. Do not discard it when the build folder is cleaned.
 
 ## 6. Install on a clean device and rig soak

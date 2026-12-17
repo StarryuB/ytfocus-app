@@ -188,6 +188,12 @@ def release_notes(version, code, commits, base, head, today):
     return "\n".join(lines) + "\n", items
 
 
+def sync_checklist_asset_names(text, version, code):
+    # Match package.py's APK name. Replacing the APK stem also updates its .sha256 sidecar.
+    name = "ytfocus-%s-vc%d.apk" % (version, code)
+    return re.sub(r"\bytfocus-\d+\.\d+(?:-vc\d+)?\.apk\b", name, text)
+
+
 def sync_places(root, version, code, changelog_section_text, notes_en, notes_items, today, old_version=""):
     """Rewrite the seven places. Returns the list of paths written."""
     written = []
@@ -229,13 +235,11 @@ def sync_places(root, version, code, changelog_section_text, notes_en, notes_ite
 
     rc = os.path.join(root, "docs", "RC_CHECKLIST.md")
     s = read_text(rc)
-    # Everything else in the checklist that names a version is prose: the title, the notes file to
-    # grep, the tag to check out, the APK file name, the release row. None of it was rewritten, so a
-    # 1.1 tree still told the reader to check out tag v1.0 and to package ytfocus-1.0.apk. Replace
-    # the version this tree stated before the bump wherever it appears as a whole version name:
-    # "1.0", "v1.0", "RELEASE_NOTES_1.0.md" and "ytfocus-1.0.apk" all contain that one substring.
+    # Rewrite version mentions in prose: the title, the notes file to grep, the tag to check out,
+    # and the release row. Asset names also need the versionCode, so update those separately.
     if old_version and old_version != version:
         s = re.sub(r"(?<![\d.])%s(?![\d])" % re.escape(old_version), version, s)
+    s = sync_checklist_asset_names(s, version, code)
     s = re.sub(r"it is \d+ at \d+\.\d+", "it is %d at %s" % (code, version), s, count=1)
     # The checklist states the version twice more in prose: the gradle literal to check, and the
     # commit and tag to make. Both used to stay at the old version because only "it is N at V" was
