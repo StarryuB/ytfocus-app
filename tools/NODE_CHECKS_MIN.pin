@@ -6,4 +6,4 @@
 # without them, 367 on the pre-#28 tree, 332 on 2026-12-13 at 19a0f5e6.
 # The real count is what `sh tools/run-node-checks.sh --list .` prints; this file stays the floor, and
 # the CI coverage job fails if the shards ran fewer than it.
-386
+425
