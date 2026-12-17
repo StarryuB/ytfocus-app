@@ -127,7 +127,7 @@ still hides it a moment later, so the visible cost is a flash, not a leak. Tier 
 
 Own furniture and generic selectors: `[data-ytf-qb="1"]`, `data-ytf-kw`, `data-ytf-auto`, `data-ytf-cell`, `data-ytf-sec(s)`,
 `html.ytf-*` state classes, `#ytf-unavailable`, the `ytf-` prefixed ids, `[aria-label]` (two sites), `button[aria-label]`,
-`a[href]`, `meta[property="og:title"]`, the `/__ytf_*` endpoints, and the `EVERYTHING` guard regex in `FilterList.kt:48` (it names
+`a[href]`, `meta[property="og:title"]`, the `/__ytf_*` endpoints, and the `EVERYTHING` guard regex in `FilterList.kt:54` (it names
 ytd-app/ytm-app to refuse a selector that would hide the whole page; a rename only makes that guard slightly less protective).
 
 ## If something is to be done about the rest of C, the order that buys the most
