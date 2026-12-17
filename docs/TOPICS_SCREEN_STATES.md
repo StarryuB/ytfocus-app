@@ -30,4 +30,4 @@ Tab order in the editor, in every text state: text box topic_name > Entry topic_
 
 Stops = Back, the Undo row while the 5 s window is open (always first), one per topic, one per preset not added yet, Add topic (always last). Range over Undo open or closed, 0, 1, 5 or 100 topics, 0 to 4 presets not added: 2 to 107 stops. The two stops that always exist are Back and Add topic, so the page is never without a way on or out.
 
-One case does nothing and says nothing: Add topic at 100 topics, or when the stored list cannot be read (see docs/EMPTY_ERROR_STATES.md).
+Adding a topic can fail in two ways, and both are answered in one line under the list, in the polite live region the page already has: at 100 topics the line says the limit (topics_full, with the number), and when the store refuses the add it says the topic was not saved (topics_add_failed). The Add row is still not drawn at the cap, and no other action gained feedback (see docs/EMPTY_ERROR_STATES.md, which lists the two cases that are still silent).

@@ -34,6 +34,7 @@ cd "$root" || exit 2
 # and tools/gate-registry-test.js fails when a file in tools/ is neither run here nor listed with a reason in
 # tools/gates-not-run.txt. Adding a gate means adding it here (or giving the file a -test name).
 EXTRA_GATES="
+tools/add-topic-limit-options.js
 tools/check-gates-test.py
 tools/check-gradle-test-config.py
 tools/check-node-asserts.py

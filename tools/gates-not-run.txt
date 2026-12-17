@@ -4,7 +4,6 @@
 
 tools/a11y-measure.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/add-test-timeout.py | tool: run by hand for a one-off measurement or report
-tools/add-topic-limit-options.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/apply-home-desktop-fix.py | tool: run by hand for a one-off measurement or report
 tools/applynet-model.js | model/oracle: one case supplied by the caller, not a suite gate
 tools/broken-input-sweep.sh | sweep run by hand over a broken input; prints what it found
