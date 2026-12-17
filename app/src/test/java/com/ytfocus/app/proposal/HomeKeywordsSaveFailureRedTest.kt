@@ -7,8 +7,8 @@ import org.junit.Test
 
 /**
  * PROPOSAL test, not part of the gate. Source: docs/HOME_KEYWORDS_BOX_STATES.md (write fails: SILENT).
- * Fails on today's code. @Ignore until the owner approves the text. The app is NOT changed by this file.
- * NOT COMPILED, NOT RUN (gradle is paused); the RED claim is from reading the source (see tools/home-keywords-box-states.js, run with node).
+ * Still open, so it carries @Ignore: today the page does not read the write result. Compiled and run with the JVM suite; the same case is
+ * followed in node by tools/home-keywords-box-states.js.
  */
 class HomeKeywordsSaveFailureRedTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
