@@ -246,7 +246,22 @@
   function parseKw(line, foldAll) {
     foldAll = foldAll === true;   /* a second argument that is not the flag (a map() index) must not fold the line */
     
-    var parts = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } ).replace(/[\u2120\u2122]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(/(?:^|\s)!/);
+    var kwLine = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } ).replace(/[\u2120\u2122]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, ''));
+    var parts = kwLine.split(/(?:^|\s)!/);
+    /* "!" is the exclusion operator only when what follows it holds a letter or a digit. A title's "!!", or a "!" with
+       nothing word-like after it, stays part of the keyword's text: as an exclusion it excluded the very card the
+       keyword matched, so a keyword that IS a real title (2026-12-17: "The Vlog That You Guys Waited For !!",
+       "… BEGINNERS ‼️", which NFKC turns into "!!") hid nothing at all. */
+    if (parts.length > 1) {
+      var kept = [parts[0]];
+      for (var pi = 1; pi < parts.length; pi++) {
+        var pv = jtrim(parts[pi]); if (pv.charAt(0) === '=') pv = pv.slice(1);
+        if (!pv) continue;                     /* nothing after the bang (or "=bang"): dropped, as it always was */
+        if (/[\p{L}\p{N}]/u.test(pv)) kept.push(parts[pi]);
+        else kept[kept.length - 1] = kept[kept.length - 1] + ' !' + parts[pi];
+      }
+      parts = kept;
+    }
     var excl = parts.slice(1).map(function (x) {
       x = jtrim(x); var w = x.charAt(0) === '='; if (w) x = x.slice(1);
       var t = formOf(x, foldAll); return t ? { text: t, word: w, ex: exactOf(x, foldAll) } : null;
