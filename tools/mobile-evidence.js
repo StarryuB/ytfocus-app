@@ -1,26 +1,56 @@
 // Per-toggle mobile evidence from COMMITTED fixtures only. mobile = fixture name without "desktop".
+// One fixture is parsed at a time and dropped before the next one: the whole corpus never sits in RAM together
+// (86 fixtures expanded to 86 live jsdom documents needed more than the default heap and aborted the node suite).
 const fs=require('fs'),zlib=require('zlib'),path=require('path');
 const BEGIN='<!-- mobile-evidence:begin -->',END='<!-- mobile-evidence:end -->';
 // user visibility rank (manual, per main 10:23): Home, Shorts, Comments, Watch next first
 const RANK=['hideHome','hideShorts','hideComments','hideCommentAvatars','hideRecommended','hideInapt','hideSubscriptions','hideExplore','hideEndscreen','hideEndcards','hidePlaylist','hideMixes','hideActionBar','hideChannelBar','hideVideoInfo','hideDescription','hideHeader','hideSidebar','hideNotifications','hideChat','hideMerch','hideFundraiser','disableAnnotations'];
-function rows(root){
-  const {JSDOM}=require('jsdom');
+const CLASS={hideActionBar:'hide-actionbar',hideChannelBar:'hide-channelbar',hideVideoInfo:'hide-videoinfo',hideCommentAvatars:'hide-comment-avatars'};
+function fixtureFiles(root){
   const files=[];
   for(const d of ['tests/dom-regression/fixtures','tools/fixtures']){const p=path.join(root,d);if(fs.existsSync(p))for(const f of fs.readdirSync(p).sort())if(/\.html(\.gz)?$/.test(f))files.push(path.join(p,f));}
-  const docs=files.map(f=>{let b=fs.readFileSync(f);if(f.endsWith('.gz'))b=zlib.gunzipSync(b);return {name:path.basename(f),doc:new JSDOM(b.toString()).window.document};});
+  return files;
+}
+/* the selectors each toggle's rule uses, read from the stylesheet: no DOM needed */
+function selectorsFor(root){
   const css=fs.readFileSync(path.join(root,'app/src/main/assets/injection.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
-  const out=[];
-  RANK.forEach((t,i)=>{
-    const CL={hideActionBar:'hide-actionbar',hideChannelBar:'hide-channelbar',hideVideoInfo:'hide-videoinfo',hideCommentAvatars:'hide-comment-avatars'};const cls='html.ytf-'+(CL[t]||t.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()))+' ';
+  return RANK.map(t=>{
+    const cls='html.ytf-'+(CLASS[t]||t.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()))+' ';
     const sels=new Set();
     for(const m of css.matchAll(/([^{}]+)\{[^}]*\}/g))for(const p of m[1].split(',')){const q=p.trim();if(q.startsWith(cls.replace(/ $/,''))&&/[ .:[>]/.test(q.charAt(cls.replace(/ $/,'').length)))sels.add(q.slice(cls.length).trim());}
-    let mob=0,desk=0;const mobHit=[];
-    for(const sel0 of sels){const sel=sel0.replace(/\[(page-subtype|data-ytf-page)="[a-z]*"\]/g,'').trim();let m=0,d=0;for(const x of docs){try{const n=x.doc.querySelectorAll(sel).length;if(n){if(/desktop/.test(x.name))d++;else{m++;}}}catch(e){}}
-      if(m){mob++;mobHit.push(sel0)}else if(d)desk++;}
-    const total=sels.size;
-    const verdict=!total?'NO CSS RULE':mob===0?(desk?'DESKTOP ONLY':'NO EVIDENCE'):mob===total?'MOBILE COMPLETE':'MOBILE PARTIAL';
-    out.push({rank:i+1,toggle:t,total,mob,desk,verdict});
+    return {toggle:t,sels};
   });
+}
+/* one pass per tree, whatever the caller asks for (the test asks for the rows and then for the section): a second
+   pass would hold the first pass's garbage against a small heap and abort again */
+const CACHE=new Map();
+function rows(root){
+  const key=path.resolve(root);
+  if(CACHE.has(key))return CACHE.get(key);
+  const {JSDOM}=require('jsdom');
+  const per=selectorsFor(root);
+  /* per selector: did any mobile fixture match, did any desktop one (the counters are all that survive a fixture) */
+  const hit=per.map(p=>new Map([...p.sels].map(s=>[s,{mob:false,desk:false}])));
+  for(const f of fixtureFiles(root)){
+    let buf=fs.readFileSync(f);
+    if(f.endsWith('.gz'))buf=zlib.gunzipSync(buf);
+    const dom=new JSDOM(buf.toString());
+    buf=null;                                   /* the bytes are not needed once the DOM is built */
+    const doc=dom.window.document, desktop=/desktop/.test(path.basename(f));
+    per.forEach((p,i)=>{for(const [sel0,st] of hit[i]){if(st.mob)continue; /* a mobile hit settles this selector */
+      const sel=sel0.replace(/\[(page-subtype|data-ytf-page)="[a-z]*"\]/g,'').trim();
+      let n=0;try{n=doc.querySelectorAll(sel).length}catch(e){}
+      if(n){if(desktop)st.desk=true;else st.mob=true;}}});
+    try{dom.window.close()}catch(e){}          /* release the window (timers, listeners) before the next fixture */
+  }
+  const out=per.map((p,i)=>{
+    const total=p.sels.size;
+    let mob=0,desk=0;
+    for(const [,st] of hit[i]){if(st.mob)mob++;else if(st.desk)desk++;}
+    const verdict=!total?'NO CSS RULE':mob===0?(desk?'DESKTOP ONLY':'NO EVIDENCE'):mob===total?'MOBILE COMPLETE':'MOBILE PARTIAL';
+    return {rank:i+1,toggle:p.toggle,total,mob,desk,verdict};
+  });
+  CACHE.set(key,out);
   return out;
 }
 const CAPTURES=[
