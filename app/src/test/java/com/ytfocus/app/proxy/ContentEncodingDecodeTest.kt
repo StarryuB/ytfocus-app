@@ -270,6 +270,50 @@ class ContentEncodingDecodeTest {
         }
     }
 
+    /* ---------------- no Content-Type at all: the browser sniffs, so the filter must too ---------------- */
+
+    @Test fun looksLikeHtml_readsTheFirstTagOnly() {
+        assertTrue(Http1.looksLikeHtml(PAGE.toByteArray()))
+        assertTrue(Http1.looksLikeHtml("<!DOCTYPE html><p>x".toByteArray()))
+        assertTrue(Http1.looksLikeHtml("\uFEFF  \n<html lang=en>".toByteArray()))
+        assertFalse(Http1.looksLikeHtml("{\"a\":1}".toByteArray()))
+        assertFalse(Http1.looksLikeHtml("hello".toByteArray()))
+        assertFalse(Http1.looksLikeHtml(ByteArray(0)))
+        assertFalse("xml is not html", Http1.looksLikeHtml("<?xml version=\"1.0\"?><html/>".toByteArray()))
+    }
+
+    private fun noType(body: ByteArray, path: String = "/feed"): Out {
+        script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Length: ${body.size}\r\n\r\n"); s.outputStream.write(body); s.outputStream.flush() }
+        return relay(pool(), "GET $path HTTP/1.1\r\nHost: www.youtube.com\r\nSec-Fetch-Dest: document\r\n\r\n")
+    }
+
+    @Test fun anHtmlPageWithoutAContentTypeIsStillInjectedAndFiltered() {
+        val before = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped
+        val o = noType(PAGE.toByteArray())
+        val skipped = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped - before
+        assertNull(o.threw); assertEquals("HTTP/1.1 200 OK", o.status)
+        assertEquals("the browser sniffs HTML here, so the payload goes in", 1, count(o.text, "<!--INJ-->"))
+        assertEquals("and the body is the page with the payload spliced in", PAGE.replace("</head>", "<!--INJ--></head>"), o.text.substringAfter("\r\n\r\n"))
+        assertEquals("framed for the rewritten body", o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1).size, o.hdr("Content-Length")!!.toInt())
+        assertEquals("a rewritten page is not counted as skipped", 0, skipped)
+    }
+
+    @Test fun aBodyWithoutAContentTypeThatIsNotHtmlIsPassedThroughButCountedAndLogged() {
+        val body = "{\"contents\":\"not a page\"}".toByteArray()
+        val logged = java.util.Collections.synchronizedList(ArrayList<String>())
+        ProxyLog.sink = { m -> logged.add(m) }
+        try {
+            val before = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped
+            val o = noType(body)
+            val skipped = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped - before
+            assertNull(o.threw); assertEquals("HTTP/1.1 200 OK", o.status)
+            assertEquals("bytes untouched", String(body, Charsets.UTF_8), o.text.substringAfter("\r\n\r\n"))
+            assertEquals("not injected", 0, count(o.text, "<!--INJ-->"))
+            assertEquals("counted as a page the user may see unfiltered", 1, skipped)
+            assertTrue("and logged: $logged", logged.any { it.startsWith("no-ctype-skip:") })
+        } finally { ProxyLog.sink = null }
+    }
+
     /* ---------------- the relay, end to end ---------------- */
 
     @Test fun aDeflatePageReachesTheBrowserDecodedAndInjected() {

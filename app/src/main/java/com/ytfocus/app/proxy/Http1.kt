@@ -446,6 +446,16 @@ object Http1 {
     }
 
     /** True when [data] starts with the gzip member header (RFC 1952 2.3.1: ID1=0x1f, ID2=0x8b). A body that does not is not gzip whatever its Content-Encoding says. */
+    /** A body that starts like an HTML document (a BOM and whitespace allowed). Used only for a top-level answer that carries no
+        Content-Type at all, where the browser sniffs the body and may render it as a page. */
+    internal fun looksLikeHtml(b: ByteArray): Boolean {
+        var i = 0
+        if (b.size >= 3 && b[0] == 0xEF.toByte() && b[1] == 0xBB.toByte() && b[2] == 0xBF.toByte()) i = 3
+        while (i < b.size && (b[i] == ' '.code.toByte() || b[i] == '\n'.code.toByte() || b[i] == '\r'.code.toByte() || b[i] == '\t'.code.toByte())) i++
+        val head = String(b, i, minOf(b.size - i, 32), Charsets.ISO_8859_1).lowercase()
+        return head.startsWith("<!doctype html") || head.startsWith("<html")
+    }
+
     internal fun hasGzipMagic(data: ByteArray): Boolean = data.size >= 2 && data[0] == 0x1f.toByte() && data[1] == 0x8b.toByte()
 
     internal fun decodeForRewrite(contentEncoding: String?, raw: ByteArray, onBytes: (Long) -> Unit = {}, max: Long = rewriteCapHtml().toLong()): ByteArray? {
@@ -1213,7 +1223,11 @@ object Http1 {
                 val wantsJson = isJson && cfg.needsJsonFilter() &&
                     com.ytfocus.app.inject.JsonFilter.isApiPath(reqLine.substringAfter(' ').substringBefore(' '))
                 var originAlive = !originClose
-                val candidate = (wantsJson || isHtml) && !noBody
+                /* A top-level navigation whose answer carries no Content-Type at all: the browser sniffs the body and renders it as a
+                   page, so it is a page for the filter too. It is held like an HTML page and only rewritten when the body really starts
+                   like HTML; otherwise it is counted and logged rather than passing through silently. */
+                val sniffPage = ctype.isBlank() && tm.topLevel && !partial && !noBody
+                val candidate = (wantsJson || isHtml || sniffPage) && !noBody
                 val chunkedIn = if (isChunked && !noBody) ChunkedIn(srvIn) { originAlive = false } else null   /* a trailer cut short leaves bytes on the socket: not for the pool */
                 val src0: java.io.InputStream? = when {
                     noBody -> null
@@ -1253,7 +1267,7 @@ object Http1 {
                 if (src != null && (!bufferIt || grewStopped[0] || head.size > rewriteCap)) {
                     val sh = clientResponseHeaders(respHeaders, stripCsp = false, close = !clientKeepAlive)
                     /* the same counting as every other unfiltered answer: a youtubei JSON or top-level page that streams past the cap is not evidence of filtering */
-                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
+                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if ((isHtml || sniffPage) && tm.topLevel) tm.pageSkipped()
                     if (candidate) ProxyLog.w("big-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + (if (bufferOk) " body budget exhausted" else " over " + rewriteCap + " bytes") + ", streamed unrewritten")
                     val framing = when { contentLen != null -> "Content-Length: $contentLen"; isChunked -> "Transfer-Encoding: chunked"; else -> "Connection: close" }
                     sh.add(framing)
@@ -1276,6 +1290,8 @@ object Http1 {
                     return clientKeepAlive && contentLen != null || clientKeepAlive && isChunked
                 }
                 val rawBody: ByteArray = head
+                /* the sniffed page is rewritten only when its body really starts like HTML */
+                val htmlBody = isHtml || (sniffPage && looksLikeHtml(rawBody))
 
                 /* build client response */
                 val outHeaders = clientResponseHeaders(respHeaders, stripCsp = isInjectableType(header(respHeaders, "content-type")), close = !clientKeepAlive)
@@ -1289,9 +1305,9 @@ object Http1 {
                 val decodeNeed = if (encHeader?.trim()?.lowercase() == "gzip") (if (isz in 1..rewriteCap.toLong()) isz else rewriteCap.toLong()) else 0L
                 /* a small body (a scroll's youtubei JSON of a few KB) holds almost no heap and is done in ~1 ms: it never queues for or is refused by the gate */
                 val gateSize = if (isz in 1..rewriteCap.toLong()) isz else rawBody.size.toLong()
-                val needGate = (wantsJson || isHtml) && rawBody.isNotEmpty() && gateSize >= RewriteGate.MIN_BYTES
-                val gateOk = !needGate || hold.enterGate(force = isHtml && tm.topLevel).also { if (!it) budgetSkip = true }
-                val canDecode = gateOk && (wantsJson || isHtml) && rawBody.isNotEmpty() && hold.takeOrAlone(decodeNeed).also { if (!it) budgetSkip = true }
+                val needGate = (wantsJson || htmlBody) && rawBody.isNotEmpty() && gateSize >= RewriteGate.MIN_BYTES
+                val gateOk = !needGate || hold.enterGate(force = htmlBody && tm.topLevel).also { if (!it) budgetSkip = true }
+                val canDecode = gateOk && (wantsJson || htmlBody) && rawBody.isNotEmpty() && hold.takeOrAlone(decodeNeed).also { if (!it) budgetSkip = true }
                 val dt0 = System.nanoTime()
                 var decGrown = 0L   /* decoded bytes past the first trailer's promise (multi-member or a lying isize): charged as the buffer grows; a refusal ends the decode */
                 var decRefused = false
@@ -1324,6 +1340,10 @@ object Http1 {
                 } else if (budgetSkip) {
                     if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
                     ProxyLog.w("big-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " body budget exhausted, not rewritten")
+                } else if (sniffPage && rawBody.isNotEmpty()) {
+                    /* no Content-Type and not HTML: nothing the filter can inject into, and the browser may still render it */
+                    if (tm.topLevel) tm.pageSkipped()
+                    ProxyLog.w("no-ctype-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " no Content-Type and the body is not HTML, passed through unfiltered")
                 } else if ((wantsJson || isHtml) && rawBody.isNotEmpty()) {
                     if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
                     /* origin ignored our Accept-Encoding: gzip, identity and sent br/zstd (or the gzip is
