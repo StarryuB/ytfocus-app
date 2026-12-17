@@ -86,6 +86,21 @@ class MentionBeforeDataTest {
         assertTrue("the rest of the player blob stays", out.contains("KEEPOK0"))
     }
 
+    /** processPlayerChecked is what tells the scan "this was the player blob" (filtered=true) from "this was not JSON I can use"
+        (false): PageInjector only enters the player branch when one of its three switches is on, and only steps past the value
+        when the text was understood. */
+    @Test fun thePlayerBlobReportsWhetherItWasUnderstood() {
+        FilterConfig.update(Config(hideEndscreen = false, hideEndcards = false, disableAutoplay = false))
+        assertFalse("all three player switches off: nothing was asked of it",
+            JsonFilter.processPlayerChecked("""{"endscreen":{}}""").filtered)
+        FilterConfig.update(Config(hideEndscreen = true))
+        val ok = JsonFilter.processPlayerChecked("""{"endscreen":{"x":1},"videoDetails":{"videoId":"KEEPOK0"}}""")
+        assertTrue("parsed and stripped", ok.filtered)
+        assertFalse("the end screen is gone", ok.text.contains("endscreen"))
+        assertTrue("the rest stays", ok.text.contains("KEEPOK0"))
+        assertFalse("cut off: not JSON, so the scan keeps looking", JsonFilter.processPlayerChecked("""{"endscreen":""").filtered)
+    }
+
     /** Nothing is rewritten when the only assignment is unreadable, and it is still exactly one skip (the counter is what the app
         shows the user when pages go through unfiltered). */
     @Test fun aPageWhoseOnlyAssignmentIsUnreadableIsUntouchedAndCountedOnce() {
