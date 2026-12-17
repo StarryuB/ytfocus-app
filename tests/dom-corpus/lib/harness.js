@@ -112,9 +112,16 @@ function hiddenFor(doc, gate, cache) {
 
 /* ---------- the card model ----------
  * Cards are what the filter removes: the container selectors the app ships. */
+/* Surfaces the filter judges as cards that the product's container list does not
+ * name. The channel page's featured video is one: the keyword layer hides it by its
+ * title, and scoring it as "not a card" made a correct hide look like a stray hide
+ * (channel-letsgetrusty-shorts, 2026-12-17). Kept in the corpus, not in
+ * filters/filters.json, because it changes what the harness scores, not what the
+ * app does. */
+const EXTRA_CARD_SELECTORS = ['ytm-channel-featured-video-renderer'];
 function cards(doc) {
   const a = assets();
-  const sel = (a.selectors.containers || []).filter(Boolean).join(',');
+  const sel = (a.selectors.containers || []).concat(EXTRA_CARD_SELECTORS).filter(Boolean).join(',');
   if (!sel) return [];
   try { return matchSel(doc, sel); } catch (e) { return []; }
 }
@@ -159,7 +166,13 @@ const PROTECTED = [
   { sel: 'body', why: 'page body' },
   { sel: 'ytm-app,ytd-app,ytmusic-app', why: 'app root' },
   { sel: 'ytm-searchbox,ytd-searchbox,#search-form,form[role="search"],input[name="search_query"]', why: 'search box', except: ['hideHeader'] },
-  { sel: 'ytm-player,#player,ytm-player-container,.html5-video-player,ytd-player', why: 'video player' },
+  /* A card's thumbnail preview is a player element too: YouTube puts
+   * <div id="player" class="player-api player-size inline-on-thumbnail"> inside
+   * <ytm-video-preview> inside an ordinary feed card, and hiding the card takes it
+   * with it. `notIn` names the DOM markers that make a player a preview rather than
+   * the video the user is watching (measured on home-root-m20, 2026-12-17: the
+   * preview's <video> had readyState 0 and an empty currentSrc). */
+  { sel: 'ytm-player,#player,ytm-player-container,.html5-video-player,ytd-player', why: 'video player', notIn: 'ytm-video-preview,.player-api.inline-on-thumbnail' },
   { sel: 'ytm-header,ytd-masthead', why: 'header', except: ['hideHeader'] },
   { sel: 'ytm-pivot-bar-renderer', why: 'bottom bar', except: ['hideShorts', 'hideExplore', 'hideSubscriptions'] },
 ];
@@ -196,7 +209,13 @@ function containsProtected(el, toggle) {
     if (p.except && p.except.includes(toggle)) continue;
     let inner = null;
     try { inner = el.matches(p.sel) ? el : el.querySelector(p.sel); } catch (e) { inner = null; }
-    if (inner) return p.why;
+    if (!inner) continue;
+    if (p.notIn) {
+      let preview = false;
+      try { preview = !!(inner.closest && inner.closest(p.notIn)) || !!(el.closest && el.closest(p.notIn)); } catch (e) { preview = false; }
+      if (preview) continue;
+    }
+    return p.why;
   }
   return null;
 }
@@ -277,7 +296,63 @@ function cardHidden(card, hiddenSet) {
   return false;
 }
 
+/* Elements whose whole job is to hold cards: hiding one of these is hiding the
+ * cards inside it, so the stray check lets them through. */
+const KEYWORD_TARGETS = new Set(['ytm-item-section-renderer', 'ytd-item-section-renderer', 'ytm-rich-section-renderer', 'ytd-rich-section-renderer', 'ytm-rich-grid-renderer', 'grid-shelf-view-model', 'ytm-shorts-shelf-renderer', 'ytd-rich-shelf-renderer', 'ytm-reel-shelf-renderer', 'ytd-reel-shelf-renderer']);
+
+/* A keyword taken from page text has to survive the app's own operator syntax, or
+ * the test measures the parser instead of the filter: " !" starts an exclusion
+ * (injection.js parseKw), and NFKC turns "‼" into "!!", so a title like
+ * "Best Of !! Part 2" carries an exclusion that stops it matching its own card.
+ * "=" (whole word) and "^" (starts with) are the other two operators. Same rule as
+ * oracle-sweep.js safeKeyword(), which learned it first. */
+function safeKeyword(title) {
+  let t = String(title || '').normalize('NFKC');
+  const cut = t.search(/\s+[!\u203C]/);
+  if (cut >= 0) t = t.slice(0, cut);
+  t = t.trim();
+  if (/^[=^]/.test(t)) return '';
+  return t.slice(0, 60);
+}
+
+/* The app blanks a page on purpose: a blocked video opened by link gets
+ * html.ytf-blocked AND #ytf-unavailable. The two must arrive together. The class
+ * alone is a page hidden with nothing telling the user why; the overlay alone is a
+ * message sitting on a page that is still live. Card scoring means nothing in a
+ * blocked page: the app replaced the page instead of hiding cards. */
+function pageBlockState(doc) {
+  const el = doc && doc.documentElement;
+  const cls = !!(el && el.classList && el.classList.contains('ytf-blocked'));
+  const overlay = !!(doc && doc.getElementById && doc.getElementById('ytf-unavailable'));
+  return { cls, overlay, blocked: cls && overlay, inconsistent: cls !== overlay };
+}
+
+/* Nothing but cards and their sections may carry the hide class. Exemptions, each
+ * narrow: a card, anything inside a card, a section renderer, the filter's own
+ * grid cell (data-ytf-cell), and any wrapper that holds exactly one card and hid
+ * it. A wrapper holding two cards, or holding a card that stayed visible, is a
+ * real stray hide and still fails. */
+function keywordStray(allCards, got) {
+  const set = new Set(allCards);
+  const ownsOneHiddenCard = el => {
+    const inside = allCards.filter(c => el.contains(c));
+    if (inside.length !== 1) return false;
+    /* The card must be hidden by itself, not merely because this wrapper is: a
+     * wrapper hidden with its card left untouched is the stray hide this check
+     * exists to catch. */
+    const c = inside[0];
+    if (c.classList.contains('ytf-keyword-hidden')) return true;
+    for (const n of c.querySelectorAll('*')) if (got.has(n)) return true;
+    return false;
+  };
+  return [...got].filter(el => !set.has(el) && !isInsideAny(el, set) &&
+    !KEYWORD_TARGETS.has(el.tagName.toLowerCase()) &&
+    !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb') &&
+    !ownsOneHiddenCard(el));
+}
+
 module.exports = {
   assets, matchSel, cardHidden, parseRules, pageTypeOf, applyToggles, hiddenFor, cards, cardKind, cardText, norm,
-  PROTECTED, CARD_TOGGLES, INERT_ON, containsProtected, cssChecks, isInsideAny, runInjection, sleep,
+  PROTECTED, CARD_TOGGLES, INERT_ON, KEYWORD_TARGETS, containsProtected, cssChecks, isInsideAny, runInjection, sleep,
+  safeKeyword, pageBlockState, keywordStray,
 };

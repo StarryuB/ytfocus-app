@@ -58,7 +58,6 @@ function oracleHidden(cards, keywords) {
   }
   return hid;
 }
-const KEYWORD_TARGETS = new Set(['ytm-item-section-renderer', 'ytd-item-section-renderer', 'ytm-rich-section-renderer', 'ytd-rich-section-renderer', 'ytm-rich-grid-renderer', 'grid-shelf-view-model', 'ytm-shorts-shelf-renderer', 'ytd-rich-shelf-renderer', 'ytm-reel-shelf-renderer', 'ytd-reel-shelf-renderer']);
 
 async function pageChecks(row) {
   const v = [];
@@ -75,7 +74,11 @@ async function pageChecks(row) {
     const absent = 'zzq' + row.sha256.slice(0, 6);
     const withTitle = firstCards.find(c => H.cardText(c).title.length > 12);
     const kws = [absent];
-    if (withTitle) kws.push(H.cardText(withTitle).title.slice(0, 60));
+    /* The keyword must be one a user could type and the parser would keep whole:
+     * a raw title can carry "!" (an exclusion) and then the test measures
+     * parseKw instead of the filter. harness.safeKeyword() applies that rule. */
+    const derived = withTitle ? H.safeKeyword(H.cardText(withTitle).title) : '';
+    if (derived) kws.push(derived);
     const run = await H.runInjection(row, { keywords: kws }, { settle: SETTLE });
     if (run.errors.length) v.push({ page: row.file, kind: 'js-error', toggle: '-', detail: run.errors[0].slice(0, 160) });
     /* identity matters: the oracle and the check must look at the same document the
@@ -87,22 +90,22 @@ async function pageChecks(row) {
      * so the oracle flips: all cards hidden is correct, any card left visible is not. */
     const query = (() => { try { return new URL(row.url).searchParams.get('search_query') || ''; } catch (e) { return ''; } })();
     const queryBlocked = /\/results/.test(row.url) && kws.some(k => query && H.norm(query).indexOf(H.norm(k)) >= 0);
+    /* A page the app blanked on purpose is not a page of visible cards: it replaced
+     * the page (blocked video opened by link) instead of hiding cards, so card
+     * scoring does not apply. Both halves of that state must be present, or the page
+     * is half-blocked and that is a finding in itself. */
+    const bs = H.pageBlockState(run.doc);
+    if (bs.inconsistent) v.push({ page: row.file, kind: 'blocked-state', toggle: '-', detail: `html.ytf-blocked=${bs.cls} but #ytf-unavailable=${bs.overlay}: a blocked page must set both` });
+    const pageBlocked = bs.blocked || queryBlocked;
     const cardsGot = allCards.filter(c => H.cardHidden(c, got));
     const want = oracleHidden(allCards, kws);
-    const wrongHide = queryBlocked ? [] : cardsGot.filter(c => !want.has(c));
-    const missed = queryBlocked ? allCards.filter(c => !cardsGot.includes(c)) : [...want].filter(c => !cardsGot.includes(c));
+    const wrongHide = pageBlocked ? [] : cardsGot.filter(c => !want.has(c));
+    const missed = bs.blocked ? [] : (queryBlocked ? allCards.filter(c => !cardsGot.includes(c)) : [...want].filter(c => !cardsGot.includes(c)));
     if (wrongHide.length) v.push({ page: row.file, kind: 'kw-false-positive', toggle: '-', detail: `hid ${wrongHide.length} card(s) whose text has no keyword: "${H.cardText(wrongHide[0]).title.slice(0, 60)}"` });
     if (missed.length) v.push({ page: row.file, kind: 'kw-miss', toggle: '-', detail: `${missed.length} card(s) contain the keyword but stayed: "${H.cardText(missed[0]).title.slice(0, 60)}"` });
-    /* nothing but cards and their sections may carry the hide class */
-    /* data-ytf-cell marks a grid cell the filter owns; a cell is exempt ONLY when it holds exactly
-     * one card and that card is hidden. A cell with two cards, or with a card that stayed visible,
-     * is a real stray hide. Do not widen this to the bare attribute. */
-    const cellOwnsOneHiddenCard = el => {
-      if (!el.hasAttribute('data-ytf-cell')) return false;
-      const inside = allCards.filter(c => el.contains(c));
-      return inside.length === 1 && H.cardHidden(inside[0], got);
-    };
-    const stray = [...got].filter(el => !allCards.includes(el) && !H.isInsideAny(el, new Set(allCards)) && !KEYWORD_TARGETS.has(el.tagName.toLowerCase()) && !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb') && !cellOwnsOneHiddenCard(el));
+    /* nothing but cards and their sections may carry the hide class; the exemptions
+     * (grid cell, one-card wrapper, section renderer) live in harness.keywordStray() */
+    const stray = H.keywordStray(allCards, got);
     if (stray.length) v.push({ page: row.file, kind: 'kw-stray', toggle: '-', detail: `hide class on <${stray[0].tagName.toLowerCase()}> ${(stray[0].className || '').toString().slice(0, 60)}` });
     const box = run.doc.querySelector('ytm-searchbox,ytd-searchbox,#search-form,input[name="search_query"]');
     if (box && (box.classList.contains('ytf-keyword-hidden') || H.isInsideAny(box, got))) v.push({ page: row.file, kind: 'kw-searchbox', toggle: '-', detail: 'search box removed by the keyword layer' });
