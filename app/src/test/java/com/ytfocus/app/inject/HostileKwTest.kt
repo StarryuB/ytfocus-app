@@ -62,7 +62,10 @@ class HostileKwTest {
         val run = "\u0301\u0323".repeat(50_000)
         for (pre in listOf("", "=", "^", "x !", "x !=")) {
             val kw = timed("parse '$pre'+a+100k marks", 500) { JsonFilter.Kw(pre + "a" + run) }
-            assertTrue(kw.matches("a") || pre.startsWith("x"))
+            /* The mark run gives this keyword accents of its own, so since the owner's rule of 2026-12-17 (an accented
+               keyword matches its own accents only) it no longer matches a bare "a"; what this test is for is that the
+               parse stays fast and does not throw. Re-pinned here, with the rule named. */
+            assertFalse(kw.matches("a"))
         }
     }
 
