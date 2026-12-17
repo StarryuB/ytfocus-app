@@ -6,10 +6,16 @@ const ui=fs.readdirSync(path.join(app,'ui')).filter(f=>f.endsWith('.kt'));
 const src=Object.fromEntries(ui.map(f=>[f,rd('ui/'+f)]));
 const all=Object.values(src).map(s=>s.split('\n').filter(l=>!/^\s*(import|\/\/|\*|\/\*)/.test(l)).join('\n')).join('\n');
 let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else console.log('ok',n);};
+/* A page has a back when it passes one: named (back = ...) or as the second positional argument, which is what the
+   scaffold's signature makes it. The title may be followed by other named arguments (the slot the status line draws
+   in), and that is not a back. */
+const topArgs=s=>{const o=[];let d=0,c='';for(const ch of s){if('([{'.includes(ch))d++;if(')]}'.includes(ch))d--;if(ch===','&&d===0){o.push(c);c='';}else c+=ch;}if(c.trim())o.push(c);return o.map(x=>x.trim());};
+const hasBack=s=>{const a=topArgs(String(s).replace(/\)\s*\{?\s*$/,'').trim());return a.some(x=>/^back\s*=/.test(x))||(a.length>=2&&!/^[A-Za-z_]\w*\s*=/.test(a[1]));};
 // every page except Home and Setup has a back; those two are exactly the screens MainActivity does not intercept
 const calls=[];for(const f of ui)for(const m of src[f].matchAll(/PageScaffold\(([^\n]*)/g))calls.push({f,a:m[1]});
-const noBack=calls.filter(c=>/^(stringResource\([^)]*\)|"[^"]*"|stringResource\(titleRes\))\)\s*\{/.test(c.a));
-const sites=calls.filter(c=>!/^title:/.test(c.a));ck('PageScaffold call sites: '+sites.length+' (15, declaration excluded)',sites.length===15);
+const noBack=calls.filter(c=>!hasBack(c.a));
+const sites=calls.filter(c=>!/^title:/.test(c.a));
+ck('PageScaffold calls read: '+calls.length+' (0 means the scan read nothing, not that no page has a back)',calls.length>0);ck('PageScaffold call sites: '+sites.length+' (15, declaration excluded)',sites.length===15);
 ck('exactly 2 sites without back: Home and Setup ('+noBack.map(c=>c.f).join(',')+')',noBack.length===2&&noBack.some(c=>c.f==='HomeScreen.kt')&&noBack.some(c=>c.f==='SetupScreen.kt'));
 ck('MainActivity intercepts system Back on every screen except home and setup',/BackHandler\(enabled = screen != "home" && screen != "setup"\)/.test(rd('MainActivity.kt')));
 const nb=rd('NavBack.kt');

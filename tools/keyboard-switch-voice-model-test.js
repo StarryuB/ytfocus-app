@@ -15,6 +15,11 @@ const ORDER={
  SettingsScreen:['SettingsScreen.kt','Entry:filters_reset_done Entry:topics_title Entry Entry:reset_filters']};
 // SettingsScreen's one Entry in the middle is drawn once per entry in Languages.all (settings-language-page-states-test.js
 // and LanguagesNoHardcodedTagTest pin that), so the model sees one row there and the screen shows one per language.
+/* A page has a back when it passes one: named (back = ...) or as the second positional argument, which is what the
+   scaffold's signature makes it. The title may be followed by other named arguments (the slot the status line draws
+   in), and that is not a back. */
+const topArgs=s=>{const o=[];let d=0,c='';for(const ch of s){if('([{'.includes(ch))d++;if(')]}'.includes(ch))d--;if(ch===','&&d===0){o.push(c);c='';}else c+=ch;}if(c.trim())o.push(c);return o.map(x=>x.trim());};
+const hasBack=s=>{const a=topArgs(String(s).replace(/\)\s*\{?\s*$/,'').trim());return a.some(x=>/^back\s*=/.test(x))||(a.length>=2&&!/^[A-Za-z_]\w*\s*=/.test(a[1]));};
 function scan(m){const v=[];const all=Object.entries(m.src);
  // 1 every press target: clickable or toggleable, a Role, Space before it; no gesture code
  const sites=[];for(const [f,s] of all)s.split('\n').forEach((l,i)=>{if(/\.(clickable|toggleable)\(/.test(l)&&!/^\s*(\/\*|\/\/|\*)/.test(l))sites.push([f,i+1,l]);});
@@ -25,7 +30,9 @@ function scan(m){const v=[];const all=Object.entries(m.src);
  // 2 Tab order per screen = composition order, pinned
  for(const [n,[f,exp]] of Object.entries(ORDER)){const got=tok(fn(m.src[f]||'',n));if(got!==exp)v.push('Tab order of '+n+' changed: '+got);}
  // 3 Back and Esc: only Home and Setup have no back
- const nb=[];for(const [f,s] of all)for(const x of s.matchAll(/PageScaffold\(([^\n]*)/g)){if(/fun PageScaffold/.test(x[0]))continue;const args=x[1].replace(/\{\s*$/,'').trim();const top=args.replace(/\([^()]*\)/g,'');if(!/,/.test(top.replace(/\)\s*$/,'')))nb.push(f+':'+args.slice(0,40));}
+ const calls=[];for(const [f,s] of all)for(const x of s.matchAll(/PageScaffold\(([^\n]*)/g)){if(/fun PageScaffold/.test(x[0]))continue;calls.push([f,x[1]]);}
+ if(calls.length===0) v.push('read no PageScaffold calls at all: the scan read nothing, which is not the same as no page having a back');
+ const nb=calls.filter(([f,a])=>!hasBack(a)).map(([f,a])=>f+':'+a.slice(0,40));
  if(nb.length!==2||!nb.some(x=>/YTFocus/.test(x))||!nb.some(x=>/SetupScreen/.test(x))) v.push('pages without a back: '+nb.join(' | ')+' (expected Home and Setup only)');
  if(!/BackHandler\(onBack = back\)/.test(m.src['Page.kt'])||!/Key\.Escape/.test(m.src['Page.kt'])) v.push('Page: system Back or Esc missing');
  // 4 Voice Access: the spoken name must contain every visible text of its row (WCAG 2.5.3)
