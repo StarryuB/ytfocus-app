@@ -31,7 +31,7 @@ import com.ytfocus.app.R
    The back target stays 48 dp where Hex uses 44: 48 dp is the Android touch minimum.
    HexPixelParityTest measures these numbers back off the rendered page. */
 @Composable
-fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequester? = null, content: @Composable ColumnScope.() -> Unit) {
+fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequester? = null, underTitle: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     if (back != null) BackHandler(onBack = back)
     val ink = colorResource(R.color.ink)
     Box(Modifier.fillMaxSize().background(colorResource(R.color.page)).safeDrawingPadding()
@@ -51,6 +51,9 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
         Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(androidx.compose.runtime.saveable.rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) })   /* saved: a rotation or process death keeps the scroll position on every page */
             .padding(horizontal = HexTokens.PageMarginDp.dp).padding(top = HexTokens.PageTopDp.dp, bottom = HexTokens.PageBottomDp.dp),
             verticalArrangement = Arrangement.spacedBy(HexTokens.BlockGapDp.dp)) {
+            /* the header block: the title row and whatever sits under it (Home's status line) are one block, so no
+               block gap falls between them, as in Hex (HexSettings.kt 156-185 wraps both in one Column) */
+            Column {
             Row(Modifier.heightIn(min = HexTokens.HeaderMinDp.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (back != null) Box(Modifier.size(48.dp).then(if (backFocus != null) Modifier.focusRequester(backFocus) else Modifier).spaceActivates(back).clickable(role = Role.Button, onClick = back),
                     contentAlignment = Alignment.CenterStart) {
@@ -59,6 +62,8 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
                 }
                 Label(title, size = HexTokens.TitleSp, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE,
                     mod = Modifier.semantics { heading() })
+            }
+            underTitle?.invoke(this)
             }
             content()
         }

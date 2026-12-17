@@ -41,7 +41,7 @@ class A11ySweep11Test {
 
     /* reading order = composition order: status line, Start/Stop, Attention card, navigation rows, certificate, Always-on, language */
     @Test fun focusOrderTopToBottom() {
-        val h = home().substringAfter("PageScaffold(\"YTFocus\")")
+        val h = home().substringAfter("fun HomeScreen(")
         val marks = listOf("homeStatusLine(", "BigButton(", "val pick = pickAttention", "R.string.section_blocks", "R.string.keywords_title", "R.string.topics_title", "R.string.setup_cert", "Entry(stringResource(R.string.always_on_title)", "R.string.language)")
         val pos = marks.map { h.indexOf(it) }
         assertTrue("all found: $pos", pos.none { it < 0 })

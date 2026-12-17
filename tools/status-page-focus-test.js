@@ -7,7 +7,10 @@ const sp=home.slice(home.indexOf('fun StatusPage('),home.indexOf('/** One row of
 const ar=home.slice(home.indexOf('private fun AttentionRow'),home.indexOf('/** One polite live region per attention row'));
 // (1) focus target
 const sc=page.slice(page.indexOf('fun PageScaffold('),page.indexOf('/** Muted 14 sp caption'));
-ck('PageScaffold takes an optional backFocus (default null, so the 19 other pages are unchanged)',/fun PageScaffold\(title: String, back: \(\(\) -> Unit\)\? = null, backFocus: (androidx\.compose\.ui\.focus\.)?FocusRequester\? = null, content: @Composable ColumnScope\.\(\) -> Unit\)/.test(sc));
+/* backFocus is the third parameter and it defaults to null, so the pages that do not pass it are unchanged. The
+   page may carry more parameters after it (the title slot the Home status line uses), and content stays last. */
+const psig=(sc.split('\n').find(l=>/fun PageScaffold\(/.test(l))||'');
+ck('PageScaffold takes an optional backFocus (default null, so the 19 other pages are unchanged)',/fun PageScaffold\(title: String, back: \(\(\) -> Unit\)\? = null, backFocus: (androidx\.compose\.ui\.focus\.)?FocusRequester\? = null,/.test(psig)&&/content: @Composable ColumnScope\.\(\) -> Unit\)\s*\{\s*$/.test(psig));
 ck('the Back box takes the requester before it becomes clickable (a requester only reaches a focus target after it in the chain)',/Box\(Modifier\.size\(48\.dp\)\.then\(if \(backFocus != null\) Modifier\.focusRequester\(backFocus\) else Modifier\)\.spaceActivates\(back\)\.clickable\(role = Role\.Button, onClick = back\)/.test(sc));
 ck('Back stays a 48 dp button with a role and a described icon',/size\(48\.dp\)[\s\S]{0,200}clickable\(role = Role\.Button, onClick = back\)[\s\S]{0,200}stringResource\(R\.string\.back_label\)/.test(sc));
 ck('only the Status page passes a backFocus (1 call site)',(home+['TopicsUi.kt','SettingsScreen.kt','SetupScreen.kt','CertScreen.kt'].map(rd).join('')).split('\n').filter(l=>/PageScaffold\([^\n]*backFocus/.test(l)).length===1&&/PageScaffold\(stringResource\(R\.string\.status_title\), back, backFocus\) \{/.test(sp));

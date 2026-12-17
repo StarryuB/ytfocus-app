@@ -5,9 +5,11 @@ const rd=f=>fs.readFileSync(path.join(ui,f),'utf8');
 const strip=s=>s.split('\n').filter(l=>!/^\s*(import|\/\/|\*|\/\*)/.test(l)).join('\n');
 const home=rd('ui/HomeScreen.kt'),att=rd('ui/HomeAttention.kt'),hex=rd('ui/HexAtoms.kt'),svc=rd('vpn/YtVpnService.kt');
 let fail=0,okc=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else{okc++;console.log('ok',n);}};
-const homeBody=home.slice(home.indexOf('PageScaffold("YTFocus")'),home.indexOf('fun BlocksPage'));
+const homeAt=home.search(/PageScaffold\("YTFocus"/);   /* the Home page's own call; it carries more arguments than the title, so anchor the call, not the exact line */
+const homeBody=home.slice(homeAt,home.indexOf('fun BlocksPage'));
 // (1) every error the service can set has a one-tap action
 const ids=[...new Set([...svc.matchAll(/lastError\.value = (?:if \((?:[^()]|\([^()]*\))*\) )?R\.string\.(\w+)(?: else R\.string\.(\w+))?/g)].flatMap(m=>[m[1],m[2]]).filter(Boolean))].sort();
+ck('the Home page body is there (slice broken if not): PageScaffold("YTFocus") must come before BlocksPage',homeAt>=0&&homeBody.length>2000);
 ck('service sets exactly these errors: '+ids.join(', '),ids.join()==='alert_consent_text,browser_missing,ca_failed,vpn_failed');
 const ea=att.slice(att.indexOf('internal fun errorAction'),att.indexOf('/** The one start-error line'));
 ck('errorAction: vpn_failed RETRY, ca_failed OPEN_CERT, browser_missing GET_BROWSER or OPEN_VPN_SETTINGS',/vpn_failed -> ErrorAction\.RETRY/.test(ea)&&/ca_failed -> ErrorAction\.OPEN_CERT/.test(ea)&&/browser_missing -> if \(lockdownOff\) ErrorAction\.OPEN_VPN_SETTINGS else ErrorAction\.GET_BROWSER/.test(ea));

@@ -12,8 +12,9 @@ const L={en:{s:strings('app/src/main/res/values/strings.xml'),readme:'docs/GUIDE
 const langTags=[...rd('app/src/main/java/com/ytfocus/app/Languages.kt').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'').matchAll(/Lang\("([a-z]{2,3})"/g)].map(m=>m[1]);
 const home=rd('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt'),sett=rd('app/src/main/java/com/ytfocus/app/ui/SettingsScreen.kt');
 // 1. Home rows, in code order (the main screen body: from PageScaffold("YTFocus") to the next top-level fun)
-const a=home.indexOf('PageScaffold("YTFocus")'),b=home.indexOf('\nfun BlocksPage');
+const a=home.search(/PageScaffold\("YTFocus"/),b=home.indexOf('\nfun BlocksPage');
 const body=home.slice(a,b);
+ck('Home body read: '+body.length+' chars (0 means the slice read nothing, not that no rows are there)',body.length>2000);
 const homeRows=[...body.matchAll(/^\s*Entry\(stringResource\(R\.string\.(\w+)\)/gm)].map(m=>m[1]);
 const want=['status_title','section_blocks','keywords_title','whitelist_title','topics_title','browsers_title','setup_cert','always_on_title','language'];
 ck('Home rows in code order: '+homeRows.join(', '),JSON.stringify(homeRows)===JSON.stringify(want));
