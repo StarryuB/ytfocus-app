@@ -244,6 +244,9 @@ jobs:
           APK: ${{ github.workspace }}/repro/out1/${{ format('ytfocus-{0}-vc{1}.apk', needs.repro.outputs.version, needs.repro.outputs.version_code) }}
           APK_SHA256: ${{ needs.repro.outputs.sha256 }}
           CERT_FP_PIN: ${{ steps.certpin.outputs.pin }}
+          # version-identity compares the new APK with the published releases, so it needs the job token:
+          # without it gates.sh skips the gate, and a skipped gate that is not in --allow-skip fails the run.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -n "$CERT_FP_PIN" ]; then
             sh tools/release/gates.sh --out release-gates.json
