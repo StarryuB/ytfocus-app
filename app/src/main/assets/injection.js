@@ -312,7 +312,7 @@
     for (i = 0; i < rules.length; i++) {
       r = rules[i];
       if ((r.ex ? 1 : 0) !== wantExact) continue;
-      mode.push(r.mode); txt.push(r.text);
+      mode.push(typeof r.mode === 'number' ? r.mode : (r.mode === 'word' ? 1 : r.mode === 'starts' ? 2 : 0)); txt.push(r.text);
       exStart.push(exTxt.length); exCnt.push(r.excl.length);
       for (j = 0; j < r.excl.length; j++) { x = r.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); exEx.push(x.ex ? 1 : 0); }
     }
@@ -439,7 +439,12 @@
   }
   function anyOf(list, hf, he) {
     if (!list) return false;
-    if (Array.isArray(list)) { for (var oi = 0; oi < list.length; oi++) if (kwMatches(list[oi], hf, he)) return true; return false; }
+    /* an object list (parseKw results: the reference shape the harnesses hold) is packed once and cached on the array,
+       so it goes through the same index as the page's own lists instead of a scan per card */
+    if (Array.isArray(list)) {
+      if (!list._ytfP) list._ytfP = { F: packList(list, 0), E: packList(list, 1) };
+      return anyOf(list._ytfP.F, hf, he) || anyOf(list._ytfP.E, hf, he);
+    }
     if (list.F) return anyOf(list.F, hf, he) || anyOf(list.E, hf, he);
     var hayNorm = list.ex ? he : hf;
     if (!hayNorm || !rsN(list)) return false;
@@ -511,7 +516,7 @@
   
   /* A page text may arrive as its folded string alone (a caller that has no exact form, e.g. a harness) or as the pair
      {f, e} the scan builds; a string simply has no exact side. */
-  function asHay(x) { return !x ? null : (typeof x === 'string' ? { f: x, e: '' } : x); }
+  function asHay(x) { return !x ? null : (typeof x === 'string' ? (x ? { f: x, e: '' } : null) : (x.f || x.e ? x : null)); }
   /* Raw page text against the keyword box: both forms built here, for a caller that holds unnormalised text. */
   function kwRaw(raw) { return anyKw({ f: norm(raw), e: exOn ? normExact(raw) : '' }); }
   function cardBlocked(title, channel, noShow, whiteCh) {
