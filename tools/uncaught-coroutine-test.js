@@ -1,6 +1,7 @@
 'use strict';
 /* Two facts the coroutine audit rests on (docs/UNCAUGHT_COROUTINES.md). Read from the code, not run on a device.
-   1. Every store write that the screens launch goes through guarded(), so a failing write cannot end the app from a UI coroutine.
+   1. Every store write that the screens launch goes through guarded() or guardedOr() (the same swallow, the second one also
+      answering whether the write landed), so a failing write cannot end the app from a UI coroutine.
    2. The tun is built with addAllowedApplication only. The app's own sockets are outside it, so a protect() that returns false cannot loop traffic into the tun.
       If a disallowed-list or an all-apps tun is ever built, protect() must be checked and this test must be revisited. */
 const fs = require('fs'), path = require('path'), assert = require('assert');
@@ -13,7 +14,7 @@ function unguardedWrites(src) {
     let j = i + 1, body = '';
     while (j < lines.length && !/^\s*(suspend fun|\/\*\*)/.test(lines[j]) && !/^}/.test(lines[j])) body += lines[j++] + '\n';
     if (!/\.edit\s*[{(]/.test(body)) continue;   /* a read (ds.data.first()) is not a write; only ds.edit throws from a write */
-    if (!/guarded\(/.test(body)) out.push(m[1]);
+    if (!/guarded(?:Or)?\(/.test(body)) out.push(m[1]);
   }
   return out;
 }

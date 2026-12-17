@@ -10,9 +10,10 @@ const presets=ui.indexOf('Section(stringResource(R.string.topics_presets))'), ad
 const guarded=(i)=>{const pre=ui.slice(Math.max(0,i-160),i);return /if\s*\(\s*!full\s*\)/.test(pre)};
 chk(presets>0&&guarded(presets),'Presets section is behind if (!full)');
 chk(add>0&&guarded(add),'Add row is behind if (!full)');
-chk(!/R\.string\.topics_(full|cap|max)/.test(ui),'no new string for the cap');
+/* 2026-12-17: the owner chose the one line, so the cap now has a string; it must name the limit from MAX_TOPICS */
+chk(/R\.string\.topics_full, Topics\.MAX_TOPICS/.test(ui),'the cap line names the limit from Topics.MAX_TOPICS');
 const sd=fs.readFileSync(path.join(root,'app/src/main/res/values/strings.xml'),'utf8');
-chk(!/name="topics_(full|cap|max)/.test(sd),'strings.xml unchanged: no cap string');
+chk(/name="topics_full"/.test(sd),'the cap string exists in strings.xml');
 // the model the UI relies on: Settings.addTopic still refuses at the cap
 chk(/if \(count >= Topics\.MAX_TOPICS\) return@edit/.test(fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/data/Settings.kt'),'utf8')),'Settings.addTopic writes nothing and returns -1 at the cap (backstop; n is set only after the write, 7d73a6c5)');
 console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);

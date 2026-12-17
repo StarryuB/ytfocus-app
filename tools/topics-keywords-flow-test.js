@@ -34,7 +34,7 @@ function scan(m){const v=[];const tu=m.tu,hs=m.hs;
   if(!/LaunchedEffect\(undo != null\) \{ if \(undo != null\) runCatching \{ undoFocus\.requestFocus\(\) \} \}/.test(list)) v.push('Undo row no longer takes focus when it appears');
   if(!/refocus = u\.index/.test(list)||!/LaunchedEffect\(refocus, topics\.size\) \{ if \(refocus in topics\.indices\)/.test(list)) v.push('after Undo the restored row no longer takes focus');
   if(!/if \(held\) expired = u\.index/.test(list)||!/LaunchedEffect\(expired\)/.test(list)) v.push('after the Undo row expires focus no longer follows');
-  if(!/val open = \{ i: Int -> LastEdited\.index = i; edit\(i\) \}/.test(list)||!/if \(i >= 0\) open\(i\)/.test(list)) v.push('opening or adding a topic no longer records the row to focus on return');
+  if(!/val open = \{ i: Int -> LastEdited\.index = i; edit\(i\) \}/.test(list)||!/if \(i >= 0\) \{ addFailed = false; open\(i\) \} else addFailed = true/.test(list)) v.push('opening or adding a topic no longer records the row to focus on return (and a refused add must still say so in one line)');
   if(!/TopicUndo\.push\(gone, at, System\.currentTimeMillis\(\)\); back\(\)/.test(ed)) v.push('delete no longer hands the topic to Undo before leaving');
   if(!/Entry\(stringResource\(R\.string\.topic_delete\), value = "", action = \{/.test(ed)) v.push('Delete topic row changed');
   if(!/Entry\(stringResource\(R\.string\.topic_deleted, Topics\.displayName\(u\.topic\.name, newName\)\), value = stringResource\(R\.string\.topic_undo\)/.test(list)) v.push('the Undo row reads "Deleted <name>, Undo"');
@@ -72,7 +72,7 @@ mut('VI warning loses the line number',m=>{m.vi=m.vi.replace('name="kw_warn_doub
 mut('Undo row stops taking focus',sub('tu','LaunchedEffect(undo != null) { if (undo != null) runCatching { undoFocus.requestFocus() } }','LaunchedEffect(undo != null) { }'));
 mut('no focus after Undo',sub('tu','refocus = u.index','refocus = -1'));
 mut('delete forgets Undo',sub('tu','TopicUndo.push(gone, at, System.currentTimeMillis()); back()','back()'));
-mut('Add no longer records the row',sub('tu','if (i >= 0) open(i)','if (i >= 0) edit(i)'));
+mut('Add no longer records the row',sub('tu','if (i >= 0) { addFailed = false; open(i) }','if (i >= 0) { addFailed = false; edit(i) }'));
 mut('syntax row loses its state',sub('tu','state = stringResource(if (syntaxOpen) R.string.a11y_expanded else R.string.a11y_collapsed),','state = "",'));
 mut('syntax text always drawn',sub('tu','if (syntaxOpen)\n            Label(','if (true)\n            Label('));
 mut('own click target in TopicsUi',sub('tu','@Composable\nfun TopicEditPage','@Composable\nfun Zz() { Box(Modifier.clickable { }) }\n@Composable\nfun TopicEditPage'));

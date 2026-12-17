@@ -9,7 +9,7 @@ let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log(
 chk(/catch \(_: Throwable\) \{ null \}/.test(tp),'parse catches Throwable (deep nesting StackOverflowError too): no crash');
 chk(/fun fromJson\(s: String\?\): List<Topic> = parse\(s\) \?: emptyList\(\)/.test(tp),'display and filter read unreadable JSON as no topics');
 chk(/private fun unreadable\(cur: String\?\): Boolean = Topics\.parse\(cur\) == null/.test(st)&&(st.match(/if \(unreadable\(cur\)\) return@edit|if \(!unreadable\(cur\)\)/g)||[]).length>=8,'every topic writer checks unreadable first and leaves the stored text alone');
-chk(/if \(i >= 0\) open\(i\)/.test(ui),'Add with an unreadable store (-1) opens nothing, no crash');
+chk(/if \(i >= 0\) \{ addFailed = false; open\(i\) \} else addFailed = true/.test(ui),'Add with an unreadable store (-1) opens nothing, no crash, and says so in one line');
 chk(!/topics_unreadable|topics_corrupt|topics_broken|topics_repair/.test(R('app/src/main/res/values/strings.xml')),'no notice string for an unreadable store (proposal)');
 const tj=tp.slice(tp.indexOf('fun toJson'),tp.indexOf('fun toJson')+420);
 const keys=[...tj.matchAll(/\.put\("(\w+)"/g)].map(m=>m[1]).join(',');
