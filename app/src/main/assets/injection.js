@@ -438,11 +438,21 @@
     for (i = 0; i < m; i++) { ord[i] = tmp[i]; skeys[i] = key[tmp[i]]; }
     return { n: n, keys: skeys, ord: ord, single: Int32Array.from(single), memo: new Map() };
   }
-  function anyOf(list, hayNorm) {
+  /* A hay is {f, e}: the folded text and the same text with its accents kept. A plain string is both, so every caller
+     that still passes norm(title) keeps working - but it also keeps the exact form folded, which is why the gates are
+     being moved to pass both before the matcher learns to use them. */
+  function asHay(x) {
+    if (x && typeof x === 'object' && typeof x.f === 'string') return x;
+    var v = String(x == null ? '' : x);
+    return { f: v, e: v };
+  }
+  function anyOf(list, hayIn) {
+    var h = asHay(hayIn), hayNorm = h.f;
     if (!hayNorm || !rsN(list)) return false;
     var ix = list._ytfIx;
     if (!ix || ix.n !== rsN(list)) { ix = buildIdx(list); list._ytfIx = ix; }
-    var hit = ix.memo.get(hayNorm);
+    var mkey = h.e === h.f ? h.f : h.f + '\u0000' + h.e;
+    var hit = ix.memo.get(mkey);
     if (hit !== undefined) return hit;
     var res = false, i, k, p, ph, kwMode, st, exMemo = null, ok, lo, hi, mid, want, c;
     var keys = ix.keys, ord = ix.ord, nk = keys.length, single = ix.single, ns = single.length;
@@ -479,7 +489,7 @@
     
     if (hayNorm.length <= 4096) {
       if (ix.memo.size >= 4096 || (ix.memoChars || 0) + hayNorm.length > 1048576) { ix.memo.clear(); ix.memoChars = 0; }
-      ix.memo.set(hayNorm, res); ix.memoChars = (ix.memoChars || 0) + hayNorm.length;
+      ix.memo.set(mkey, res); ix.memoChars = (ix.memoChars || 0) + hayNorm.length;
     }
     return res;
   }
@@ -496,10 +506,11 @@
   
   function cardBlocked(title, channel, noShow, whiteCh) {
     blockReason = '';
-    if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) { blockReason = 'kw'; return true; }
+    var T = asHay(title), C = asHay(channel);
+    if (!T.f && !T.e && !C.f && !C.e) return false;
+    if ((T.f && anyOf(kws, T)) || (C.f && anyOf(kws, C)) || (C.f && anyOf(hideCh, C))) { blockReason = 'kw'; return true; }
     if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
-      if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
+      if ((T.f && anyOf(showKw, T)) || (C.f && anyOf(showKw, C)) || (C.f && anyOf(showCh, C))) return false;
       blockReason = 'kw';
       return true;
     }
@@ -508,8 +519,8 @@
     if (whiteOn && wch) { var wn = whiteName(wch); if (wn && !onWhite(wn)) { blockReason = 'whitelist'; return true; } }
     return false;
   }
-  function anyKw(hayNorm) {
-    if (anyOf(kws, hayNorm)) return true;
+  function anyKw(hay) {
+    if (anyOf(kws, hay)) return true;
     return false;
   }
 
