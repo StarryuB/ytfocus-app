@@ -1,5 +1,5 @@
 {
-"provenance": "tools/gen-settings-store-vectors.py: hand-written spec for SettingsStore / Config prefs (DataStore Preferences file -> Config), shared as vectors.\ntoggles: the 30 stored boolean keys and their defaults (spec, not read from code). scenarios: prefs written raw (typed) -> optional writes through setToggle/setKeywords -> Config read back.\nA value of the wrong type under a key (string 'true' for a boolean, an int for a string) reads as the DEFAULT and never throws. Unknown keys are ignored and setToggle ignores unknown fields.\ntopicBool: org.json coercion of show/enabled in stored topics JSON as ANDROID does it (Boolean, or the string 'true'/'false' in any case; numbers, null and other strings give the default);\nthe JVM org.json of the test classpath may differ, which is what that test is for. Kotlin: SettingsStoreVectorsTest. JS: tools/settings-store-vectors-test.js (every CFG.<name> that injection.js reads is a stored key).",
+"provenance": "tools/gen-settings-store-vectors.py: hand-written spec for SettingsStore / Config prefs (DataStore Preferences file -> Config), shared as vectors.\ntoggles: the 30 stored boolean keys and their defaults (hand-written spec, kept equal to Config.TOGGLE_FIELDS by tools/settings-store-vectors-test.js, which fails when the two lists drift). scenarios: prefs written raw (typed) -> optional writes through setToggle/setKeywords -> Config read back.\nA value of the wrong type under a key (string 'true' for a boolean, an int for a string) reads as the DEFAULT and never throws. Unknown keys are ignored and setToggle ignores unknown fields.\ntopicBool: org.json coercion of show/enabled in stored topics JSON as ANDROID does it (Boolean, or the string 'true'/'false' in any case; numbers, null and other strings give the default);\nthe JVM org.json of the test classpath may differ, which is what that test is for. Kotlin: SettingsStoreVectorsTest. JS: tools/settings-store-vectors-test.js (every CFG.<name> that injection.js reads is a stored key).",
 "toggles": {
 "hideHome": true,
 "hideSidebar": true,
@@ -1030,6 +1030,40 @@
 "showChannels": []
 },
 {
+"name": "only whitelistOn flipped to True",
+"prefs": [
+{
+"key": "whitelistOn",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {
+"whitelistOn": true
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "whitelistOn stored equal to its default",
+"prefs": [
+{
+"key": "whitelistOn",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
 "name": "all toggles flipped",
 "prefs": [
 {
@@ -1176,6 +1210,11 @@
 "key": "showOnChannels",
 "type": "bool",
 "value": true
+},
+{
+"key": "whitelistOn",
+"type": "bool",
+"value": true
 }
 ],
 "writes": [],
@@ -1208,7 +1247,8 @@
 "hideCommentAvatars": true,
 "redirectHomeToSubs": true,
 "filterComments": true,
-"showOnChannels": true
+"showOnChannels": true,
+"whitelistOn": true
 },
 "keywords": [],
 "hideChannels": [],
