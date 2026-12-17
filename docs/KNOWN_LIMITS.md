@@ -1,6 +1,6 @@
 # Known limits
 
-What YTFocus does not cover, in short. Every section names its own evidence: read from the code, measured on real captures, or run on a phone or JVM. Only the sections that say so were measured; the rest are read, not run.
+What YTFocus does not cover, in short. Every section names its own evidence: read from the code, measured on real captures, or run on a phone or JVM. The i/y section below was measured on real captures; none was checked on a physical phone yet.
 
 ## What a filter-list update can fix, and what needs a new build
 
