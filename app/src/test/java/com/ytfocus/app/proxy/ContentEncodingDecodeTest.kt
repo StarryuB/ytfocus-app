@@ -314,6 +314,64 @@ class ContentEncodingDecodeTest {
         } finally { ProxyLog.sink = null }
     }
 
+    /* ---------------- Content-Type variants that still render a page ---------------- */
+
+    @Test fun isTextishNonHtml_namesOnlyTheTypesThatRenderTextOrXml() {
+        for (t in listOf("text/plain", "text/plain; charset=utf-8", "application/xhtml+xml", "application/xml", "text/xml", " TEXT/Plain ")) assertTrue(t, Http1.isTextishNonHtml(t))
+        for (t in listOf("text/html", "text/html; charset=utf-8", "application/json", "application/octet-stream", "application/pdf", "image/png", "application/vnd.android.package-archive", "")) assertFalse(t, Http1.isTextishNonHtml(t))
+    }
+
+    @Test fun aTextOrXmlTypedPageThatIsReallyHtmlIsPassedThroughButCountedAndLogged() {
+        for (ctype in listOf("text/plain", "application/xhtml+xml")) {
+            script.clear()
+            val body = PAGE.toByteArray()
+            script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Type: $ctype\r\nContent-Length: ${body.size}\r\n\r\n"); s.outputStream.write(body); s.outputStream.flush() }
+            val logged = java.util.Collections.synchronizedList(ArrayList<String>())
+            ProxyLog.sink = { m -> logged.add(m) }
+            try {
+                val before = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped
+                val o = relay(pool(), "GET /feed HTTP/1.1\r\nHost: www.youtube.com\r\nSec-Fetch-Dest: document\r\n\r\n")
+                val skipped = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped - before
+                assertNull(ctype, o.threw); assertEquals(ctype + ": status", "HTTP/1.1 200 OK", o.status)
+                assertEquals(ctype + ": bytes untouched, no payload spliced into a type we cannot rewrite", PAGE, o.text.substringAfter("\r\n\r\n"))
+                assertEquals(ctype + ": counted", 1, skipped)
+                assertTrue(ctype + ": logged: $logged", logged.any { it.startsWith("ctype-skip:") && it.contains(ctype) })
+            } finally { ProxyLog.sink = null }
+        }
+    }
+
+    @Test fun aPlainTextFileThatIsNotHtmlIsNotTouchedAndNotCounted() {
+        val body = "just some notes\n".toByteArray()
+        script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${body.size}\r\n\r\n"); s.outputStream.write(body); s.outputStream.flush() }
+        val before = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped
+        val o = relay(pool(), "GET /feed HTTP/1.1\r\nHost: www.youtube.com\r\nSec-Fetch-Dest: document\r\n\r\n")
+        val skipped = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped - before
+        assertNull(o.threw); assertEquals("HTTP/1.1 200 OK", o.status)
+        assertEquals("bytes untouched", "just some notes\n", o.text.substringAfter("\r\n\r\n"))
+        assertEquals("a text file is not a page: not counted", 0, skipped)
+    }
+
+    @Test fun downloadsAreByteIdenticalAndNeverInjected() {
+        val cases = listOf(
+            "application/pdf" to ("%PDF-1.4\n".toByteArray() + ByteArray(5000) { (it % 251).toByte() }),
+            "image/png" to (byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A) + ByteArray(5000) { (it * 7 % 251).toByte() }),
+            "application/vnd.android.package-archive" to (byteArrayOf(0x50, 0x4B, 0x03, 0x04) + ByteArray(9000) { (it * 13 % 251).toByte() }),
+            "application/octet-stream" to PAGE.toByteArray()
+        )
+        for ((ctype, body) in cases) {
+            script.clear()
+            script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Type: $ctype\r\nContent-Length: ${body.size}\r\n\r\n"); s.outputStream.write(body); s.outputStream.flush() }
+            val before = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped
+            val o = relay(pool(), "GET /download HTTP/1.1\r\nHost: www.youtube.com\r\nSec-Fetch-Dest: document\r\n\r\n")
+            val skipped = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped - before
+            assertNull(ctype, o.threw); assertEquals(ctype + ": status", "HTTP/1.1 200 OK", o.status)
+            assertArrayEquals(ctype + ": bytes identical", body, o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
+            assertEquals(ctype + ": Content-Length is the origin's", body.size.toString(), o.hdr("Content-Length"))
+            assertEquals(ctype + ": never injected", 0, count(o.text, "<!--INJ-->"))
+            assertEquals(ctype + ": a download is not a page", 0, skipped)
+        }
+    }
+
     /* ---------------- the relay, end to end ---------------- */
 
     @Test fun aDeflatePageReachesTheBrowserDecodedAndInjected() {

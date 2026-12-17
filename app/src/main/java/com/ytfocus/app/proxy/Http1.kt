@@ -446,6 +446,13 @@ object Http1 {
     }
 
     /** True when [data] starts with the gzip member header (RFC 1952 2.3.1: ID1=0x1f, ID2=0x8b). A body that does not is not gzip whatever its Content-Encoding says. */
+    /** The types a top-level answer may carry while the browser still renders HTML out of it, and the filter cannot splice
+        into: plain text (shown as source) and the XML types. A download type is not in this list on purpose. */
+    internal fun isTextishNonHtml(ctype: String): Boolean {
+        val t = ctype.substringBefore(';').trim().lowercase()
+        return t == "text/plain" || t == "application/xhtml+xml" || t == "application/xml" || t == "text/xml"
+    }
+
     /** A body that starts like an HTML document (a BOM and whitespace allowed). Used only for a top-level answer that carries no
         Content-Type at all, where the browser sniffs the body and may render it as a page. */
     internal fun looksLikeHtml(b: ByteArray): Boolean {
@@ -1227,7 +1234,13 @@ object Http1 {
                    page, so it is a page for the filter too. It is held like an HTML page and only rewritten when the body really starts
                    like HTML; otherwise it is counted and logged rather than passing through silently. */
                 val sniffPage = ctype.isBlank() && tm.topLevel && !partial && !noBody
-                val candidate = (wantsJson || isHtml || sniffPage) && !noBody
+                /* A top-level answer typed as plain text or XML rather than HTML: the browser still renders HTML from it
+                   (text/plain shows the source, xhtml+xml parses it as XML), and the filter cannot splice its payload into
+                   either without corrupting it. Held only so the body can be sniffed; when it starts like HTML it is
+                   counted and logged instead of passing silently. Download types (octet-stream, pdf, images, archives) are
+                   not pages and are never held: they stream through untouched. */
+                val textishPage = tm.topLevel && !partial && !noBody && !isHtml && !isJson && isTextishNonHtml(ctype)
+                val candidate = (wantsJson || isHtml || sniffPage || textishPage) && !noBody
                 val chunkedIn = if (isChunked && !noBody) ChunkedIn(srvIn) { originAlive = false } else null   /* a trailer cut short leaves bytes on the socket: not for the pool */
                 val src0: java.io.InputStream? = when {
                     noBody -> null
@@ -1340,6 +1353,10 @@ object Http1 {
                 } else if (budgetSkip) {
                     if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
                     ProxyLog.w("big-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " body budget exhausted, not rewritten")
+                } else if (textishPage && rawBody.isNotEmpty() && looksLikeHtml(rawBody)) {
+                    /* a page the browser will render from a text/xml type: nothing the filter can safely splice into */
+                    if (tm.topLevel) tm.pageSkipped()
+                    ProxyLog.w("ctype-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " content-type=" + ctype + " but the body starts like HTML, passed through unfiltered")
                 } else if (sniffPage && rawBody.isNotEmpty()) {
                     /* no Content-Type and not HTML: nothing the filter can inject into, and the browser may still render it */
                     if (tm.topLevel) tm.pageSkipped()
