@@ -2,9 +2,15 @@
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const inj=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');
 const a=inj.indexOf('function norm(s)'),b=inj.indexOf('function anyKw');
-const f=new Function('CFG','function arr(x){return Array.isArray(x)?x:[];}'+inj.slice(a,b)+';return {norm:norm,parseKw:parseKw,anyOf:anyOf};')({keywords:[],hideChannels:[],showKeywords:[],showChannels:[]});
+// Use the real matcher and card decision; the only environment here is an ordinary search page.
+const load=cfg=>new Function('CFG','location','ownWatch','LIB_RE',
+  'function arr(x){return Array.isArray(x)?x:[];}'+inj.slice(a,b)+';return {norm,parseKw,anyOf,cardBlocked};'
+)(cfg,{pathname:'/results',search:'?search_query=python'},()=>false,{test:()=>false});
+const f=load({});
 const hit=(kw,title)=>{const l=(Array.isArray(kw)?kw:[kw]).map(f.parseKw).filter(Boolean);return f.anyOf(l,f.norm(title))};
-let bad=0;const chk=(w,k,t,why)=>{const g=hit(k,t);if(g!==w){bad++;console.log('FAIL',JSON.stringify(k).slice(0,40),'vs',JSON.stringify(t),'want',w,'got',g)}};
+let bad=0,checks=0;
+const check=(g,w,why)=>{checks++;if(g!==w){bad++;console.log('FAIL',why,'want',w,'got',g)}};
+const chk=(w,k,t,why)=>check(hit(k,t),w,JSON.stringify(k).slice(0,40)+' vs '+JSON.stringify(t)+(why?' ('+why+')':''));
 // documented
 chk(true,'minecraft','Best Minecraft tips');chk(true,'=game','a game night');chk(false,'=game','gamer');chk(true,'^top 10','Top 10 songs');chk(false,'^top 10','my top 10');
 chk(true,'=game !nba','game night');chk(false,'=game !nba','NBA game');chk(false,'=game !=pro','pro game');chk(true,'=game !=pro','professional game');
@@ -24,8 +30,13 @@ const long='a'.repeat(2000);chk(true,long,'x'+long+'y');chk(false,long,'a'.repea
 chk(true,['game','game','=game'],'game');
 // glued bang is plain text
 chk(true,'remix!x','a remix!x b');
-// priority (cardBlocked): hide keyword/channel > show-only; hide wins. Pin source order.
-const cb=inj.slice(inj.indexOf('function cardBlocked'),inj.indexOf('function cardBlocked')+700);
-const iHide=cb.indexOf('anyOf(hideCh'),iShow=cb.indexOf('anyOf(showKw');
-if(!(iHide>0&&iShow>iHide&&/return true; \}\s*if \(\(showKw/.test(cb))){bad++;console.log('FAIL hide-before-show order')}
-console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);
+// Exercise the real cardBlocked on a search page, with Show-only active.
+// A card that matches both rules must still be hidden. The controls show
+// that the Show-only branch is active and can allow an otherwise clean card.
+const policy=load({keywords:['spoiler'],hideChannels:['Bad Channel'],showKeywords:['python']});
+const blocked=(title,channel)=>policy.cardBlocked(policy.norm(title),policy.norm(channel),false);
+check(blocked('Python intro','Good Channel'),false,'Show-only match stays visible');
+check(blocked('Guitar intro','Good Channel'),true,'Show-only non-match is hidden');
+check(blocked('Python spoiler','Good Channel'),true,'Hide keyword wins over Show-only match');
+check(blocked('Python intro','Bad Channel'),true,'Hide channel wins over Show-only match');
+console.log(bad?'FAILED '+bad+'/'+checks:'PASS '+checks);process.exit(bad?1:0);
