@@ -365,10 +365,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-      - name: ./gradlew :app:lintDebug (fails on Error severity only)
-        run: ./gradlew :app:lintDebug --no-daemon
+      # Same SDK step the two gradle jobs use (ci.yml, "Android SDK platform 36"): those
+      # jobs have run on this runner, android-actions/setup-android@v3 has not, and it
+      # failed on #82 with sdkmanager exit 1 before lint ever started.
+      - name: Android SDK platform 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+          cache-read-only: false
+      # The repo has no gradlew wrapper; the other jobs call the setup-gradle `gradle` too.
+      - name: gradle :app:lintDebug (fails on Error severity only)
+        run: gradle :app:lintDebug --no-daemon
       - name: Upload the lint report
         if: always()
         uses: actions/upload-artifact@v4
