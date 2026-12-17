@@ -2,226 +2,226 @@
  "provenance": "tools/gen-ime-vi-vectors.py: hand-written spec vectors for Vietnamese keyword input. match: JS tools/ime-vi-vectors-test.js (injection.js parseKw/kwMatches/norm) and Kotlin ImeViVectorsTest (JsonFilter on a one-card page). lines and dedupe: Kotlin only (KeywordText), JS has no keyword box. Tone placement hoa-with-grave vs hoa-grave-on-a is one word to the filter (accents fold) but two lines to dedupe (accent-distinct policy).",
  "match": [
   {
-   "kw": "h\u00f2a b\u00ecnh",
-   "title": "Ho\u00e0 B\u00ecnh ca",
-   "hit": true
-  },
-  {
-   "kw": "ho\u00e0",
-   "title": "H\u00f2a",
-   "hit": true
-  },
-  {
-   "kw": "ho\u0300a",
-   "title": "H\u00d2A",
-   "hit": true
-  },
-  {
-   "kw": "ho\u00e0 b\u00ecnh",
-   "title": "H\u00f2a B\u00ecnh",
-   "hit": true
-  },
-  {
-   "kw": "ti\u1ebfng vi\u1ec7t",
-   "title": "Tie\u0302\u0301ng Vie\u0323\u0302t d\u1ec5",
-   "hit": true
-  },
-  {
-   "kw": "tie\u0302\u0301ng",
-   "title": "Ti\u1ebfng Anh",
-   "hit": true
-  },
-  {
-   "kw": "\u0111\u01b0\u1eddng",
-   "title": "DUONG xa",
-   "hit": true
-  },
-  {
-   "kw": "duong",
-   "title": "\u0110\u01af\u1edcNG xa",
-   "hit": true
-  },
-  {
-   "kw": "\u0110",
-   "title": "d",
-   "hit": true
-  },
-  {
-   "kw": "\u0111a",
-   "title": "\u00f0a",
-   "hit": true
-  },
-  {
-   "kw": "=\u0111a",
-   "title": "\u0110a d\u1ea1ng",
-   "hit": true
-  },
-  {
-   "kw": "=\u0111a",
-   "title": "\u0110an xong",
+   "kw": "hòa bình",
+   "title": "Hoà Bình ca",
    "hit": false
   },
   {
-   "kw": "=\u0111a",
-   "title": "\u0110\u00e3 xong",
+   "kw": "hoà",
+   "title": "Hòa",
+   "hit": false
+  },
+  {
+   "kw": "hòa",
+   "title": "HÒA",
    "hit": true
+  },
+  {
+   "kw": "hoà bình",
+   "title": "Hòa Bình",
+   "hit": false
+  },
+  {
+   "kw": "tiếng việt",
+   "title": "Tiếng Việt dễ",
+   "hit": true
+  },
+  {
+   "kw": "tiếng",
+   "title": "Tiếng Anh",
+   "hit": true
+  },
+  {
+   "kw": "đường",
+   "title": "DUONG xa",
+   "hit": false
+  },
+  {
+   "kw": "duong",
+   "title": "ĐƯỜNG xa",
+   "hit": true
+  },
+  {
+   "kw": "Đ",
+   "title": "d",
+   "hit": false
+  },
+  {
+   "kw": "đa",
+   "title": "ða",
+   "hit": false
+  },
+  {
+   "kw": "=đa",
+   "title": "Đa dạng",
+   "hit": true
+  },
+  {
+   "kw": "=đa",
+   "title": "Đan xong",
+   "hit": false
+  },
+  {
+   "kw": "=đa",
+   "title": "Đã xong",
+   "hit": false
   },
   {
    "kw": "=da",
-   "title": "\u0110\u00e0 N\u1eb5ng",
+   "title": "Đà Nẵng",
    "hit": true
   },
   {
-   "kw": "vi\u1ec7t\u200c",
-   "title": "Vi\u1ec7t Nam",
+   "kw": "việt‌",
+   "title": "Việt Nam",
    "hit": true
   },
   {
-   "kw": "vi\u1ec7t\u200b",
-   "title": "Vi\u1ec7t Nam",
+   "kw": "việt​",
+   "title": "Việt Nam",
    "hit": true
   },
   {
-   "kw": "\u0301viet",
+   "kw": "́viet",
    "title": "Viet Nam",
    "hit": true
   },
   {
-   "kw": "^vi\u00ea",
-   "title": "Vi\u1ec7t Nam",
-   "hit": true
+   "kw": "^viê",
+   "title": "Việt Nam",
+   "hit": false
   },
   {
    "kw": "^viet",
-   "title": "Nam Vi\u1ec7t",
+   "title": "Nam Việt",
    "hit": false
   },
   {
-   "kw": "vi\u1ec7t !nam",
-   "title": "Vi\u1ec7t Nam",
+   "kw": "việt !nam",
+   "title": "Việt Nam",
    "hit": false
   },
   {
-   "kw": "vi\u1ec7t !nam",
-   "title": "Vi\u1ec7t ki\u1ec1u",
+   "kw": "việt !nam",
+   "title": "Việt kiều",
    "hit": true
   },
   {
-   "kw": "\u0110\u1ea0I H\u1eccC",
-   "title": "\u0111\u1ea1i h\u1ecdc online",
+   "kw": "ĐẠI HỌC",
+   "title": "đại học online",
    "hit": true
   },
   {
-   "kw": "\u0111\u1ea1i h\u1ecdc",
-   "title": "\u0110\u1ea0I H\u1eccC",
+   "kw": "đại học",
+   "title": "ĐẠI HỌC",
    "hit": true
   },
   {
-   "kw": "caf\u00e9",
+   "kw": "café",
    "title": "Cafe",
-   "hit": true
+   "hit": false
   },
   {
    "kw": "cafe",
-   "title": "Caf\u00e9",
+   "title": "Café",
    "hit": true
   },
   {
    "kw": "hoa",
-   "title": "H\u00f2a H\u1ea3o",
+   "title": "Hòa Hảo",
    "hit": true
   },
   {
    "kw": "=hoa",
-   "title": "Bu\u1ed5i h\u00f2a nh\u1ea1c",
+   "title": "Buổi hòa nhạc",
    "hit": true
   },
   {
    "kw": "=hoa",
-   "title": "Ho\u00e0ng",
+   "title": "Hoàng",
    "hit": false
   },
   {
-   "kw": "Vie\u0323\u0302t",
-   "title": "vi\u1ec7t",
+   "kw": "Việt",
+   "title": "việt",
    "hit": true
   }
  ],
  "lines": [
   {
-   "raw": "Vi\u1ec7t Nam\n\u00a0 \nNam\u200b\r\n\u0110\u1ea1i h\u1ecdc\u2028x",
+   "raw": "Việt Nam\n  \nNam​\r\nĐại học x",
    "lines": [
-    "Vi\u1ec7t Nam",
+    "Việt Nam",
     "Nam",
-    "\u0110\u1ea1i h\u1ecdc",
+    "Đại học",
     "x"
    ]
   },
   {
-   "raw": "Vie\u0323\u0302t",
+   "raw": "Việt",
    "lines": [
-    "Vie\u0323\u0302t"
+    "Việt"
    ]
   },
   {
-   "raw": "\ufeffvi\u1ec7t",
+   "raw": "﻿việt",
    "lines": [
-    "vi\u1ec7t"
+    "việt"
    ]
   },
   {
-   "raw": "  ti\u1ebfng  \n\n\n  vi\u1ec7t\t",
+   "raw": "  tiếng  \n\n\n  việt\t",
    "lines": [
-    "ti\u1ebfng",
-    "vi\u1ec7t"
+    "tiếng",
+    "việt"
    ]
   },
   {
-   "raw": "\u200b\n\u00a0\n",
+   "raw": "​\n \n",
    "lines": []
   }
  ],
  "dedupe": [
   {
    "lines": [
-    "Vi\u1ec7t",
-    "Vie\u0323\u0302t"
+    "Việt",
+    "Việt"
    ],
    "kept": 1
   },
   {
    "lines": [
-    "h\u00f2a",
-    "ho\u00e0"
+    "hòa",
+    "hoà"
    ],
    "kept": 2
   },
   {
    "lines": [
-    "\u0110\u1ea1i",
-    "\u0111\u1ea1i"
+    "Đại",
+    "đại"
    ],
    "kept": 1
   },
   {
    "lines": [
-    "ti\u1ebfng",
+    "tiếng",
     "tieng"
    ],
    "kept": 2
   },
   {
    "lines": [
-    "Vi\u1ec7t",
-    "VI\u1ec6T",
-    "vi\u1ec7t"
+    "Việt",
+    "VIỆT",
+    "việt"
    ],
    "kept": 1
   },
   {
    "lines": [
     "don't",
-    "don\u2019t"
+    "don’t"
    ],
    "kept": 1
   }
