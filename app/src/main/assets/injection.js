@@ -543,7 +543,7 @@
 
 
 
-  var ARIA_CHAN = /\s(?:by|via|c\u1ee7a)\s+([\s\S]+?)\s+[\d.,]+\s*[KMB]?\s*(?:views?|l\u01b0\u1ee3t xem)\b/i;
+  var ARIA_CHAN = /[\s\S]*\s(?:by|via|c\u1ee7a)\s+([\s\S]+?)\s+[\d.,]+\s*[KMB]?\s*(?:views?|l\u01b0\u1ee3t xem)\b/i;
   
 
   var STATS_CH = /^(?:[\d.,]+\s*(?:[kmb]|tr|nghin|trieu)?\s*)?(?:luot xem|views?)\b|^\d+\s*(?:giay|phut|gio|ngay|tuan|thang|nam|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s*(?:truoc|ago)\b|^\d+\s*(?:videos?|bai hat|tap|shorts?)\b|^(?:playlist|mix|album|podcast|course|view full playlist|xem toan bo danh sach phat|danh sach phat)$|^\d+(?:[.,]\d+)?\s*[kmb]?(?:\s*(?:watching|viewers?|nguoi xem))?$/i;   
