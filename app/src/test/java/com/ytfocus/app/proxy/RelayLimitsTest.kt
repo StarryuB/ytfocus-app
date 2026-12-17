@@ -1760,9 +1760,18 @@ class RelayLimitsTest {
         val raw = gz(PAGE.toByteArray())
         for (enc in listOf("zstd", "gzip, gzip", "x-gzip", "br, gzip", "compress")) for (req in listOf(html11, html10)) passedThrough(req, enc, raw, "$enc ${req.substringAfter("HTTP/").take(3)}")
     }
-    @Test fun aPlainBodyLabelledGzipIsRelayedAsIsNotA502() {
+    @Test fun aPlainBodyLabelledGzipIsRewrittenAsIdentityNotRelayedWithTheLabel() {
+        /* the label used to travel with the plain bytes: the browser then fails to decode the page and shows nothing.
+           A body that does not start with the gzip header was never compressed, so it is rewritten as identity. */
         val raw = PAGE.toByteArray()
-        for (req in listOf(html11, html10)) passedThrough(req, "gzip", raw, "mislabelled ${req.substringAfter("HTTP/").take(3)}")
+        for (req in listOf(html11, html10)) {
+            seen.clear(); script.clear()
+            script.add { s, _ -> rawSend(s, "text/html; charset=utf-8", "gzip", raw) }
+            val (bytes, _) = relayAll(req, 1); val (a, left) = parseAnswers(bytes)
+            assertEquals("mislabelled: one answer", 0, left)
+            assertEquals("mislabelled: identity", listOf("Content-Encoding: identity"), a[0].h("Content-Encoding").map { it.trim() })
+            assertArrayEquals("mislabelled: the page bytes are the origin's", raw, a[0].body)
+        }
     }
     @Test fun anEmptyBodyLabelledGzipIsRelayedAsIs() {
         for (req in listOf(html11, html10)) passedThrough(req, "gzip", ByteArray(0), "empty gzip ${req.substringAfter("HTTP/").take(3)}")

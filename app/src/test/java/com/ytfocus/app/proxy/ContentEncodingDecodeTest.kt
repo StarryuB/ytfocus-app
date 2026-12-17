@@ -29,9 +29,11 @@ import java.util.zip.DeflaterOutputStream
 import javax.net.ssl.*
 
 /**
- * Content-Encoding on the HTML path beyond gzip: a deflate body used to reach the browser unrewritten, which means an
- * unfiltered page. It is now decoded (zlib-wrapped or raw) and rewritten; anything genuinely undecodable (br, zstd, a
- * corrupt or cut stream) still passes through untouched, byte for byte.
+ * Content-Encoding on the HTML path beyond gzip: a deflate body, and a body that carries the gzip label but was never
+ * compressed. Both used to reach the browser unrewritten, which means unfiltered for deflate and a decode error (blank
+ * page) for the mislabelled one. The bytes are now decoded when they really are that encoding, and a body that is not
+ * gzip at all is treated as identity; anything genuinely undecodable (br, zstd, a corrupt or cut stream) still passes
+ * through untouched, byte for byte.
  */
 class ContentEncodingDecodeTest {
     @get:org.junit.Rule val proxyStateRule = com.ytfocus.app.proxy.ProxyStateRule()
@@ -151,6 +153,18 @@ class ContentEncodingDecodeTest {
         assertNull("not deflate at all", Http1.decodeForRewrite("deflate", PAGE.toByteArray()))
     }
 
+    @Test fun aPlainBodyLabelledGzipIsTreatedAsIdentity() {
+        assertArrayEquals(PAGE.toByteArray(), Http1.decodeForRewrite("gzip", PAGE.toByteArray()))
+        assertArrayEquals(PAGE.toByteArray(), Http1.decodeForRewrite(" GZip ", PAGE.toByteArray()))
+    }
+
+    @Test fun aRealGzipThatIsCorruptIsStillNotDecoded() {
+        val g = gz(PAGE.toByteArray())
+        assertNull("bad CRC", Http1.decodeForRewrite("gzip", g.copyOf(g.size - 3).also { it[it.size - 1] = (it[it.size - 1] + 1).toByte() }))
+        assertNull("cut in the middle", Http1.decodeForRewrite("gzip", g.copyOf(g.size / 2)))
+        assertNull("junk after the last member", Http1.decodeForRewrite("gzip", g + "junk".toByteArray()))
+    }
+
     @Test fun brotliAndZstdAreStillNotDecoded() {
         for (e in listOf("br", "zstd", "gzip, br", "br, gzip", "compress")) assertNull(e, Http1.decodeForRewrite(e, gz(PAGE.toByteArray())))
     }
@@ -166,6 +180,16 @@ class ContentEncodingDecodeTest {
         assertEquals("the payload is spliced in", 1, count(o.text, "<!--INJ-->"))
         assertTrue("and the page body is the decoded one", o.text.contains("hello"))
         assertEquals("the answer is framed for the rewritten body", o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1).size, o.hdr("Content-Length")!!.toInt())
+    }
+
+    @Test fun aPageLabelledGzipThatIsNotCompressedReachesTheBrowserIntact() {
+        val raw = PAGE.toByteArray()
+        script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Encoding: gzip\r\nContent-Length: ${raw.size}\r\n\r\n"); s.outputStream.write(raw); s.outputStream.flush() }
+        val o = relay(pool())
+        assertNull(o.threw); assertEquals("HTTP/1.1 200 OK", o.status)
+        assertEquals("the gzip label would make the browser fail to decode it: it must not survive", "identity", o.hdr("Content-Encoding"))
+        assertEquals(1, count(o.text, "<!--INJ-->"))
+        assertTrue(o.text.contains("hello"))
     }
 
     @Test fun aBrotliPageStillGoesThroughUntouched() {
