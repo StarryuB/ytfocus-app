@@ -26,6 +26,8 @@ chk(true,['game','game','=game'],'game');
 chk(true,'remix!x','a remix!x b');
 // priority (cardBlocked): hide keyword/channel > show-only; hide wins. Pin source order.
 const cb=inj.slice(inj.indexOf('function cardBlocked'),inj.indexOf('function cardBlocked')+700);
-const iHide=cb.indexOf('anyOf(hideCh'),iShow=cb.indexOf('anyOf(showKw');
+/* The show-only half reads anyOf2 (folded + exact forms) since the accent rule added the exact half (2601f45); the pin
+   names it so the ORDER stays visible. It still fails if hide moves after show, which is the thing it watches. */
+const iHide=cb.indexOf('anyOf(hideCh'),iShow=cb.indexOf('anyOf2(showKw');
 if(!(iHide>0&&iShow>iHide&&/return true; \}\s*if \(\(showKw/.test(cb))){bad++;console.log('FAIL hide-before-show order')}
 console.log(bad?'FAILED '+bad:'PASS');process.exit(bad?1:0);
