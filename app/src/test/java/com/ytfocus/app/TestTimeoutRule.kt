@@ -16,12 +16,24 @@ class TestTimeoutRule(baseSeconds: Long = DEFAULT_SECONDS) : TestRule {
     /** test-reliability11: the deadline scales with YTF_SLOW_FACTOR like every other wall-clock bound */
     private val seconds = (baseSeconds * Slow.factor).toLong()
     override fun apply(base: Statement, d: Description): Statement {
-        val inner = if (isRobolectric(d)) watchdog(base, d) else Timeout.builder().withTimeout(seconds, TimeUnit.SECONDS).withLookingForStuckThread(true).build().apply(base, d)
+        /* the thread the body runs on, so a deadline can interrupt it: JUnit's Timeout reports the failure but leaves a body
+           blocked in a read (or a sleep) running, and that thread keeps the sockets, the locks and the Gradle worker alive
+           after every test has reported. Recording the thread costs nothing and only the timeout path uses it. */
+        val running = ThreadLocal<Thread?>()
+        val body = object : Statement() { override fun evaluate() { running.set(Thread.currentThread()); base.evaluate() } }
+        val inner = if (isRobolectric(d)) watchdog(body, d) else Timeout.builder().withTimeout(seconds, TimeUnit.SECONDS).withLookingForStuckThread(true).build().apply(body, d)
         return object : Statement() {
             override fun evaluate() {
                 if (active) { base.evaluate(); return }
                 active = true
-                try { inner.evaluate() } finally { active = false }
+                try {
+                    inner.evaluate()
+                } catch (e: org.junit.runners.model.TestTimedOutException) {
+                    /* FAIL, and stop the body: print where it is stuck, then interrupt it so the suite can finish */
+                    System.err.println("TEST TIMEOUT after $seconds s: ${d.displayName}")
+                    running.get()?.let { t -> System.err.println(t.stackTrace.joinToString("\n  at ", "  at ")); t.interrupt() }
+                    throw e
+                } finally { active = false; running.remove() }
             }
         }
     }
