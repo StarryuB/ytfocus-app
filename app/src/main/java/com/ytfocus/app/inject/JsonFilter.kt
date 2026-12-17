@@ -1077,17 +1077,21 @@ object JsonFilter {
     }
 
     /** Filter ytInitialPlayerResponse: drop end screen, cards and autoplay payloads. */
-    fun processPlayer(jsonText: String): String {
+    fun processPlayer(jsonText: String): String = processPlayerChecked(jsonText).text
+
+    /** processPlayer plus whether the text was understood: false when every switch is off (nothing was asked of it) or the text did
+     *  not parse, so a caller can tell "nothing to strip" from "this was not the player blob" and keep looking (EmbeddedJson.NotJson). */
+    fun processPlayerChecked(jsonText: String): Outcome {
         val cfg = FilterConfig.current
-        if (!cfg.hideEndscreen && !cfg.hideEndcards && !cfg.disableAutoplay) return jsonText
+        if (!cfg.hideEndscreen && !cfg.hideEndcards && !cfg.disableAutoplay) return Outcome(jsonText, false)
         return try {
             val root = JSONObject(jsonText)
             if (cfg.hideEndscreen) { root.remove("endscreen"); root.remove("endScreen") }
             if (cfg.hideEndcards) root.remove("cards")
             if (cfg.disableAutoplay) root.remove("autoplay")
-            serialize(root)
+            Outcome(serialize(root), true)
         } catch (t: Throwable) {
-            jsonText
+            Outcome(jsonText, false)
         }
     }
 }

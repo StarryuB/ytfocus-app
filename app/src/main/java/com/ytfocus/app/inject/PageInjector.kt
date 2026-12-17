@@ -57,18 +57,31 @@ class PageInjector(ctx: Context) : HtmlProcessor {
         /** filterEmbedded that says when the embedded ytInitialData was NOT filtered: too deep, or the assignment was not found / cut off / not JSON. */
         internal fun filterEmbeddedCounted(html: String, exemptShow: Boolean, onSkipped: () -> Unit): String {
             var out = html
-            if (FilterConfig.current.needsJsonFilter() && out.contains("ytInitialData")) {
+            val cfg = FilterConfig.current
+            if (cfg.needsJsonFilter() && out.contains("ytInitialData")) {
                 var ran = false
                 out = EmbeddedJson.rewriteVar(out, "ytInitialData") {
-                    ran = true
                     val o = JsonFilter.processInitialDataChecked(it, exemptShow)
-                    if (!o.filtered) onSkipped()
+                    /* text this filter cannot use (cut off, not JSON at all, or nested past MAX_WALK_DEPTH) is NOT the assignment:
+                       the scan keeps looking for the real one. An earlier mention such as `ytInitialData = {` in a <title>, a
+                       comment or an attribute can have its brace closed by a `}` further down the page (a `}` inside a
+                       single-quoted JS string, a regex or an HTML comment); taking that as the assignment swallowed the real
+                       ytInitialData and left the whole page unfiltered (MentionBeforeDataTest). A page whose only assignment is
+                       unreadable is still one skip: the firstAssignment test below counts it, as it did before. */
+                    if (!o.filtered) throw EmbeddedJson.NotJson()
+                    ran = true
                     o.text
                 }
                 if (!ran && EmbeddedJson.firstAssignment(out, "ytInitialData") >= 0) onSkipped()   /* a real assignment that could not be filtered; a mere mention is not a skip */
             }
-            if (out.contains("ytInitialPlayerResponse")) {
-                out = EmbeddedJson.rewriteVar(out, "ytInitialPlayerResponse") { JsonFilter.processPlayer(it) }
+            /* same rule for the player blob; only asked when one of its three switches is on, so a page with all three off is
+               not scanned for a second assignment at all */
+            if (out.contains("ytInitialPlayerResponse") && (cfg.hideEndscreen || cfg.hideEndcards || cfg.disableAutoplay)) {
+                out = EmbeddedJson.rewriteVar(out, "ytInitialPlayerResponse") {
+                    val o = JsonFilter.processPlayerChecked(it)
+                    if (!o.filtered) throw EmbeddedJson.NotJson()
+                    o.text
+                }
             }
             return out
         }
