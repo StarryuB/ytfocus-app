@@ -22,7 +22,7 @@ function fixture() {
     + '- [ ] `app/build.gradle.kts`: `versionName = "1.48"`, `versionCode` above every APK ever shipped.\n'
     + '- [ ] Commit "release 1.48", tag `v1.48`, record the SHA.\n'
     + '- [ ] Clean checkout of tag `v1.48`. Export the keystore path without echoing it.\n'
-    + '- [ ] `sha256sum ytfocus-1.48.apk > ytfocus-1.48.apk.sha256`, then put the hash in RELEASE_NOTES_1.48.md.\n'
+    + '- [ ] `sha256sum ytfocus-1.48-vc58.apk > ytfocus-1.48-vc58.apk.sha256`, then put the hash in RELEASE_NOTES_1.48.md.\n'
     + '- [ ] aapt2 badging: versionName 1.48 and the new versionCode.\n');
   w('docs/RC_CHECKLIST.vi.md', '# RC checklist\n\n- [ ] DocClaimsTest muốn (1.48 là 58) ở đây.\n');
   w('docs/RC_STATUS.md', '| 3. versionName | CHUA | app/build.gradle.kts hiện versionCode 58, versionName 1.48 | coordinator |\n');
@@ -81,6 +81,14 @@ try {
   ok(/\(1\.49 là 59\)/.test(rd('docs/RC_CHECKLIST.vi.md')), 'RC_CHECKLIST.vi.md moved');
   ok(/hiện versionCode 59, versionName 1\.49/.test(rd('docs/RC_STATUS.md')), 'RC_STATUS.md moved');
   ok(/no verification claim|nothing in this section is a verification claim/i.test(cl), 'the generated section says it is not evidence');
+
+  const dist = path.join(root, 'dist');
+  const pack = sh('python3', [pkg, '--apk', path.join(root, 'app', 'build.gradle.kts'), '--version', '1.49',
+    '--version-code', '59', '--commit', 'deadbeef', '--out-dir', dist], root);
+  const assets = pack.status === 0 ? fs.readdirSync(dist).filter(name => /\.apk(?:\.sha256)?$/.test(name)).sort() : [];
+  const docAssets = rd('docs/RC_CHECKLIST.md').match(/`sha256sum (\S+) > (\S+)`/);
+  ok(assets.length === 2 && docAssets && docAssets[1] === assets[0] && docAssets[2] === assets[1],
+    'the generated checklist names the same APK and .sha256 that package.py produces');
 
   r = sh('node', ['tools/version-sync-test.js'], root);
   ok(r.status === 0 && /ALL GREEN/.test(r.stdout), "the repo's own version gate passes on the tree prepare.py wrote" + (r.status ? ': ' + (r.stdout + r.stderr).slice(-400) : ''));
