@@ -1,9 +1,9 @@
 # floor = the number of checks the globs actually yield. Counted on b24a8b5 with this branch's new check added:
-# 378 tools/*-test.js + 2 app/src/test/*-test.js + oracle-probe-model.js + doc-sim.py = 382.
+# 382 tools/*-test.js + 2 app/src/test/*-test.js + oracle-probe-model.js + doc-sim.py = 386.
 # (b24a8b5 without tools/vi-kw-1-1-test.js yields 381; the pin there still read 380, because #41 added
 #  tools/scroll-scale-test.js after the floor was set on 9bf7220 and the pin was not moved with it.)
 # Earlier: 380 on 9bf7220 (376 + 2 + 1 + 1), 356 on f0ca305 (dom-corpus entries present), 351 on f0ca305
 # without them, 367 on the pre-#28 tree, 332 on 2026-12-13 at 19a0f5e6.
 # The real count is what `sh tools/run-node-checks.sh --list .` prints; this file stays the floor, and
 # the CI coverage job fails if the shards ran fewer than it.
-382
+386

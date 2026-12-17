@@ -106,11 +106,11 @@ hydration in Chromium, plus three checks over them (see docs/DOM-CORPUS.md):
   stops matching the real pages pinned in `tests/dom-corpus/selector-baseline.json`.
 - `sh tests/dom-corpus/run-group-check.sh` - for every named selector group, how many real
   pages of each type it matches nothing on, and red when a group that matched cards on a
-  page type now matches none. The matrix is `docs/SELECTOR-GROUP-COVERAGE.md`; 1118 pages
+  page type now matches none. The matrix is `docs/SELECTOR-GROUP-COVERAGE.md`; 1,120 pages
   in 14 shards, about 78 s. `tools/dom-corpus-groups-test.js` is the 6 s CI sample.
 
 CI runs all three (`dom-corpus` job, and the `tools/dom-corpus-*-test.js` entries inside
-`tools/run-node-checks.sh`). Measured 2026-12-15 on the capture box: 1,118 pages in the corpus, 41 selectors pinned live
+`tools/run-node-checks.sh`). Measured 2026-12-15 on the capture box: 1,120 pages in the corpus, 49 live (selector, group) rows
 over 42 pinned pages, property 109 pages / 1,623 cards / 530 checks 0 violations (1 known issue
 recorded in `tests/dom-corpus/known-issues.txt`), fuzz 60 rounds / 50 mutations 0 failures. Counts are read
 from them.

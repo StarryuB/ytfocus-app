@@ -59,3 +59,5 @@ Last measured on the merged tree af876c7e (Kotlin not compiled or run; counts ar
 | --- | --- | --- | --- |
 | `app/src/test/java/com/ytfocus/app/proxy/ChunkChargeLateTest.kt` | 0 | dead | Was in the WHITELIST of `tools/check-test-skips.py`; the file has no skip call. Entry removed. |
 | `app/src/test/java/com/ytfocus/app/inject/GridShelfInaptTest.kt` | 0 | dead | Same: allowed one skip, has none. Entry removed. |
+| `tools/json-scan-mention-vector-test.js` | 2 | enable | Two SKIP lines: the vector and its fixture are ready, but the assertion needs the JVM JSON filter and #72 is not on this tree. The second line names the pre-fix tree it must be red on. Turn it on when #72 lands. |
+| `tools/deflate-lying-gzip-vector-test.js` | 2 | enable | Two SKIP lines for #74: the fixtures (a gzip header on uncompressed text, raw deflate, zlib deflate) are proven with zlib in the file, the decode assertion needs the JVM decoder. Turn it on when #74 lands. |

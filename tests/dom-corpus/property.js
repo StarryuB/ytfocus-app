@@ -94,7 +94,15 @@ async function pageChecks(row) {
     if (wrongHide.length) v.push({ page: row.file, kind: 'kw-false-positive', toggle: '-', detail: `hid ${wrongHide.length} card(s) whose text has no keyword: "${H.cardText(wrongHide[0]).title.slice(0, 60)}"` });
     if (missed.length) v.push({ page: row.file, kind: 'kw-miss', toggle: '-', detail: `${missed.length} card(s) contain the keyword but stayed: "${H.cardText(missed[0]).title.slice(0, 60)}"` });
     /* nothing but cards and their sections may carry the hide class */
-    const stray = [...got].filter(el => !allCards.includes(el) && !H.isInsideAny(el, new Set(allCards)) && !KEYWORD_TARGETS.has(el.tagName.toLowerCase()) && !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb'));
+    /* data-ytf-cell marks a grid cell the filter owns; a cell is exempt ONLY when it holds exactly
+     * one card and that card is hidden. A cell with two cards, or with a card that stayed visible,
+     * is a real stray hide. Do not widen this to the bare attribute. */
+    const cellOwnsOneHiddenCard = el => {
+      if (!el.hasAttribute('data-ytf-cell')) return false;
+      const inside = allCards.filter(c => el.contains(c));
+      return inside.length === 1 && H.cardHidden(inside[0], got);
+    };
+    const stray = [...got].filter(el => !allCards.includes(el) && !H.isInsideAny(el, new Set(allCards)) && !KEYWORD_TARGETS.has(el.tagName.toLowerCase()) && !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb') && !cellOwnsOneHiddenCard(el));
     if (stray.length) v.push({ page: row.file, kind: 'kw-stray', toggle: '-', detail: `hide class on <${stray[0].tagName.toLowerCase()}> ${(stray[0].className || '').toString().slice(0, 60)}` });
     const box = run.doc.querySelector('ytm-searchbox,ytd-searchbox,#search-form,input[name="search_query"]');
     if (box && (box.classList.contains('ytf-keyword-hidden') || H.isInsideAny(box, got))) v.push({ page: row.file, kind: 'kw-searchbox', toggle: '-', detail: 'search box removed by the keyword layer' });
