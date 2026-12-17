@@ -21,14 +21,23 @@ subresources. Per item:
   html30MbChunkedTimes8PassesThrough.
 
 ## Content-Encoding with JSON/HTML rewrite (compression bomb?)
-- Buffered path: gunzip (Http1.kt:620) decodes with cap rewriteCapHtml() (Http1.kt:251, about 6 MB, heap-scaled).
+- Buffered path: gunzip (Http1.kt:659) decodes with cap rewriteCapHtml() (Http1.kt:251, about 6 MB, heap-scaled).
   Over the cap the decode throws, decodeForRewrite returns null and the ORIGINAL gzipped body passes through
   untouched with its headers (br-skip log line). A 1 MB gzip therefore decodes to at most ~6 MB, never 1 GB.
   The decoded size is charged from the trailer ISIZE before decode and re-charged for the real size after
   (pin: the ISIZE-lies-small guard in Http1BodyFramingRedTest).
+- deflate: decoded like gzip, both the zlib-wrapped form RFC 9110 8.4.1.2 names and the raw stream some servers send
+  (Http1.inflate), under the same cap and budget; the client is answered as `Content-Encoding: identity` with a
+  Content-Length that matches the rewritten body. A body that carries the deflate label but inflates neither way is
+  treated as identity when it is plain UTF-8 text (it was never compressed), and only a binary body is passed through
+  untouched. Pins: ContentEncodingDecodeTest (the four deflate fixtures).
 - br / zstd: never decoded; the body passes through untouched and loud (pin: unknownEncodingBrPageIsPassedThroughUntouchedTimes8,
   brotliJsonIsCountedAsSkipped).
-- Streamed head-first HTML: decoded on the fly through MultiMemberGzipIn(tee, MAX_BODY = 64 MB) (Http1.kt:~690).
+- A labelled body that cannot be decoded (br, zstd, a damaged gzip or a binary deflate) passes through byte for byte, and
+  it is not silent: the `br-skip` log line names the encoding, and a navigation is counted in InjectEvidence.pageSkipped
+  ("Pages shown without filtering: N" on Home). Only requests that declare `Sec-Fetch-Dest: document` are counted, so a
+  subresource that cannot be decoded is not reported as a page the user saw unfiltered.
+- Streamed head-first HTML: decoded on the fly through MultiMemberGzipIn(tee, MAX_BODY = 64 MB) (Http1.kt:765).
   Worst case: a page whose gzip inflates past 64 MB ends the stream mid-way - the client sees a truncated page
   (connection close), RAM stays flat. YouTube pages are ~1-3 MB decoded.
 

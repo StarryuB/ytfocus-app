@@ -457,7 +457,14 @@ object Http1 {
                browser a decode error and a blank page. A real gzip member that fails to decode is still refused below. */
             enc == "gzip" -> if (!hasGzipMagic(raw)) raw else try { gunzip(raw, max, onBytes) } catch (e: Exception) { null }
             /* deflate is zlib-wrapped (RFC 9110 8.4.1.2 names the zlib format), but some servers send the raw stream instead: both are tried */
-            enc == "deflate" -> try { inflate(raw, max, onBytes, nowrap = false) } catch (e: Exception) { try { inflate(raw, max, onBytes, nowrap = true) } catch (e2: Exception) { null } }
+            enc == "deflate" -> try { inflate(raw, max, onBytes, nowrap = false) } catch (e: Exception) {
+                try { inflate(raw, max, onBytes, nowrap = true) } catch (e2: Exception) {
+                    /* neither zlib nor raw: a body that is plain UTF-8 text was never compressed (the same broken origin as the
+                       gzip label above), and passing it on with the deflate label only gives the browser a decode error. A binary
+                       body that fails both inflate attempts is still passed through untouched. */
+                    if (utf8Rewritable("", raw)) raw else null
+                }
+            }
             else -> null
         }
     }

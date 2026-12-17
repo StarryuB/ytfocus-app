@@ -150,7 +150,8 @@ class ContentEncodingDecodeTest {
         assertNull("cut short", Http1.decodeForRewrite("deflate", z.copyOf(z.size / 2)))
         val bad = z.copyOf(); bad[bad.size - 1] = (bad[bad.size - 1] + 1).toByte()
         assertNull("bad checksum", Http1.decodeForRewrite("deflate", bad))
-        assertNull("not deflate at all", Http1.decodeForRewrite("deflate", PAGE.toByteArray()))
+        assertArrayEquals("plain text labelled deflate is identity, not an error page", PAGE.toByteArray(), Http1.decodeForRewrite("deflate", PAGE.toByteArray()))
+        assertNull("binary junk labelled deflate is still passed through untouched", Http1.decodeForRewrite("deflate", byteArrayOf(0xff.toByte(), 0x00, 0xfe.toByte(), 0x80.toByte(), 0x01)))
     }
 
     @Test fun aPlainBodyLabelledGzipIsTreatedAsIdentity() {
@@ -223,6 +224,50 @@ class ContentEncodingDecodeTest {
             assertEquals("the page is counted as unfiltered", before + 1, com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped)
             assertTrue("and the log names it: $logged", logged.any { it.startsWith("br-skip:") && it.contains("content-encoding=deflate") })
         } finally { ProxyLog.sink = null }
+    }
+
+    /* ---------------- the four deflate shapes, as named fixtures ----------------
+       SYNTHETIC, built in process: no capture in this repo (or in the corpus) ever carried Content-Encoding: deflate
+       (measured 2026-12-17: 0 of 16 real youtube.com responses, see results.md). They exist so that any later change to
+       the decode path turns these tests red instead of quietly letting an unfiltered page through. */
+    internal class DeflateFixture(val what: String, val body: ByteArray)
+
+    private fun fixtureZlib() = DeflateFixture("synthetic: a valid zlib-wrapped deflate body", deflate(PAGE.toByteArray()))
+    private fun fixtureRaw() = DeflateFixture("synthetic: a valid raw deflate body (no zlib header)", rawDeflate(PAGE.toByteArray()))
+    private fun fixtureCut(): DeflateFixture {
+        val z = deflate(PAGE.toByteArray())
+        return DeflateFixture("synthetic: a zlib deflate body cut in the middle", z.copyOf(z.size / 2))
+    }
+    private fun fixtureLabelledPlain() = DeflateFixture("synthetic: an uncompressed page carrying Content-Encoding: deflate", PAGE.toByteArray())
+
+    @Test fun theFourDeflateFixturesBehaveAsDocumented() {
+        /* each row: the fixture, whether the browser must get a filtered page, or the bytes untouched + counted */
+        for ((fx, mustFilter) in listOf(fixtureZlib() to true, fixtureRaw() to true, fixtureCut() to false, fixtureLabelledPlain() to true)) {
+            script.clear()
+            script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Encoding: deflate\r\nContent-Length: ${fx.body.size}\r\n\r\n"); s.outputStream.write(fx.body); s.outputStream.flush() }
+            val logged = java.util.Collections.synchronizedList(ArrayList<String>())
+            ProxyLog.sink = { m -> logged.add(m) }
+            try {
+                val before = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped
+                val o = relay(pool(), "GET /feed HTTP/1.1\r\nHost: www.youtube.com\r\nSec-Fetch-Dest: document\r\n\r\n")
+                val skipped = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped - before
+                assertNull(fx.what, o.threw)
+                assertEquals(fx.what + ": status", "HTTP/1.1 200 OK", o.status)
+                if (mustFilter) {
+                    assertEquals(fx.what + ": the browser gets plain bytes", "identity", o.hdr("Content-Encoding"))
+                    assertEquals(fx.what + ": injected once", 1, count(o.text, "<!--INJ-->"))
+                    assertTrue(fx.what + ": the page body survives", o.text.contains("hello"))
+                    assertEquals(fx.what + ": Content-Length matches the body", o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1).size, o.hdr("Content-Length")!!.toInt())
+                    assertEquals(fx.what + ": nothing was counted as skipped", 0, skipped)
+                } else {
+                    assertEquals(fx.what + ": the label and the bytes stay the origin's", "deflate", o.hdr("Content-Encoding"))
+                    assertArrayEquals(fx.what + ": bytes untouched", fx.body, o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
+                    assertEquals(fx.what + ": not injected", 0, count(o.text, "<!--INJ-->"))
+                    assertEquals(fx.what + ": counted as a page the user saw unfiltered", 1, skipped)
+                    assertTrue(fx.what + ": and logged: $logged", logged.any { it.startsWith("br-skip:") && it.contains("content-encoding=deflate") })
+                }
+            } finally { ProxyLog.sink = null }
+        }
     }
 
     /* ---------------- the relay, end to end ---------------- */
