@@ -202,6 +202,29 @@ class ContentEncodingDecodeTest {
         assertNotNull("raw mode refuses a zlib body", runCatching { callInflate(z, nowrap = true) }.exceptionOrNull())
     }
 
+    @Test fun aCorruptDeflatePageIsPassedThroughButCountedAndLogged() {
+        /* the one case that can still reach the browser unfiltered: a body that claims deflate and cannot be inflated.
+           It must never be silent: the page passes through byte for byte, the answer says so in the log, and the
+           Home status counts it (InjectEvidence pageSkipped). */
+        val full = deflate(PAGE.toByteArray())
+        val z = full.copyOf(full.size / 2)
+        script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Encoding: deflate\r\nContent-Length: ${z.size}\r\n\r\n"); s.outputStream.write(z); s.outputStream.flush() }
+        val logged = java.util.Collections.synchronizedList(ArrayList<String>())
+        ProxyLog.sink = { m -> logged.add(m) }
+        try {
+            val before = com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped
+            /* a navigation, as Chrome sends it: the skipped-page count only takes requests that declare Sec-Fetch-Dest: document,
+               so a subresource that cannot be decoded is not counted as a page the user saw unfiltered */
+            val o = relay(pool(), "GET /feed HTTP/1.1\r\nHost: www.youtube.com\r\nSec-Fetch-Dest: document\r\n\r\n")
+            assertNull(o.threw); assertEquals("HTTP/1.1 200 OK", o.status)
+            assertEquals("undecodable: the label stays and the bytes are the origin's", "deflate", o.hdr("Content-Encoding"))
+            assertArrayEquals("bytes untouched", z, o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
+            assertEquals(0, count(o.text, "<!--INJ-->"))
+            assertEquals("the page is counted as unfiltered", before + 1, com.ytfocus.app.inject.InjectEvidence.tracker.snapshot(System.currentTimeMillis()).pageSkipped)
+            assertTrue("and the log names it: $logged", logged.any { it.startsWith("br-skip:") && it.contains("content-encoding=deflate") })
+        } finally { ProxyLog.sink = null }
+    }
+
     /* ---------------- the relay, end to end ---------------- */
 
     @Test fun aDeflatePageReachesTheBrowserDecodedAndInjected() {
