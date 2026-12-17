@@ -11,7 +11,7 @@
     <string name="cert_install">Instalar certificado</string>
     <string name="keywords_title">Bloquear por palabra clave</string>
     <string name="keywords_hint">skibidi\n=game\n^reseña</string>
-    <string name="keywords_save_failed">No se guardaron las palabras clave.</string>
+    <string name="keywords_save_failed">Palabras clave sin guardar.</string>
     <string name="keywords_help">Una palabra clave por línea. Una palabra normal coincide en cualquier parte del título o del nombre del canal. =palabra solo coincide con esa palabra exacta. ^palabra coincide con títulos o nombres de canal que empiezan por ella.</string>
     <string name="section_blocks">Ocultar elementos</string>
     <string name="vpn_denied">Permiso de VPN denegado</string>
@@ -230,7 +230,7 @@
     <string name="whitelist_on_note">Los vídeos de otros canales se ocultan</string>
     <string name="toggle_save_failed">No se guardó este ajuste.</string>
     <string name="filter_state_save_failed">Estado del filtro sin guardar. Puede que no se reinicie.</string>
-    <string name="whitelist_save_failed">No se pudo guardar la lista de canales.</string>
+    <string name="whitelist_save_failed">No se guardó la lista de canales.</string>
     <string name="whitelist_note">Un nombre de canal por línea. La tarjeta cuyo canal no se puede leer se deja como está.</string>
     <string name="whitelist_hint">Nombres de canales, uno por línea</string>
     <string name="whitelist_count">%1$d canales</string>
