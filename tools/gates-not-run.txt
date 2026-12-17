@@ -22,7 +22,7 @@ tools/contrast-recheck.py | tool: run by hand for a one-off measurement or repor
 tools/contrast-scan.py | tool: run by hand for a one-off measurement or report
 tools/coverage-map.py | prints a coverage table for a human; no verdict
 tools/csscheck.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/dialog-state-audit.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/dialog-state-audit.js | GATE, RED on main (prints "1 RED/FAIL" and exits 1); not wired while it is red
 tools/doc-audit.py | tool: run by hand for a one-off measurement or report
 tools/doc-external-claims.py | tool: run by hand for a one-off measurement or report
 tools/doc-line-refs.py | tool: run by hand for a one-off measurement or report
@@ -48,8 +48,8 @@ tools/filters-remote-model.js | model/oracle: one case supplied by the caller, n
 tools/filters-v2-bench.js | bench: prints measurements, exits non-zero only on a bad argument
 tools/first-run-journey.py | tool: run by hand for a one-off measurement or report
 tools/flowopen-seed-sim.py | model/oracle: one case supplied by the caller, not a suite gate
-tools/focus-order-table.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/font-scale-measure.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/focus-order-table.js | GATE, crashes on main instead of reporting: between() throws "marker not found: PageScaffold(\"YTFocus\")" and the process dies with an uncaught Error after one FAIL (Language page order); not wired until it reports a verdict and is green
+tools/font-scale-measure.js | GATE, RED on main (prints "4 FAILED" and exits 1); not wired while it is red
 tools/fundraiser-sweep.js | sweep: prints what it found, never exits non-zero
 tools/gen-blocker-fuzz.py | sweep: prints what it found, never exits non-zero
 tools/gen-blocker-fuzz.sh | generator/wrapper: rewrites tests/fixtures/blocker-fuzz.json (or --out DIR) through gen-blocker-fuzz.py; it has no verdict of its own, and the file it writes is checked by tools/blocker-fuzz-test.js, which the suite runs
@@ -69,7 +69,6 @@ tools/heap-probe.sh | tool: run by hand for a one-off measurement or report
 tools/heap-sample.sh | tool: run by hand for a one-off measurement or report
 tools/heap-worst-table.py | tool: run by hand for a one-off measurement or report
 tools/hidden-set-dump.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/home-error-actions.js | GATE, GREEN since area-fix13 (its pins read the ids from the code); the gate-audit lane adds it to EXTRA_GATES, and this line goes away then
 tools/home-filters-failed-reach.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/home-keywords-box-states.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/i18n-table.py | tool: run by hand for a one-off measurement or report
@@ -137,7 +136,6 @@ tools/scripts-live-scenarios.sh | tool: run by hand for a one-off measurement or
 tools/scroll-continuation-bench.js | bench: prints measurements, exits non-zero only on a bad argument
 tools/scroll-state-audit.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/selector-audit.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/settings-language-switch.js | GATE, GREEN since area-fix13 (L8 follows the fallback chain); the gate-audit lane adds it to EXTRA_GATES, and this line goes away then
 tools/settings-rows-states.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/settings-store-model.js | model/oracle: one case supplied by the caller, not a suite gate
 tools/settings-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
