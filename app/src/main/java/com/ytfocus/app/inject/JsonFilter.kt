@@ -430,7 +430,7 @@ object JsonFilter {
         fun blocksContainer(title: Hay, channel: Hay): Boolean {
             if (title.isEmpty && channel.isEmpty) return false
             fun kw(k: Kw) = (!title.isEmpty && k.matches(title)) || (!channel.isEmpty && k.matches(channel))
-            if (hideKw.any { kw(it) } || (channel.isNotEmpty() && hideCh.any { it.matches(channel) })) { kwHit = true; return true }
+            if (hideKw.any { kw(it) } || (!channel.isEmpty && hideCh.any { it.matches(channel) })) { kwHit = true; return true }
             return false
         }
         /** Same rule as cardBlocked in injection.js: a keyword is tried on the title and on the channel separately (a phrase never spans both, ^ means start of the title). */
