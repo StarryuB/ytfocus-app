@@ -25,6 +25,8 @@ import org.junit.Test
  */
 class MentionBeforeDataTest {
     @get:org.junit.Rule val isolatedFilterState = com.ytfocus.app.proxy.IsolatedFilterState()
+    @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
+    @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
 
     private fun cfg() = FilterConfig.update(Config(keywords = listOf("nhac")))
     private fun card(id: String, t: String) = """{"videoRenderer":{"videoId":"$id","title":{"runs":[{"text":"$t"}]}}}"""
