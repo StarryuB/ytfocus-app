@@ -20,7 +20,10 @@ class JsonUnicodeTest {
     private fun nfc(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC)
 
     @Test fun plainKeywordMatchesAccentedTitle() = assertTrue(hidden("nhac", "Nhạc lofi chill"))
-    @Test fun accentedKeywordMatchesPlainTitle() = assertTrue(hidden("nhạc", "NHAC lofi"))
+    /* re-pinned 2026-12-17: an accented keyword keeps its accents, so it does not match a plain title; the plain
+       keyword still matches the accented one, which the line above keeps. */
+    @Test fun accentedKeywordDoesNotMatchPlainTitle() = assertFalse(hidden("nhạc", "NHAC lofi"))
+    @Test fun accentedKeywordStillMatchesItsOwnAccents() = assertTrue(hidden("nhạc", "NHẠC lofi"))
     @Test fun nfdTitleNfcKeyword() = assertTrue(hidden(nfc("nhạc"), nfd("Nhạc lofi")))
     @Test fun nfcTitleNfdKeyword() = assertTrue(hidden(nfd("nhạc"), nfc("Nhạc lofi")))
     @Test fun escapedTitle() = assertTrue(hidden("nhạc", esc("Nhạc lofi")))

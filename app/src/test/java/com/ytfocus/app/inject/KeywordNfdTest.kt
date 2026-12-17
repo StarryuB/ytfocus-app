@@ -27,7 +27,9 @@ class KeywordNfdTest {
         return sb.toString()
     }
     private fun forms(s: String) = listOf(nfc(s), nfd(s), mixed(s))
-    private fun hit(kw: String, title: String) = JsonFilter.Kw(kw).matches(JsonFilter.norm(title))
+    /* the page hands every text in both forms; passing the folded text alone makes an accented keyword miss on this side
+       only (found 2026-12-17, the same contract bug as the parity fixture) */
+    private fun hit(kw: String, title: String) = JsonFilter.Kw(kw).matches(title)
 
     @Test fun formsReallyDiffer() {
         val w = "tiếng Việt ướt"

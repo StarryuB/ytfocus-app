@@ -6,12 +6,18 @@ import java.text.Normalizer
 
 class KeywordUnicodeTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
-    private fun m(kw: String, text: String) = JsonFilter.Kw(kw).matches(JsonFilter.norm(text))
+    /* raw text, so the matcher builds both forms like the page does */
+    private fun m(kw: String, text: String) = JsonFilter.Kw(kw).matches(text)
+    /* Invariant since the owner's rule of 2026-12-17: an UNACCENTED keyword folds every variant (line 1), an ACCENTED
+       keyword keeps its own accents and therefore does not match unaccented text (lines 2-4, re-pinned from true). The
+       negative at the end catches anyone who folds accents back on. */
     @Test fun vietnameseToneMarksIgnored() {
         assertTrue(m("nhac tre", "Nhạc Trẻ Hay Nhất"))
-        assertTrue(m("nhạc trẻ", "NHAC TRE 2026"))
-        assertTrue(m("ĐỜN", "don ca tai tu"))
-        assertTrue(m("đường", "Duong ve nha"))
+        assertFalse(m("nhạc trẻ", "NHAC TRE 2026"))
+        assertFalse(m("ĐỜN", "don ca tai tu"))
+        assertFalse(m("đường", "Duong ve nha"))
+        assertFalse("an accented keyword must not match the unaccented text", m("nhạc", "nhac"))
+        assertTrue("case alone must not matter", m("nhạc", "NHẠC 2026"))
     }
     @Test fun nfdAndNfcInputEquivalent() {
         val nfc = Normalizer.normalize("Việt Nam", Normalizer.Form.NFC)
@@ -24,7 +30,8 @@ class KeywordUnicodeTest {
         assertTrue(m("STRASSE", "strasse map"))
     }
     @Test fun exactModeNeedsWordBoundariesWithUnicode() {
-        assertTrue(m("=nhạc", "hay nhac hot"))
+        assertFalse("accented keyword keeps its accents", m("=nhạc", "hay nhac hot"))
+        assertTrue(m("=nhạc", "hay nhạc hot"))
         assertFalse(m("=nhac", "nhacxxx"))
         assertFalse(m("=nhac", "anhac"))
         assertTrue(m("=nhac", "(nhac)"))
