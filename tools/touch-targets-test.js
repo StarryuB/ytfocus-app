@@ -24,6 +24,7 @@ ck('RowMinDp >= 48',+(tk.match(/RowMinDp = (\d+)/)||[])[1]>=48);
 ck('ToggleMinDp >= 48',+(tk.match(/ToggleMinDp = (\d+)/)||[])[1]>=48);
 ck('Action has both heightIn and widthIn 48',/fun Action[\s\S]{0,200}heightIn\(min = 48\.dp\)\.widthIn\(min = 48\.dp\)/.test(hx));
 ck('ButtonMinDp >= 48',+(tk.match(/ButtonMinDp = (\d+)/)||[])[1]>=48);
+ck('HeaderMinDp >= 48: the header carries the 48 dp back target',+(tk.match(/HeaderMinDp = (\d+)/)||[])[1]>=48);
 // numbers at fontScale 2.0, 320 dp: heights only grow with text (heightIn is a minimum); widths are the screen width minus page padding
 const W=320,pad=16*2;
 const target=W-pad;
