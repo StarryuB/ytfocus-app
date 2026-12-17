@@ -6,7 +6,7 @@ Every notification the app posts, read from the code. Nothing here was measured 
 
 | Id | Name | Channel | Importance | Title (EN / VI) | Tap | Cleared when |
 |---|---|---|---|---|---|---|
-| 1 | Running | `ytfocus_vpn` | low, ongoing, silent on re-post | "YTFocus is filtering YouTube" / "YTFocus đang lọc YouTube" | opens Home; the Stop button stops the filter | the service stops (`YtVpnService.kt:255 (nm.notify(1, buildRunningNotification(nm)))`) |
+| 1 | Running | `ytfocus_vpn` | low, ongoing, silent on re-post | "YTFocus is filtering YouTube" / "YTFocus đang lọc YouTube" | opens Home; the Stop button stops the filter | the service stops (`YtVpnService.kt:268 (buildRunningNotification) (nm.notify(1, buildRunningNotification(nm)))`) |
 | 2 | Filter stopped, or certificate unreadable | `ytfocus_alert2` | high | "YTFocus filter stopped" / "Bộ lọc đã dừng" | starts the filter (stopped), or opens the Certificate page (certificate unreadable) | a filter runs again, or the tap (autoCancel) |
 | 3 | VPN permission reset | `ytfocus_info` | default | "Turn YTFocus back on" / "Bật lại YTFocus" | starts the filter | a filter runs again, or the tap |
 | 4 | Auto-restart is off | `ytfocus_info` | default | "Auto-restart is off" / "Không tự bật lại" | opens Home | an alarm can be set again, or a Stop |

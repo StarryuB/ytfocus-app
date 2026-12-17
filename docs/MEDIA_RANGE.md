@@ -14,7 +14,7 @@ The CONNECT dispatcher decides per host (ProxyServer.kt:200-220):
 | `i.ytimg.com`, `yt3.ggpht.com` (thumbnails) | tunnel, blind | same |
 | everything else | tunnel, blind | same |
 
-A tunnel is a raw byte copy after `200 Connection Established` (ProxyServer.kt:220): TLS runs
+A tunnel is a raw byte copy after `200 Connection Established` (ProxyServer.kt:214 (Established)): TLS runs
 end-to-end between browser and origin and the proxy never parses a byte. So the actual YouTube
 media - `/videoplayback` on googlevideo, thumbnails on ytimg - never crosses the relay at all.
 Range, 206, Accept-Ranges and If-Range on those URLs are purely browser<->origin; the proxy

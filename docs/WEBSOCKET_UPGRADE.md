@@ -12,7 +12,7 @@ The relay is a buffered HTTP/1.1 path and cannot relay a protocol switch, so it 
 - Detection is header-based (`Http1.kt:525-528 (isUpgrade)`): an `Upgrade` header OR a
   Connection token "upgrade". `Upgrade-Insecure-Requests: 1` is correctly NOT an upgrade
   (pinned RelayLimitsTest.kt:1668).
-- Pins: RelayLimitsTest.kt:1663 (501, nothing upstream), WsUpgradeTimeoutTest.kt:94 (a
+- Pins: RelayLimitsTest.kt:1663 (connectInsideTheTunnelIs501AndNothingGoesUpstream, 501, nothing upstream), WsUpgradeTimeoutTest.kt:94 (a
   live_chat-named ws URL: 501 + Connection: close + origin never contacted),
   WsUpgradeTimeoutTest.kt:101 (Connection-token-only upgrade).
 - The reverse direction is just as strict: an origin that answers 101 uninvited gets the
