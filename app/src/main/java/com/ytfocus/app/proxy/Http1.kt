@@ -1280,7 +1280,19 @@ object Http1 {
                 val bufferIt = bufferOk && !partialStream && (preRead != null || hold.takeOrAlone(reserve))
                 var charged0 = reserve
                 val grewStopped = BooleanArray(1)   /* a refused growth step: what was read is sent, the rest is streamed untouched */
-                val head: ByteArray = preRead ?: if (src == null) ByteArray(0) else if (bufferIt) readUpToWith(ByteArray(0), src, rewriteCap, contentLen, { cap -> if (cap <= charged0) true else if (hold.growOrAlone(cap - charged0)) { charged0 = cap.toLong(); true } else false }, grewStopped) else ByteArray(0)
+                var shortBody = false
+                val head: ByteArray = preRead ?: if (src == null) ByteArray(0) else if (bufferIt) try {
+                    readUpToWith(ByteArray(0), src, rewriteCap, contentLen, { cap -> if (cap <= charged0) true else if (hold.growOrAlone(cap - charged0)) { charged0 = cap.toLong(); true } else false }, grewStopped)
+                } catch (e: java.io.EOFException) {
+                    /* the origin closed before its own Content-Length: this answer is truncated. Nothing has reached the client
+                       yet, and a retry would put a different exchange (the next origin's bytes, or a 500) in its place, so the
+                       client connection is closed instead: it sees the truncation, never a complete-looking answer. */
+                    shortBody = true; ByteArray(0)
+                } else ByteArray(0)
+                if (shortBody) {
+                    ProxyLog.w("origin closed the body short of its Content-Length: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " declared " + contentLen + " bytes")
+                    return false
+                }
                 tm.headFound = System.nanoTime(); tm.fullBody = tm.headFound
                 if (src != null && (!bufferIt || grewStopped[0] || head.size > rewriteCap)) {
                     val sh = clientResponseHeaders(respHeaders, stripCsp = false, close = !clientKeepAlive)
