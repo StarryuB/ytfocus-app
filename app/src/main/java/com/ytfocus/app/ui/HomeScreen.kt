@@ -662,9 +662,11 @@ fun WhitelistPage(back: () -> Unit) {
     val raw by remember(ctx) { Settings.rawWhitelistFlow(ctx) }.collectAsState(initial = null as List<String>?)
     var text by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
     var committed by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
+    /* the last write said it did not land: one short line under the box, in a polite live region */
+    var wlSaveFailed by rememberSaveable { mutableStateOf(false) }
     /* a keystroke is not a DataStore write */
-    LaunchedEffect(committed) { val t = committed ?: return@LaunchedEffect; delay(300); Settings.setWhitelist(ctx, t) }
-    val leave: () -> Unit = { scope.launch { text?.let { Settings.setWhitelist(ctx, it) }; back() } }
+    LaunchedEffect(committed) { val t = committed ?: return@LaunchedEffect; delay(300); wlSaveFailed = !Settings.setWhitelist(ctx, t) }
+    val leave: () -> Unit = { scope.launch { text?.let { if (!Settings.setWhitelist(ctx, it)) wlSaveFailed = true }; back() } }
     if (raw == null) { PageScaffold(stringResource(R.string.whitelist_title), leave) {}; return }
     var tfv by rememberSaveable(stateSaver = BoundedTextFieldValueSaver) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(raw!!.joinToString("\n"))) }
     PageScaffold(stringResource(R.string.whitelist_title), leave) {
@@ -693,6 +695,7 @@ fun WhitelistPage(back: () -> Unit) {
                 }
             )
         }
+        if (wlSaveFailed) Label(stringResource(R.string.whitelist_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         val shown = text ?: raw!!.joinToString("\n")
         val count = com.ytfocus.app.inject.KeywordText.lines(shown).count { it.isNotBlank() }
         Label(stringResource(R.string.whitelist_count, count), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))

@@ -247,9 +247,9 @@ internal object SettingsStore {
     suspend fun setKeywords(ds: DataStore<Preferences>, text: String): Boolean =
         guardedOr("edit") { ds.edit { it[KEYWORDS] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
 
-    suspend fun setWhitelist(ds: DataStore<Preferences>, text: String) {
-        guarded("edit") { ds.edit { it[WHITELIST] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
-    }
+    /** true when the list was written; false when the store refused it (the page says so in one line). */
+    suspend fun setWhitelist(ds: DataStore<Preferences>, text: String): Boolean =
+        guardedOr("edit") { ds.edit { it[WHITELIST] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
     suspend fun setWantOn(ds: DataStore<Preferences>, value: Boolean) {
         guarded("edit") { ds.edit { it[WANT_ON] = value } }
     }
@@ -331,7 +331,7 @@ object Settings {
     suspend fun removeTopicIfEmpty(ctx: Context, index: Int, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmpty(ctx.dataStore, index, defaultName, altDefault)
     suspend fun setKeywords(ctx: Context, text: String): Boolean = SettingsStore.setKeywords(ctx.dataStore, text)
 
-    suspend fun setWhitelist(ctx: Context, text: String) = SettingsStore.setWhitelist(ctx.dataStore, text)
+    suspend fun setWhitelist(ctx: Context, text: String): Boolean = SettingsStore.setWhitelist(ctx.dataStore, text)
     suspend fun setToggle(ctx: Context, field: String, value: Boolean) = SettingsStore.setToggle(ctx.dataStore, field, value)
     suspend fun setWantOn(ctx: Context, value: Boolean) = SettingsStore.setWantOn(ctx.dataStore, value)
     suspend fun wantOn(ctx: Context): Boolean? = SettingsStore.wantOn(ctx.dataStore)

@@ -18,8 +18,8 @@ class DeadStringsTest {
 
     @Test fun bothLanguagesHoldTheSameEntries() {
 
-        assertEquals(216, SrcPin.count(en, "<stringname="))   /* 2026-12-17: keywords_save_failed, the one line a refused keyword write shows; 2026-12-15: language_es, the third language name; 2026-12-14: setup_browser_restart_note + setup_skip_battery_note; 2026-12-15: browsers_title, browsers_section, browsers_none, browsers_last_one, browsers_firefox_note (#22), and the 14 strings the settings backup added (#8); 2026-12-15: the six channel-whitelist strings */
-        assertEquals(216, SrcPin.count(vi, "<stringname="))
+        assertEquals(217, SrcPin.count(en, "<stringname="))   /* 2026-12-17: keywords_save_failed, the one line a refused keyword write shows; 2026-12-15: language_es, the third language name; 2026-12-14: setup_browser_restart_note + setup_skip_battery_note; 2026-12-15: browsers_title, browsers_section, browsers_none, browsers_last_one, browsers_firefox_note (#22), and the 14 strings the settings backup added (#8); 2026-12-15: the six channel-whitelist strings */
+        assertEquals(217, SrcPin.count(vi, "<stringname="))
         assertEquals(10, SrcPin.count(en, "<pluralsname="))   /* 2026-12-16: status_selectors_stale, the filter-list audit line on Status (9 before this branch) */
         assertEquals(10, SrcPin.count(vi, "<pluralsname="))
 
