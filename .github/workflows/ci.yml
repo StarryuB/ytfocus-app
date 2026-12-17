@@ -381,8 +381,11 @@ jobs:
           gradle-version: 8.14.3
           cache-read-only: false
       # The repo has no gradlew wrapper; the other jobs call the setup-gradle `gradle` too.
-      - name: gradle :app:lintDebug (fails on Error severity only)
-        run: gradle :app:lintDebug --no-daemon
+      # Both variants: release turns on R8 (isMinifyEnabled/isShrinkResources) and debug does not,
+      # so a release-only rule would otherwise have no gate at all. app/build.gradle.kts keeps
+      # checkReleaseBuilds = false so assembleRelease does not lint a second time.
+      - name: gradle :app:lintDebug :app:lintRelease (fails on Error severity only)
+        run: gradle :app:lintDebug :app:lintRelease --no-daemon
       - name: Upload the lint report
         if: always()
         uses: actions/upload-artifact@v4
