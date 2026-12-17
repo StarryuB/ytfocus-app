@@ -1,10 +1,14 @@
 name: CI
 
+# One run per commit: main is checked on push, every branch is checked through its pull
+# request. push on 'lane/rc-*' is gone because with pull_request it ran the same commit
+# twice (concurrency groups differ by github.event_name, so neither cancelled the other).
+# A lane branch without a PR is no longer checked here; gatekeeper opens a PR for every bundle.
 on:
   push:
     branches:
       - main
-      - 'lane/rc-*'
+  pull_request:
   workflow_dispatch:
 
 concurrency:
