@@ -57,6 +57,7 @@ The numbers come from the red/green logs of each work session. The rows that did
 | 35 | The whole Shorts shelf on home and search stayed in place; now the shelf is removed and non-Shorts shelves stay | 6c6fa5c | main |
 | 36 | A blocked Short led to a "not available" page; now it is skipped and the next Short plays | a8650c0 | main |
 | 37 | An m.youtube.com page that embeds ytInitialData as a JS string was not filtered; now it is decoded, filtered and encoded again | de2bb0e | main |
+| 38 | On a channel page a whitelisted channel still lost its own videos: the channel was read from the first "by" in a video's aria-label, so a title containing "by" gave "james webb by bright side mystery" and the whitelist missed it (1,004 of 20,221 cards on 399 channel pages, 4.97%); now the last "by" before the view count wins (492) and a co-author counts for both directions (286), missed-hides 13 before and after | 8d8b70e, a57a2a8 | branch |
 
 ## 4. Settings and UI
 
