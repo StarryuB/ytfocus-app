@@ -15363,6 +15363,36 @@
 "disabled_applied": null
 },
 {
+"name": "a portal page on every mirror: the pinned extra is asked (a mirror failed)",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "<html><body>Log in to Wi-Fi</body></html>"
+}
+],
+"extra": [
+{
+"k": "ok",
+"v": 9,
+"sig": "good",
+"disabled": false
+}
+],
+"outcome": "UPDATED",
+"applied": 9,
+"stored": 9,
+"checked": "now",
+"force": true,
+"last_checked": null,
+"extra_called": true,
+"disabled_applied": null
+},
+{
 "name": "version above the cap, signed",
 "cur": 5,
 "cached": null,
@@ -15596,7 +15626,7 @@
 "disabled_applied": null
 },
 {
-"name": "a mirror with our own version: the pinned extra is still asked",
+"name": "a mirror with our own version: the pinned extra is not asked",
 "cur": 5,
 "cached": null,
 "cached_disabled": false,
@@ -15616,17 +15646,17 @@
 "disabled": false
 }
 ],
-"outcome": "UPDATED",
-"applied": 9,
-"stored": 9,
+"outcome": "UNCHANGED",
+"applied": null,
+"stored": null,
 "checked": "now",
 "force": true,
 "last_checked": null,
-"extra_called": true,
+"extra_called": false,
 "disabled_applied": null
 },
 {
-"name": "a mirror with an older version: the pinned extra is still asked",
+"name": "a mirror with an older version: the pinned extra is not asked",
 "cur": 5,
 "cached": null,
 "cached_disabled": false,
@@ -15646,13 +15676,13 @@
 "disabled": false
 }
 ],
-"outcome": "UPDATED",
-"applied": 9,
-"stored": 9,
+"outcome": "STALE",
+"applied": null,
+"stored": null,
 "checked": "now",
 "force": true,
 "last_checked": null,
-"extra_called": true,
+"extra_called": false,
 "disabled_applied": null
 },
 {

@@ -42,8 +42,11 @@ const dis=mk(30,{disabled:true});r=sc('disabled',(fs,st)=>seed(fs,st,20),()=>({k
 r=sc('mirror2',(fs,st)=>seed(fs,st,20),(u)=>u==='u1'?{k:'ok',body:'garbage',etag:'e',sig:'sig:x'}:{k:'ok',body:v21.text,etag:'e',sig:v21.sig});ck('mirror2',r.out==='UPDATED'&&r.cacheAfter===21&&r.calls.length===2);row('First mirror serves garbage, second is good','UPDATED from the second mirror','no');
 const v22=mk(22);
 r=sc('stale-mirror-pinned',(fs,st)=>seed(fs,st,20),(u)=>u==='x1'?{k:'ok',body:v22.text,etag:'e',sig:v22.sig}:{k:'ok',body:same.text,etag:'e',sig:same.sig},{extra:()=>['x1']});
-ck('both mirrors not newer, pinned newer',r.out==='UPDATED'&&r.cacheAfter===22&&r.calls.join(',')==='u1,u2,x1');
-row('Both mirrors hold our version, the commit-pinned copy holds v22','UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain','no');
+ck('both mirrors not newer, pinned not asked',r.out==='UNCHANGED'&&r.cacheAfter===20&&r.calls.join(',')==='u1,u2');
+row('Both mirrors hold our version, the commit-pinned copy holds v22','UNCHANGED and the pinned copy is NOT asked: the mirrors answered, so main is v20','no');
+r=sc('one-mirror-down-pinned',(fs,st)=>seed(fs,st,20),(u)=>u==='x1'?{k:'ok',body:v22.text,etag:'e',sig:v22.sig}:{k:'fail'},{extra:()=>['x1']});
+ck('one mirror down, pinned newer',r.out==='UPDATED'&&r.cacheAfter===22&&r.calls.join(',')==='u1,u2,x1');
+row('One mirror is down, the commit-pinned copy holds v22','UPDATED from the pinned copy: a failed mirror is what it exists for','no');
 for(const [label,body] of [['json null','null'],['json array','[]'],['json number','42'],['json string','"x"'],['json true','true']]){
   r=sc('shape '+label,null,()=>({k:'ok',body,etag:'e',sig:null}));
   ck('shape '+label,r.out==='REJECTED'&&r.cacheAfter===null);row('A 200 whose body is '+label,'REJECTED: valid JSON that is not an object, so a body that is not a list','no');}

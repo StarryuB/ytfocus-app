@@ -8,7 +8,7 @@ Every connection the app makes for itself, outside the proxy that carries the us
 | --- | --- | --- | --- |
 | Filter list `filters.json` from the main mirror, then the jsDelivr mirror | `HttpFilterFetcher.get`, `FilterUpdater.update` | connect 10 s, read 10 s, 30 s total deadline per fetch (a daemon timer closes the connection, so a slow drip or a stuck header read ends), body at most `FilterList.MAX_BYTES` (1 MB), strict UTF-8 | A non-200 status, a short or long body, a bad encoding or any exception is a failure and the next mirror is tried |
 | Signature `.sig` of the same URL | `HttpFilterFetcher.get` (inside the same deadline) | at most 4096 bytes, same limits | A missing or invalid signature is a rejection: the body is not parsed, saved or applied, and the next mirror is tried |
-| Latest commit of the filter repository (GitHub API), then the pinned jsDelivr URL | `FilterSources.pinnedUrls`, only when no source delivered a newer list: every mirror failed, was rejected, or held a signed list that is not newer than ours. Never after a 304 | same as above | No commit id found: no fallback, the attempt ends as offline or rejected |
+| Latest commit of the filter repository (GitHub API), then the pinned jsDelivr URL | `FilterSources.pinnedUrls`, only when a mirror could not say what main holds: it failed, was cut off, answered something that is not a list, or was rejected. Not when the mirrors answered a valid list (even an older one: that IS main), and never after a 304 | same as above | No commit id found: no fallback, the attempt ends as offline or rejected |
 
 The tun, the DNS relay and the origin connections are the user's own traffic, made from protected sockets. They are not part of this list.
 

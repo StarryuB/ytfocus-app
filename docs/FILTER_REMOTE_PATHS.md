@@ -27,7 +27,8 @@ How this was checked: `tools/filters-remote-model.js` is a node port of FilterSt
 | Signed list v30 with disabled=true | UPDATED and saved; NOT applied, bundled v13 is active; floor is now 30 | the cached v20 is replaced, bundled applies |
 | After that, a signed v25 (above bundled, below the disabled v30) | STALE; the floor is 30, so the kill switch cannot be undone except by a version above 30 | no |
 | First mirror serves garbage, second is good | UPDATED from the second mirror | no |
-| Both mirrors hold our version, the commit-pinned copy holds v22 | UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain | no |
+| Both mirrors hold our version, the commit-pinned copy holds v22 | UNCHANGED and the pinned copy is NOT asked: the mirrors answered, so main is v20 | no |
+| One mirror is down, the commit-pinned copy holds v22 | UPDATED from the pinned copy: a failed mirror is what it exists for | no |
 | A 200 whose body is json null | REJECTED: valid JSON that is not an object, so a body that is not a list | no |
 | A 200 whose body is json array | REJECTED: valid JSON that is not an object, so a body that is not a list | no |
 | A 200 whose body is json number | REJECTED: valid JSON that is not an object, so a body that is not a list | no |

@@ -62,14 +62,14 @@ const effective=(bundled,cand)=>(cand==null||cand.disabled||cand.version<=bundle
 // FilterUpdater.update. fetcher(url,etag) -> {k:'ok',body,etag,sig} | {k:'304'} | {k:'fail'} | throws
 function update(current,store,fetcher,now,force,urls=['u1','u2'],extra=()=>[],onNew=()=>{}){
   if(!force&&now-store.lastCheckedAt(now)<INTERVAL_MS) return 'SKIPPED';
-  let sawRejected=false,sawNM=false,sawSame=false,sawOlder=false;  /* sawSame/sawOlder: a mirror that is not newer does not end the chain (the next mirror, then the pinned copy, may have the newer list) */
+  let sawRejected=false,sawNM=false,sawSame=false,sawOlder=false,sawFailure=false;  /* sawSame/sawOlder: a mirror that is not newer does not end the chain (the next mirror, then the pinned copy, may have the newer list) */
   const cached=store.loadList(); const etag=(store.etag()&&cached&&cached.version===current.version)?store.etag():null;
   const floor=Math.max(current.version,cached?cached.version:0);
   const attempt=us=>{ for(const u of us){ let got; try{got=fetcher(u,etag);}catch(e){ got={k:'fail'}; }
       if(got.k==='304'){ if(etag==null) continue; sawNM=true; return null; }
-      if(got.k==='fail') continue;
+      if(got.k==='fail'){ sawFailure=true; continue; }
       const shape=shapeOf(got.body);
-      if(shape==='not-json') continue;            /* a captive portal or a proxy page: the network's answer, not a rejection */
+      if(shape==='not-json'){ sawFailure=true; continue; }            /* a captive portal or a proxy page: the network's answer, not a rejection */
       if(shape==='not-a-list'){ sawRejected=true; continue; }  /* JSON, but not an object: a body that is not a list */
       if(!verify(got.body,got.sig)){ sawRejected=true; continue; }
       const parsed=parse(got.body);
@@ -78,7 +78,7 @@ function update(current,store,fetcher,now,force,urls=['u1','u2'],extra=()=>[],on
       store.save(got.body,got.etag,got.sig); store.markChecked(now); onNew(parsed); return 'UPDATED'; }
     return null; };
   let r=attempt(urls); if(r) return r;
-  if(!sawNM){ r=attempt(extra()); if(r) return r; }
+  if(!sawNM&&(sawFailure||sawRejected)){ r=attempt(extra()); if(r) return r; }  /* the pinned copy only when a mirror could not say what main holds */
   if(sawNM||sawSame){ store.markChecked(now); return 'UNCHANGED'; }
   if(sawOlder){ store.markChecked(now); return 'STALE'; }  /* the publisher is behind: nothing was delivered */
   if(sawRejected){ store.markChecked(now-(INTERVAL_MS-OFFLINE_RETRY_MS)); return 'REJECTED'; }

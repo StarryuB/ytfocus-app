@@ -32,25 +32,59 @@ class FilterChainFallbackTest {
 
     @Test fun aMirrorServingAnOlderListDoesNotStopTheChain() {
         val s = seed(17)
-        val f = Fixed(mapOf("mirror" to ok(ver(3)), "pinned" to ok(ver(18))))
+        val f = Fixed(mapOf("m1" to ok(ver(3)), "m2" to ok(ver(18))))
         var got: FilterList? = null
-        val out = FilterUpdater.update(FilterList.parse(ver(17))!!, s, f, 1_000_000L, true,
-            listOf("mirror"), extraUrls = { listOf("pinned") }) { got = it }
-        assertEquals("the pinned copy holds the newer list", FilterUpdater.Outcome.UPDATED, out)
+        val out = FilterUpdater.update(FilterList.parse(ver(17))!!, s, f, 1_000_000L, true, listOf("m1", "m2")) { got = it }
+        assertEquals("the second mirror holds the newer list", FilterUpdater.Outcome.UPDATED, out)
         assertEquals(18, got?.version)
         assertEquals("the newer list is cached", 18, s.loadList()?.version)
-        assertEquals(listOf("mirror", "pinned"), f.asked)
+        assertEquals(listOf("m1", "m2"), f.asked)
     }
 
     @Test fun aMirrorServingOurOwnVersionDoesNotStopTheChain() {
         val s = seed(17)
-        val f = Fixed(mapOf("mirror" to ok(ver(17)), "pinned" to ok(ver(18))))
+        val f = Fixed(mapOf("m1" to ok(ver(17)), "m2" to ok(ver(18))))
         var got: FilterList? = null
-        val out = FilterUpdater.update(FilterList.parse(ver(17))!!, s, f, 1_000_000L, true,
-            listOf("mirror"), extraUrls = { listOf("pinned") }) { got = it }
+        val out = FilterUpdater.update(FilterList.parse(ver(17))!!, s, f, 1_000_000L, true, listOf("m1", "m2")) { got = it }
         assertEquals(FilterUpdater.Outcome.UPDATED, out)
         assertEquals(18, got?.version)
-        assertEquals(listOf("mirror", "pinned"), f.asked)
+        assertEquals(listOf("m1", "m2"), f.asked)
+    }
+
+    @Test fun aValidListFromTheMirrorsDoesNotAskThePinnedCopy() {
+        /* the pinned copy is the same commit main holds: when both mirrors answered a valid list, asking it spends a GitHub API call
+           and two fetches to learn what the mirrors just said (this is one app open in the real "publisher is behind" state) */
+        val s = seed(17)
+        val f = Fixed(mapOf("m1" to ok(ver(3)), "m2" to ok(ver(3)), "pinned" to ok(ver(18))))
+        var got: FilterList? = null
+        val out = FilterUpdater.update(FilterList.parse(ver(17))!!, s, f, 1_000_000L, true,
+            listOf("m1", "m2"), extraUrls = { listOf("pinned") }) { got = it }
+        assertNotEquals(FilterUpdater.Outcome.UPDATED, out)
+        assertNull(got)
+        assertEquals("no request may reach the pinned copy", listOf("m1", "m2"), f.asked)
+    }
+
+    @Test fun aFailedMirrorStillAsksThePinnedCopy() {
+        /* the case the pinned fallback exists for: one mirror is down, so only the commit-pinned copy can say what main holds */
+        val s = seed(17)
+        val f = Fixed(mapOf("m2" to ok(ver(3)), "pinned" to ok(ver(18))))
+        var got: FilterList? = null
+        val out = FilterUpdater.update(FilterList.parse(ver(17))!!, s, f, 1_000_000L, true,
+            listOf("m1", "m2"), extraUrls = { listOf("pinned") }) { got = it }
+        assertEquals(FilterUpdater.Outcome.UPDATED, out)
+        assertEquals(18, got?.version)
+        assertEquals(listOf("m1", "m2", "pinned"), f.asked)
+    }
+
+    @Test fun aRejectedMirrorStillAsksThePinnedCopy() {
+        val s = seed(17)
+        val f = Fixed(mapOf("m1" to FilterFetcher.R.Ok(ver(18), null, "sig:forged"), "m2" to ok(ver(3)), "pinned" to ok(ver(18))))
+        var got: FilterList? = null
+        val out = FilterUpdater.update(FilterList.parse(ver(17))!!, s, f, 1_000_000L, true,
+            listOf("m1", "m2"), extraUrls = { listOf("pinned") }) { got = it }
+        assertEquals(FilterUpdater.Outcome.UPDATED, out)
+        assertEquals(18, got?.version)
+        assertEquals(listOf("m1", "m2", "pinned"), f.asked)
     }
 
     @Test fun aSignedListThisVersionCannotParseDoesNotStopTheChain() {
@@ -83,6 +117,6 @@ class FilterChainFallbackTest {
         assertNotEquals("an older list is never an update", FilterUpdater.Outcome.UPDATED, out)
         assertNull("nothing is applied", got)
         assertEquals("the cached list stays", 17, s.loadList()?.version)
-        assertEquals("both sources were asked before giving up", listOf("mirror", "pinned"), f.asked)
+        assertEquals("the mirrors were asked; the pinned copy is not, because they answered", listOf("mirror"), f.asked)
     }
 }

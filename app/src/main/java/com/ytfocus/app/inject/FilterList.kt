@@ -613,6 +613,9 @@ object FilterUpdater {
            from before the last push). The answer is final only after every source has been asked. */
         var sawSame = false
         var sawOlder = false
+        /* a mirror that did not answer with a list at all (a failure, a cut transfer, a portal page): the mirrors cannot say what
+           main holds, which is the only case where the commit-pinned copy is worth a GitHub API call and two more fetches */
+        var sawFailure = false
         /* Conditional GET only while the cache really holds the list that ETag belongs to; otherwise a 304 would pin a missing or corrupt cache. */
         val etag = store.etag()?.takeIf { store.loadList()?.version == current.version }
         /* the floor is the highest version ever accepted, not only the one in use: a cached list with disabled=true is not applied (current is then the bundled list) but it still blocks an older signed list replayed by a stale mirror */
@@ -624,14 +627,14 @@ object FilterUpdater {
                 /* heap exhausted or a bug in a fetcher: an offline attempt, never an uncaught throwable (it would end the app process, which hosts the VPN) */
                 val got = try { fetcher.get(u, etag) } catch (e: Throwable) { com.ytfocus.app.proxy.SwallowLog.w("filter fetch", e); FilterFetcher.R.Fail }
                 when (val r = got) {
-                    is FilterFetcher.R.NotModified -> { if (etag == null) continue; sawNotModified = true; return null }
-                    is FilterFetcher.R.Fail -> continue
+                    is FilterFetcher.R.NotModified -> { if (etag == null) { sawFailure = true; continue }; sawNotModified = true; return null }   /* a 304 without a conditional request is a protocol error: the mirror said nothing */
+                    is FilterFetcher.R.Fail -> { sawFailure = true; continue }
                     is FilterFetcher.R.Ok -> {
                         /* What answered decides who is at fault (FilterList.shapeOf): JSON that is not an object is a body that is
                            not a list, so it is a rejection; something that is not JSON at all is a captive portal, a proxy page or a
                            cut transfer, so the mirror counts as failed and the attempt can end as OFFLINE with no list-problem row. */
                         when (FilterList.shapeOf(r.body)) {
-                            FilterList.Shape.NOT_JSON -> continue
+                            FilterList.Shape.NOT_JSON -> { sawFailure = true; continue }
                             FilterList.Shape.NOT_A_LIST -> { sawRejected = true; continue }
                             FilterList.Shape.LIST -> {}
                         }
@@ -658,7 +661,10 @@ object FilterUpdater {
         }
         attempt(urls)?.let { return it }
         /* Pinned fallback (jsDelivr by commit sha, immutable so json and .sig cannot be mixed-age) only when the plain mirrors failed or were rejected, never on 304. */
-        if (!sawNotModified) attempt(try { extraUrls() } catch (e: Throwable) { com.ytfocus.app.proxy.SwallowLog.w("filter fallback urls", e); emptyList() })?.let { return it }
+        /* The pinned copy (jsDelivr by commit sha) is the only source that cannot be mixed-age, but it costs a GitHub API call and two
+           fetches: ask it only when the mirrors could not say what main holds. When every mirror answered a valid list, main IS that
+           list - even an older one - and the pinned URL is the same commit, so asking it only spends requests (and a rate-limited API). */
+        if (!sawNotModified && (sawFailure || sawRejected)) attempt(try { extraUrls() } catch (e: Throwable) { com.ytfocus.app.proxy.SwallowLog.w("filter fallback urls", e); emptyList() })?.let { return it }
         if (sawNotModified || sawSame) { store.markChecked(now); return Outcome.UNCHANGED }
         /* a signed list that is older than ours: the publisher is behind, nothing was delivered. The next check waits the normal
            24 h (an app start forces one), and lastSuccess is not touched, so the staleness row can finally count from the truth. */
