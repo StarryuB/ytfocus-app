@@ -404,4 +404,20 @@ class ContentEncodingDecodeTest {
         assertEquals(0, count(o.text, "<!--INJ-->"))
         assertArrayEquals("bytes untouched", z, o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
     }
+
+    /* A body with no Content-Type is sniffed, so the sniffer is the one place a download could be mistaken for a page and
+       held for rewriting. None of these four is a document: a PDF, a PNG, an APK (a zip) and an octet-stream payload. */
+    @Test fun nonDocumentBodiesAreNeverSniffedAsHtml() {
+        val pdf = "%PDF-1.7\n%\u00e2\u00e3\u00cf\u00d3\n1 0 obj".toByteArray(Charsets.ISO_8859_1)
+        val png = byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a) + ByteArray(64)
+        val apk = byteArrayOf(0x50, 0x4b, 0x03, 0x04) + ByteArray(64)
+        val octet = ByteArray(64).also { for (i in it.indices) it[i] = (i * 37 % 251).toByte() }
+        for ((name, b) in listOf("pdf" to pdf, "png" to png, "apk" to apk, "octet-stream" to octet)) {
+            assertFalse("$name is not a page", Http1.looksLikeHtml(b))
+        }
+        for (t in listOf("application/pdf", "image/png", "application/vnd.android.package-archive", "application/octet-stream")) {
+            assertFalse("$t is not injectable", Http1.isInjectableType(t))
+            assertFalse("$t is not a textish page", Http1.isTextishNonHtml(t))
+        }
+    }
 }
