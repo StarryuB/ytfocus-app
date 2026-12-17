@@ -10,6 +10,10 @@ function num(file, re) { const m = rd(J + file).match(re); if (!m) { check('code
 // The Vietnamese twins of the release notes were removed with the other Vietnamese documents, so only
 // the English notes are pinned.
 const N = { en10: rd('docs/RELEASE_NOTES_1.0.md'), en39: rd('docs/RELEASE_NOTES_1.39.md') };
+/* the published v1.0 asset shipped filters.json version 17. That is a fact about the asset, so it is a pin here, not a
+   mirror of this tree's filters.json: a real bump of the bundled list must never demand an edit to the 1.0 record.
+   The doc that tracks this tree, docs/GUIDE.md, is held to the tree by tools/doc-sim.py. */
+const RELEASE_1_0_FILTER_VERSION = 17;
 function has(name, which, phrase) { check(name + ' [' + which + ']', N[which].includes(phrase), 'expected the text: ' + phrase); }
 // 1. MitmFailPolicy: 3 failures in 5 minutes, pause 5 minutes, then 10, 20, 40, 60
 const thr = num('proxy/MitmFailPolicy.kt', /threshold: Int = (\d+)/), win = num('proxy/MitmFailPolicy.kt', /windowMs: Long = (\d+) \* 60_000/), tun = num('proxy/MitmFailPolicy.kt', /tunnelMs: Long = (\d+) \* 60_000/);
@@ -53,7 +57,7 @@ check('hideInapt on by default, hideInaptShelves off by default (1.0 notes)', /v
   check('QUIC block entry lives 24 h per address (1.0 notes)', /ttlCapMs: Long = 24 \* 3_600_000L/.test(ys) && /ttlFloorMs: Long = 24 \* 3_600_000L/.test(ys) && /ICMP port-unreachable/.test(rd(J + 'vpn/YtVpnService.kt')) && N.en10.includes('(for 24 hours per address)') );
   const h1 = rd(J + 'proxy/Http1.kt');
   check('CSP header dropped only when stripCsp: injected HTML true, other responses false (1.0 notes)', /name in SKIP_RESP && \(stripCsp \|\| !name\.startsWith\("content-security-policy"\)\)/.test(h1) && /stripCsp = isInjectableType\(header\(respHeaders, "content-type"\)\)/.test(h1) && /clientResponseHeaders\(respHeaders, stripCsp = false/.test(h1) && N.en10.includes('removes this header only on YouTube HTML it injects code into') ); }
-check('bundled filter list version (1.0 notes)', N.en10.includes('bundled filter list in this build is version ' + JSON.parse(rd('filters/filters.json')).version + '.') );
+check('bundled filter list version (1.0 notes, pinned to the shipped asset)', N.en10.includes('bundled filter list in this build is version ' + RELEASE_1_0_FILTER_VERSION + '.'));
 check('lockdown notification after 3 down ticks (1.0 notes)', /AFTER = 3\b/.test(rd(J + 'vpn/AlwaysOn.kt')) && N.en10.includes('after 3 failed restarts the app posts a notification'));
 /* the 1.0 notes describe the build that shipped, not this tree: the published ytfocus-1.0-vc78.apk has 29 toggles
    (whitelistOn, the 30th field in Config today, is not in its classes.dex - checked 2026-12-17), so the code count
