@@ -231,14 +231,24 @@
 
   
 
+  /* The same rule as parseKw(), segment by segment: trim, strip a leading "=", normalise. Without the trim a line
+     written "lofi != lofi girl" kept the space in the exclusion (" lofi girl"), wordHit() never matched it and the
+     exclusion was silently dead on the canonical path while the same line worked on the other one. Canonical lines
+     arrive already normalised, so norm() here is idempotent. */
   function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord) {
-    var s = String(line), seg = s.split(' !'), head = seg[0], m = 0, j, e, w;
+    var s = String(line), seg = s.split(' !'), head = jtrim(seg[0]), m = 0, j, e, w, start;
     if (head.charAt(0) === '=') { m = 1; head = head.slice(1); }
     else if (head.charAt(0) === '^') { m = 2; head = head.slice(1); }
+    head = norm(head).trim();
     if (!head) return;
     mode.push(m); txt.push(head);
-    exStart.push(exTxt.length); exCnt.push(seg.length - 1);
-    for (j = 1; j < seg.length; j++) { e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1); if (!e) continue; exTxt.push(e); exWord.push(w ? 1 : 0); }
+    start = exTxt.length;
+    for (j = 1; j < seg.length; j++) {
+      e = jtrim(seg[j]); w = e.charAt(0) === '='; if (w) e = jtrim(e.slice(1));
+      if (!e) continue;
+      exTxt.push(norm(e)); exWord.push(w ? 1 : 0);
+    }
+    exStart.push(start); exCnt.push(exTxt.length - start);
   }
   function packRules(lines, chan, packed) {
     if (packed) {

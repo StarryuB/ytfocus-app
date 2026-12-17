@@ -58,3 +58,10 @@ Measured on the committed captures, keyword -> cards hidden, before -> after:
 Hiding by channel name is unchanged: "lofi girl" stays 11/32 on m-search and 5/27 on search, and "nau an ngon tv"
 stays 11/57 on search-results. Guarded by tools/channel-text-metadata-test.js (the stats rows are red before the
 change, the channel-name rows are green either way).
+
+Exclusions are read by two matchers: `parseKw()`/`exclOk()` for the lines as the user wrote them, and
+`canonicalRule()`/`rsExcl()` for the canonical lines the app sends with `kwp=1`. They must give the same answer for
+the same list - a keyword plus its exclusions has one meaning, not two. They did not: `canonicalRule()` kept the
+space after `!=`, so `lofi != lofi girl` excluded nothing on the app's own path while the same line worked on the
+other one. Fixed 2026-12-17; `tools/exclusion-parity-test.js` runs in the node suite and holds the invariant. Add any
+new keyword syntax to BOTH matchers, and to that test.
