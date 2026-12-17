@@ -174,14 +174,21 @@ async function main() {
       if (run.errors.length) failures.push({ seed, page: row.file, label, kind: 'js-error', detail: run.errors[0].slice(0, 160) });
       const got = new Set([...run.doc.querySelectorAll('.ytf-keyword-hidden')]);
       const cardsNow = H.cards(run.doc);
+      /* data-ytf-cell marks a grid cell the filter owns (injection.js, the cell bookkeeping), and on
+       * a Shorts shelf the hide class lands on the cell wrapper as well as on the card inside it. A
+       * cell is exempt ONLY when it holds exactly one card AND that card is hidden: a cell holding
+       * two cards, or holding a card that stayed visible, is a real stray hide and must be reported.
+       * Do not widen this to the bare attribute, that would hide the very bug the check exists for. */
+      const cellOwnsOneHiddenCard = el => {
+        if (!el.hasAttribute('data-ytf-cell')) return false;
+        const inside = cardsNow.filter(c => el.contains(c));
+        return inside.length === 1 && H.cardHidden(inside[0], got);
+      };
       const stray = [...got].filter(el => {
         const tag = el.tagName.toLowerCase();
         return !cardsNow.includes(el) && !H.isInsideAny(el, new Set(cardsNow)) &&
           !['ytm-item-section-renderer', 'ytd-item-section-renderer', 'ytm-rich-section-renderer', 'ytd-rich-section-renderer', 'ytm-rich-grid-renderer', 'grid-shelf-view-model'].includes(tag) &&
-          /* data-ytf-cell marks a grid cell the filter owns: on a Shorts shelf the hide class lands
-           * on the cell wrapper and on the card inside it, and the cell holds that one card only, so
-           * it is not a stray. The marker is the filter's own (injection.js, the cell bookkeeping). */
-          !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb') && !el.hasAttribute('data-ytf-cell');
+          !el.hasAttribute('data-ytf-sec') && !el.hasAttribute('data-ytf-qb') && !cellOwnsOneHiddenCard(el);
       });
       if (stray.length) failures.push({ seed, page: row.file, label, kind: 'kw-stray', detail: `hide class on <${stray[0].tagName.toLowerCase()}>` });
       const box = run.doc.querySelector('ytm-searchbox,ytd-searchbox,#search-form,input[name="search_query"]');
