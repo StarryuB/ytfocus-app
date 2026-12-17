@@ -499,7 +499,20 @@
        exact whitelist match misses: the link's own text is the name. No mobile capture has this node. */
     var cn = el && el.querySelector ? el.querySelector('#channel-name a, .ytd-channel-name a') : null;
     if (cn) t = norm(cn.textContent || '');
-    if (!t) t = textOf(el, CHANNEL_ITEM_SEL, false);
+    if (!t && el && el.querySelectorAll) {
+      /* A card's byline holds the name AND the metadata ("8.2K watching", "59M views") in two items, and
+         querySelector returns whichever YouTube rendered first: read every item and take the one that is not
+         metadata. When none qualifies, the first item is the old answer and stays. */
+      var its = null, first = '';
+      try { its = el.querySelectorAll(CHANNEL_ITEM_SEL); } catch (e) { its = null; }
+      for (var i = 0; its && i < its.length; i++) {
+        var v = norm(its[i].textContent || '');
+        if (!v) continue;
+        if (!first) first = v;
+        if (!STATS_CH.test(v)) { t = v; break; }
+      }
+      if (!t) t = first;
+    }
     if (t) return t;
     if (!channel) return '';
     var cut = jtrim(String(channel).split('•')[0]);
