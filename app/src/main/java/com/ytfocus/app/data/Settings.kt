@@ -215,9 +215,9 @@ internal object SettingsStore {
     suspend fun addPreset(ds: DataStore<Preferences>, name: String, p: com.ytfocus.app.inject.Preset) {
         guarded("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.addPreset(cur, name, p) } }
     }
-    suspend fun updateTopicById(ds: DataStore<Preferences>, id: String, f: (Topic) -> Topic) {
-        guarded("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.replaceById(cur, id, f) } }
-    }
+    /** true when the edit was written; false when the store refused it (the editor says so in one line). */
+    suspend fun updateTopicById(ds: DataStore<Preferences>, id: String, f: (Topic) -> Topic): Boolean =
+        guardedOr("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.replaceById(cur, id, f) } }
     suspend fun updateTopic(ds: DataStore<Preferences>, index: Int, f: (Topic) -> Topic) {
         guarded("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.replaceAt(cur, index, f) } }
     }
@@ -322,7 +322,7 @@ object Settings {
     /** Each edit reads the stored list inside the DataStore transaction, so a screen with a stale list cannot overwrite other topics. */
     suspend fun addTopic(ctx: Context, t: Topic): Int = SettingsStore.addTopic(ctx.dataStore, t)
     suspend fun addPreset(ctx: Context, name: String, p: com.ytfocus.app.inject.Preset) = SettingsStore.addPreset(ctx.dataStore, name, p)
-    suspend fun updateTopicById(ctx: Context, id: String, f: (Topic) -> Topic) = SettingsStore.updateTopicById(ctx.dataStore, id, f)
+    suspend fun updateTopicById(ctx: Context, id: String, f: (Topic) -> Topic): Boolean = SettingsStore.updateTopicById(ctx.dataStore, id, f)
     suspend fun updateTopic(ctx: Context, index: Int, f: (Topic) -> Topic) = SettingsStore.updateTopic(ctx.dataStore, index, f)
     suspend fun removeTopic(ctx: Context, index: Int) = SettingsStore.removeTopic(ctx.dataStore, index)
     suspend fun removeTopicById(ctx: Context, id: String): Int = SettingsStore.removeTopicById(ctx.dataStore, id)

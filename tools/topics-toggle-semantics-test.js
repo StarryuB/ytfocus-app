@@ -15,7 +15,7 @@ chk(/followConfig\(sc, Settings\.configFlowStrict\(this@YtVpnService\)\)/.test(v
 chk(/put\("show", t\.show\)\.put\("enabled", t\.enabled\)/.test(tp),'show and enabled are written to the stored JSON (persist across restart)');
 chk(/o\.optBoolean\("show", false\), o\.optBoolean\("enabled", true\)/.test(tp),'read back from JSON; a missing field means Hide and On');
 chk(/patch \{ it\.copy\(show = true \)\}|patch \{ it\.copy\(show = true\) \}/.test(ui)&&/patch \{ it\.copy\(show = false\) \}/.test(ui)&&/patch \{ s -> s\.copy\(enabled = it\) \}/.test(ui),'editor toggles patch only their own field');
-chk(/fun patch\(f: \(Topic\) -> Topic\) = scope\.launch \{ Settings\.updateTopicById\(ctx, tid, f\) \}/.test(ui)&&/replaceById\(cur, id, f\)/.test(st),'toggles write by topic id (cannot hit another topic after delete/Undo/add)');
+chk(/fun patch\(f: \(Topic\) -> Topic\) = scope\.launch \{ if \(!Settings\.updateTopicById\(ctx, tid, f\)\) saveFailed = true \}/.test(ui)&&/replaceById\(cur, id, f\)/.test(st),'toggles write by topic id (cannot hit another topic after delete/Undo/add)');
 chk(/enabled = t\.enabled \|\| t\.keywords\.isNotEmpty\(\) \|\| t\.channels\.isNotEmpty\(\)/.test(ui),'an empty topic cannot be switched On (it could only mean "show only nothing")');
 chk(/fun replaceById[\s\S]{0,200}if \(i >= 0\) l\[i\] = f\(l\[i\]\)\.copy\(id = l\[i\]\.id\)/.test(tp),'a toggle for a gone id (deleted, Undo pending) changes nothing');
 chk(/val gone = Topics\.mergeText\(t,/.test(ui)&&/TopicUndo\.push\(gone, at/.test(ui),'the Undo slot holds a snapshot taken at delete time: later toggles elsewhere do not alter it, and Undo restores its enabled/show as they were');

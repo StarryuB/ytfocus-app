@@ -169,7 +169,9 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
         return
     }
     /* mode and On/Off change only their own field of the stored topic; text is written by the debounce below */
-    fun patch(f: (Topic) -> Topic) = scope.launch { Settings.updateTopicById(ctx, tid, f) }
+    /* the last write said it did not land: one short line above the hint, in a polite live region */
+    var saveFailed by rememberSaveable(index) { mutableStateOf(false) }
+    fun patch(f: (Topic) -> Topic) = scope.launch { if (!Settings.updateTopicById(ctx, tid, f)) saveFailed = true }
     /* text edits go through a short debounce so a keystroke is not a DataStore write */
     var pendingText by remember(index) { mutableStateOf<Triple<String, String, String>?>(null) }
     LaunchedEffect(pendingText) {
@@ -177,7 +179,7 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
         delay(300)
         /* the box text is split into lines once, after the pause, not on every committed keystroke */
         val txt = TopicText(p.first, com.ytfocus.app.inject.KeywordText.lines(p.second), com.ytfocus.app.inject.KeywordText.lines(p.third))
-        Settings.updateTopicById(ctx, tid) { Topics.mergeText(it, txt) }
+        saveFailed = !Settings.updateTopicById(ctx, tid) { Topics.mergeText(it, txt) }
         pendingText = ImeCommit.pendingAfterWrite(pendingText, p)
     }
     fun saveText(n: String, k: String, c: String) { pendingText = Triple(n, k, c) }
@@ -199,7 +201,7 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
     /* the latest text is saved on leave and on stop even while the IME still composes the last word */
     val flushText: suspend () -> Unit = {
         ImeCommit.unsavedOnLeave(TopicText(name, lines(kw), lines(ch)), TopicText(t.name, t.keywords, t.channels))
-            ?.let { p -> Settings.updateTopicById(ctx, tid) { Topics.mergeText(it, p) } }
+            ?.let { p -> if (!Settings.updateTopicById(ctx, tid) { Topics.mergeText(it, p) }) saveFailed = true }
     }
     val leave: () -> Unit = {
         scope.launch {
@@ -250,6 +252,10 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
         Section(stringResource(R.string.topic_channels)) {
             Card { Field(stringResource(R.string.topic_channels), ch, 3) { v, c -> ch = v; if (c) saveText(name, kw, v) } }
             KeywordWarnings(ch, max = 0)
+        }
+        if (saveFailed) Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+            Label(stringResource(R.string.topic_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
+                mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         }
         Label(stringResource(R.string.topic_hint), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
             mod = Modifier.padding(horizontal = 16.dp))
