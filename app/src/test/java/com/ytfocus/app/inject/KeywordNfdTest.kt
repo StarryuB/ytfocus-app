@@ -73,8 +73,18 @@ class KeywordNfdTest {
     }
 
     @Test fun channelNamesAlsoIgnoreForm() {
-        val kw = JsonFilter.Kw("=" + nfd("Thơ Nguyễn"))
-        assertTrue(kw.matches(JsonFilter.norm(nfc("Thơ Nguyễn"))))
-        assertTrue(kw.matches(JsonFilter.norm(mixed("Thơ Nguyễn"))))
+        /* The invariant is unchanged: every NFC/NFD/mixed form of the SAME channel name matches. What was wrong is the
+           input: the matcher was handed the folded text, so an accented "=" keyword (exact form) could never match it.
+           It now gets the name as the page would give it, and each assertion says which form failed (2026-12-17). */
+        val name = "Thơ Nguyễn"
+        val kw = JsonFilter.Kw("=" + nfd(name))
+        val a = nfc(name)
+        val b = mixed(name)
+        assertTrue("NFC form must match: name=" + name + " kwNfd=" + nfd(name) + " titleNfc=" + a, kw.matches(a))
+        assertTrue("mixed form must match: name=" + name + " kwNfd=" + nfd(name) + " titleMixed=" + b, kw.matches(b))
+        /* Negative case, so an over-correction goes red: the keyword carries its own accents, so under the owner's rule of
+           2026-12-17 it must not fold onto a different accent (Nguyễn vs Nguyên). A prefix of the name would not test
+           this - "=" matches a channel containing it. */
+        assertFalse("a different accent must not match: kwNfd=" + nfd(name) + " title=Thơ Nguyên", kw.matches("Thơ Nguyên"))
     }
 }
