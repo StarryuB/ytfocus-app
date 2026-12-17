@@ -1464,27 +1464,56 @@
     skipRecheck();
   }
 
+  // The decision half of skipBlockedShort: no DOM, no timers, no clicks, and
+  // the clock is passed in. skipBlockedShort below keeps the side effects
+  // (attaching the media listeners, the ytf-skipping class, the Next click,
+  // the recheck timers); this says only what should happen next. Split out
+  // because the timing edges here (SKIP_SETTLE_MS, SKIP_ESCALATE_MS,
+  // SKIP_SAFETY_MS, SKIP_WAIT_BTN, the two-escalation cap) are where a skip
+  // goes wrong for a person watching, and none of them can be reached from a
+  // saved capture: the flow needs a real blocked Shorts page and real time.
+  //   'stop'        already gave up on this path
+  //   'escalate'    swipe once, then press Next, then give up
+  //   'recheck'     still busy (navigating, media stalled, settling), look again
+  //   'giveup'      stop trying on this path
+  //   'wait-start'  no Next button yet, start waiting for it
+  //   'wait-retry'  still waiting for the button, look again shortly
+  //   'start'       press Next and begin tracking this path
+  function skipDecide(st, p, now, hasBtn, mediaBusy) {
+    if (st.gaveUp === p) return 'stop';
+    if (st.path === p) {
+      var age = now - st.t;
+      var busy = st.navInFlight || mediaBusy || (now - (st.sigT || st.t) < SKIP_SETTLE_MS);
+      if (age >= SKIP_ESCALATE_MS && st.escalated < 2 && age < SKIP_SAFETY_MS) return 'escalate';
+      if (busy && age < SKIP_SAFETY_MS) return 'recheck';
+      return 'giveup';
+    }
+    if (!hasBtn) {
+      if (st.waitPath !== p) return 'wait-start';
+      return (now - st.waitT < SKIP_WAIT_BTN) ? 'wait-retry' : 'giveup';
+    }
+    return 'start';
+  }
   function skipBlockedShort() {
     var p = location.pathname;
     if (skipState.gaveUp === p) return;   
+    var act, btn = null;
     if (skipState.path === p) {
       skipWatchMedia();
-      var now = Date.now();
-      
-      var busy = skipState.navInFlight || skipMediaBusy() || (now - (skipState.sigT || skipState.t) < SKIP_SETTLE_MS);
-      
-      if (now - skipState.t >= SKIP_ESCALATE_MS && skipState.escalated < 2 && now - skipState.t < SKIP_SAFETY_MS) { skipEscalate(p); return; }
-      if (busy && now - skipState.t < SKIP_SAFETY_MS) { skipRecheck(); return; }
-      skipGiveUp(p);   
-      return;
+      act = skipDecide(skipState, p, Date.now(), true, skipMediaBusy());
+    } else {
+      btn = findNextReelButton();
+      act = skipDecide(skipState, p, Date.now(), !!btn, false);
     }
-    var btn = findNextReelButton();
-    if (!btn) {
-      
-      if (skipState.waitPath !== p) skipState.waitPath = p, skipState.waitT = Date.now();
+    if (act === 'stop') return;
+    if (act === 'escalate') { skipEscalate(p); return; }
+    if (act === 'recheck') { skipRecheck(); return; }
+    if (act === 'giveup') { skipGiveUp(p); return; }
+    if (act === 'wait-start') { skipState.waitPath = p; skipState.waitT = Date.now(); }
+    if (act === 'wait-start' || act === 'wait-retry') {
       document.documentElement.classList.add('ytf-skipping');
-      if (Date.now() - skipState.waitT < SKIP_WAIT_BTN) { setTimeout(checkShortsPage, 150); return; }
-      skipGiveUp(p); return;   
+      setTimeout(checkShortsPage, 150);
+      return;
     }
     skipState = { path: p, t: Date.now(), gaveUp: '', waitPath: '', waitT: 0, sigT: Date.now(), navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
     root.classList.add('ytf-skipping');
