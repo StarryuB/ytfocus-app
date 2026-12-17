@@ -170,7 +170,7 @@ object JsonFilter {
         }
         private val excl: List<Ex>
         init {
-            val rawParts = java.text.Normalizer.normalize(foldUnicodeNew(raw0).replace(LONG_MARKS) { m -> m.value.substring(0, m.value.offsetByCodePoints(0, 16)) }.replace("\u2122", "").replace("\u2120", ""), java.text.Normalizer.Form.NFKC).replace(Regex("\\p{Cf}"), "").trim().split(EXCL_SPLIT)
+            val rawParts = java.text.Normalizer.normalize(foldUnicodeNew(raw0).replace(LONG_MARKS) { m -> m.value.substring(0, m.value.offsetByCodePoints(0, 16)) }.replace("\u2122", "").replace("\u2120", "").replace("\uFE0E", "").replace("\uFE0F", ""), java.text.Normalizer.Form.NFKC).replace(Regex("\\p{Cf}"), "").trim().split(EXCL_SPLIT)
             /* A bang is the exclusion operator only when what follows it holds a letter or a digit. A title's "!!", or a
                bang followed by punctuation alone, stays part of the phrase; a bang with nothing after it is dropped, as
                before. Same rule as parseKw in injection.js (2026-12-17), so the two layers answer alike. */
@@ -180,7 +180,10 @@ object JsonFilter {
                 val probe = rawParts[i].trim().let { if (it.startsWith("=")) it.substring(1) else it }
                 if (probe.isEmpty()) continue
                 if (probe.any { it.isLetterOrDigit() }) parts.add(rawParts[i])
-                else parts[parts.size - 1] = parts[parts.size - 1] + " !" + rawParts[i]
+                /* stays part of the PHRASE (the owner's rule), not of whatever came last: appending it to the previous
+                   exclusion made "=a !nba !^" keep the phrase "a" and an exclusion "nba !^", i.e. a keyword that
+                   matched more than the rule says. Fixed 2026-12-17, same change in parseKw (injection.js). */
+                else parts[0] = parts[0] + " !" + rawParts[i]
             }
             fun form(x: String) = if (!foldAll && accented(x)) normExact(x) else norm(x)
             excl = parts.drop(1).mapNotNull {
