@@ -228,7 +228,14 @@ def sync_places(root, version, code, changelog_section_text, notes_en, notes_ite
     written.append(spath)
 
     rc = os.path.join(root, "docs", "RC_CHECKLIST.md")
-    s = re.sub(r"it is \d+ at \d+\.\d+", "it is %d at %s" % (code, version), read_text(rc), count=1)
+    s = read_text(rc)
+    s = re.sub(r"it is \d+ at \d+\.\d+", "it is %d at %s" % (code, version), s, count=1)
+    # The checklist states the version twice more in prose: the gradle literal to check, and the
+    # commit and tag to make. Both used to stay at the old version because only "it is N at V" was
+    # rewritten, so a 1.1 tree still told the reader to set versionName = "1.0".
+    s = re.sub(r'`versionName = "[^"]+"`', '`versionName = "%s"`' % version, s, count=1)
+    s = re.sub(r'Commit "release \d+\.\d+", tag `v\d+\.\d+`',
+               'Commit "release %s", tag `v%s`' % (version, version), s, count=1)
     write_text(rc, s)
     written.append(rc)
 
@@ -291,6 +298,13 @@ def check(root):
         bad.append('RC_CHECKLIST.md has no "it is N at V"')
     elif int(m.group(1)) != code or m.group(2) != name:
         bad.append("RC_CHECKLIST.md says versionCode %s at %s, build says %d at %s" % (m.group(1), m.group(2), code, name))
+    rct = read_text(p)
+    m = re.search(r'`versionName = "([^"]+)"`', rct)
+    if m and m.group(1) != name:
+        bad.append('RC_CHECKLIST.md tells the reader to set versionName = "%s", build says %s' % (m.group(1), name))
+    m = re.search(r'Commit "release (\d+\.\d+)", tag `v(\d+\.\d+)`', rct)
+    if m and (m.group(1) != name or m.group(2) != name):
+        bad.append('RC_CHECKLIST.md says commit "release %s", tag `v%s`, build says %s' % (m.group(1), m.group(2), name))
     p = os.path.join(root, "docs", "RC_CHECKLIST.vi.md")
     if os.path.exists(p):
         m = re.search(r"\((\d+\.\d+) là (\d+)\)", read_text(p))
@@ -330,9 +344,34 @@ def main():
     version = a.version.strip() or next_version(old_name, a.bump)
     if not re.match(r"^\d+(\.\d+)*$", version):
         die("versionName %r is not numeric" % version)
+    # --bump none means "do not move the numbers": a tree that already states this version and
+    # versionCode is built as it stands, so one tag has exactly one versionCode and a re-run of the
+    # same commit gives the same versionCode and the same bytes. Only a new versionName raises the
+    # versionCode, which is what keeps one versionCode from being reused for a different APK.
     if version == old_name and a.bump == "none":
-        pass
-    code = old_code + 1
+        code = old_code
+    else:
+        code = old_code + 1
+    if version == old_name and code == old_code and a.bump == "none":
+        plan = {
+            "previous_version": old_name,
+            "previous_version_code": old_code,
+            "version": version,
+            "version_code": code,
+            "base": base_ref(root, a.since),
+            "head": git(root, "rev-parse", "HEAD").strip(),
+            "commit_count": 0,
+            "commits": [],
+            "dry_run": False,
+            "already": True,
+        }
+        print("ALREADY %s vc%d: the tree already states this build, nothing written" % (version, code))
+        if a.out:
+            write_text(os.path.abspath(a.out), json.dumps(plan, indent=1) + "\n")
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                fh.write("version=%s\nversion_code=%d\n" % (version, code))
+        sys.exit(check(root))
     base = base_ref(root, a.since)
     head = git(root, "rev-parse", "HEAD").strip()
     commits = read_commits(root, base)

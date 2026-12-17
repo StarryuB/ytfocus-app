@@ -169,6 +169,24 @@ apk_cert_matches() { # apk pin-file
   certs=$(apk_certs "$1") || { printf '%s\n' "$certs"; return 1; }
   printf '%s\n' "$certs" | grep -q "$want"
 }
+version_identity() { # apk
+  # the artifact and the tree must state the same build, and the tag must not already carry this
+  # versionName under another versionCode (tools/release/version-identity.sh decides the last part)
+  line=$(apk_badging "$1") || return 1
+  apk_name=$(printf '%s\n' "$line" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+  apk_code=$(printf '%s\n' "$line" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")
+  tree_name=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+  tree_code=$(sed -n 's/^[[:space:]]*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -1)
+  [ -n "$apk_name" ] && [ -n "$apk_code" ] || { printf 'could not read versionName/versionCode from the APK\n'; return 1; }
+  if [ "$apk_name" != "$tree_name" ] || [ "$apk_code" != "$tree_code" ]; then
+    printf 'the APK states %s vc%s, the tree states %s vc%s\n' "$apk_name" "$apk_code" "$tree_name" "$tree_code"
+    return 1
+  fi
+  out=$("$ROOT/tools/release/version-identity.sh" "$apk_name" "$apk_code" "${GITHUB_REPOSITORY:-}") || rc=$?
+  printf '%s\n' "$out"
+  return "${rc:-0}"
+}
+
 if [ -n "${APK:-}" ]; then
   if [ ! -x "$BT/apksigner" ] || [ ! -x "$BT/aapt2" ]; then
     record apk-signature FAIL "no build-tools with apksigner/aapt2 (BT=${BT:-unset}); APK gates cannot run" 0
@@ -187,11 +205,17 @@ if [ -n "${APK:-}" ]; then
   else
     skip_gate apk-cert-continuity "no certificate pin recorded yet"
   fi
+  if [ -n "${GITHUB_TOKEN:-}${GH_TOKEN:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && command -v gh > /dev/null 2>&1; then
+    run_gate version-identity version_identity "$APK"
+  else
+    skip_gate version-identity "no gh token in this run: the published releases were not compared"
+  fi
 else
   skip_gate apk-signature "APK not set"
   skip_gate apk-version "APK not set"
   skip_gate apk-sha256 "APK not set"
   skip_gate apk-cert-continuity "APK not set"
+  skip_gate version-identity "APK not set"
 fi
 
 write_report
