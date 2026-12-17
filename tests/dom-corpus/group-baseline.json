@@ -169,10 +169,10 @@
   },
   "search": {
    "containers": {
-    "matched": 551,
-    "zero": 10,
+    "matched": 553,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 10,
+    "zeroEmpty": 11,
     "min": 3,
     "max": 40,
     "sampleZero": "search/search-results-8db1bc7a.html.gz",
@@ -180,10 +180,10 @@
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "title": {
-    "matched": 551,
-    "zero": 10,
+    "matched": 553,
+    "zero": 11,
     "zeroCard": 0,
-    "zeroEmpty": 10,
+    "zeroEmpty": 11,
     "min": 3,
     "max": 60,
     "sampleZero": "search/search-results-8db1bc7a.html.gz",
@@ -191,10 +191,10 @@
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "channel": {
-    "matched": 525,
-    "zero": 36,
+    "matched": 527,
+    "zero": 37,
     "zeroCard": 26,
-    "zeroEmpty": 10,
+    "zeroEmpty": 11,
     "min": 2,
     "max": 103,
     "sampleZero": "search/search-results-6ec9a387.html.gz",
@@ -203,9 +203,9 @@
    },
    "shortsLink": {
     "matched": 124,
-    "zero": 437,
-    "zeroCard": 427,
-    "zeroEmpty": 10,
+    "zero": 440,
+    "zeroCard": 429,
+    "zeroEmpty": 11,
     "min": 12,
     "max": 72,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -214,9 +214,9 @@
    },
    "shortsTags": {
     "matched": 122,
-    "zero": 439,
-    "zeroCard": 429,
-    "zeroEmpty": 10,
+    "zero": 442,
+    "zeroCard": 431,
+    "zeroEmpty": 11,
     "min": 4,
     "max": 24,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -224,7 +224,7 @@
     "sampleMatched": "search/search-results-f9749915.html.gz"
    },
    "searchResults": {
-    "matched": 554,
+    "matched": 557,
     "zero": 7,
     "zeroCard": 0,
     "zeroEmpty": 7,
@@ -235,10 +235,10 @@
     "sampleMatched": "search/search-results-4c54b880.html.gz"
    },
    "searchCards": {
-    "matched": 499,
-    "zero": 62,
+    "matched": 501,
+    "zero": 63,
     "zeroCard": 52,
-    "zeroEmpty": 10,
+    "zeroEmpty": 11,
     "min": 1,
     "max": 36,
     "sampleZero": "search/search-results-562f08ec.html.gz",
@@ -247,9 +247,9 @@
    },
    "watchChannel": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
-    "zeroEmpty": 10,
+    "zero": 564,
+    "zeroCard": 553,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -258,9 +258,9 @@
    },
    "watchChannelBar": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
-    "zeroEmpty": 10,
+    "zero": 564,
+    "zeroCard": 553,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -269,9 +269,9 @@
    },
    "shortsChannel": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
-    "zeroEmpty": 10,
+    "zero": 564,
+    "zeroCard": 553,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -280,9 +280,9 @@
    },
    "commentText": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
-    "zeroEmpty": 10,
+    "zero": 564,
+    "zeroCard": 553,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -291,9 +291,9 @@
    },
    "comments": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
-    "zeroEmpty": 10,
+    "zero": 564,
+    "zeroCard": 553,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -302,9 +302,9 @@
    },
    "autonav": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
-    "zeroEmpty": 10,
+    "zero": 564,
+    "zeroCard": 553,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -313,9 +313,9 @@
    },
    "guideTitle": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
-    "zeroEmpty": 10,
+    "zero": 564,
+    "zeroCard": 553,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -324,9 +324,9 @@
    },
    "guideSection": {
     "matched": 0,
-    "zero": 561,
-    "zeroCard": 551,
-    "zeroEmpty": 10,
+    "zero": 564,
+    "zeroCard": 553,
+    "zeroEmpty": 11,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -670,7 +670,7 @@
   },
   "watch-comments": {
    "containers": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
@@ -681,7 +681,7 @@
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz"
    },
    "title": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
@@ -692,20 +692,20 @@
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz"
    },
    "channel": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
-    "min": 40,
-    "max": 40,
+    "min": 36,
+    "max": 47,
     "sampleZero": null,
     "sampleZeroCard": null,
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz"
    },
    "shortsLink": {
     "matched": 0,
-    "zero": 1,
-    "zeroCard": 1,
+    "zero": 21,
+    "zeroCard": 21,
     "zeroEmpty": 0,
     "min": null,
     "max": 0,
@@ -715,8 +715,8 @@
    },
    "shortsTags": {
     "matched": 0,
-    "zero": 1,
-    "zeroCard": 1,
+    "zero": 21,
+    "zeroCard": 21,
     "zeroEmpty": 0,
     "min": null,
     "max": 0,
@@ -726,8 +726,8 @@
    },
    "searchResults": {
     "matched": 0,
-    "zero": 1,
-    "zeroCard": 1,
+    "zero": 21,
+    "zeroCard": 21,
     "zeroEmpty": 0,
     "min": null,
     "max": 0,
@@ -736,7 +736,7 @@
     "sampleMatched": null
    },
    "searchCards": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
@@ -747,18 +747,18 @@
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz"
    },
    "watchChannel": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
-    "min": 3,
+    "min": 1,
     "max": 3,
     "sampleZero": null,
     "sampleZeroCard": null,
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz"
    },
    "watchChannelBar": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
@@ -769,20 +769,20 @@
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz"
    },
    "shortsChannel": {
-    "matched": 0,
-    "zero": 1,
-    "zeroCard": 1,
+    "matched": 2,
+    "zero": 19,
+    "zeroCard": 19,
     "zeroEmpty": 0,
-    "min": null,
-    "max": 0,
+    "min": 1,
+    "max": 1,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
     "sampleZeroCard": "watch-comments/watch-comments-watch-322cd73d.html.gz",
-    "sampleMatched": null
+    "sampleMatched": "watch-comments/watch-comments-03-fd6515c89f7c4341.html.gz"
    },
    "commentText": {
     "matched": 0,
-    "zero": 1,
-    "zeroCard": 1,
+    "zero": 21,
+    "zeroCard": 21,
     "zeroEmpty": 0,
     "min": null,
     "max": 0,
@@ -791,20 +791,20 @@
     "sampleMatched": null
    },
    "comments": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "zeroCard": 0,
     "zeroEmpty": 0,
     "min": 1,
-    "max": 1,
+    "max": 2,
     "sampleZero": null,
     "sampleZeroCard": null,
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz"
    },
    "autonav": {
     "matched": 0,
-    "zero": 1,
-    "zeroCard": 1,
+    "zero": 21,
+    "zeroCard": 21,
     "zeroEmpty": 0,
     "min": null,
     "max": 0,
@@ -814,8 +814,8 @@
    },
    "guideTitle": {
     "matched": 0,
-    "zero": 1,
-    "zeroCard": 1,
+    "zero": 21,
+    "zeroCard": 21,
     "zeroEmpty": 0,
     "min": null,
     "max": 0,
@@ -825,13 +825,180 @@
    },
    "guideSection": {
     "matched": 0,
-    "zero": 1,
-    "zeroCard": 1,
+    "zero": 21,
+    "zeroCard": 21,
     "zeroEmpty": 0,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
     "sampleZeroCard": "watch-comments/watch-comments-watch-322cd73d.html.gz",
+    "sampleMatched": null
+   }
+  },
+  "shorts": {
+   "containers": {
+    "matched": 2,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 12,
+    "max": 12,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz"
+   },
+   "title": {
+    "matched": 2,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 12,
+    "max": 12,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz"
+   },
+   "channel": {
+    "matched": 2,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 36,
+    "max": 38,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz"
+   },
+   "shortsLink": {
+    "matched": 0,
+    "zero": 2,
+    "zeroCard": 2,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleZeroCard": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null
+   },
+   "shortsTags": {
+    "matched": 0,
+    "zero": 2,
+    "zeroCard": 2,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleZeroCard": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null
+   },
+   "searchResults": {
+    "matched": 0,
+    "zero": 2,
+    "zeroCard": 2,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleZeroCard": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null
+   },
+   "searchCards": {
+    "matched": 2,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 12,
+    "max": 12,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz"
+   },
+   "watchChannel": {
+    "matched": 2,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz"
+   },
+   "watchChannelBar": {
+    "matched": 2,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz"
+   },
+   "shortsChannel": {
+    "matched": 0,
+    "zero": 2,
+    "zeroCard": 2,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleZeroCard": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null
+   },
+   "commentText": {
+    "matched": 0,
+    "zero": 2,
+    "zeroCard": 2,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleZeroCard": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null
+   },
+   "comments": {
+    "matched": 2,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz"
+   },
+   "autonav": {
+    "matched": 0,
+    "zero": 2,
+    "zeroCard": 2,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleZeroCard": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null
+   },
+   "guideTitle": {
+    "matched": 0,
+    "zero": 2,
+    "zeroCard": 2,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleZeroCard": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null
+   },
+   "guideSection": {
+    "matched": 0,
+    "zero": 2,
+    "zeroCard": 2,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleZeroCard": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
     "sampleMatched": null
    }
   },
@@ -1166,6 +1333,173 @@
     "max": 0,
     "sampleZero": "music/music-search-dee18a21.html.gz",
     "sampleZeroCard": null,
+    "sampleMatched": null
+   }
+  },
+  "hashtag": {
+   "containers": {
+    "matched": 10,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 6,
+    "max": 262,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz"
+   },
+   "title": {
+    "matched": 10,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 3,
+    "max": 131,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz"
+   },
+   "channel": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "shortsLink": {
+    "matched": 4,
+    "zero": 6,
+    "zeroCard": 6,
+    "zeroEmpty": 0,
+    "min": 2,
+    "max": 256,
+    "sampleZero": "hashtag/hashtag-02-725eeca6a6ae07e6.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-02-725eeca6a6ae07e6.html.gz",
+    "sampleMatched": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz"
+   },
+   "shortsTags": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "searchResults": {
+    "matched": 10,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz"
+   },
+   "searchCards": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "watchChannel": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "watchChannelBar": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "shortsChannel": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "commentText": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "comments": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "autonav": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "guideTitle": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null
+   },
+   "guideSection": {
+    "matched": 0,
+    "zero": 10,
+    "zeroCard": 10,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleZeroCard": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
     "sampleMatched": null
    }
   },
@@ -1573,7 +1907,7 @@
   "search": {
    "hideHome": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1583,7 +1917,7 @@
    },
    "hideSidebar": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1593,7 +1927,7 @@
    },
    "hideRecommended": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1603,7 +1937,7 @@
    },
    "hideChat": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1612,7 +1946,7 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 559,
+    "matched": 562,
     "zero": 2,
     "min": 1,
     "max": 1,
@@ -1623,7 +1957,7 @@
    },
    "hideFundraiser": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1633,7 +1967,7 @@
    },
    "hideEndscreen": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1643,7 +1977,7 @@
    },
    "hideEndcards": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1652,7 +1986,7 @@
     "zeroEmpty": 0
    },
    "hideShorts": {
-    "matched": 236,
+    "matched": 239,
     "zero": 325,
     "min": 1,
     "max": 31,
@@ -1663,7 +1997,7 @@
    },
    "hideComments": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1673,7 +2007,7 @@
    },
    "hideMixes": {
     "matched": 4,
-    "zero": 557,
+    "zero": 560,
     "min": 1,
     "max": 1,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1683,7 +2017,7 @@
    },
    "hideMerch": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1693,7 +2027,7 @@
    },
    "hideVideoInfo": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1702,7 +2036,7 @@
     "zeroEmpty": 0
    },
    "hideHeader": {
-    "matched": 559,
+    "matched": 562,
     "zero": 2,
     "min": 1,
     "max": 1,
@@ -1713,7 +2047,7 @@
    },
    "hideNotifications": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1723,7 +2057,7 @@
    },
    "hideInapt": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1733,7 +2067,7 @@
    },
    "hideExplore": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1743,7 +2077,7 @@
    },
    "hideSubscriptions": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1753,7 +2087,7 @@
    },
    "hideActionBar": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1763,7 +2097,7 @@
    },
    "hideChannelBar": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1773,7 +2107,7 @@
    },
    "hideDescription": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1783,7 +2117,7 @@
    },
    "hideCommentAvatars": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -1793,7 +2127,7 @@
    },
    "disableAnnotations": {
     "matched": 0,
-    "zero": 561,
+    "zero": 564,
     "min": null,
     "max": 0,
     "sampleZero": "search/search-results-4c54b880.html.gz",
@@ -2269,7 +2603,7 @@
   "watch-comments": {
    "hideHome": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2278,7 +2612,7 @@
     "zeroEmpty": 0
    },
    "hideSidebar": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "min": 1,
     "max": 1,
@@ -2288,10 +2622,10 @@
     "zeroEmpty": 0
    },
    "hideRecommended": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "min": 1,
-    "max": 1,
+    "max": 2,
     "sampleZero": null,
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz",
     "zeroCard": 0,
@@ -2299,7 +2633,7 @@
    },
    "hideChat": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2308,7 +2642,7 @@
     "zeroEmpty": 0
    },
    "hidePlaylist": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "min": 1,
     "max": 1,
@@ -2319,7 +2653,7 @@
    },
    "hideFundraiser": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2329,7 +2663,7 @@
    },
    "hideEndscreen": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2339,7 +2673,7 @@
    },
    "hideEndcards": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2349,7 +2683,7 @@
    },
    "hideShorts": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2358,18 +2692,18 @@
     "zeroEmpty": 0
    },
    "hideComments": {
-    "matched": 0,
-    "zero": 1,
-    "min": null,
-    "max": 0,
+    "matched": 14,
+    "zero": 7,
+    "min": 3,
+    "max": 3,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
-    "sampleMatched": null,
+    "sampleMatched": "watch-comments/watch-comments-10-4a74f6180e811a3e.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideMixes": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2379,7 +2713,7 @@
    },
    "hideMerch": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2388,7 +2722,7 @@
     "zeroEmpty": 0
    },
    "hideVideoInfo": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "min": 1,
     "max": 1,
@@ -2398,7 +2732,7 @@
     "zeroEmpty": 0
    },
    "hideHeader": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "min": 2,
     "max": 2,
@@ -2409,7 +2743,7 @@
    },
    "hideNotifications": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2418,7 +2752,7 @@
     "zeroEmpty": 0
    },
    "hideInapt": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "min": 1,
     "max": 1,
@@ -2429,7 +2763,7 @@
    },
    "hideExplore": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2439,7 +2773,7 @@
    },
    "hideSubscriptions": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
@@ -2448,7 +2782,7 @@
     "zeroEmpty": 0
    },
    "hideActionBar": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "min": 1,
     "max": 1,
@@ -2458,7 +2792,7 @@
     "zeroEmpty": 0
    },
    "hideChannelBar": {
-    "matched": 1,
+    "matched": 21,
     "zero": 0,
     "min": 2,
     "max": 2,
@@ -2468,31 +2802,263 @@
     "zeroEmpty": 0
    },
    "hideDescription": {
-    "matched": 1,
-    "zero": 0,
+    "matched": 20,
+    "zero": 1,
     "min": 1,
     "max": 1,
-    "sampleZero": null,
+    "sampleZero": "watch-comments/watch-comments-05-7467a25687368c47.html.gz",
     "sampleMatched": "watch-comments/watch-comments-watch-322cd73d.html.gz",
     "zeroCard": 0,
     "zeroEmpty": 0
    },
    "hideCommentAvatars": {
+    "matched": 14,
+    "zero": 7,
+    "min": 1,
+    "max": 1,
+    "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
+    "sampleMatched": "watch-comments/watch-comments-10-4a74f6180e811a3e.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "disableAnnotations": {
     "matched": 0,
-    "zero": 1,
+    "zero": 21,
     "min": null,
     "max": 0,
     "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
     "sampleMatched": null,
     "zeroCard": 0,
     "zeroEmpty": 0
+   }
+  },
+  "shorts": {
+   "hideHome": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSidebar": {
+    "matched": 2,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideRecommended": {
+    "matched": 2,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChat": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hidePlaylist": {
+    "matched": 2,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideFundraiser": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndscreen": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndcards": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideShorts": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideComments": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMixes": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMerch": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideVideoInfo": {
+    "matched": 2,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideHeader": {
+    "matched": 2,
+    "zero": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideNotifications": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideInapt": {
+    "matched": 2,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideExplore": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSubscriptions": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideActionBar": {
+    "matched": 2,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChannelBar": {
+    "matched": 2,
+    "zero": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideDescription": {
+    "matched": 1,
+    "zero": 1,
+    "min": 1,
+    "max": 1,
+    "sampleZero": "shorts/shorts-02-1a35d18e6dc593d0.html.gz",
+    "sampleMatched": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideCommentAvatars": {
+    "matched": 0,
+    "zero": 2,
+    "min": null,
+    "max": 0,
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
    },
    "disableAnnotations": {
     "matched": 0,
-    "zero": 1,
+    "zero": 2,
     "min": null,
     "max": 0,
-    "sampleZero": "watch-comments/watch-comments-watch-322cd73d.html.gz",
+    "sampleZero": "shorts/shorts-01-5c9af211427ac4fa.html.gz",
     "sampleMatched": null,
     "zeroCard": 0,
     "zeroEmpty": 0
@@ -2962,6 +3528,238 @@
     "zeroEmpty": 0
    }
   },
+  "hashtag": {
+   "hideHome": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSidebar": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideRecommended": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChat": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hidePlaylist": {
+    "matched": 10,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideFundraiser": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndscreen": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndcards": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideShorts": {
+    "matched": 10,
+    "zero": 0,
+    "min": 2,
+    "max": 130,
+    "sampleZero": null,
+    "sampleMatched": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideComments": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMixes": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMerch": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideVideoInfo": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideHeader": {
+    "matched": 10,
+    "zero": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleMatched": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideNotifications": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideInapt": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideExplore": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSubscriptions": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideActionBar": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChannelBar": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideDescription": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideCommentAvatars": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "disableAnnotations": {
+    "matched": 0,
+    "zero": 10,
+    "min": null,
+    "max": 0,
+    "sampleZero": "hashtag/hashtag-01-9dc0db0cb43ed6e5.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   }
+  },
   "embed": {
    "hideHome": {
     "matched": 0,
@@ -3201,8 +3999,8 @@
    "cardPages": 1
   },
   "search": {
-   "pages": 561,
-   "cardPages": 551
+   "pages": 564,
+   "cardPages": 553
   },
   "channel": {
    "pages": 399,
@@ -3213,8 +4011,12 @@
    "cardPages": 69
   },
   "watch-comments": {
-   "pages": 1,
-   "cardPages": 1
+   "pages": 21,
+   "cardPages": 21
+  },
+  "shorts": {
+   "pages": 2,
+   "cardPages": 2
   },
   "playlist": {
    "pages": 55,
@@ -3224,6 +4026,10 @@
    "pages": 11,
    "cardPages": 0
   },
+  "hashtag": {
+   "pages": 10,
+   "cardPages": 10
+  },
   "embed": {
    "pages": 8,
    "cardPages": 0
@@ -3232,15 +4038,17 @@
  "generated": "2026-12-17",
  "perType": 0,
  "corpus": {
-  "pages": 1120,
+  "pages": 1155,
   "byType": {
    "home": 11,
-   "search": 561,
+   "search": 564,
    "channel": 399,
    "watch": 74,
-   "watch-comments": 1,
+   "watch-comments": 21,
+   "shorts": 2,
    "playlist": 55,
    "music": 11,
+   "hashtag": 10,
    "embed": 8
   }
  }

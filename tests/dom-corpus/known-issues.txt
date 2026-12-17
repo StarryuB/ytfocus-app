@@ -3,4 +3,5 @@
 # Every line here is a real finding that has not been fixed yet. A line that stops
 # matching (the page changed, or the bug was fixed) is printed as STALE so it gets
 # removed; nothing is hidden silently.
-channel/channel-MisterSwishy-videos-8ec96ff5.html.gz	kw-miss	2026-12-15: with a keyword that matches two card titles on this channel page the injected script hid nothing (0 of 60 cards, other channel pages hid exactly the oracle cards). Cards are ytm-rich-item-renderer wrapping ytm-compact-video-renderer with an empty channel line; not root-caused yet, needs the rig to confirm it is not a jsdom-only effect.
+shorts/shorts-01-5c9af211427ac4fa.html.gz	inert	2026-12-17: hideSidebar hides ytm-single-column-watch-next-results-renderer on a Shorts page while the oracle calls hideSidebar inert there. Needs a product decision: either Shorts is not inert for hideSidebar, or the filter must not hide that renderer (capture ytf-corpus-20261217).
+shorts/shorts-02-1a35d18e6dc593d0.html.gz	inert	2026-12-17: same node and same decision as shorts-01.
