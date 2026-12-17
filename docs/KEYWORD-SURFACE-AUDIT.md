@@ -35,3 +35,26 @@ JSON = JsonFilter.kt branch; DOM = tag in filters.json selectors.containers (sca
 | backstagePostRenderer (/posts tab) | NO | NO | NO capture of the tab itself | see postRenderer row |
 
 Definite bugs found on real-capture surfaces: NONE. One decision item (postRenderer, above).
+
+## Channel text: the name, not the stats line (2026-12-17)
+
+A keyword is matched against a card's title and its CHANNEL NAME. Until 2026-12-17 the channel text of a mobile
+card was the merged byline ("Name - 12K views - 3 months ago"), so a keyword that looked like stats hid card after
+card. STATS_CH already treats a stats line as "not a channel name" (it is applied to the channel value), so the
+merged byline was the one place that rule could not reach. The channel group is now read in priority order and
+yields the name alone: a keyword matches the channel name, never "12K views".
+
+Measured on the committed captures, keyword -> cards hidden, before -> after:
+
+| capture | keyword | before | after |
+| --- | --- | --- | --- |
+| m-search.html.gz | views | 14/32 | 0/32 |
+| m-search.html.gz | watching | 4/32 | 0/32 |
+| search.html.gz | views | 16/27 | 1/27 (a card whose TITLE carries the word) |
+| search.html.gz | watching | 2/27 | 0/27 |
+| search.html.gz | 1.8m | 1/27 | 0/27 |
+| search-results-mobile.html.gz | views | 37/57 | 0/57 |
+
+Hiding by channel name is unchanged: "lofi girl" stays 11/32 on m-search and 5/27 on search, and "nau an ngon tv"
+stays 11/57 on search-results. Guarded by tools/channel-text-metadata-test.js (the stats rows are red before the
+change, the channel-name rows are green either way).

@@ -581,6 +581,13 @@
     return pageChanName;
   }
 
+  /* A group is a priority list: read the most specific selector that has text, not whichever node the DOM put
+     first. querySelector on a comma-joined list follows document order, so a card's merged byline container beat
+     the clean item inside it purely because the container comes first. */
+  function textOfList(el, arr, useAria) {
+    for (var i = 0; i < arr.length; i++) { var v = textOf(el, arr[i], useAria); if (v) return v; }
+    return '';
+  }
   function textOf(el, sel, useAria) {
     var t = el.querySelector ? el.querySelector(sel) : null;
     if (!t) return '';
@@ -800,14 +807,14 @@
       if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !onLibraryPage())) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
-    var title = textOf(el, TITLE_SEL, true);
+    var title = textOfList(el, selList('title'), true);
     if (!title) title = textOf(el, 'h3, h4', true);   
     if (!title) title = linkTitle(el);
     
 
 
     if (!title) return;
-    var channel = textOf(el, CHANNEL_SEL, false);
+    var channel = textOfList(el, selList('channel'), false);
     if (!channel && onChannelPage()) channel = ariaChannel(el);   
     if (channel && STATS_CH.test(channel)) channel = '';
     if (!channel) channel = pageChannel();
