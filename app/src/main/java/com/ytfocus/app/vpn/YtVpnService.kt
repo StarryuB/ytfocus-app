@@ -633,7 +633,9 @@ class YtVpnService : VpnService() {
                                 val raw = dnsQuery(query)
                                 if (raw != null) ytIps.learnFromDns(query, raw, System.currentTimeMillis())
                                 /* too big for the client or the tun: TC, the client retries over TCP; no answer in time: SERVFAIL now */
-                                val reply = (if (raw != null) DnsUtil.fitReply(query, raw) else null) ?: DnsUtil.servfail(query) ?: return@execute
+                                val answer = dnsAnswerFor(query, raw)
+                                if (answer.upstreamSilent) logDnsFail("no upstream answer")
+                                val reply = answer.reply ?: return@execute
                                 try {
                                     synchronized(output) { output.write(buildUdpPacket(srcIp, dstIp, 53, srcPort, reply)) }
                                 } catch (_: Exception) {}
@@ -730,6 +732,7 @@ class YtVpnService : VpnService() {
     /** UDP first; when the upstream says TC (answer too big for UDP) ask the same servers over TCP, so a DNS-over-TCP client gets the whole answer. */
     private fun dnsQueryForTcp(query: ByteArray): ByteArray? =
         dnsTcpFallback({ dnsQuery(query) }) { dnsUpstream.resolveTimed(query) { server, q, ms -> dnsQueryOneTcp(InetAddress.getByName(server), q, ms) } }
+            .also { if (it == null) logDnsFail("no upstream answer (tcp)") }
 
     /** One DNS query over TCP to [upstream]; the whole exchange (connect, send, both reads) stays inside [timeoutMs], a trickling server cannot stretch it. */
     private fun dnsQueryOneTcp(upstream: InetAddress, query: ByteArray, timeoutMs: Int): ByteArray? {

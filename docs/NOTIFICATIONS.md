@@ -15,7 +15,7 @@ Every notification the app posts, read from the code. Nothing here was measured 
 | 7 | No IPv4 on this network | `ytfocus_info` | default | "No IPv4 on this network" / "Không có IPv4" | opens Home | a start on a network with IPv4, a Stop, or the tap |
 | 8 | Certificate replaced | `ytfocus_alert2` | high | "Filter needs the certificate" / "Bộ lọc cần chứng chỉ" | opens the Certificate page | the store scan finds the certificate installed (`Certs.kt:268 (StopAlert.clearCaReplaced)`), or the tap (autoCancel) |
 
-Ids 2 and 4 to 8 posted by the helper use autoCancel and `setOnlyAlertOnce`. The service's own ids 2 and 3 use both too (`YtVpnService.kt:997 (nm.notify(2, Notification.Builder)`, `YtVpnService.kt:1026 (nm.notify(3, Notification.Builder)`). All text is picked in the app language (L10n). The helper is `WatchdogRestart.kt:88 (post)`.
+Ids 2 and 4 to 8 posted by the helper use autoCancel and `setOnlyAlertOnce`. The service's own ids 2 and 3 use both too (`YtVpnService.kt:1000 (nm.notify(2, Notification.Builder)`, `YtVpnService.kt:1029 (nm.notify(3, Notification.Builder)`). All text is picked in the app language (L10n). The helper is `WatchdogRestart.kt:88 (post)`.
 
 Bodies:
 - 2: "The VPN stopped, so YouTube is no longer filtered. Tap to turn it back on." / "VPN đã dừng nên YouTube không còn được lọc. Chạm để bật lại." The unreadable-certificate variant shows the `ca_failed` text (`WatchdogRestart.kt:63 (showCaFailed)`).
@@ -28,7 +28,7 @@ Bodies:
 
 ## Where each one is posted
 
-- 2: the service when the filter went off without a Stop (`YtVpnService.kt:970 (notifyStoppedIfUnexpected)`), the watchdog when a restart is refused (`Watchdog.kt:158 (WatchdogRestart.attempt)`), and the certificate variant after six unreadable reads (`YtVpnService.kt:324 (StopAlert.showCaFailed)`).
+- 2: the service when the filter went off without a Stop (`YtVpnService.kt:973 (notifyStoppedIfUnexpected)`), the watchdog when a restart is refused (`Watchdog.kt:158 (WatchdogRestart.attempt)`), and the certificate variant after six unreadable reads (`YtVpnService.kt:324 (StopAlert.showCaFailed)`).
 - 3: the service when VPN consent is missing at start.
 - 4: when no restart alarm can be set (`WatchdogRestart.kt:71 (showNoAlarm)`), once per episode.
 - 5: the watchdog tick while the network stays blocked, once per down episode (`Watchdog.kt:154 (WatchdogRestart.lockdownStuck)`): a notice the user dismissed does not come back at the next tick. A failed start under lockdown (the user pressed Start) and a revoke post it every time and mark the episode. A running tick or a Stop ends the episode.
