@@ -16,9 +16,14 @@ function fixture() {
   w('docs/RELEASE_NOTES_1.48.md', '# YTFocus 1.48 release notes (DRAFT)\n\nversionCode 58, versionName 1.48.\n');
   w('docs/RELEASE_NOTES_1.48.vi.md', '# YTFocus 1.48 ghi chú phát hành (DRAFT)\n\nversionCode 58, versionName 1.48.\n');
   w('STATUS.md', '# YTFocus status\n\n- Current RC: 1.48 vc58 on the premerge lanes.\n');
-  w('docs/RC_CHECKLIST.md', '# RC checklist\n\n- [ ] DocClaimsTest wants it is 58 at 1.48 written here.\n'
+  w('docs/RC_CHECKLIST.md', '# RC checklist: what to run once, in order, before the APK 1.48 goes out\n\n'
+    + '- [ ] DocClaimsTest wants it is 58 at 1.48 written here.\n'
+    + '- [ ] No [bracket] is left in docs/RELEASE_NOTES_1.48.md.\n'
     + '- [ ] `app/build.gradle.kts`: `versionName = "1.48"`, `versionCode` above every APK ever shipped.\n'
-    + '- [ ] Commit "release 1.48", tag `v1.48`, record the SHA.\n');
+    + '- [ ] Commit "release 1.48", tag `v1.48`, record the SHA.\n'
+    + '- [ ] Clean checkout of tag `v1.48`. Export the keystore path without echoing it.\n'
+    + '- [ ] `sha256sum ytfocus-1.48.apk > ytfocus-1.48.apk.sha256`, then put the hash in RELEASE_NOTES_1.48.md.\n'
+    + '- [ ] aapt2 badging: versionName 1.48 and the new versionCode.\n');
   w('docs/RC_CHECKLIST.vi.md', '# RC checklist\n\n- [ ] DocClaimsTest muốn (1.48 là 58) ở đây.\n');
   w('docs/RC_STATUS.md', '| 3. versionName | CHUA | app/build.gradle.kts hiện versionCode 58, versionName 1.48 | coordinator |\n');
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true });
@@ -68,6 +73,11 @@ try {
   ok(/it is 59 at 1\.49/.test(rd('docs/RC_CHECKLIST.md')), 'RC_CHECKLIST.md moved');
   ok(/`versionName = "1\.49"`/.test(rd('docs/RC_CHECKLIST.md')), 'the checklist prose versionName literal moved too');
   ok(/Commit "release 1\.49", tag `v1\.49`/.test(rd('docs/RC_CHECKLIST.md')), 'the checklist commit and tag line moved too');
+  // The checklist also names the version in sentences prepare.py has no pattern for: the title, the
+  // notes file, the tag to check out, the APK file name. A reader following a stale one packages the
+  // wrong file name or builds the wrong tag, so no stale version may survive the bump.
+  const rcStale = (rd('docs/RC_CHECKLIST.md').match(/^.*1\.48.*$/m) || [''])[0].trim();
+  ok(!/1\.48/.test(rd('docs/RC_CHECKLIST.md')), 'no stale 1.48 is left anywhere in the checklist after the bump' + (rcStale ? ': ' + rcStale : ''));
   ok(/\(1\.49 là 59\)/.test(rd('docs/RC_CHECKLIST.vi.md')), 'RC_CHECKLIST.vi.md moved');
   ok(/hiện versionCode 59, versionName 1\.49/.test(rd('docs/RC_STATUS.md')), 'RC_STATUS.md moved');
   ok(/no verification claim|nothing in this section is a verification claim/i.test(cl), 'the generated section says it is not evidence');
@@ -139,6 +149,7 @@ console.log(bad ? 'FAIL ' + bad : 'ALL GREEN');
   ok(v.status === 1 && /already carries ytfocus-1\.1-vc79\.apk/.test(v.stdout), 'version-identity: another versionCode under the same versionName is refused');
   v = run(noRelease, '1.2', '80');
   ok(v.status === 0 && /has no release yet/.test(v.stdout), 'version-identity: a version that was never released passes');
+  ok(/vc80/.test(v.stdout), 'version-identity: the no-release line states the versionCode it is building, so the log proves the name and the code');
   v = run(halfRead, '1.1', '80');
   ok(v.status === 2, 'version-identity: a release it cannot read is exit 2, never a pass');
   v = run(withAssets, '1.1', '79', '');
@@ -157,6 +168,19 @@ console.log(bad ? 'FAIL ' + bad : 'ALL GREEN');
   q = sh('python3', [prep, '--check'], r2);
   ok(q.status !== 0 && /has no `versionName = "N\.NN"` line to check/.test(q.stdout), 'prepare --check is red when the checklist drops the versionName line');
   ok(q.status !== 0 && /has no Commit "release N\.NN"/.test(q.stdout), 'prepare --check is red when the checklist drops the release and tag line');
+
+  // A version name in a sentence prepare.py has no pattern for is drift: it sends the reader to the
+  // wrong tag or the wrong file name. --check reads every version name in the checklist.
+  const r3 = fixture();
+  const p3 = path.join(r3, 'docs', 'RC_CHECKLIST.md');
+  const clean = fs.readFileSync(p3, 'utf8');
+  fs.writeFileSync(p3, clean.replace('Clean checkout of tag `v1.48`', 'Clean checkout of tag `v1.47`'));
+  q = sh('python3', [prep, '--check'], r3);
+  ok(q.status !== 0 && /RC_CHECKLIST\.md:\d+ names 1\.47, build says 1\.48/.test(q.stdout), 'prepare --check is red when the checklist names another version in prose');
+  fs.writeFileSync(p3, clean);
+  q = sh('python3', [prep, '--check'], r3);
+  ok(q.status === 0, 'the same checklist without the stale name is green' + (q.status ? ': ' + q.stdout.slice(-200) : ''));
+  fs.rmSync(r3, { recursive: true, force: true });
 }
 
 process.exit(bad ? 1 : 0);

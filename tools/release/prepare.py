@@ -188,7 +188,7 @@ def release_notes(version, code, commits, base, head, today):
     return "\n".join(lines) + "\n", items
 
 
-def sync_places(root, version, code, changelog_section_text, notes_en, notes_items, today):
+def sync_places(root, version, code, changelog_section_text, notes_en, notes_items, today, old_version=""):
     """Rewrite the seven places. Returns the list of paths written."""
     written = []
     gpath, gsrc, old_code, old_name = gradle_version(root)
@@ -229,6 +229,13 @@ def sync_places(root, version, code, changelog_section_text, notes_en, notes_ite
 
     rc = os.path.join(root, "docs", "RC_CHECKLIST.md")
     s = read_text(rc)
+    # Everything else in the checklist that names a version is prose: the title, the notes file to
+    # grep, the tag to check out, the APK file name, the release row. None of it was rewritten, so a
+    # 1.1 tree still told the reader to check out tag v1.0 and to package ytfocus-1.0.apk. Replace
+    # the version this tree stated before the bump wherever it appears as a whole version name:
+    # "1.0", "v1.0", "RELEASE_NOTES_1.0.md" and "ytfocus-1.0.apk" all contain that one substring.
+    if old_version and old_version != version:
+        s = re.sub(r"(?<![\d.])%s(?![\d])" % re.escape(old_version), version, s)
     s = re.sub(r"it is \d+ at \d+\.\d+", "it is %d at %s" % (code, version), s, count=1)
     # The checklist states the version twice more in prose: the gradle literal to check, and the
     # commit and tag to make. Both used to stay at the old version because only "it is N at V" was
@@ -309,6 +316,14 @@ def check(root):
         bad.append('RC_CHECKLIST.md has no Commit "release N.NN", tag `vN.NN` line to check')
     elif m.group(1) != name or m.group(2) != name:
         bad.append('RC_CHECKLIST.md says commit "release %s", tag `v%s`, build says %s' % (m.group(1), m.group(2), name))
+    # Every version name the checklist prints is the build's version. A sentence prepare.py does not
+    # know about ("clean checkout of tag v1.0", "sha256sum ytfocus-1.0.apk") sends the reader to the
+    # wrong tag or the wrong file name, and no check used to read those sentences. "3.8" is the RAM
+    # figure in section 2, not a version.
+    for i, line in enumerate(rct.split("\n"), 1):
+        for v in re.findall(r"(?<![\d.])v?(\d+\.\d+)(?!\.?\d)", line):
+            if v != name and v != "3.8":
+                bad.append("RC_CHECKLIST.md:%d names %s, build says %s: %s" % (i, v, name, line.strip()[:80]))
     p = os.path.join(root, "docs", "RC_CHECKLIST.vi.md")
     if os.path.exists(p):
         m = re.search(r"\((\d+\.\d+) là (\d+)\)", read_text(p))
@@ -403,7 +418,7 @@ def main():
         for c in commits:
             print("  %s %-10s %s" % (c["short"], c["kind"], c["subject"]))
     else:
-        written = sync_places(root, version, code, section, notes_en, notes_items, today)
+        written = sync_places(root, version, code, section, notes_en, notes_items, today, old_name)
         plan["files"] = [os.path.relpath(p, root) for p in written]
         print("VERSION %s vc%d (was %s vc%d), %d commits since %s"
               % (version, code, old_name, old_code, len(commits), base[:7]))

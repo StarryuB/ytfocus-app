@@ -25,7 +25,7 @@ if [ $rc -ne 0 ]; then
     printf 'the release v%s could not be read\n' "$name"
     exit 2
   fi
-  printf 'v%s has no release yet, so no other versionCode exists for it\n' "$name"
+  printf 'v%s has no release yet, so no other versionCode exists for it: this build is vc%s\n' "$name" "$code"
   exit 0
 fi
 for asset in $assets; do
