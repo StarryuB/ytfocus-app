@@ -6,12 +6,12 @@ silent cases, so the next audit checks drift instead of re-deriving.
 
 ## 1. Is there a BOOT_COMPLETED receiver?
 
-Yes: `.vpn.BootReceiver` (AndroidManifest.xml:42-44), body at Watchdog.kt:174 (BootReceiver). The
+Yes: `.vpn.BootReceiver` (AndroidManifest.xml:50-52), body at Watchdog.kt:186 (BootReceiver). The
 armed watchdog means the filter was on: `Watchdog.resetDown`, then `BootStart.run` starts the
 service now with the boot extra; a refused start falls back to the 20 s alarm
-(Watchdog.kt:210 (BOOT_RESTART_MS)). BOOT_COMPLETED is exempt from the background FGS limits and
+(Watchdog.kt:223 (BOOT_RESTART_MS)). BOOT_COMPLETED is exempt from the background FGS limits and
 the app's types are not on the Android 15 refused list. Same shape for an app update:
-Watchdog.kt:157 (ReplaceReceiver). Owner doc: BOOT_UPDATE_PATHS.md. Pins: BootStartTest,
+Watchdog.kt:166 (ReplaceReceiver). Owner doc: BOOT_UPDATE_PATHS.md. Pins: BootStartTest,
 BootFailTest, BootConsentTest, BootLifecycleModelTest.
 
 ## 2. Does the filter come back in its pre-reboot state?
@@ -29,16 +29,16 @@ cases"). Nothing in the boot path itself can silently turn an armed filter off.
 | Case | Reviver | Evidence |
 | --- | --- | --- |
 | Process killed (low memory, kill -9, OEM cleaner) | system sticky restart (START_STICKY) or the watchdog alarm, which lives in the system and survives the process | RESTART_PATHS.md row 3; pins CrashRestartPinTest, SystemStartRetryTest |
-| Swipe from Recents | the service stays (AndroidManifest.xml:58 stopWithTask="false"); an OEM that kills the process anyway: alarm pulled to 5 s (YtVpnService.kt:928 (onTaskRemoved), TaskRemovedPolicy) | pins TaskRemovedTest |
+| Swipe from Recents | the service stays (AndroidManifest.xml:58 stopWithTask="false"); an OEM that kills the process anyway: alarm pulled to 5 s (YtVpnService.kt:957 (onTaskRemoved), TaskRemovedPolicy) | pins TaskRemovedTest |
 | Always-on VPN set | the system restarts the service itself with action android.net.VpnService, even from state E | WATCHDOG_STATE_TABLE.md row "Always-on start"; pins AlwaysOnTest |
-| Force-stop | nobody until Always-on, an app open (MainActivity.kt:89 (rearmDelayMs)), a boot or an update | WATCHDOG_STATE_TABLE.md state E; pins OemKillTest |
+| Force-stop | nobody until Always-on, an app open (MainActivity.kt:115 (rearmDelayMs)), a boot or an update | WATCHDOG_STATE_TABLE.md state E; pins OemKillTest |
 
-A sticky null-intent start while disarmed is refused (StartGate.kt:30 (stickyStartAllowed)), so a
+A sticky null-intent start while disarmed is refused (StartGate.kt:40 (stickyStartAllowed)), so a
 process that dies right after the user's Stop does not bring the filter back.
 
 ## 4. Do UI and notification match the real service state after each case?
 
-Home reads the live state from `YtVpnService.isRunning` (HomeScreen.kt:124) and the stored
+Home reads the live state from `YtVpnService.isRunning` (HomeScreen.kt:130) and the stored
 flags (armed, down) from the same preferences the watchdog uses, so the button and the status line
 cannot disagree with the restarter about whether the filter should be on. The notification side is
 fully tabled in NOTIFICATIONS.md: id 1 running (posted by the service itself), id 2 stopped or

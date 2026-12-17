@@ -57,11 +57,11 @@ resume is pinned by ytf-CertScreenResumeTest.
 - VPN consent refused: only RESULT_OK grants (ConsentPolicy.kt:10 (of)); a refusal shows a
   "denied" line with Try again (the same consent intent re-asked), and after two refusals a
   VPN-settings shortcut appears (SetupScreen.kt:281). The line goes stale on purpose once the
-  filter runs (SetupScreen.kt:309 (deniedStillShown)). A service that refuses to start shows
+  filter runs (SetupScreen.kt:342 (deniedStillShown)). A service that refuses to start shows
   the reason, and when the reason is the missing browser a Get button opens the store
   (SetupScreen.kt:289-290; browserMissingAction).
 - Chrome not installed: the Get button tries market:// first and falls back to the Play web
-  URL (SetupScreen.kt:208 (onGetBrowser)); pinned by BrowserMissingActionTest.
+  URL (SetupScreen.kt:216 (onGetBrowser)); pinned by BrowserMissingActionTest.
 - Battery: opens the app's own details page first (it carries "Unrestricted"), falls back to
   the battery-optimization list, and if neither opens the step skips itself
   (SetupScreen.kt:189-195). Not now under it says what it costs
@@ -82,7 +82,7 @@ half-applied, and the next open resumes on the same step.
 ## Done
 
 The last screen says "Open YouTube in Chrome or Cromite." (strings.xml:81) and Finish writes
-setup-done off the main thread, then closes (SetupScreen.kt:197 (onFinish)). Home then shows the
+setup-done off the main thread, then closes (SetupScreen.kt:205 (onFinish)). Home then shows the
 running status line and the rows (Status, Blocks, Keywords, Topics, Certificate, Settings); the
 attention card appears only when something needs it, at most two rows (HomeScreen.kt:274). There
 is no "add a keyword" nudge on Home itself - the hint lives on the Keywords page when the box is
@@ -94,7 +94,7 @@ that is a design choice, not a stuck state.
 WizardFlowOracleTest fuzzes the flow: invariants hold for every seed and event sequence (:40),
 every start state reaches the end (:92), a fresh install is never done (:87), and a replaced CA
 reopens the wizard at the CA step only (:78). An upgrade that already has the CA and ran the
-filter counts as set up (SetupFlow.kt:31 (shouldMigrate), :34 (hasRun)).
+filter counts as set up (SetupFlow.kt:78 (shouldMigrate), :34 (hasRun)).
 
 ## Result against the RED criterion
 

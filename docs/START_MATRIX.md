@@ -8,18 +8,18 @@ Terms. A "start family" intent is any intent that is not the Stop or the Refresh
 
 | Case | Return | startForeground | Stop call | Notification | Source |
 | --- | --- | --- | --- | --- | --- |
-| Stop action, any state | START_NOT_STICKY | no (Stop is sent with startService) | `tearDown(stopStartId)`, `stopForeground`, `stopSelf(startId)` | none posted, the running one (id 1) is removed | YtVpnService.kt:238 (Kind.STOP) |
+| Stop action, any state | START_NOT_STICKY | no (Stop is sent with startService) | `tearDown(stopStartId)`, `stopForeground`, `stopSelf(startId)` | none posted, the running one (id 1) is removed | YtVpnService.kt:247 (Kind.STOP) |
 | Refresh action, tunnel up | START_STICKY | no | none | the running notification (id 1) is rebuilt in the new language | YtVpnService.kt:249 (Kind.REFRESH) |
-| Refresh action, no tunnel | START_NOT_STICKY | no | `stopSelf(startId)` | none | YtVpnService.kt:260 (stopSelf(startId)) |
-| Start family, no tunnel, gate refuses (watchdog tick while disarmed, sticky restart while disarmed) | START_NOT_STICKY | yes, in `runCatching`, to satisfy the system | `tearDown(stopStartId)`, `stopForeground`, `stopSelf(startId)` | none, id 1 appears and is removed | YtVpnService.kt:266 (StartGate.stickyStartAllowed) |
+| Refresh action, no tunnel | START_NOT_STICKY | no | `stopSelf(startId)` | none | YtVpnService.kt:273 (stopSelf(startId)) |
+| Start family, no tunnel, gate refuses (watchdog tick while disarmed, sticky restart while disarmed) | START_NOT_STICKY | yes, in `runCatching`, to satisfy the system | `tearDown(stopStartId)`, `stopForeground`, `stopSelf(startId)` | none, id 1 appears and is removed | YtVpnService.kt:279 (StartGate.stickyStartAllowed) |
 | Start family, tunnel already up | START_STICKY | no | none | none | YtVpnService.kt:278 (StartGate.step) |
-| Start family, accepted, startForeground refused | START_NOT_STICKY | tried, refused | `failStart`, which tears down (stopSelf by the last start id) | the stopped alert when the matrix below says so | YtVpnService.kt:290 (startForegroundCompat) |
-| Accepted, CA unreadable | START_NOT_STICKY | yes | `failStart` | CA failed alert for a system start or after the retry limit, plus the failure columns below | YtVpnService.kt:313 (notifyCaFailed) |
-| Accepted, no supported browser | START_NOT_STICKY | yes | `failStart` | browser missing (id 6) only when nothing will retry and the watchdog is disarmed, plus the failure columns | YtVpnService.kt:352 (noBrowser = true) |
+| Start family, accepted, startForeground refused | START_NOT_STICKY | tried, refused | `failStart`, which tears down (stopSelf by the last start id) | the stopped alert when the matrix below says so | YtVpnService.kt:283 (startForegroundCompat) |
+| Accepted, CA unreadable | START_NOT_STICKY | yes | `failStart` | CA failed alert for a system start or after the retry limit, plus the failure columns below | YtVpnService.kt:326 (notifyCaFailed) |
+| Accepted, no supported browser | START_NOT_STICKY | yes | `failStart` | browser missing (id 6) only when nothing will retry and the watchdog is disarmed, plus the failure columns | YtVpnService.kt:365 (noBrowser = true) |
 | Accepted, VPN consent missing | START_NOT_STICKY | yes | `failStart`, after `Watchdog.disarm` | consent missing (id 3), plus the lockdown column | YtVpnService.kt:363 (notifyConsentMissing) |
-| Accepted, establish returned null | START_NOT_STICKY | yes | `failStart` | the failure columns | YtVpnService.kt:379 (failStart) |
-| Accepted, proxy not usable after establish | START_NOT_STICKY | yes | `failStart` | the failure columns | YtVpnService.kt:386 (failStart) |
-| Accepted, a tearDown on another thread ended the run (checked twice) | START_NOT_STICKY | yes | `failStart(stale)`: `abortStaleStart` closes what this start opened; the tearDown that made it stale already ended the service | the stale retry (same delay as the failed start column) | YtVpnService.kt:390 (startStillCurrent) |
+| Accepted, establish returned null | START_NOT_STICKY | yes | `failStart` | the failure columns | YtVpnService.kt:404 (failStart) |
+| Accepted, proxy not usable after establish | START_NOT_STICKY | yes | `failStart` | the failure columns | YtVpnService.kt:411 (failStart) |
+| Accepted, a tearDown on another thread ended the run (checked twice) | START_NOT_STICKY | yes | `failStart(stale)`: `abortStaleStart` closes what this start opened; the tearDown that made it stale already ended the service | the stale retry (same delay as the failed start column) | YtVpnService.kt:415 (startStillCurrent) |
 | Accepted, running | START_STICKY | yes | none | stale alerts cleared by the clear column; the watchdog is armed | YtVpnService.kt:458 (Watchdog.arm) |
 
 Exits: 3 exits return START_STICKY and 11 return START_NOT_STICKY. Every START_NOT_STICKY exit ends in `failStart` or in `stopSelf(startId)`, so none leaves a run half open.

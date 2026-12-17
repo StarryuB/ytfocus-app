@@ -2,7 +2,7 @@
 
 Read from `app/src/main/java/com/ytfocus/app/proxy` (ProxyServer.kt, MitmSession.kt, Certs.kt, OriginPool.kt), `vpn/YtVpnService.kt` and `inject/FilterConfig.kt` at the branch tip. Browser-side facts (which browser trusts the user CA, Secure DNS, per-browser ECH/QUIC state) live in docs/BROWSERS.md and are not repeated here. "Refuse" means the connection is closed with a clear outcome for the user, "tunnel" means a blind bidirectional copy with no decryption (the connection works, that traffic is not filtered).
 
-Only `youtube.com` and `*.youtube.com` are ever decrypted (FilterConfig.isTarget, FilterConfig.kt:152-160: non-ASCII, over 253 chars or non-DNS names never match). Everything else is tunnelled before any TLS code runs.
+Only `youtube.com` and `*.youtube.com` are ever decrypted (FilterConfig.isTarget, FilterConfig.kt:168-173 (isTarget): non-ASCII, over 253 chars or non-DNS names never match). Everything else is tunnelled before any TLS code runs.
 
 | Case | Code path | What the proxy does | Coverage |
 |---|---|---|---|
