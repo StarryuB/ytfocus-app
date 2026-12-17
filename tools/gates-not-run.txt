@@ -71,7 +71,6 @@ tools/hidden-set-dump.js | tool/helper: no pass/fail verdict and no failing exit
 tools/home-error-actions.js | GATE, RED on main 2026-12-17, owned by another lane; wire it into EXTRA_GATES when that lane lands it green
 tools/home-filters-failed-reach.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/home-keywords-box-states.js | tool/helper: no pass/fail verdict and no failing exit code
-tools/home-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/i18n-table.py | tool: run by hand for a one-off measurement or report
 tools/inapt-sweep.js | sweep: prints what it found, never exits non-zero
 tools/index-add.py | tool: run by hand for a one-off measurement or report

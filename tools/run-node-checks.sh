@@ -57,6 +57,7 @@ tools/strings-audit.py
 tools/topics-screen-states.js
 tools/empty-error-states-table.js
 tools/topics-add-at-limit-red.js
+tools/home-tail-audit.js
 "
 list_checks() {
   for f in tools/*-test.js tools/oracle-probe-model.js app/src/test/*-test.js; do [ -f "$f" ] && echo "node $f"; done
