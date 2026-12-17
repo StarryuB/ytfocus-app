@@ -5,8 +5,11 @@ import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:p
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = fs.readFileSync(path.join(root, 'app/src/main/assets/injection.js'), 'utf8');
 const ix = s => { const i = src.indexOf(s); if (i < 0) { console.error('FAIL slice', s); process.exit(2); } return i; };
-const a = ix('/* ---------- text normalization'), b = ix('  var kws = arr(CFG.keywords)'), c0 = ix('  function kwMatches('), c1 = ix('  /* Many keywords: one Aho-Corasick');
-const J = new Function('CFG', 'arr', src.slice(a, b) + src.slice(c0, c1) + 'return { norm: norm, parseKw: parseKw, kwMatches: kwMatches };')({}, x => x);
+/* The slice markers were pinned to comments that injection.js no longer carries, so --emit could not run at all (found
+   2026-12-17, when the parity fixture had to be regenerated). One slice now covers norm..cardBlocked, which holds norm,
+   normExact, parseKw and kwMatches; CFG is a parameter of the Function below, as it was before. */
+const a = ix('  function norm(s)'), b = ix('  function cardBlocked(');
+const J = new Function('CFG', 'arr', src.slice(a, b) + 'return { norm: norm, normExact: normExact, parseKw: parseKw, kwMatches: kwMatches };')({ keywords: [], hideChannels: [], showKeywords: [], showChannels: [], whitelist: [], whitelistOn: false }, x => Array.isArray(x) ? x : []);
 // ---- Kotlin simulation (JsonFilter.kt) ----
 const CF = /\p{Cf}+/gu, LONG = /\p{M}{17,}/gu, MARK_RUN = /(\P{M})(\p{M}+)|^\p{M}+/gu, KEEP = /^(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}])\p{L}$/u;
 const KWS = /[\s\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/g; // Kotlin WS_RE (Java \s is ASCII only, the rest listed)
@@ -46,7 +49,7 @@ let nd = 0, normDiff = 0, shown = 0; const diffs = [];
 const hex = s => Array.from(s).map(c => c.codePointAt(0).toString(16)).join(' ');
 for (const [k, h] of pairs) {
   const jn = J.norm(h), kn = kNorm(h); if (jn !== kn) { normDiff++; if (diffs.length < 8) diffs.push(`NORM ${JSON.stringify(h)} [${hex(h)}] js=${JSON.stringify(jn)} kt=${JSON.stringify(kn)}`); }
-  const jk = J.parseKw(k), kk = kKw(k); const jm = !!jk && J.kwMatches(jk, J.norm(h)), km = !!kk && kMatches(kk, kNorm(h));
+  const jk = J.parseKw(k), kk = kKw(k); const jm = !!jk && J.kwMatches(jk, J.norm(h), J.normExact(h)), km = !!kk && kMatches(kk, kNorm(h));
   if (!!jk !== !!kk || jm !== km) { nd++; if (diffs.length < 16) diffs.push(`MATCH kw=${JSON.stringify(k)} [${hex(k)}] title=${JSON.stringify(h)} js=${jm} kt=${km} parsed js=${jk ? 1 : 0} kt=${kk ? 1 : 0}`); }
 }
 // every BMP+astral code point alone and in context
@@ -56,7 +59,10 @@ const ei = process.argv.indexOf('--emit');
 if (ei > 0) { // fixtures for NormParityFixtureTest.kt: strings as UTF-16 code units in hex (4 digits), space separated, "-" = empty
   const H = x => x.length ? Array.from({ length: x.length }, (_, i) => x.charCodeAt(i).toString(16).padStart(4, '0')).join(' ') : '-';
   const out = process.argv[ei + 1]; const rows = ['#keyword\ttitle\tjsMatch(0/1)\tjsMode(-1 dropped,0 contains,1 word,2 starts)\tjsNormTitle'];
-  for (const [k, h] of pairs) { const jk = J.parseKw(k); rows.push([H(k), H(h), jk && J.kwMatches(jk, J.norm(h)) ? 1 : 0, jk ? ({ contains: 0, word: 1, starts: 2 })[jk.mode] : -1, H(J.norm(h))].join('\t')); }
+  /* the page hands every text in both forms (folded + accents kept); the fixture must record the same contract, or an
+     accented keyword looks like a miss on one side and a hit on the other (found 2026-12-17: Thai, Devanagari and
+     Katakana keywords) */
+  for (const [k, h] of pairs) { const jk = J.parseKw(k); rows.push([H(k), H(h), jk && J.kwMatches(jk, J.norm(h), J.normExact(h)) ? 1 : 0, jk ? ({ contains: 0, word: 1, starts: 2 })[jk.mode] : -1, H(J.norm(h))].join('\t')); }
   fs.writeFileSync(path.join(out, 'norm-pairs.tsv'), rows.join('\n') + '\n');
   const cp = ['#codepoint(hex)\tjsNorm of "a"+cp+"b" (code units)'], same = []; for (let c = 0; c < 0x110000; c++) { if (c >= 0xD800 && c <= 0xDFFF) continue; const t = 'a' + String.fromCodePoint(c) + 'b', n = J.norm(t); if (n !== t.toLowerCase()) cp.push(c.toString(16) + '\t' + H(n)); else if (c % 5003 === 0) same.push(c.toString(16) + '\t' + H(n)); }
   fs.writeFileSync(path.join(out, 'norm-codepoints.tsv'), cp.concat(same).join('\n') + '\n');
