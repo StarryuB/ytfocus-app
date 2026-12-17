@@ -17,8 +17,9 @@ ck('mutation: night warn #5A4020 (dark on dark) -> exit 1',run(mk('values-night'
 ck('mutation: light ink #8A8F96 -> exit 1',run(mk('values',x=>x.replace(/(<color name="ink">)#[0-9A-Fa-f]{6}/,'$1#8A8F96'))).status===1);
 ck('mutation: night modifier #8A8F96 (thumb loses its track) -> exit 1',run(mk('values-night',x=>x.replace(/(<color name="modifier">)#[0-9A-Fa-f]{6}/,'$1#8A8F96'))).status===1);
 ck('mutation: colour removed from night -> exit 1',run(mk('values-night',x=>x.replace(/<color name="quiet">[^\n]*\n/,''))).status!==0);
-// the unused key colour: would-be ratios if it is ever reused (surface use passes in both themes; text on page/sheet is invisible)
-ck('unused key, light: as surface under ink 17.10 / quiet 6.55 / warn 6.25; as text on page 1.04 / sheet 1.12',/note values: unused key #ffffff if reused: as text on page 1\.04, on sheet 1\.12, on ink 17\.10; as surface under ink 17\.10, under quiet 6\.55, under warn 6\.25/.test(r.stdout));
-ck('unused key, night: as surface under ink 11.21 / quiet 5.76 / warn 5.41; as text on page 1.53 / sheet 1.30',/note values-night: unused key #32363d if reused: as text on page 1\.53, on sheet 1\.30, on ink 11\.21; as surface under ink 11\.21, under quiet 5\.76, under warn 5\.41/.test(r.stdout));
-ck('mutation: key recoloured -> the pinned would-be ratios change',!/on page 1\.04, on sheet 1\.12/.test(run(mk('values',x=>x.replace(/(<color name="key">)#[0-9A-Fa-f]{6}/,'$1#F0F0F0'))).stdout));
+// key was the one colour nothing drew with, and this check carried a note with its would-be ratios. The switch's
+// off thumb now draws with it (the reference's own off thumb), so the note is gone and the pair it is drawn in is
+// measured instead. If the thumb stops drawing with it the note comes back and this case goes red.
+ck('key is a used colour and its one use is measured: the off thumb on the off track (light 1.50, night 1.34)',/colours the code or XML uses: [^\n]*\bkey\b/.test(r.stdout)&&/deco\s+1\.50\s+below 3 by design\s+key on modifier/.test(r.stdout)&&/deco\s+1\.34\s+below 3 by design\s+key on modifier/.test(r.stdout));
+ck('mutation: key recoloured -> the off-thumb ratio changes',!/deco\s+1\.50\s+below 3 by design\s+key on modifier/.test(run(mk('values',x=>x.replace(/(<color name="key">)#[0-9A-Fa-f]{6}/,'$1#F0F0F0'))).stdout));
 console.log(fail?fail+' FAILED':'ALL GREEN');process.exit(fail?1:0);
