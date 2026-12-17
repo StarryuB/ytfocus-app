@@ -5,7 +5,7 @@ Every string the app shows or speaks, in every language it ships. Generated from
 this file is out of date, so it is never edited by hand.
 
 Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Languages.kt`): `en`, `vi`, `es`.
-223 rows. A plural row is the longest of its quantities, which is the worst case for a column.
+230 rows. A plural row is the longest of its quantities, which is the worst case for a column.
 
 | key | en | vi | es | chars en / vi / es |
 |---|---|---|---|---|
@@ -84,6 +84,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | cert_state_checking | Checking | Đang kiểm tra | Comprobando | 8 / 13 / 11 |
 | cert_state_ok | Installed | Đã cài | Instalado | 9 / 6 / 9 |
 | cert_title | Certificate | Chứng chỉ | Certificado | 11 / 9 / 11 |
+| filter_state_save_failed | Could not save the filter state. It may not restart itself. | Không lưu được trạng thái bộ lọc. Có thể không tự bật lại. | (missing) | 59 / 58 / 0 |
 | filters_reset_done | Filter list was reset | Đã đặt lại danh sách lọc | Se restableció la lista de filtros | 21 / 24 / 34 |
 | filters_title | Filter list | Danh sách lọc | Lista de filtros | 11 / 13 / 16 |
 | filters_updated | Filter list was updated | Đã cập nhật danh sách lọc | Se actualizó la lista de filtros | 23 / 25 / 32 |
@@ -98,6 +99,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | home_private_dns_strict | Private DNS uses a hostname. YTFocus lets it through. If pages stop loading, set Private DNS to Automatic. | DNS riêng tư đang dùng tên máy chủ. YTFocus cho nó đi qua. Nếu trang không tải, hãy đặt DNS riêng tư về Tự động. | El DNS privado usa un nombre de host; YTFocus lo deja pasar. Si algo no carga, ponlo en Automático. | 106 / 112 / 99 |
 | keywords_help | One keyword per line. A plain word matches anywhere in a title or channel name. =word matches that exact word only. ^word matches titles or channel names that start with it. | Mỗi dòng một từ khóa. Từ thường khớp ở bất kỳ đâu trong tiêu đề hoặc tên kênh. =từ chỉ khớp đúng từ đó. ^từ khớp tiêu đề hoặc tên kênh bắt đầu bằng từ đó. | Una palabra clave por línea. Una palabra normal coincide en cualquier parte del título o del nombre del canal. =palabra solo coincide con esa palabra exacta. ^palabra coincide con títulos o nombres de canal que empiezan por ella. | 173 / 154 / 229 |
 | keywords_hint | skibidi\n=game\n^review | skibidi\n=game\n^đánh giá | skibidi\n=game\n^reseña | 23 / 25 / 23 |
+| keywords_save_failed | Could not save the keywords. | Không lưu được từ khóa. | (missing) | 28 / 23 / 0 |
 | keywords_title | Block by keyword | Chặn theo từ khóa | Bloquear por palabra clave | 16 / 17 / 26 |
 | kw_truncated | Only the first %1$d lines or 256 KiB are kept, %2$d characters each. The rest is cut when saved. | Chỉ giữ %1$d dòng đầu, tối đa 256 KiB, mỗi dòng %2$d ký tự. Phần còn lại bị cắt khi lưu. | Solo se guardan las primeras %1$d líneas o 256 KiB, de %2$d caracteres cada una. El resto se corta al guardar. | 96 / 88 / 110 |
 | kw_warn_double_marker | Line %1$d: = and ^ cannot be combined. Use just one of them at the start of the line. | Dòng %1$d: không dùng chung = và ^. Chỉ đặt một trong hai ở đầu dòng. | Línea %1$d: no se pueden combinar = y ^. Usa solo uno de ellos al principio de la línea. | 85 / 69 / 88 |
@@ -195,6 +197,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | t_redirectNote | Hide Subscriptions page is off while this is on. | Ẩn trang Kênh đăng ký bị tắt khi mục này bật. | Ocultar la página Suscripciones está desactivado mientras esto esté activado. | 48 / 45 / 77 |
 | t_showOnChannels | Show-only on channel pages | Chỉ hiện trên trang kênh | Mostrar solo en las páginas de canal | 26 / 24 / 36 |
 | t_whitelistOn | Only these channels | Chỉ các kênh này | Solo estos canales | 19 / 16 / 18 |
+| toggle_save_failed | Could not save this setting. | Không lưu được cài đặt này. | (missing) | 28 / 27 / 0 |
 | topic_channels | Channels | Kênh | Canales | 8 / 4 / 7 |
 | topic_counts | %1$s, %2$s | %1$s, %2$s | %1$s, %2$s | 10 / 10 / 10 |
 | topic_delete | Delete topic | Xóa chủ đề | Eliminar tema | 12 / 10 / 13 |
@@ -213,10 +216,13 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | topic_on | On | Bật | Activado | 2 / 3 / 8 |
 | topic_on_disabled | Empty, add a keyword to turn on | Trống, thêm từ khóa để bật | Vacío, añade una palabra clave para activarlo | 31 / 26 / 45 |
 | topic_on_named | Turn on topic %1$s | Bật chủ đề %1$s | Activar el tema %1$s | 18 / 15 / 20 |
+| topic_save_failed | Could not save your changes to this topic. | Không lưu được thay đổi của chủ đề này. | (missing) | 42 / 39 / 0 |
 | topic_syntax_hint | Prefix = for a whole word, ^ for starts with. Add a space then !word to skip titles containing that text, or a space then !=word to skip only the whole word, e.g. =game !nba. Matching ignores case and accents, so !mua also skips "mưa". Hidden zero-width characters are removed from titles, so a phrase with a space will not match a title where that space is a zero-width character. | Đặt = trước để khớp nguyên từ, ^ để khớp đầu tiêu đề hoặc tên kênh. Thêm một dấu cách rồi !từ để bỏ qua tiêu đề chứa đoạn chữ đó, hoặc dấu cách rồi !=từ để chỉ bỏ qua khi là nguyên từ, ví dụ =game !nba. Khớp không phân biệt hoa thường và dấu, nên !mua cũng bỏ qua “mưa”. Ký tự ẩn có độ rộng bằng 0 bị xóa khỏi tiêu đề, nên cụm có dấu cách sẽ không khớp nếu tiêu đề dùng ký tự ẩn thay dấu cách. | Pon = delante para una palabra completa y ^ para empezar por. Añade un espacio y luego !palabra para saltar los títulos que contengan ese texto, o un espacio y luego !=palabra para saltar solo la palabra completa, por ejemplo =game !nba. La coincidencia ignora mayúsculas y acentos, así que !mua también salta "mưa". Los caracteres invisibles de ancho cero se quitan de los títulos, así que una frase con un espacio no coincidirá con un título donde ese espacio sea un carácter de ancho cero. | 381 / 393 / 492 |
 | topic_syntax_title | Keyword syntax | Cú pháp từ khóa | Sintaxis de palabras clave | 14 / 15 / 26 |
 | topic_undo | Undo | Hoàn tác | Deshacer | 4 / 8 / 8 |
 | topics_add | Add topic | Thêm chủ đề | Añadir tema | 9 / 11 / 11 |
+| topics_add_failed | Could not save the topic. | Không lưu được chủ đề. | (missing) | 25 / 22 / 0 |
+| topics_full | You already have the maximum of %1$d topics. | Bạn đã có tối đa %1$d chủ đề. | (missing) | 44 / 29 / 0 |
 | topics_only | Only: %1$d | Chỉ %1$d | Solo: %1$d | 10 / 8 / 10 |
 | topics_presets | Presets | Mẫu có sẵn | Ajustes predefinidos | 7 / 10 / 20 |
 | topics_title | Topics | Chủ đề | Temas | 6 / 6 / 5 |
@@ -231,4 +237,8 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | whitelist_hint | Channel names, one per line | Tên kênh, mỗi dòng một tên | Nombres de canales, uno por línea | 27 / 26 / 33 |
 | whitelist_note | One channel name per line. A card whose channel cannot be read is left alone. | Mỗi dòng một tên kênh. Thẻ không đọc được tên kênh thì để nguyên. | Un nombre de canal por línea. La tarjeta cuyo canal no se puede leer se deja como está. | 77 / 65 / 87 |
 | whitelist_on_note | Videos from other channels are hidden | Video từ kênh khác bị ẩn | Los vídeos de otros canales se ocultan | 37 / 24 / 38 |
+| whitelist_save_failed | Could not save the channel list. | Không lưu được danh sách kênh. | (missing) | 32 / 30 / 0 |
 | whitelist_title | Only these channels | Chỉ các kênh này | Solo estos canales | 19 / 16 / 18 |
+
+Missing cells: 7 (a language is incomplete; LanguagesResourceParityTest and
+`tools/strings-xml-audit-test.js` fail on the same thing).
