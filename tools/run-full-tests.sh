@@ -22,9 +22,11 @@ print("JVM",t,"skipped",s,f,e,"classes",n)
 mn=int(os.environ.get("YTF_MIN_JVM_TESTS","1000"))
 # a skipped test ran nothing, so it cannot count towards the green: the ceiling is the number of skip sites
 # tools/check-test-skips.py whitelists (22 in ContinuationReplay, ContinuationAudit, ProxyRelayBench,
-# FileWritersHostile, SettingsStoreHostile, RealData, TlsEdgeOracle, DestGateRed, SilentCasesProposalRed,
-# HomeKeywordsSaveFailure, FilterResetFailure). Raise it only with a docs/GATE-SKIPS.md row.
-ms=int(os.environ.get("YTF_MAX_JVM_SKIPS","22"))
+# FileWritersHostile, SettingsStoreHostile, RealData, RealDataPresenceTest, TlsEdgeOracle, DestGateRed,
+# SilentCasesProposalRed, HomeKeywordsSaveFailure, FilterResetFailure). Raise it only with a docs/GATE-SKIPS.md row.
+# 22 -> 44 on 2026-12-17: the RealData sites now SKIP instead of failing on a machine without the captures (measured
+# 44 skipped on the full suite, hark, head 34de97e); the ceiling is the measured number, not slack.
+ms=int(os.environ.get("YTF_MAX_JVM_SKIPS","44"))
 if t<mn or f or e: print("JVM GATE FAILED: tests=%d (min %d) failures=%d errors=%d"%(t,mn,f,e)); sys.exit(1)
 if s>ms: print("JVM GATE FAILED: %d tests skipped (max %d): a skipped test ran nothing, so the run cannot be green (see the skip-site list in the comment above)"%(s,ms)); sys.exit(1)
 PY
