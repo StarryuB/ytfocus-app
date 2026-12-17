@@ -5,3 +5,4 @@
 # removed; nothing is hidden silently.
 shorts/shorts-01-5c9af211427ac4fa.html.gz	inert	2026-12-17: hideSidebar hides ytm-single-column-watch-next-results-renderer on a Shorts page while the oracle calls hideSidebar inert there. Needs a product decision: either Shorts is not inert for hideSidebar, or the filter must not hide that renderer (capture ytf-corpus-20261217).
 shorts/shorts-02-1a35d18e6dc593d0.html.gz	inert	2026-12-17: same node and same decision as shorts-01.
+explore/explore-desktop-e76128bc533a6247.html.gz	cards	2026-12-17: hideInapt removes 4 yt-lockup-view-model cards on the desktop Explore page. hideInapt is the ad/inapt toggle (tools/search-ad-keyword-test.js pins it hiding the in-feed ad), and Explore has no ad slot, so this is either a real over-hide or the explore type is missing from CARD_TOGGLES. Needs a decision before either side is changed.
