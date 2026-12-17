@@ -1,0 +1,182 @@
+# tools/ files the node-check suite does not run, and why. tools/gate-registry-test.js fails when a file in tools/ is
+# in neither this file nor the runner list (sh tools/run-node-checks.sh --list), so a new gate cannot be forgotten.
+# Format: <path> | <reason>. A file listed here that the runner does start is also a failure: keep this list honest.
+
+tools/a11y-measure.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/add-test-timeout.py | tool: run by hand for a one-off measurement or report
+tools/add-topic-limit-options.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/apply-home-desktop-fix.py | tool: run by hand for a one-off measurement or report
+tools/applynet-model.js | model/oracle: one case supplied by the caller, not a suite gate
+tools/broken-input-sweep.sh | sweep run by hand over a broken input; prints what it found
+tools/calib.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/capture-sanitize.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/changelog-truth.py | needs a base commit that is not in this history (exits 3 SKIPPED)
+tools/check-robolectric-offline.py | tool: run by hand for a one-off measurement or report
+tools/check-src-pins.py | tool: run by hand for a one-off measurement or report
+tools/ci-failed-tests.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/commentfilter-sweep.js | sweep: prints what it found, never exits non-zero
+tools/comments-sweep.js | sweep: prints what it found, never exits non-zero
+tools/consent-flow-model.py | model/oracle: one case supplied by the caller, not a suite gate
+tools/containers-sweep.js | sweep: prints what it found, never exits non-zero
+tools/contrast-all-surfaces.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/contrast-recheck.py | tool: run by hand for a one-off measurement or report
+tools/contrast-scan.py | tool: run by hand for a one-off measurement or report
+tools/coverage-map.py | prints a coverage table for a human; no verdict
+tools/csscheck.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/dialog-state-audit.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/doc-audit.py | tool: run by hand for a one-off measurement or report
+tools/doc-external-claims.py | tool: run by hand for a one-off measurement or report
+tools/doc-line-refs.py | tool: run by hand for a one-off measurement or report
+tools/doc-overclaims.py | tool: run by hand for a one-off measurement or report
+tools/doc_consistency.py | tool: run by hand for a one-off measurement or report
+tools/docref-lines-check.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/dom-census.js | tool: run by hand for a one-off measurement or report
+tools/dom-fuzz-desktop-and-rich.js | sweep: prints what it found, never exits non-zero
+tools/dom-fuzz-lazy-skeleton.js | sweep: prints what it found, never exits non-zero
+tools/dom-fuzz-lockup-recycle.js | sweep: prints what it found, never exits non-zero
+tools/dom-fuzz-lockup.js | sweep: prints what it found, never exits non-zero
+tools/dom-fuzz-real-cards.js | sweep: prints what it found, never exits non-zero
+tools/dom-fuzz-seeded.js | sweep: prints what it found, never exits non-zero
+tools/dom-fuzz-shelf-mix.js | sweep: prints what it found, never exits non-zero
+tools/dom-fuzz-shorts-nested.js | sweep: prints what it found, never exits non-zero
+tools/dom-perf-long-lists-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/empty-error-states-table.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/endscreen-sweep.js | sweep: prints what it found, never exits non-zero
+tools/entry-value-slack.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/es-layout-audit.py | tool: run by hand for a one-off measurement or report
+tools/explore-sweep.js | sweep: prints what it found, never exits non-zero
+tools/filters-publish-check.py | needs a candidate file argument; its suite gate is tools/filters-publish-check-test.py (run)
+tools/filters-remote-model.js | model/oracle: one case supplied by the caller, not a suite gate
+tools/filters-v2-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/first-run-journey.py | tool: run by hand for a one-off measurement or report
+tools/flowopen-seed-sim.py | model/oracle: one case supplied by the caller, not a suite gate
+tools/focus-order-table.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/font-scale-measure.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/fundraiser-sweep.js | sweep: prints what it found, never exits non-zero
+tools/gen-blocker-fuzz.py | sweep: prints what it found, never exits non-zero
+tools/gen-channel-match-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gen-filterlist-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gen-ime-vi-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gen-keyword-box-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gen-kw-modes-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gen-settings-store-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gen-show-channel-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gen-topic-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gen-topics-store-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/gradle-shard-classes.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/header-sweep.js | sweep: prints what it found, never exits non-zero
+tools/heap-probe-parse.js | tool: run by hand for a one-off measurement or report
+tools/heap-probe.sh | tool: run by hand for a one-off measurement or report
+tools/heap-sample.sh | tool: run by hand for a one-off measurement or report
+tools/heap-worst-table.py | tool: run by hand for a one-off measurement or report
+tools/hidden-set-dump.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/home-error-actions.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/home-filters-failed-reach.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/home-keywords-box-states.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/home-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/i18n-table.py | tool: run by hand for a one-off measurement or report
+tools/inapt-sweep.js | sweep: prints what it found, never exits non-zero
+tools/index-add.py | tool: run by hand for a one-off measurement or report
+tools/jsmatch.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/keyword-box-2000-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/keyword-index-heap-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/kw6-keyword-forms.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/layout-320dp-audit.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/matcher-build-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/matcher-memo-churn-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/matcher-stress.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/memory-growth-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/merch-sweep.js | sweep: prints what it found, never exits non-zero
+tools/mo-attr-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/mo-budget.js | bench: prints flush/batch rates
+tools/mobile-evidence.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/morefrom-sweep.js | sweep: prints what it found, never exits non-zero
+tools/mutation-error-recovery.sh | tool/helper: no pass/fail verdict and no failing exit code
+tools/mutation-gesture-targets.sh | tool/helper: no pass/fail verdict and no failing exit code
+tools/mutation-status-page-focus.sh | tool/helper: no pass/fail verdict and no failing exit code
+tools/mutation-storm-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/observer-burst-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/p95-cpu-gc-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/page-dark-sample.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/page-surface-sweep.js | sweep: prints what it found, never exits non-zero
+tools/pagegate-sweep.js | sweep: prints what it found, never exits non-zero
+tools/parity-real-cards.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/pixel-contrast.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/pixel-measure.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/playlistmerch-sweep.js | sweep: prints what it found, never exits non-zero
+tools/postmerge-check.sh | tool: run by hand for a one-off measurement or report
+tools/preset-matrix.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/publish-gate.js | tool: run by hand for a one-off measurement or report
+tools/real-feed-continuation.js | tool: run by hand for a one-off measurement or report
+tools/redirecthome-sweep.js | sweep: prints what it found, never exits non-zero
+tools/release-notes-gen.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/release.sh | tool: run by hand for a one-off measurement or report
+tools/restart-storm-model.js | model/oracle: one case supplied by the caller, not a suite gate
+tools/rig-ca-flow-parse-test.py | rig: needs the device rig, run by hand under the rig lock
+tools/rig-ca-flow-parse.py | rig: needs the device rig, run by hand under the rig lock
+tools/rig-ca-flow.sh | needs the device rig and the rig lock
+tools/rig-cdp.js | rig: needs the device rig, run by hand under the rig lock
+tools/rig-dump3.py | rig: needs the device rig, run by hand under the rig lock
+tools/rig-exclusion.js | rig: needs the device rig, run by hand under the rig lock
+tools/rig-extra.sh | rig: needs the device rig, run by hand under the rig lock
+tools/rig-forge-stats.sh | rig: needs the device rig, run by hand under the rig lock
+tools/rig-on-measure.sh | rig: needs the device rig, run by hand under the rig lock
+tools/rig-quic-ipv6.sh | rig: needs the device rig, run by hand under the rig lock
+tools/rig-vi-en-audit.py | rig: needs the device rig, run by hand under the rig lock
+tools/rig-vpn-consent.sh | rig: needs the device rig, run by hand under the rig lock
+tools/rig_tap.py | rig: needs the device rig, run by hand under the rig lock
+tools/run-a11y-checks.sh | runner: starts other gates (run-node-checks.sh is the one CI calls)
+tools/run-full-tests.sh | runner: starts other gates (run-node-checks.sh is the one CI calls)
+tools/run-node-checks.sh | runner: starts other gates (run-node-checks.sh is the one CI calls)
+tools/run-node-tests.sh | runner: starts other gates (run-node-checks.sh is the one CI calls)
+tools/run-parity.sh | runner: starts other gates (run-node-checks.sh is the one CI calls)
+tools/run-python-gates.sh | runner: starts other gates (run-node-checks.sh is the one CI calls)
+tools/run-rc.sh | runner: starts other gates (run-node-checks.sh is the one CI calls)
+tools/runcss.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/scan-alloc-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/scan-card-ancestors-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/scripts-live-scenarios.sh | tool: run by hand for a one-off measurement or report
+tools/scroll-continuation-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/scroll-state-audit.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/selector-audit.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/settings-language-switch.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/settings-rows-states.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/settings-store-model.js | model/oracle: one case supplied by the caller, not a suite gate
+tools/settings-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/setup-back-nav.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/setup-node-modules.sh | tool: run by hand for a one-off measurement or report
+tools/shelf-mix-oracle.py | oracle for one supplied feed; needs an argument, crashes without one
+tools/shorts-sweep.js | sweep: prints what it found, never exits non-zero
+tools/showchannels-sweep.js | sweep: prints what it found, never exits non-zero
+tools/sidebar-sweep.js | sweep: prints what it found, never exits non-zero
+tools/silent-cases-red-check.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/src-slice.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/static-kotlin-check.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/status-page-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/strcheck.py | tool: run by hand for a one-off measurement or report
+tools/strings-quotes.py | tool: run by hand for a one-off measurement or report
+tools/sweep-bench.js | bench: prints measurements, exits non-zero only on a bad argument
+tools/toggle-evidence.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/toggle-wrap-measure.py | tool: run by hand for a one-off measurement or report
+tools/topics-add-at-limit-red.js | GATE, RED on main 2026-12-17 (reported to main): wire it into EXTRA_GATES once it is fixed
+tools/topics-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/undo-rotation-check.js | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-app-terms.py | tool: run by hand for a one-off measurement or report
+tools/vi-calibrated-table.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-calibrated-wrap.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-diacritics-audit.py | tool: run by hand for a one-off measurement or report
+tools/vi-eleven-strings-wrap.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-en-parity.py | tool: run by hand for a one-off measurement or report
+tools/vi-largefont-measure.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-layout-model.py | model/oracle: one case supplied by the caller, not a suite gate
+tools/vi-layout-more.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-length-risk.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-notification-lines.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-over-ceiling.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-strings-diff-lines.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-top-strings-ratio.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/vi-wrap-table-diff.py | tool/helper: no pass/fail verdict and no failing exit code
+tools/watchbar-sweep.js | sweep: prints what it found, never exits non-zero
+tools/watchinfo-sweep.js | sweep: prints what it found, never exits non-zero
+tools/watchmeta-sweep.js | sweep: prints what it found, never exits non-zero
+tools/worst-case-bench.js | bench: prints measurements, exits non-zero only on a bad argument
