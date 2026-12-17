@@ -87,5 +87,51 @@ eq('Next button on a new path starts', skipDecide(st({ path: '', waitPath: '' })
 // a path already given up on is left alone
 eq('a given-up path is left alone', skipDecide(st({ path: '', gaveUp: P }), P, 5000, true, true), 'stop');
 
+
+// --- skipWatchMedia(): the media-event wiring -------------------------------
+// Reached only through a real <video> on a blocked Shorts page, so the function
+// is read out of the source and given a fake element and a fake state. What is
+// worth pinning is the asymmetry between its two handlers: a "still loading"
+// event only means something while a skip is running, while a "playing" event
+// always clears the flag.
+const mediaSrc = fnSlice('  function skipWatchMedia(');
+if (!mediaSrc) {
+  console.error('FAIL: skipWatchMedia() is not in injection.js');
+  process.exit(2);
+}
+let stillLoading = 0;
+const mst = { path: '', waitPath: '', mediaStalled: false };
+const vids = [];
+const fakeDoc = {
+  querySelector(sel) {
+    if (sel !== 'video') return null;
+    if (!vids.length) vids.push({ _ytfSkipWatched: 0, listeners: {}, addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); } });
+    return vids[0];
+  }
+};
+const skipWatchMedia = new Function('document', 'skipState', 'skipStillLoading',
+  mediaSrc + '\n return skipWatchMedia;')(fakeDoc, mst, function () { stillLoading++; });
+skipWatchMedia();
+const v = vids[0];
+const fire = (ev) => (v.listeners[ev] || []).forEach((f) => f());
+eq('skipWatchMedia wires 11 media events', Object.keys(v.listeners).length, 11);
+eq('and marks the video so it is not wired twice', v._ytfSkipWatched, 1);
+skipWatchMedia();
+eq('a second call adds no listeners', Object.keys(v.listeners).reduce((n, k) => n + v.listeners[k].length, 0), 11);
+fire('waiting');
+eq('a stall event with no skip running changes nothing', mst.mediaStalled, false);
+eq('and does not recheck', stillLoading, 0);
+mst.path = P;
+fire('waiting');
+eq('a stall event during a skip sets the flag', mst.mediaStalled, true);
+eq('and asks for a recheck', stillLoading, 1);
+fire('playing');
+eq('playing clears the flag', mst.mediaStalled, false);
+fire('error');
+eq('an error clears the flag too', mst.mediaStalled, false);
+mst.path = ''; mst.mediaStalled = true;
+fire('playing');
+eq('playing clears the flag even with no skip running', mst.mediaStalled, false);
+
 if (fails) { console.error('skip-decide-test: ' + fails + ' failing'); process.exit(1); }
 console.log('skip-decide-test: all green');
