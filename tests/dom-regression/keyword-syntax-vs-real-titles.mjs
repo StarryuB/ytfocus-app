@@ -4,7 +4,7 @@ import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:p
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = fs.readFileSync(path.join(root, 'app/src/main/assets/injection.js'), 'utf8');
 const ix = s => { const i = src.indexOf(s); if (i < 0) { console.error('FAIL slice', s); process.exit(2); } return i; };
-const a = ix('/* ---------- text normalization'), b = ix('  var kws = arr(CFG.keywords)'), c0 = ix('  function kwMatches('), c1 = ix('  /* Many keywords: one Aho-Corasick');
+const a = ix('  function norm(s)'), b = ix('  var kws = packRules('), c0 = ix('  function kwMatches('), c1 = ix('  var CONTAINERS = selList(');
 const body = src.slice(a, b) + src.slice(c0, c1) + 'return { norm: norm, parseKw: parseKw, kwMatches: kwMatches };';
 const M = new Function('CFG', 'arr', body)({}, x => x);
 const hit = (line, hay) => { const k = M.parseKw(line); return !!k && M.kwMatches(k, M.norm(hay)); };
