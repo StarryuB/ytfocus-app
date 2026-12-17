@@ -5,9 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Settings toggles audit (docs/SETTINGS_TOGGLES_PERSIST.md): write order, process-death
- * persistence, live effect, defaults. The runnable check is tools/settings-toggles-persist.js.
- * NOT COMPILED, NOT RUN (gradle is paused).
+ * Settings toggles audit (docs/SETTINGS_TOGGLES_PERSIST.md): write order, process-death persistence, live effect,
+ * defaults. The runnable check is tools/settings-toggles-persist.js, which its own test feeds synthetic sources.
+ * Compiled and run with the JVM suite; the pins below are the same facts in Kotlin.
  */
 class SettingsTogglesPersistTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
@@ -17,13 +17,13 @@ class SettingsTogglesPersistTest {
     private val fc = SrcPin.flatOf("src/main/java/com/ytfocus/app/inject/FilterConfig.kt")
 
     @Test fun writeFirstUiFollowsTheFlow() {
-        assertTrue(home.contains("scope.launch{Settings.setToggle(ctx,field,v)}"))
+        assertTrue(home.contains("scope.launch{if(!Settings.setToggle(ctx,field,v))toggleFailed=true}"))
         assertTrue(home.contains("Toggle(title,note,Config.valueOf(config,field)&&!ignored"))
     }
 
     @Test fun storedGuardedAndReReadAtStart() {
-        assertTrue(settings.contains("if(field!inConfig.TOGGLE_FIELDS)return"))
-        assertTrue(settings.contains("guarded(\"edit\"){ds.edit{it[booleanPreferencesKey(field)]=value}}"))
+        assertTrue(settings.contains("if(field!inConfig.TOGGLE_FIELDS)returnfalse"))
+        assertTrue(settings.contains("guardedOr(\"edit\"){ds.edit{it[booleanPreferencesKey(field)]=value}}"))
         assertTrue(vpn.contains("Settings.configFlowStrict(this@YtVpnService).first()"))
     }
 

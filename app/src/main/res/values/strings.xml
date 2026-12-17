@@ -14,6 +14,7 @@
     <string name="t_whitelistOn">Only these channels</string>
     <string name="whitelist_on_note">Videos from other channels are hidden</string>
     <string name="whitelist_save_failed">Could not save the channel list.</string>
+    <string name="filter_state_save_failed">Could not save whether the filter runs. It may not come back by itself.</string>
     <string name="toggle_save_failed">Could not save this setting.</string>
     <string name="whitelist_note">One channel name per line. A card whose channel cannot be read is left alone.</string>
     <string name="whitelist_hint">Channel names, one per line</string>

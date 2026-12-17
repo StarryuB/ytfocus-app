@@ -250,9 +250,9 @@ internal object SettingsStore {
     /** true when the list was written; false when the store refused it (the page says so in one line). */
     suspend fun setWhitelist(ds: DataStore<Preferences>, text: String): Boolean =
         guardedOr("edit") { ds.edit { it[WHITELIST] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
-    suspend fun setWantOn(ds: DataStore<Preferences>, value: Boolean) {
-        guarded("edit") { ds.edit { it[WANT_ON] = value } }
-    }
+    /** true when the choice was written; false when the store refused it (Home says so in one line). */
+    suspend fun setWantOn(ds: DataStore<Preferences>, value: Boolean): Boolean =
+        guardedOr("edit") { ds.edit { it[WANT_ON] = value } }
     /* ---------- backup and restore (data/SettingsBackup.kt, data/SettingsBackupIo.kt) ---------- */
 
     /** Everything a backup carries, read from the store; null when the store cannot be read (a damaged file is replaced by the
@@ -334,7 +334,7 @@ object Settings {
 
     suspend fun setWhitelist(ctx: Context, text: String): Boolean = SettingsStore.setWhitelist(ctx.dataStore, text)
     suspend fun setToggle(ctx: Context, field: String, value: Boolean): Boolean = SettingsStore.setToggle(ctx.dataStore, field, value)
-    suspend fun setWantOn(ctx: Context, value: Boolean) = SettingsStore.setWantOn(ctx.dataStore, value)
+    suspend fun setWantOn(ctx: Context, value: Boolean): Boolean = SettingsStore.setWantOn(ctx.dataStore, value)
     suspend fun wantOn(ctx: Context): Boolean? = SettingsStore.wantOn(ctx.dataStore)
 
     /* Backup and restore: the document is built and checked in SettingsBackup, the files in SettingsBackupIo, the write here. */

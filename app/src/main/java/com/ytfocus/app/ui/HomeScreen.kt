@@ -218,9 +218,10 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
     LaunchedEffect(filtersBad) { if (!filtersBad && retried) { retried = false; if (tryHeld) runCatching { startFocus.requestFocus() }; tryHeld = false; view.announceForAccessibility(filtersUpdated) } }
     val serviceIntent = remember { Intent(ctx, YtVpnService::class.java).setAction(YtVpnService.ACTION_START) }
     var noDialog by rememberSaveable { mutableStateOf(false) }   /* this device has no VPN confirmation screen */
+    var wantFailed by rememberSaveable { mutableStateOf(false) }   /* the remembered on/off could not be written */
     /* a start by another route (alert tap, system Always-on) ends an older refusal: after a later Stop it must not come back as "denied" */
     /* the user's choice is remembered here, from the real state, so a later app open can bring the filter back (AutoStart) */
-    LaunchedEffect(isRunning) { if (isRunning) { denied = false; noDialog = false; Settings.setWantOn(ctx, true) } }
+    LaunchedEffect(isRunning) { if (isRunning) { denied = false; noDialog = false; if (!Settings.setWantOn(ctx, true)) wantFailed = true } }
     val vpnPerm = rememberLauncherForActivityResult(StartActivityForResult()) { res ->
         if (ConsentPolicy.of(res.resultCode) == ConsentResult.GRANTED) {
             denied = false
@@ -258,6 +259,8 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             Label(stringResource(when (statusLine) { StatusLine.ON -> R.string.vpn_running; StatusLine.NEEDS_CERT -> R.string.vpn_cert_needed; StatusLine.ON_IDLE -> R.string.vpn_on_idle; StatusLine.CHECKING -> R.string.cert_state_checking; StatusLine.OFF -> R.string.vpn_stopped }),
                 size = HexTokens.StatusSp, muted = true, lines = Int.MAX_VALUE)
         }
+        /* the remembered on/off could not be written: said in one line, in a polite live region, under the status line */
+        if (wantFailed) Label(stringResource(R.string.filter_state_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
 
     PageScaffold("YTFocus", underTitle = homeStatusSlot) {
@@ -267,7 +270,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             if (stopViaSettings) {
                 openVpnSettings { ctx.startActivity(Intent(it)) }
             } else if (isRunning) {
-                scope.launch { Settings.setWantOn(ctx, false) }   /* Stop is a choice: a later app open must not turn it back on */
+                scope.launch { if (!Settings.setWantOn(ctx, false)) wantFailed = true }   /* Stop is a choice: a later app open must not turn it back on */
                 val i = Intent(ctx, YtVpnService::class.java).setAction(YtVpnService.ACTION_STOP)
                 UiStart.call({ if (StopPolicy.needsForegroundStart(isStop = true)) ContextCompat.startForegroundService(ctx, i) else ctx.startService(i) }, { })   /* a refused Stop leaves the filter on; Home still says Stop */
             } else startFilter()

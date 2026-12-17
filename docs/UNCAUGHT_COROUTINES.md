@@ -29,7 +29,7 @@ batteryOk is the one read with no guard. The power service exists on every devic
 
 | Call | Can throw | Caught | Confidence |
 | --- | --- | --- | --- |
-| Settings.setToggle, setKeywords, addTopic, addPreset, updateTopicById, removeTopicById, insertTopic, removeTopicIfEmptyById | IOException, any Exception in the transform | guarded() in each, CancellationException rethrown | high |
+| Settings.setToggle, setKeywords, addTopic, addPreset, updateTopicById, removeTopicById, insertTopic, removeTopicIfEmptyById | IOException, any Exception in the transform | guarded() in each, CancellationException rethrown; the four a screen must report (setToggle, setKeywords, setWhitelist, setWantOn) and the topic editor's updateTopicById use guardedOr(), the same swallow that also answers whether the write landed | high |
 | Filters.resetKeepingCopy, Filters.undoReset (Settings screen, Dispatchers.IO) | IOException on copy or restore | copyTo and restoreFrom catch Exception | high |
 | CertScreen and SetupScreen export and install launches | IOException, ActivityNotFoundException | try with catch Exception | high |
 | FocusRing interaction collect | nothing: it only sets state | n/a | high |
