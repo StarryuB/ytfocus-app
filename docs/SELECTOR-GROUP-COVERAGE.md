@@ -6,23 +6,23 @@ Each cell is the number of pages of that type **with cards** where the group mat
 
 ## Selector groups
 
-| group | channel | embed | home | music | playlist | search | watch |
-|------|---|---|---|---|---|---|
-| containers | 0/399 | - | 0/1 | - | 0/55 | 0/551 | 0/69 |
-| title | 0/399 | - | 0/1 | - | 0/55 | 0/551 | 1/69 |
-| channel | 399/399 **DEAD** | - | 0/1 | - | 55/55 **DEAD** | 26/551 | 1/69 |
-| shortsLink | 334/399 | - | 0/1 | - | 55/55 **DEAD** | 427/551 | 69/69 **DEAD** |
-| shortsTags | 334/399 | - | 0/1 | - | 55/55 **DEAD** | 429/551 | 69/69 **DEAD** |
-| searchResults | 0/399 | - | 0/1 | - | 0/55 | 0/551 | 69/69 **DEAD** |
-| searchCards | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 52/551 | 1/69 |
-| watchChannel | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 0/69 |
-| watchChannelBar | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 0/69 |
-| shortsChannel | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 66/69 |
-| commentText | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 69/69 **DEAD** |
-| comments | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 8/69 |
-| autonav | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 69/69 **DEAD** |
-| guideTitle | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 69/69 **DEAD** |
-| guideSection | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 69/69 **DEAD** |
+| group | channel | embed | home | music | playlist | search | watch | watch-comments |
+|------|---|---|---|---|---|---|---|
+| containers | 0/399 | - | 0/1 | - | 0/55 | 0/551 | 0/69 | 0/1 |
+| title | 0/399 | - | 0/1 | - | 0/55 | 0/551 | 1/69 | 0/1 |
+| channel | 399/399 **DEAD** | - | 0/1 | - | 55/55 **DEAD** | 26/551 | 1/69 | 0/1 |
+| shortsLink | 334/399 | - | 0/1 | - | 55/55 **DEAD** | 427/551 | 69/69 **DEAD** | 1/1 **DEAD** |
+| shortsTags | 334/399 | - | 0/1 | - | 55/55 **DEAD** | 429/551 | 69/69 **DEAD** | 1/1 **DEAD** |
+| searchResults | 0/399 | - | 0/1 | - | 0/55 | 0/551 | 69/69 **DEAD** | 1/1 **DEAD** |
+| searchCards | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 52/551 | 1/69 | 0/1 |
+| watchChannel | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 0/69 | 0/1 |
+| watchChannelBar | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 0/69 | 0/1 |
+| shortsChannel | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 66/69 | 1/1 **DEAD** |
+| commentText | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 69/69 **DEAD** | 1/1 **DEAD** |
+| comments | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 8/69 | 0/1 |
+| autonav | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 69/69 **DEAD** | 1/1 **DEAD** |
+| guideTitle | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 69/69 **DEAD** | 1/1 **DEAD** |
+| guideSection | 399/399 **DEAD** | - | 1/1 **DEAD** | - | 55/55 **DEAD** | 551/551 **DEAD** | 69/69 **DEAD** | 1/1 **DEAD** |
 
 ## Where each group actually lives
 
@@ -30,48 +30,48 @@ Derived from the same baseline: **solid** = matched on at least half of the page
 
 | group | solid on | sparse on | absent on |
 |---|---|---|---|
-| containers | channel (399/399), home (1/1), playlist (55/55), search (551/551), watch (69/69) | - | - |
-| title | channel (399/399), home (1/1), playlist (55/55), search (551/551), watch (68/69) | - | - |
-| channel | home (1/1), search (525/551), watch (68/69) | - | channel, playlist |
-| shortsLink | home (1/1) | channel (65/399), search (124/551) | playlist, watch |
-| shortsTags | home (1/1) | channel (65/399), search (122/551) | playlist, watch |
-| searchResults | channel (399/399), home (1/1), playlist (55/55), search (551/551) | - | watch |
-| searchCards | search (499/551), watch (68/69) | - | channel, home, playlist |
-| watchChannel | watch (69/69) | - | channel, home, playlist, search |
-| watchChannelBar | watch (69/69) | - | channel, home, playlist, search |
-| shortsChannel | - | watch (3/69) | channel, home, playlist, search |
-| commentText | - | - | channel, home, playlist, search, watch |
-| comments | watch (61/69) | - | channel, home, playlist, search |
-| autonav | - | - | channel, home, playlist, search, watch |
-| guideTitle | - | - | channel, home, playlist, search, watch |
-| guideSection | - | - | channel, home, playlist, search, watch |
+| containers | channel (399/399), home (1/1), playlist (55/55), search (551/551), watch (69/69), watch-comments (1/1) | - | - |
+| title | channel (399/399), home (1/1), playlist (55/55), search (551/551), watch (68/69), watch-comments (1/1) | - | - |
+| channel | home (1/1), search (525/551), watch (68/69), watch-comments (1/1) | - | channel, playlist |
+| shortsLink | home (1/1) | channel (65/399), search (124/551) | playlist, watch, watch-comments |
+| shortsTags | home (1/1) | channel (65/399), search (122/551) | playlist, watch, watch-comments |
+| searchResults | channel (399/399), home (1/1), playlist (55/55), search (551/551) | - | watch, watch-comments |
+| searchCards | search (499/551), watch (68/69), watch-comments (1/1) | - | channel, home, playlist |
+| watchChannel | watch (69/69), watch-comments (1/1) | - | channel, home, playlist, search |
+| watchChannelBar | watch (69/69), watch-comments (1/1) | - | channel, home, playlist, search |
+| shortsChannel | - | watch (3/69) | channel, home, playlist, search, watch-comments |
+| commentText | - | - | channel, home, playlist, search, watch, watch-comments |
+| comments | watch (61/69), watch-comments (1/1) | - | channel, home, playlist, search |
+| autonav | - | - | channel, home, playlist, search, watch, watch-comments |
+| guideTitle | - | - | channel, home, playlist, search, watch, watch-comments |
+| guideSection | - | - | channel, home, playlist, search, watch, watch-comments |
 
 ## Toggles
 
 Each cell is the number of pages of that type where the toggle hid at least one element, over the pages of that type. A zero is normal where the feature does not exist on that page type (no player on a search page); a toggle that used to hide something on a type and now hides nothing is what the property test and the selector gate catch.
 
-| toggle | channel | embed | home | music | playlist | search | watch |
-|------|---|---|---|---|---|---|
-| hideHome | 0/399 | 0/8 | 11/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hideSidebar | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 74/74 |
-| hideRecommended | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 73/74 |
-| hideChat | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hidePlaylist | 399/399 | 0/8 | 11/11 | 0/11 | 55/55 | 559/561 | 74/74 |
-| hideFundraiser | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hideEndscreen | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hideEndcards | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hideShorts | 289/399 | 0/8 | 9/11 | 0/11 | 19/55 | 236/561 | 0/74 |
-| hideComments | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 55/74 |
-| hideMixes | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 4/561 | 0/74 |
-| hideMerch | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hideVideoInfo | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 74/74 |
-| hideHeader | 399/399 | 0/8 | 11/11 | 0/11 | 55/55 | 559/561 | 74/74 |
-| hideNotifications | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hideInapt | 0/399 | 0/8 | 1/11 | 0/11 | 0/55 | 0/561 | 74/74 |
-| hideExplore | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hideSubscriptions | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
-| hideActionBar | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 74/74 |
-| hideChannelBar | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 74/74 |
-| hideDescription | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 70/74 |
-| hideCommentAvatars | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 55/74 |
-| disableAnnotations | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 |
+| toggle | channel | embed | home | music | playlist | search | watch | watch-comments |
+|------|---|---|---|---|---|---|---|
+| hideHome | 0/399 | 0/8 | 11/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hideSidebar | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 74/74 | 1/1 |
+| hideRecommended | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 73/74 | 1/1 |
+| hideChat | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hidePlaylist | 399/399 | 0/8 | 11/11 | 0/11 | 55/55 | 559/561 | 74/74 | 1/1 |
+| hideFundraiser | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hideEndscreen | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hideEndcards | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hideShorts | 289/399 | 0/8 | 9/11 | 0/11 | 19/55 | 236/561 | 0/74 | 0/1 |
+| hideComments | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 55/74 | 0/1 |
+| hideMixes | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 4/561 | 0/74 | 0/1 |
+| hideMerch | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hideVideoInfo | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 74/74 | 1/1 |
+| hideHeader | 399/399 | 0/8 | 11/11 | 0/11 | 55/55 | 559/561 | 74/74 | 1/1 |
+| hideNotifications | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hideInapt | 0/399 | 0/8 | 1/11 | 0/11 | 0/55 | 0/561 | 74/74 | 1/1 |
+| hideExplore | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hideSubscriptions | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |
+| hideActionBar | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 74/74 | 1/1 |
+| hideChannelBar | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 74/74 | 1/1 |
+| hideDescription | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 70/74 | 1/1 |
+| hideCommentAvatars | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 55/74 | 0/1 |
+| disableAnnotations | 0/399 | 0/8 | 0/11 | 0/11 | 0/55 | 0/561 | 0/74 | 0/1 |

@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const CORPUS = path.join(ROOT, 'tests', 'dom-corpus');
 const MANIFEST = path.join(CORPUS, 'manifest.jsonl');
 const PAGES = path.join(CORPUS, 'pages');
-const TYPES = ['home', 'search', 'channel', 'watch', 'shorts', 'playlist', 'music', 'hashtag', 'embed'];
+const TYPES = ['home', 'search', 'channel', 'watch', 'watch-comments', 'shorts', 'playlist', 'music', 'hashtag', 'embed'];
 
 let cache = null;
 function rows() {
