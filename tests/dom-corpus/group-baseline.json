@@ -1669,6 +1669,507 @@
     "sampleZeroCard": null,
     "sampleMatched": null
    }
+  },
+  "explore": {
+   "containers": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 78,
+    "max": 78,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz"
+   },
+   "title": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 38,
+    "max": 38,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz"
+   },
+   "channel": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 6,
+    "max": 6,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz"
+   },
+   "shortsLink": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 41,
+    "max": 41,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz"
+   },
+   "shortsTags": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 20,
+    "max": 20,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz"
+   },
+   "searchResults": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleZeroCard": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null
+   },
+   "searchCards": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleZeroCard": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null
+   },
+   "watchChannel": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz"
+   },
+   "watchChannelBar": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleZeroCard": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null
+   },
+   "shortsChannel": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleZeroCard": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null
+   },
+   "commentText": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleZeroCard": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null
+   },
+   "comments": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleZeroCard": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null
+   },
+   "autonav": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz"
+   },
+   "guideTitle": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleZeroCard": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null
+   },
+   "guideSection": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleZeroCard": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null
+   }
+  },
+  "subscriptions": {
+   "containers": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "title": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 5,
+    "max": 5,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz"
+   },
+   "channel": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 6,
+    "max": 6,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz"
+   },
+   "shortsLink": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz"
+   },
+   "shortsTags": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "searchResults": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "searchCards": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "watchChannel": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz"
+   },
+   "watchChannelBar": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "shortsChannel": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "commentText": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "comments": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "autonav": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz"
+   },
+   "guideTitle": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   },
+   "guideSection": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 0,
+    "zeroEmpty": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleZeroCard": null,
+    "sampleMatched": null
+   }
+  },
+  "watch-desktop": {
+   "containers": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 52,
+    "max": 52,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "title": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 139,
+    "max": 139,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "channel": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 12,
+    "max": 12,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "shortsLink": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 24,
+    "max": 24,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "shortsTags": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 12,
+    "max": 12,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "searchResults": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleZeroCard": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null
+   },
+   "searchCards": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleZeroCard": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null
+   },
+   "watchChannel": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "watchChannelBar": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleZeroCard": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null
+   },
+   "shortsChannel": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleZeroCard": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null
+   },
+   "commentText": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 20,
+    "max": 20,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "comments": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 40,
+    "max": 40,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "autonav": {
+    "matched": 1,
+    "zero": 0,
+    "zeroCard": 0,
+    "zeroEmpty": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleZeroCard": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz"
+   },
+   "guideTitle": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleZeroCard": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null
+   },
+   "guideSection": {
+    "matched": 0,
+    "zero": 1,
+    "zeroCard": 1,
+    "zeroEmpty": 0,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleZeroCard": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null
+   }
   }
  },
  "toggles": {
@@ -3991,6 +4492,702 @@
     "zeroCard": 0,
     "zeroEmpty": 0
    }
+  },
+  "explore": {
+   "hideHome": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSidebar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 5,
+    "max": 5,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideRecommended": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChat": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hidePlaylist": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideFundraiser": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndscreen": {
+    "matched": 1,
+    "zero": 0,
+    "min": 6,
+    "max": 6,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndcards": {
+    "matched": 1,
+    "zero": 0,
+    "min": 4,
+    "max": 4,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideShorts": {
+    "matched": 1,
+    "zero": 0,
+    "min": 23,
+    "max": 23,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideComments": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMixes": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMerch": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideVideoInfo": {
+    "matched": 1,
+    "zero": 0,
+    "min": 3,
+    "max": 3,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideHeader": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideNotifications": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideInapt": {
+    "matched": 1,
+    "zero": 0,
+    "min": 8,
+    "max": 8,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideExplore": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSubscriptions": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideActionBar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChannelBar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideDescription": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideCommentAvatars": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "disableAnnotations": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "explore/explore-desktop-e76128bc533a6247.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   }
+  },
+  "subscriptions": {
+   "hideHome": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSidebar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 5,
+    "max": 5,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideRecommended": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChat": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hidePlaylist": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideFundraiser": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndscreen": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndcards": {
+    "matched": 1,
+    "zero": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideShorts": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideComments": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMixes": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMerch": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideVideoInfo": {
+    "matched": 1,
+    "zero": 0,
+    "min": 3,
+    "max": 3,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideHeader": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideNotifications": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideInapt": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideExplore": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSubscriptions": {
+    "matched": 1,
+    "zero": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideActionBar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChannelBar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideDescription": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideCommentAvatars": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "disableAnnotations": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "subscriptions/subscriptions-signed-out-1bdbc7c3cfa31d28.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   }
+  },
+  "watch-desktop": {
+   "hideHome": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSidebar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 4,
+    "max": 4,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideRecommended": {
+    "matched": 1,
+    "zero": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChat": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hidePlaylist": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideFundraiser": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndscreen": {
+    "matched": 1,
+    "zero": 0,
+    "min": 18,
+    "max": 18,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideEndcards": {
+    "matched": 1,
+    "zero": 0,
+    "min": 7,
+    "max": 7,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideShorts": {
+    "matched": 1,
+    "zero": 0,
+    "min": 13,
+    "max": 13,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideComments": {
+    "matched": 1,
+    "zero": 0,
+    "min": 3,
+    "max": 3,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMixes": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideMerch": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideVideoInfo": {
+    "matched": 1,
+    "zero": 0,
+    "min": 6,
+    "max": 6,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideHeader": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideNotifications": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideInapt": {
+    "matched": 1,
+    "zero": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideExplore": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideSubscriptions": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideActionBar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideChannelBar": {
+    "matched": 1,
+    "zero": 0,
+    "min": 1,
+    "max": 1,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideDescription": {
+    "matched": 1,
+    "zero": 0,
+    "min": 2,
+    "max": 2,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "hideCommentAvatars": {
+    "matched": 1,
+    "zero": 0,
+    "min": 20,
+    "max": 20,
+    "sampleZero": null,
+    "sampleMatched": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   },
+   "disableAnnotations": {
+    "matched": 0,
+    "zero": 1,
+    "min": null,
+    "max": 0,
+    "sampleZero": "watch-desktop/watch-desktop-comments-fb3a81fbbc9831b8.html.gz",
+    "sampleMatched": null,
+    "zeroCard": 0,
+    "zeroEmpty": 0
+   }
   }
  },
  "byType": {
@@ -4033,12 +5230,24 @@
   "embed": {
    "pages": 8,
    "cardPages": 0
+  },
+  "explore": {
+   "pages": 1,
+   "cardPages": 1
+  },
+  "subscriptions": {
+   "pages": 1,
+   "cardPages": 0
+  },
+  "watch-desktop": {
+   "pages": 1,
+   "cardPages": 1
   }
  },
  "generated": "2026-12-17",
  "perType": 0,
  "corpus": {
-  "pages": 1155,
+  "pages": 1158,
   "byType": {
    "home": 11,
    "search": 564,
@@ -4049,7 +5258,10 @@
    "playlist": 55,
    "music": 11,
    "hashtag": 10,
-   "embed": 8
+   "embed": 8,
+   "explore": 1,
+   "subscriptions": 1,
+   "watch-desktop": 1
   }
  }
 }
