@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Fixed-seed fuzz cases for cardBlocked (injection.js) vs Blocker.blocks (JsonFilter.kt). Writes tests/fixtures/blocker-fuzz.json WITHOUT answers;
-node tools/blocker-fuzz-test.js --write fills 'blocked' from the real injection.js; ShowChannel/BlockerFuzzTest.kt checks Kotlin against it. No JVM needed to generate."""
+"""Fixed-seed fuzz cases for cardBlocked (injection.js) vs Blocker.blocks (JsonFilter.kt). Writes the cases WITHOUT answers;
+node tools/blocker-fuzz-test.js --write fills 'blocked' from the real injection.js; ShowChannel/BlockerFuzzTest.kt checks Kotlin against it. No JVM needed to generate.
+
+Usage: python3 tools/gen-blocker-fuzz.py [--out PATH]   (default tests/fixtures/blocker-fuzz.json)
+One command that reproduces the whole committed file, answers included: tools/gen-blocker-fuzz.sh."""
 import json, random, unicodedata, sys
 R = random.Random(20261207)
 ASCII = ["a","b","c","ted","TED","Game","game","video","x","Q&A","AT&T","my_channel","a.b","c++","50","1","Vevo","nba","python"]
@@ -36,5 +39,8 @@ for i in range(3000):
     src = [title, ch]
     cases.append(dict(hk=lst(1, src), hc=lst(R.random() < .5, src), sk=lst(R.random() < .4, src), sc=lst(R.random() < .5, src),
                       title=title, channel=ch, exempt=R.random() < .1))
-json.dump({"seed": 20261207, "cases": cases}, open("tests/fixtures/blocker-fuzz.json", "w"), ensure_ascii=True, separators=(",", ":"))
+out = "tests/fixtures/blocker-fuzz.json"
+if "--out" in sys.argv:
+    out = sys.argv[sys.argv.index("--out") + 1]
+json.dump({"seed": 20261207, "cases": cases}, open(out, "w"), ensure_ascii=True, separators=(",", ":"))
 print(len(cases))
