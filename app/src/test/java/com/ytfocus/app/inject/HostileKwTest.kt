@@ -27,14 +27,33 @@ class HostileKwTest {
         assertFalse(JsonFilter.Kw("a !=$k").matches(JsonFilter.norm("a $k")))
     }
 
+    /* A budget in absolute milliseconds measures the machine, not the code: this case read 4256 ms against 4000 on a box
+       at load 2.05, and 4341 ms against the same budget at load 3.5 - twice, both inside the noise of the threshold.
+       Raising the number only moves the next false red. What the case is for is "does not hang and does not blow up
+       quadratically", so it now checks two things that mean that: a wide hard cap that only a real hang can cross, and
+       the growth ratio between 1 MB and 2 MB, where linear reads about 2 and quadratic about 4. The size a user actually
+       types has its own case (twoHundredCharacterKeywordStaysUnder200ms).
+
+       Calibration on this box (kotlinc 2.2.0 harness, real JsonFilter): linear reads 1 MB 3103 ms -> 2 MB 6216 ms, ratio
+       2.00 (and 100k 321 ms -> 200k 625 ms, ratio 1.95). A mutant of the same parse that rescans the remainder for every
+       position instead of one pass reads 100k 149 ms -> 200k 519 ms, ratio 3.48, and this assertion goes red on it - so
+       the ratio has teeth rather than being a number I picked. */
     @Test fun hugeWordKeywordDoesNotThrowOrHang() {
-        /* Warm-up, untimed: the point of this case is "does not hang", and a cold first pass under a full-suite run measured
-           4129 ms against a 4000 ms budget while the same work measures ~3.0 s once the JIT has seen it. Warming up removes
-           the JIT noise without moving the budget. */
-        wordKwWork(1_000_000)
-        for (n in intArrayOf(1_000, 100_000, 1_000_000)) {
-            timed("word kw $n", 4000) { wordKwWork(n) }
-        }
+        wordKwWork(1_000_000)                       // warm-up, untimed: let the JIT see the code before measuring
+        fun ms(n: Int): Long { val t0 = System.nanoTime(); wordKwWork(n); return (System.nanoTime() - t0) / 1_000_000 }
+        val one = ms(1_000_000)
+        val two = ms(2_000_000)
+        val ratio = if (one < 5) 1.0 else two.toDouble() / one    // below 5 ms the clock is too coarse to judge
+        println("HOSTILEKW word kw 1MB ${one}ms, 2MB ${two}ms, ratio $ratio")
+        assertTrue("1 MB keyword took ${one}ms, hard cap " + com.ytfocus.app.Slow.ms(15_000) + "ms (this only catches a real hang)", one < com.ytfocus.app.Slow.ms(15_000))
+        assertTrue("2 MB keyword took ${two}ms, hard cap " + com.ytfocus.app.Slow.ms(15_000) + "ms", two < com.ytfocus.app.Slow.ms(15_000))
+        assertTrue("parse grows ${one}ms -> ${two}ms, ratio $ratio; linear is about 2 and quadratic about 4, want < 3", ratio < 3.0)
+    }
+
+    /* The size a person actually types: the keyword box caps a line far below this, so if this is slow the user feels it. */
+    @Test fun twoHundredCharacterKeywordStaysUnder200ms() {
+        wordKwWork(200)
+        timed("word kw 200", 200) { wordKwWork(200) }
     }
 
     @Test fun normOfLongAlternatingMarkRunIsFast() {
