@@ -9,7 +9,10 @@ const e0=src.indexOf('function onChannelPage');
 const f=new Function('var CFG={keywords:[],hideChannels:[],showKeywords:[],showChannels:[]};function arr(x){return Array.isArray(x)?x:[]}var location={pathname:"/"};'+src.slice(s0,e0)+';return {parseKw,anyOf};')();
 let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const L=['zzqq','foo bar baz','speedrun'].map(f.parseKw).filter(Boolean);
-const sum=()=>{let t=0,n=0;for(const k of L._ytfIx.memo.keys()){t+=k.length;n++;}return {t,n};};
+/* 8cf530c packs an object list once into L._ytfP = {F, E} and the index/memo lives on those packed lists, not on the
+   array the harness holds; read the real cache instead of re-adding one */
+const idxLists=()=>{const out=[];if(L._ytfP){if(L._ytfP.F)out.push(L._ytfP.F);if(L._ytfP.E)out.push(L._ytfP.E);}if(L._ytfIx)out.push(L);return out;};
+const sum=()=>{let t=0,n=0;for(const l of idxLists()){const ix=l._ytfIx;if(ix)for(const k of ix.memo.keys()){t+=k.length;n++;}}return {t,n};};
 // 1. many distinct long texts (no hit): 300 x 100 KB = 30 Mi chars if all kept
 for(let i=0;i<300;i++){f.anyOf(L,('x'+i+' ').repeat(1).padEnd(100000,'abc '+i));}
 let r=sum();ok(r.t<=(1<<20),'300 x 100K-char texts: memo key chars '+r.t+' (entries '+r.n+') <= 1048576');
