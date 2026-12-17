@@ -115,11 +115,11 @@ Pass:
 Fail: IPv6 rx delta above 5 MB during the video (the filter is bypassed); YouTube shows unfiltered cards; YouTube does not load at all.
 
 ## F. Lifecycle: fast Stop then Start, revoke while starting (no rig script yet, manual)
-Changes: Stop uses stopSelf(startId), so a Start that arrives right after is not killed by the earlier stop; a thread that crashes in an old run (RunEpoch) cannot tear down the new run; a proxy stopped before it bound releases port 8964; a proxy thread still alive after tearDown is not reused.
+Changes: Stop uses stopSelf(startId), so a Start that arrives right after is not killed by the earlier stop; a thread that crashes in an old run (RunEpoch) cannot tear down the new run; a proxy stopped before it bound releases its loopback socket; a proxy thread still alive after tearDown is not reused.
 Start of the service: `Filters.init`, `Filters.refresh` and the read of the saved settings in `onCreate` each run inside their own guard. If one throws (damaged settings file, list cache), the error goes to the log, the bundled list or the default settings apply and the service still reaches `startForeground`. The settings read still blocks the main thread until it returns (not changed).
 Steps (all with the filter on and Chrome or Cromite open on YouTube):
 1. Press Stop in the notification and Start in the app within 1 s, 5 times. Pass: the filter ends up running (Home shows running, `$ADB shell dumpsys connectivity | grep -c VPN` shows our VPN), YouTube loads filtered, no "stopped" alert notification. Fail: filter off after the last Start, or the alert shows.
-2. Toggle Start/Stop 20 times as fast as the buttons allow. After the last Stop: `$ADB shell ss -ltn | grep 8964` prints nothing (port released). After the last Start: it prints one listener.
+2. Toggle Start/Stop 20 times as fast as the buttons allow. The proxy binds a port the OS picks, so it changes on every start: take `$ADB shell ss -ltn | grep "127.0.0.1:"` before a Start and after the Stop. After the last Stop the app's line is gone; after the last Start there is exactly one new one.
 3. Start, then within 1 s open Settings > VPN and remove the VPN (onRevoke) or start another VPN app. Pass: Home shows stopped, one alert, and Start works again with DNS (a page loads). Fail: Home shows running while nothing is routed, or Start gives a blackhole.
 4. `kill -9` the app process while running (`$ADB shell am force-stop` clears the watchdog alarm: use `run-as`/`kill` instead). Pass: the watchdog restarts the filter within 5 min (within 1 min with lockdown on) and YouTube loads filtered; no second copy of the alert.
 Logcat to keep: `tearDown`, `onRevoke`, "died unexpectedly", "proxy stopped before it bound".

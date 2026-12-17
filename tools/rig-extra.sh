@@ -5,12 +5,13 @@
 #         (VPN permission granted, CA installed), a debug or release build of com.ytfocus.app. Run under the rig lock; restore the rig VPN after.
 # Rules:  does not touch other apps' prefs or images, never sends an APK anywhere. It changes this app's prefs, appops, Wi-Fi state and alarms, and puts them back (trap).
 # Result per check: PASS, FAIL (the behaviour the check guards is wrong), RECORD (numbers to write down, no verdict), SKIP (a precondition is missing, says which), ERROR (a command failed: read the output).
-# Env: ADB, PKG, OUT (default /tmp/rig-extra-<time>), PROXY_PORT, CYCLES (R6, default 200), R7_CYCLES (default 10), BROWSER (R7, default com.android.chrome), WAIT (seconds to let a start settle, default 8)
+# Env: ADB, PKG, OUT (default /tmp/rig-extra-<time>), R5_PORT (the port the 1.0 build bound, default 8964), CYCLES (R6, default 200), R7_CYCLES (default 10), BROWSER (R7, default com.android.chrome), WAIT (seconds to let a start settle, default 8)
 set -u
 ADB=${ADB:-adb}
 PKG=${PKG:-com.ytfocus.app}
 SVC="$PKG/.vpn.YtVpnService"
-PORT=${PROXY_PORT:-8964}
+# The port the 1.0 build bound. A current build binds a port the OS picks, so R5 holds this one to prove it no longer matters.
+R5_PORT=${R5_PORT:-8964}
 OUT=${OUT:-/tmp/rig-extra-$(date +%Y%m%d-%H%M%S)}
 CYCLES=${CYCLES:-200}
 R7_CYCLES=${R7_CYCLES:-10}
@@ -107,21 +108,19 @@ r4() {   # Doze, standby, exact-alarm permission: numbers only
   record "service back after kill without exact permission: $(timed_return) s; notification id 2 now: $(has_notif 2)"
   say "  the id 4 notice ('no restart alarm') needs both alarm calls to fail: cannot be forced here, the JVM model covers it"
 }
-r5() {   # a boot start cut short while it opens the tunnel: the stale branch must retry
-  say "R5 boot/system start cut short (proxy port busy)"
+r5() {   # the port the 1.0 build bound, held by another app: a current build must not care, it binds a port the OS picks
+  say "R5 old fixed port $R5_PORT held by another app: the filter must still come up, on a port of its own"
   trap 'rsh "[ -f /data/local/tmp/rx_nc.pid ] && kill \$(cat /data/local/tmp/rx_nc.pid); rm -f /data/local/tmp/rx_nc.pid" >/dev/null 2>&1' EXIT
   need_running; user_stop; settle; kill9; sleep 3
   rsh "which nc || echo NONC" | grep -q NONC && skip "no nc on the device"
-  rsh "nc -l -p $PORT >/dev/null 2>&1 & echo \$! > /data/local/tmp/rx_nc.pid"; sleep 1
-  say "  port $PORT: $(rsh "ss -ltn 2>/dev/null | grep -c ':$PORT ' || true")  listener(s) (the nc must be one; if the app's own listener name differs set PROXY_PORT)"
+  rsh "nc -l -p $R5_PORT >/dev/null 2>&1 & echo \$! > /data/local/tmp/rx_nc.pid"; sleep 1
+  say "  $R5_PORT: $(rsh "ss -ltn 2>/dev/null | grep -c ':$R5_PORT ' || true")  listener(s) (the nc must be one)"
   clear_logs; boot_start; sleep 6
-  stale=$(logs | grep -ciE "stale|a tearDown ran while this start was opening"); a=$(alarms)
-  say "  stale-start log lines: $stale; alarms: $a"
-  [ "$stale" -ge 1 ] || skip "the log shows no stale start (a bind failure may fail the start normally, which already retries). Try the second race by hand: kill -9 a ytfocus-tun thread (ps -T -p <pid>)"
-  [ "$a" -ge 1 ] || fail "stale start with no retry alarm"
+  [ "$(fg_running)" -ge 1 ] || fail "the filter did not come up while $R5_PORT was held (a build that still bound a fixed port would fail here)"
+  mine=$(rsh "ss -ltn 2>/dev/null | grep '127.0.0.1:' | grep -vc ':$R5_PORT ' || true")
+  say "  loopback listeners on ports other than $R5_PORT: ${mine:-0} (the app's proxy is one of them)"
+  [ "${mine:-0}" -ge 1 ] || fail "no loopback listener besides $R5_PORT: the proxy did not bind a port of its own"
   rsh "kill \$(cat /data/local/tmp/rx_nc.pid); rm -f /data/local/tmp/rx_nc.pid" >/dev/null; trap - EXIT
-  say "  port freed, waiting 60 s for the retry"; sleep 60
-  [ "$(fg_running)" -ge 1 ] || fail "the filter did not come up by itself after the port was freed"
 }
 r6() {   # Stop/Start cycles around a link change: the filter must be up after every Start
   say "R6 $CYCLES Stop/Start cycles around a Wi-Fi toggle"

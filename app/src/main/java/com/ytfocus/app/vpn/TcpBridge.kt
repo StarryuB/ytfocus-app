@@ -25,12 +25,17 @@ import java.util.concurrent.TimeUnit
 class TcpBridge(
     private val protect: (Socket) -> Unit,
     private val output: OutputStream,
-    private val proxyPort: Int,
+    /** The local proxy's port, read for every CONNECT: the proxy binds a port the OS picks, so it is only known once it has started. */
+    private val proxyPort: () -> Int,
     private val onSni: (String, Int) -> Unit = { _, _ -> },
 ) {
     /** The real thing: sockets are protect()-ed from the VPN, packets go to the tun fd. */
-    constructor(vpn: VpnService, output: FileOutputStream, proxyPort: Int, onSni: (String, Int) -> Unit = { _, _ -> }) :
+    constructor(vpn: VpnService, output: FileOutputStream, proxyPort: () -> Int, onSni: (String, Int) -> Unit = { _, _ -> }) :
         this({ vpn.protect(it) }, output, proxyPort, onSni)
+
+    /** A port the caller already knows (tests). */
+    constructor(protect: (Socket) -> Unit, output: OutputStream, proxyPort: Int, onSni: (String, Int) -> Unit = { _, _ -> }) :
+        this(protect, output, { proxyPort }, onSni)
 
     /** Server-side initial sequence number source; tests pin it to exercise 2^32 wrap-around. */
     internal var isnSource: () -> Long = { java.util.Random().nextInt().toLong() and 0xFFFFFFFFL }
@@ -386,7 +391,7 @@ class TcpBridge(
             if (f.dead) { try { s.close() } catch (_: Exception) {}; return }   /* kill() ran before f.up was set */
             s.tcpNoDelay = true
             if (FlowRoute.of(sni, runCatching { isMitmHost(sni ?: "") }.getOrDefault(true)) == FlowRoute.PROXY) {
-                val reply = TcpUtil.proxyConnect(s, proxyPort, sni!!, f.sPort)
+                val reply = TcpUtil.proxyConnect(s, proxyPort(), sni!!, f.sPort)
                 logI("tcp flow " + sni + " proxy replied: " + reply)
                 if (reply == null || !reply.startsWith("HTTP/1.1 200")) { sendFinAndRst(f, "proxy-connect-refused"); return }
             } else {

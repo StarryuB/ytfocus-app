@@ -10,7 +10,7 @@ filtering) and blocks videos by title/channel keywords.
 ## How it works
 
 - A local VpnService routes only the chosen browser's traffic to an in-app
-  HTTP/HTTPS proxy (127.0.0.1:8964).
+  HTTP/HTTPS proxy on 127.0.0.1, on a port the OS picks at start.
 - The proxy decrypts only *.youtube.com (locally generated per-host certs from
   a per-device CA generated on first run that you install once); everything
   else, including googlevideo.com media, is tunneled untouched.
@@ -142,10 +142,10 @@ Verified by unit tests (JVM) and a node parity check. Not verified on every real
 
 - The per-install CA private key is in the app's private storage (files/ca/key.der, mode 0600, directory 0700, owner = app uid; checked on redroid with ls). Android Keystore is not used (the key must sign a leaf per host; kept as a residual risk, see below). Backups are off (allowBackup=false) so adb/cloud backup cannot copy it.
 - The CA carries a critical Name Constraints extension permitting only youtube.com and its subdomains. OpenSSL rejects a leaf for example.com signed by it ("permitted subtree violation") and accepts m.youtube.com (checked 2026-12-04). Older CAs without the extension are regenerated on the next start, so the certificate must be installed again once.
-- The proxy listens on 127.0.0.1:8964 only (checked with netstat on redroid). Other apps on the same phone can still connect to that port, but a request without the per-process token gets a 407 and the connection is closed (ProxyAuth.kt, ProxyServer.kt), so they cannot use it.
+- The proxy listens on 127.0.0.1 only, on a port the OS picks at start (a fixed port is a port another app could hold first; checked with netstat on redroid). Other apps on the same phone can still connect to that port, but a request without the per-process token gets a 407 and the connection is closed (ProxyAuth.kt, ProxyServer.kt), so they cannot use it.
 - Only the allowed browsers are routed into the VPN; other apps bypass it (root and shell connections left the tun0 counters unchanged). Only *.youtube.com is decrypted; other hosts are tunneled.
 
-### Local proxy port (127.0.0.1:8964)
+### Local proxy port (127.0.0.1, picked by the OS at start)
 Only the app's own TCP bridge uses this port. Each CONNECT must carry a random per-process token (X-YTF-Auth); anything else gets `407` and is closed, so other apps on the phone cannot use the MITM proxy. The VPN no longer advertises an HTTP proxy. Rig check: raw CONNECT without or with a wrong token returned 407, and the filtered page still loaded. Residual: a process running as root, or one that can read the app's memory, can still get the token or the CA key.
 
 ## Clean install / reinstall the certificate

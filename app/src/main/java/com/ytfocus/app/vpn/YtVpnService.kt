@@ -30,7 +30,6 @@ class YtVpnService : VpnService() {
 
     companion object {
         private const val TAG = "YTFocus"
-        private const val PROXY_PORT = 8964
         internal const val MAX_UDP_FLOWS = 64
         internal const val DNS_THREADS = 8
         internal const val DNS_QUEUE = 32
@@ -199,7 +198,7 @@ class YtVpnService : VpnService() {
         if (StartGate.proxyReusable(proxyThread?.isAlive == true, proxy?.isStopped ?: true)) return true
         val ep = epoch.current()
         var created: ProxyServer? = null
-        if (!StartGate.caUsable { created = ProxyServer(this, PROXY_PORT) }) { Log.e(TAG, "CA could not be loaded"); return false }
+        if (!StartGate.caUsable { created = ProxyServer(this) }) { Log.e(TAG, "CA could not be loaded"); return false }
         proxy = created
         proxyDied = false
         val px = created
@@ -564,7 +563,7 @@ class YtVpnService : VpnService() {
         val pool = dnsPool   /* this run's pool: a newer run replaces the field, and this loop must never shut that one down */
         val input = FileInputStream(pfd.fileDescriptor)
         val output = FileOutputStream(pfd.fileDescriptor)
-        val tcpBridge = TcpBridge(this, output, PROXY_PORT) { sni, ip -> ytIps.learnFromSni(sni, ip, System.currentTimeMillis()) }
+        val tcpBridge = TcpBridge(this, output, { proxy?.boundPort ?: 0 }) { sni, ip -> ytIps.learnFromSni(sni, ip, System.currentTimeMillis()) }
         tcpBridgeRef = tcpBridge
         tcpBridge.isMitmHost = { h -> com.ytfocus.app.inject.FilterConfig.isTarget(h) }
         tcpBridge.isYtIp = { ip -> ytIps.contains(ip, System.currentTimeMillis()) }

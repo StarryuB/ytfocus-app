@@ -48,11 +48,11 @@ Scenario: an aggressive battery manager (some phone makers add one on top of And
 Frequency (estimate): a few times a week on a phone with a strict battery manager and the app not set to Unrestricted; rare on a stock phone. Likely the most common real failure.
 
 What the app does:
-- The system's sticky restart brings the service back with a null intent (`YtVpnService.kt:271 (START_STICKY)`).
+- The system's sticky restart brings the service back with a null intent (`YtVpnService.kt:270 (START_STICKY)`).
 - If the maker does not restart it, the watchdog alarm does: every 5 minutes while the filter runs (`Watchdog.kt:281 (RUNNING_MS)`, chosen in `Watchdog.kt:286 (plan)`), then 1, 2, 4, 8 and 10 minutes while it stays down (`Watchdog.kt:238 (MAX_MS)`).
 - A failed system or boot start is retried after 20 s (`Watchdog.kt:198 (BOOT_RESTART_MS)`).
 - A swipe from the recent apps list pulls the alarm forward to 5 s (`Watchdog.kt:255 (TaskRemovedPolicy)`).
-- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:212 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:971 (notifyStoppedIfUnexpected)`, text `strings.xml:70 (alert_stopped_title)`).
+- If the service dies from a crash of its own threads, it is restarted after 3 s the first time, then with the watchdog back-off while it keeps crashing, 10 restarts an hour at most in a model of a 10 s crash cycle (`YtVpnService.kt:211 (recoverAfterCrash)`, `RebuildGate.kt:25 (CrashRestart)`) and the "filter stopped" alert is posted (`YtVpnService.kt:970 (notifyStoppedIfUnexpected)`, text `strings.xml:70 (alert_stopped_title)`).
 
 Fail mode: open. While the process is dead the browser goes direct and nothing is filtered. No alert is posted while it is down, because nothing is running to post one (docs/RESTART_PATHS.md, row 3).
 
@@ -88,7 +88,7 @@ Frequency (estimate): about one in ten installs meets it once, mostly at first s
 What the app does:
 - Missing certificate: a Home note (`HomeAttention.kt:26 (CaNote.MISSING)`).
 - Rejected handshakes pause the host as in rank 1 (`MitmFailPolicy.kt:7 (threshold)`). Only certificate alerts count, so a closed tab or a dropped network does not trip it (docs/KNOWN_LIMITS.md, "Untrusted certificate, silent close").
-- A CA that cannot be read at start is retried up to 6 times with a back-off, then given up with one alert (`StartGate.kt:44 (CaFailPolicy)`, `StartGate.kt:45 (MAX_RETRIES)`, `YtVpnService.kt:1042 (notifyCaFailed)`).
+- A CA that cannot be read at start is retried up to 6 times with a back-off, then given up with one alert (`StartGate.kt:44 (CaFailPolicy)`, `StartGate.kt:45 (MAX_RETRIES)`, `YtVpnService.kt:1041 (notifyCaFailed)`).
 
 How the user recovers: reinstall the certificate from the app's Certificate screen. The pauses end as soon as the app sees it installed.
 
@@ -138,7 +138,7 @@ What the app does:
 
 Fail mode: the filter is off and stays off after the disarm. How the user recovers: install or update a supported browser and open the app, then press Start.
 
-- After the disarm, one "filter stopped" alert with the browser-missing text is posted, so the user hears about it even when the app process is gone (`YtVpnService.kt:184 (StopAlert.showBrowserMissing)`, `WatchdogRestart.kt:76 (showBrowserMissing)`). It is cleared when a filter is up again (`YtVpnService.kt:466 (clearBrowserMissing)`). Before this change the only sign was the Home error line, which lives in memory.
+- After the disarm, one "filter stopped" alert with the browser-missing text is posted, so the user hears about it even when the app process is gone (`YtVpnService.kt:183 (StopAlert.showBrowserMissing)`, `WatchdogRestart.kt:76 (showBrowserMissing)`). It is cleared when a filter is up again (`YtVpnService.kt:465 (clearBrowserMissing)`). Before this change the only sign was the Home error line, which lives in memory.
 
 Not read: nothing open here.
 
@@ -158,7 +158,7 @@ Scenario: a network with no IPv4 at all. The filter hides IPv6 addresses of YouT
 
 Frequency (estimate): rare, some mobile carriers abroad. Most IPv6-only networks have 464XLAT and work.
 
-What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:466 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
+What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:465 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
 
 How the user recovers: press Stop, or switch network.
 

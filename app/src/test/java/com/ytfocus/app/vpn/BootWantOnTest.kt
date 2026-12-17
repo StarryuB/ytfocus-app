@@ -57,7 +57,7 @@ class BootWantOnTest {
         BootStart.run(true, { throw IllegalStateException("start refused") }, { fellBack++ })
         assertEquals("a refused start falls back to the alarm, it never throws out of the receiver", 1, fellBack)
         val svc = code("YtVpnService.kt")
-        assertTrue("the service loads the CA through the guard", svc.contains("StartGate.caUsable { created = ProxyServer(this, PROXY_PORT) }"))
+        assertTrue("the service loads the CA through the guard", svc.contains("StartGate.caUsable { created = ProxyServer(this) }"))
         assertTrue("no tun without a CA", svc.indexOf("R.string.ca_failed") in 0 until svc.indexOf("builder.establish()"))
     }
 

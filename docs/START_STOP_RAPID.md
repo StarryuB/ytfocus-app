@@ -17,7 +17,7 @@ All service callbacks run on Main one after the other, so the three taps are thr
 | 7 | `tearDownGate.rearm()`, `lastError` cleared, `startGen++`, `startEp = epoch.current()` | gate is `@Synchronized`, epoch and `startGen` are atomic | a teardown that began earlier cannot finish over this start: its last three steps check `startGen` |
 | 8 | New `dnsPool`, the old one `shutdown()` | `@Volatile` field | an old tun loop keeps the pool it captured and never shuts the new one |
 | 9 | `startForeground` (notification id 1) | Main | a refusal ends the start through `failStart` |
-| 10 | `ensureProxy`: reuse a live, not stopped proxy, else a new one on the same port 8964 | `proxy`, `proxyThread` are `@Volatile`; the old proxy was stopped by a teardown step that ran before the tun fd was released (below) | a bind clash cannot happen from a finished teardown; a CA that cannot be read fails the start, and `CaFailPolicy` counts it only for a Watchdog start |
+| 10 | `ensureProxy`: reuse a live, not stopped proxy, else a new one on a port the OS picks | `proxy`, `proxyThread` are `@Volatile`; the old proxy was stopped by a teardown step that ran before the tun fd was released (below) | a bind clash cannot happen from a finished teardown; a CA that cannot be read fails the start, and `CaFailPolicy` counts it only for a Watchdog start |
 | 11 | `Builder`, `addAllowedApplication`, `establish()` | Main | an old tun cannot still be open: step 6 returned when `vpnInterface` was set, and a teardown nulls it only after closing it |
 | 12 | `startStillCurrent(epoch, stopRequested)`, then `isRunning = true`, callbacks, the check again, `tunRunning = true`, tun thread | epoch | a teardown during steps 10 to 12 makes the start stale: `failStart(stale = true)` closes what this start opened, and an armed Watchdog starts it again |
 | 13 | `Watchdog.arm` | `commit()` | armed only after a run exists |
@@ -28,7 +28,7 @@ All service callbacks run on Main one after the other, so the three taps are thr
 
 What the order gives:
 
-- A start opens a new tun only when `vpnInterface` is null, and the teardown sets it null after the proxy step. So the old listener on port 8964 is closed before a new proxy binds it.
+- A start opens a new tun only when `vpnInterface` is null, and the teardown sets it null after the proxy step. So the old loopback listener is closed before a new proxy binds a port of its own.
 - The old run's sockets, pools and flows are held by the old run's objects (`RunScoped.clearIfSame`, captured `dnsPool`, the bridge's own output stream). A late old thread reaches its own objects only.
 - The old tun thread may still be winding down when a new run sets `tunRunning = true`. Its read throws on the closed fd, and its recovery call carries the old epoch, which is no longer current, so it does nothing.
 - Notification id 1 is removed by a background teardown only while `startGen` is unchanged, so a newer start keeps its notification. The Stop intent removes it unconditionally, but that runs on Main before a later start.
