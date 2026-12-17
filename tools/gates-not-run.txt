@@ -52,6 +52,7 @@ tools/focus-order-table.js | tool/helper: no pass/fail verdict and no failing ex
 tools/font-scale-measure.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/fundraiser-sweep.js | sweep: prints what it found, never exits non-zero
 tools/gen-blocker-fuzz.py | sweep: prints what it found, never exits non-zero
+tools/gen-blocker-fuzz.sh | generator/wrapper: rewrites tests/fixtures/blocker-fuzz.json (or --out DIR) through gen-blocker-fuzz.py; it has no verdict of its own, and the file it writes is checked by tools/blocker-fuzz-test.js, which the suite runs
 tools/gen-channel-match-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
 tools/gen-filterlist-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
 tools/gen-ime-vi-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
