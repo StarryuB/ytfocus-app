@@ -20,14 +20,14 @@ Two kinds are counted separately, because they cost very different things:
 | 1 | watchdog restart alarm | 5 min (60 s under lockdown; backoff 1/2/4/8/10 min while down) | `Watchdog.kt:129 (schedule)`, `Watchdog.kt:281 (RUNNING_MS)` | the filter is on (armed) | **yes**: after a process kill nothing else brings the filter back; an inexact alarm may not start the foreground service, so the healthy tick is exact | **device** |
 | 2 | watchdog tick body: two episode-flag writes | per tick of #1 | `Watchdog.kt:150 (lockdownFlag)` | the service is running | no: both flags are already false on a healthy tick, so the write is a synchronous file write for nothing | in-process |
 | 3 | stall-guard sweep | 1 s, only while a guard exists | `SlowGuards.kt:40 (ensureSweep)`, `SlowGuards.kt:44 (sweepOnce)` | a tunnel, MITM session or TCP flow has a guarded write | yes while a guard exists (a blocked socket write is closed after the stall limit); no when the set is empty | in-process |
-| 4 | origin idle sweep | 10 s | `ProxyServer.kt:141 (idleSweep)` | the proxy runs | yes: pooled origin sockets past their TTL must close even if the host is never borrowed again | in-process |
-| 5 | CA pause recheck | 10 s | `ProxyServer.kt:147 (caWatch)` | the proxy runs, and only does work while `CaTrustState.paused` | yes: the pause has to end by itself once the user installs the CA | in-process |
-| 6 | UDP NAT sweeper | 5 s | `YtVpnService.kt:584 (scheduleWithFixedDelay)` | the tun runs | yes: expired UDP flows are closed, sockets released | in-process |
-| 7 | link poll (fallback) | 60 s | `YtVpnService.kt:142 (POLL_MS)`, `RebuildGate.kt:22 (NetPollPolicy)` | ONLY when `registerDefaultNetworkCallback` failed | yes as a fallback; normally the `NetworkCallback` is event-driven and this thread never starts | in-process |
+| 4 | origin idle sweep | 10 s | `ProxyServer.kt:147 (idleSweep)` | the proxy runs | yes: pooled origin sockets past their TTL must close even if the host is never borrowed again | in-process |
+| 5 | CA pause recheck | 10 s | `ProxyServer.kt:153 (caWatch)` | the proxy runs, and only does work while `CaTrustState.paused` | yes: the pause has to end by itself once the user installs the CA | in-process |
+| 6 | UDP NAT sweeper | 5 s | `YtVpnService.kt:583 (scheduleWithFixedDelay)` | the tun runs | yes: expired UDP flows are closed, sockets released | in-process |
+| 7 | link poll (fallback) | 60 s | `YtVpnService.kt:141 (POLL_MS)`, `RebuildGate.kt:22 (NetPollPolicy)` | ONLY when `registerDefaultNetworkCallback` failed | yes as a fallback; normally the `NetworkCallback` is event-driven and this thread never starts | in-process |
 | 8 | blind tunnel read timeout | 1 s per open tunnel (`min(1 s, max(100 ms, idle/4))`) | `Tunnel.kt:19 (poll)` | a blind tunnel is open | yes: it is how both-directions-silent for the idle limit is noticed and how a closed socket is seen | in-process |
-| 9 | userspace TCP flow polls | 200 ms (first flight, DNS flow), 500 ms (upload pump), 1 s (origin read timeout) | `TcpBridge.kt:361 (poll)`, `TcpBridge.kt:409 (poll)`, `TcpBridge.kt:421 (soTimeout)`, `TcpBridge.kt:460 (poll)` | a flow the browser opened outside the proxy is alive | yes: it is the TCP stack; the periods are the poll of a blocking queue and a socket timeout | in-process |
+| 9 | userspace TCP flow polls | 200 ms (first flight, DNS flow), 500 ms (upload pump), 1 s (origin read timeout) | `TcpBridge.kt:366 (poll)`, `TcpBridge.kt:414 (poll)`, `TcpBridge.kt:426 (soTimeout)`, `TcpBridge.kt:465 (poll)` | a flow the browser opened outside the proxy is alive | yes: it is the TCP stack; the periods are the poll of a blocking queue and a socket timeout | in-process |
 | 10 | Home screen polls | 5 s (four loops: the evidence poll and the status poll, one pair on Home and one pair on the Status page), 30 s (the "N min ago" line) | `HomeScreen.kt:191 (kotlinx.coroutines.delay)`, `HomeScreen.kt:203 (HomeReads.LIGHT_POLL_MS)`, `HomeScreen.kt:497 (kotlinx.coroutines.delay)`, `HomeScreen.kt:570 (HomeReads.LIGHT_POLL_MS)`, `HomeScreen.kt:576 (kotlinx.coroutines.delay)` | Home or the Status page is started (screen on, app in front) | no, but it only runs while the user is looking at the screen: every loop sits inside `repeatOnLifecycle(STARTED)` | in-process |
-| 11 | filter list refresh | 24 h gate, event-triggered | `FilterList.kt:555 (INTERVAL_MS)`, callers `MainActivity.kt:92 (Filters.refresh)`, `YtVpnService.kt:116 (Filters.refresh)`, `PageInjector.kt:50 (Filters.refresh)` | an app open, a service start or a page injection | yes; it is **not** a timer: nothing runs between those events | in-process |
+| 11 | filter list refresh | 24 h gate, event-triggered | `FilterList.kt:555 (INTERVAL_MS)`, callers `MainActivity.kt:92 (Filters.refresh)`, `YtVpnService.kt:115 (Filters.refresh)`, `PageInjector.kt:50 (Filters.refresh)` | an app open, a service start or a page injection | yes; it is **not** a timer: nothing runs between those events | in-process |
 | 12 | settings follower retry | 250 ms doubling to 30 s | `Settings.kt:135 (delay)` | only after a failed read of the settings flow | yes: it is the recovery path of a read error, not a poll | in-process |
 | 13 | `WakeLock` | none | — | never | — | — |
 
@@ -66,7 +66,7 @@ appear only in `Watchdog.kt`, and there is no `JobScheduler`, `WorkManager`,
   5 s to 15 s). It is in-process only; left as it is.
 - #1 stays at 5 min, and the reason is in the code rather than in taste. The
   window after a process kill is not always those 5 minutes: the service
-  returns `START_STICKY` (`YtVpnService.kt:489 (START_STICKY)`), so when the
+  returns `START_STICKY` (`YtVpnService.kt:488 (START_STICKY)`), so when the
   system itself kills the process (low memory, a crash) it restarts the
   service with no intent within seconds, and a null-intent start is accepted
   while the watchdog is armed (`StartGate.kt:40 (stickyStartAllowed)`,
