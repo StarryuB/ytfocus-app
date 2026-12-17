@@ -185,6 +185,49 @@
       .replace(/\s+/g, ' '));
   }
 
+  /* The exact form: the same text with the accents KEPT, so a keyword that carries an accent of its own can be compared
+     against it while an unaccented keyword keeps using norm(). Owner's rule, 2026-12-17: an accented keyword matches its
+     own accents only; an unaccented one folds every variant.
+     Two things happen here that norm() does not do:
+       - the tone of oa / oe / uy is moved to the second vowel, for every tone, so "hoà"/"hòa", "khoẻ"/"khỏe",
+         "thuỷ"/"thủy" are the same word (the same decision, same day);
+       - U+FE0E / U+FE0F are dropped: they choose how a character is DRAWN, not what it is, so "❤" and "❤️" are the same
+         heart. They are dropped here and, in a later commit, in norm() as well - the two forms of one text must never
+         disagree about which characters they are looking at. */
+  var TONE_MARKS = '[\u0300\u0301\u0309\u0303\u0323]';
+  var TONE_OA = new RegExp('([oO])(' + TONE_MARKS + ')([aAeEyY])', 'g');
+  var TONE_UY = new RegExp('([uU])(' + TONE_MARKS + ')([yY])', 'g');
+  var D_STROKE = /[\u0111\u0110]/;
+  /* Bounds a mark run at 16 without folding it: NFKC canonical reordering is quadratic on a long run, and a mark with no
+     letter to sit on is not an accent at all. */
+  function capMarks(s) {
+    return s.replace(/(\P{M})(\p{M}+)|^\p{M}+/gu, function (m, b, ms) {
+      if (b === undefined) return '';
+      return ms.length > 16 ? b + Array.from(ms).slice(0, 16).join('') : m;
+    });
+  }
+  function tonePos(t) {
+    return t.normalize('NFD')
+      .replace(TONE_OA, '$1$3$2')
+      .replace(TONE_UY, '$1$3$2')
+      .normalize('NFC');
+  }
+  function normExact(s) {
+    return jtrim(tonePos(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, '').replace(/[\uFE0E\uFE0F]/g, ''))
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/\u00DF/g, 'ss')
+      .replace(/\u03C2/g, '\u03C3')
+      .replace(/\u0131/g, 'i')
+      .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+      .replace(/[\u201C\u201D\u201F]/g, '"')
+      .replace(/\s+/g, ' ')));
+  }
+  /* Does the text carry an accent of its own: a combining mark after a base, or a d-stroke. */
+  function accented(s) { var t = String(s || ''); return /\p{M}/u.test(t.normalize('NFD')) || D_STROKE.test(t); }
+  function exactOf(raw, foldAll) { return !foldAll && accented(raw) ? 1 : 0; }
+  function formOf(raw, foldAll) { return exactOf(raw, foldAll) ? normExact(raw) : norm(raw); }
+
   
   var WSC = /[\s\u001C-\u001F]/;
   function jtrim(s) { var i = 0, j = s.length; while (i < j && WSC.test(s.charAt(i))) i++; while (j > i && WSC.test(s.charAt(j - 1))) j--; return s.slice(i, j); }
