@@ -32,6 +32,8 @@ cd "$root" || exit 2
 # The one list both a full run and --list use, in run order.
 list_checks() {
   for f in tools/*-test.js tools/oracle-probe-model.js app/src/test/*-test.js; do [ -f "$f" ] && echo "node $f"; done
+  # a report script that also asserts: it sat unrun for weeks after the comment strip broke its source slice
+  [ -f tests/dom-regression/keyword-syntax-vs-real-titles.mjs ] && echo "node tests/dom-regression/keyword-syntax-vs-real-titles.mjs"
   [ -f tools/doc-sim.py ] && echo "python3 tools/doc-sim.py ."
   return 0
 }

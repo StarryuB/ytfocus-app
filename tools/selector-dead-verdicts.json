@@ -583,8 +583,9 @@
  },
  "#guide-section-title": {
   "verdict": "(c) KEEP",
-  "reason": "matches in the real desktop guide: 4 nodes in trending-desktop.html.gz (Explore, More from YouTube). DEAD only where the capture set has no expanded desktop guide.",
-  "remeasure": "a capture of a desktop page with the guide expanded",
+  "status": "LIVE",
+  "capture": "trending-desktop.html.gz:4",
+  "reason": "LIVE in the committed captures: 4 nodes in trending-desktop.html.gz (Explore, More from YouTube), and the same count with <style>/<script> stripped, so it is not a match inside a style or JSON blob; music-home.html.gz and music-search.html.gz hold 2 each. The old reason still framed it as DEAD wherever the capture set had no expanded desktop guide.",
   "sources": [
    "css"
   ]
@@ -647,8 +648,9 @@
  },
  "ytd-guide-entry-renderer:has(a[title=\"Shorts\"])": {
   "verdict": "(c) KEEP",
-  "reason": "DO NOT DELETE: the node exists in the real signed-out guide (trending-desktop.html.gz, 1 entry titled Shorts); the row is DEAD only because jsdom cannot evaluate :has(), so the audit reports no match whatever the page holds.",
-  "remeasure": "a Playwright/Chrome run, which evaluates :has()",
+  "status": "LIVE",
+  "capture": "trending-desktop.html.gz:1",
+  "reason": "LIVE in the committed captures: 1 guide entry titled Shorts in trending-desktop.html.gz, measured with :has() evaluated and the same count with <style>/<script> stripped, so it is not a match inside a style or JSON blob. DO NOT DELETE: it is the real signed-out guide entry.",
   "sources": [
    "css"
   ]
@@ -663,8 +665,9 @@
  },
  "ytd-guide-entry-renderer:has(a[title=\"Subscriptions\"])": {
   "verdict": "(c) KEEP",
-  "reason": "DO NOT DELETE: the node exists in the real signed-out guide (trending-desktop.html.gz, 1 entry titled Subscriptions); DEAD only because jsdom cannot evaluate :has().",
-  "remeasure": "a Playwright/Chrome run, which evaluates :has()",
+  "status": "LIVE",
+  "capture": "trending-desktop.html.gz:1",
+  "reason": "LIVE in the committed captures: 1 guide entry titled Subscriptions in trending-desktop.html.gz, measured with :has() evaluated and the same count with <style>/<script> stripped, so it is not a match inside a style or JSON blob. DO NOT DELETE: it is the real signed-out guide entry.",
   "sources": [
    "css"
   ]

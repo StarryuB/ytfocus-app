@@ -231,14 +231,24 @@
 
   
 
+  /* The same rule as parseKw(), segment by segment: trim, strip a leading "=", normalise. Without the trim a line
+     written "lofi != lofi girl" kept the space in the exclusion (" lofi girl"), wordHit() never matched it and the
+     exclusion was silently dead on the canonical path while the same line worked on the other one. Canonical lines
+     arrive already normalised, so norm() here is idempotent. */
   function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord) {
-    var s = String(line), seg = s.split(' !'), head = seg[0], m = 0, j, e, w;
+    var s = String(line), seg = s.split(' !'), head = jtrim(seg[0]), m = 0, j, e, w, start;
     if (head.charAt(0) === '=') { m = 1; head = head.slice(1); }
     else if (head.charAt(0) === '^') { m = 2; head = head.slice(1); }
+    head = norm(head).trim();
     if (!head) return;
     mode.push(m); txt.push(head);
-    exStart.push(exTxt.length); exCnt.push(seg.length - 1);
-    for (j = 1; j < seg.length; j++) { e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1); if (!e) continue; exTxt.push(e); exWord.push(w ? 1 : 0); }
+    start = exTxt.length;
+    for (j = 1; j < seg.length; j++) {
+      e = jtrim(seg[j]); w = e.charAt(0) === '='; if (w) e = jtrim(e.slice(1));
+      if (!e) continue;
+      exTxt.push(norm(e)); exWord.push(w ? 1 : 0);
+    }
+    exStart.push(start); exCnt.push(exTxt.length - start);
   }
   function packRules(lines, chan, packed) {
     if (packed) {
@@ -494,7 +504,35 @@
      merged fallback is cut at the bullet. Keywords keep using `channel`, so their matching is unchanged. */
   var CHANNEL_ITEM_SEL = '.ytmBadgeAndBylineRendererItemByline, .media-item-byline, .compact-media-item-byline, #channel-name, .ytd-channel-name, #byline';
   function whiteChannelOf(el, channel) {
-    var t = textOf(el, CHANNEL_ITEM_SEL, false);
+    var t = '';
+    /* A desktop channel node repeats the name (link + #text + tooltip), so the whole node reads "NAME NAME" and an
+       exact whitelist match misses: the link's own text is the name. No mobile capture has this node. */
+    var cn = el && el.querySelector ? el.querySelector('#channel-name a, .ytd-channel-name a') : null;
+    if (cn) t = norm(cn.textContent || '');
+    if (!t && el && el.querySelectorAll) {
+      /* A card's byline holds the name AND the metadata ("8.2K watching", "59M views") in two items, and
+         querySelector returns whichever YouTube rendered first: read every item and take the one that is not
+         metadata. When none qualifies, the first item is the old answer and stays. */
+      /* One query for the first item, which is the name unless YouTube rendered the metadata first ("8.2K watching");
+         only then is the rest of the card asked, and a card with no item at all asks nothing. */
+      var one = null;
+      try { one = el.querySelector(CHANNEL_ITEM_SEL); } catch (e) { one = null; }
+      var v0 = one ? norm(one.textContent || '') : '';
+      if (v0 && !STATS_CH.test(v0)) { t = v0; }
+      else if (one && el.querySelectorAll) {
+        /* The first item is either metadata or empty, so the rest of the card is read exactly as before. A card that
+           matches no item at all (one === null) asks nothing: there is nothing further to find. */
+        var its = null, first = '';
+        try { its = el.querySelectorAll(CHANNEL_ITEM_SEL); } catch (e) { its = null; }
+        for (var i = 0; its && i < its.length; i++) {
+          var v = norm(its[i].textContent || '');
+          if (!v) continue;
+          if (!first) first = v;
+          if (!STATS_CH.test(v)) { t = v; break; }
+        }
+        if (!t) t = first;
+      }
+    }
     if (t) return t;
     if (!channel) return '';
     var cut = jtrim(String(channel).split('•')[0]);
@@ -525,7 +563,26 @@
     pageChanAt = location.pathname; pageChanName = '';
     if (!onChannelPage()) return '';
     try {
-      var h = document.querySelector('ytm-channel-header-renderer h1, [class*="PageHeaderViewModel"] h1, yt-page-header-view-model h1, ytm-channel-name a, #channel-name a');
+      /* The page's own header wins over any channel link that merely comes first in the document: a card or a
+         "featured channels" shelf above the header made the whole page read as that channel, and the whitelist then
+         hid every card on it. The list runs from the exact header shapes to the broad channel links, which match
+         every video item and every channel shelf on the page, and a candidate that disagrees with the page's own
+         title is dropped (a SPA can show a shelf before it renders the header). */
+      var HDR = ['ytm-channel-header-renderer h1', 'yt-page-header-view-model h1', '[class*="PageHeaderViewModel"] h1', 'ytm-channel-name a', '#channel-name a'];
+      var dt = norm(String(document.title || '').replace(/\s*-\s*YouTube\s*$/i, ''));
+      var ogm = document.querySelector('meta[property="og:title"]');
+      var ogt = norm(ogm ? (ogm.getAttribute('content') || '') : '').replace(/\s*-\s*YouTube\s*$/i, '');
+      var want = (dt || ogt).toLowerCase();
+      var h = null;
+      for (var hi = 0; hi < HDR.length; hi++) {
+        var c = null;
+        try { c = document.querySelector(HDR[hi]); } catch (e) { c = null; }
+        if (!c) continue;
+        var cv = norm(c.textContent || '');
+        if (!cv) continue;
+        if (want && cv.toLowerCase() !== want) continue;
+        h = c; break;
+      }
       pageChanName = norm(h ? h.textContent : '');
       if (!pageChanName) { var m = document.querySelector('meta[property="og:title"]'); pageChanName = norm(m ? m.getAttribute('content') : ''); }
       if (!pageChanName) {
@@ -544,6 +601,23 @@
     return pageChanName;
   }
 
+  /* A group is a priority list: read the most specific selector that has text, not whichever node the DOM put
+     first. querySelector on a comma-joined list follows document order, so a card's merged byline container beat
+     the clean item inside it purely because the container comes first. */
+  /* A group is a priority list: read the most specific selector that has text, not whichever node the DOM put first.
+     One query over the whole group comes first: when nothing in the group matches, no single selector can, so the
+     ordered pass is skipped. That is not a shortcut with a different answer - it is the same answer without asking
+     nine selectors about a card that has no byline yet. */
+  function textOfList(el, arr, useAria) {
+    if (!el || !el.querySelector || !arr || !arr.length) return '';
+    var joined = arr.filter(Boolean).join(',');
+    if (!joined) return '';
+    var any = null;
+    try { any = el.querySelector(joined); } catch (e) { any = null; }
+    if (!any) return '';
+    for (var i = 0; i < arr.length; i++) { var v = textOf(el, arr[i], useAria); if (v) return v; }
+    return '';
+  }
   function textOf(el, sel, useAria) {
     var t = el.querySelector ? el.querySelector(sel) : null;
     if (!t) return '';
@@ -581,11 +655,13 @@
   var CONT_ALL = CONTAINERS.join(',');
   var SHORTS_TAGS = selList('shortsTags'), SHORTS_LINK = selJoin('shortsLink');   
   function firstItemIsShort(el) {
-    var first = el.querySelector(selJoin('shortsLink') + ', a[href*="/watch?v="]');
-    if (!first) return null;
-    if (first.matches(selJoin('shortsLink'))) return first;
-    
-    return first.tagName === 'A' ? first.querySelector(selJoin('shortsLink')) : null;
+    /* A card that carries a Shorts link IS a Short: the old single query returned whichever link the DOM put
+       first, so a card with both a /watch and a /shorts link was a Short only while the Shorts link came first. */
+    var s = null;
+    try { s = el.querySelector(selJoin('shortsLink')); } catch (e) { s = null; }
+    if (s) return s;
+    var first = el.querySelector('a[href*="/watch?v="]');
+    return first && first.querySelector ? first.querySelector(selJoin('shortsLink')) : null;
   }
   
   function scanSections(scope) {
@@ -620,8 +696,15 @@
       return '';
     }
     if (LOCKUP_TAGS.indexOf(el.tagName) !== -1) {
-      
-      var a = el.querySelector('a[href]'), h = a ? a.getAttribute('href') || '' : '';
+      /* The kind follows the playlist link, not the first anchor: a lockup whose thumbnail link came first used
+         to be judged a plain video. */
+      var h = '';
+      var as = el.querySelectorAll ? el.querySelectorAll('a[href]') : [];
+      for (var ai = 0; ai < as.length && ai < 12; ai++) {
+        var ah = as[ai].getAttribute('href') || '';
+        if (ah.indexOf('/playlist?list=') !== -1) { h = ah; break; }
+      }
+      if (!h) { var a = el.querySelector('a[href]'); h = a ? a.getAttribute('href') || '' : ''; }
       var m = /^(?:https?:\/\/[^\/]*)?\/playlist\?list=(RD)?/.exec(h);
       if (m) return m[1] ? 'mix' : 'playlist';
     }
@@ -629,8 +712,13 @@
   }
   
   function firstItemKind(el) {
-    var first = el.querySelector(KIND_SEL + ', a[href*="/watch?v="]');
-    return first && first.tagName.indexOf('-') !== -1 ? (listKind(first) || (isListLockup(first) ? 'playlist' : '')) : '';   
+    /* Same order trap as firstItemIsShort: a playlist lockup that sat after the card's watch link was missed. */
+    var k = null;
+    try { k = el.querySelector(KIND_SEL); } catch (e) { k = null; }
+    if (k) return listKind(k) || (isListLockup(k) ? 'playlist' : '');
+    var first = el.querySelector('a[href*="/watch?v="]');
+    var inner = first && first.querySelector ? first.querySelector(KIND_SEL) : null;
+    return inner ? (listKind(inner) || (isListLockup(inner) ? 'playlist' : '')) : '';
   }
   function firstItemIsPlaylist(el) { return firstItemKind(el) === 'playlist'; }
   
@@ -652,8 +740,9 @@
     if (el.classList.contains('ytf-keyword-hidden') && !autoHid) return;   
     if (autoHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-auto'); }   
     if (!CFG.hideMixes) return;
-    var a = el.querySelector('a[href]'), h = a ? a.getAttribute('href') || '' : '';
-    if (MIXHERO_RE.test(h)) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); }
+    var as = el.querySelectorAll ? el.querySelectorAll('a[href]') : [], hit = false;
+    for (var ai = 0; ai < as.length && ai < 12; ai++) if (MIXHERO_RE.test(as[ai].getAttribute('href') || '')) { hit = true; break; }
+    if (hit) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); }
   }
   var CHAN_CARD_TAGS = ['YTM-COMPACT-CHANNEL-RENDERER', 'YTD-CHANNEL-RENDERER', 'YTD-GRID-CHANNEL-RENDERER'];   
     var swEp = 1;   
@@ -755,7 +844,7 @@
 
 
     if (!title) return;
-    var channel = textOf(el, CHANNEL_SEL, false);
+    var channel = textOfList(el, selList('channel'), false);
     if (!channel && onChannelPage()) channel = ariaChannel(el);   
     if (channel && STATS_CH.test(channel)) channel = '';
     if (!channel) channel = pageChannel();
@@ -1395,27 +1484,56 @@
     skipRecheck();
   }
 
+  // The decision half of skipBlockedShort: no DOM, no timers, no clicks, and
+  // the clock is passed in. skipBlockedShort below keeps the side effects
+  // (attaching the media listeners, the ytf-skipping class, the Next click,
+  // the recheck timers); this says only what should happen next. Split out
+  // because the timing edges here (SKIP_SETTLE_MS, SKIP_ESCALATE_MS,
+  // SKIP_SAFETY_MS, SKIP_WAIT_BTN, the two-escalation cap) are where a skip
+  // goes wrong for a person watching, and none of them can be reached from a
+  // saved capture: the flow needs a real blocked Shorts page and real time.
+  //   'stop'        already gave up on this path
+  //   'escalate'    swipe once, then press Next, then give up
+  //   'recheck'     still busy (navigating, media stalled, settling), look again
+  //   'giveup'      stop trying on this path
+  //   'wait-start'  no Next button yet, start waiting for it
+  //   'wait-retry'  still waiting for the button, look again shortly
+  //   'start'       press Next and begin tracking this path
+  function skipDecide(st, p, now, hasBtn, mediaBusy) {
+    if (st.gaveUp === p) return 'stop';
+    if (st.path === p) {
+      var age = now - st.t;
+      var busy = st.navInFlight || mediaBusy || (now - (st.sigT || st.t) < SKIP_SETTLE_MS);
+      if (age >= SKIP_ESCALATE_MS && st.escalated < 2 && age < SKIP_SAFETY_MS) return 'escalate';
+      if (busy && age < SKIP_SAFETY_MS) return 'recheck';
+      return 'giveup';
+    }
+    if (!hasBtn) {
+      if (st.waitPath !== p) return 'wait-start';
+      return (now - st.waitT < SKIP_WAIT_BTN) ? 'wait-retry' : 'giveup';
+    }
+    return 'start';
+  }
   function skipBlockedShort() {
     var p = location.pathname;
     if (skipState.gaveUp === p) return;   
+    var act, btn = null;
     if (skipState.path === p) {
       skipWatchMedia();
-      var now = Date.now();
-      
-      var busy = skipState.navInFlight || skipMediaBusy() || (now - (skipState.sigT || skipState.t) < SKIP_SETTLE_MS);
-      
-      if (now - skipState.t >= SKIP_ESCALATE_MS && skipState.escalated < 2 && now - skipState.t < SKIP_SAFETY_MS) { skipEscalate(p); return; }
-      if (busy && now - skipState.t < SKIP_SAFETY_MS) { skipRecheck(); return; }
-      skipGiveUp(p);   
-      return;
+      act = skipDecide(skipState, p, Date.now(), true, skipMediaBusy());
+    } else {
+      btn = findNextReelButton();
+      act = skipDecide(skipState, p, Date.now(), !!btn, false);
     }
-    var btn = findNextReelButton();
-    if (!btn) {
-      
-      if (skipState.waitPath !== p) skipState.waitPath = p, skipState.waitT = Date.now();
+    if (act === 'stop') return;
+    if (act === 'escalate') { skipEscalate(p); return; }
+    if (act === 'recheck') { skipRecheck(); return; }
+    if (act === 'giveup') { skipGiveUp(p); return; }
+    if (act === 'wait-start') { skipState.waitPath = p; skipState.waitT = Date.now(); }
+    if (act === 'wait-start' || act === 'wait-retry') {
       document.documentElement.classList.add('ytf-skipping');
-      if (Date.now() - skipState.waitT < SKIP_WAIT_BTN) { setTimeout(checkShortsPage, 150); return; }
-      skipGiveUp(p); return;   
+      setTimeout(checkShortsPage, 150);
+      return;
     }
     skipState = { path: p, t: Date.now(), gaveUp: '', waitPath: '', waitT: 0, sigT: Date.now(), navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
     root.classList.add('ytf-skipping');
@@ -1619,7 +1737,9 @@
 
   function hlCardsEmpty() {
     var nodes;
-    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return false; }
+    /* A page we could not query tells us nothing: answer "the cards may be empty" so the audit makes no claim.
+       Answering false here meant the audit believed it had measured the page and could call a group DEAD. */
+    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return true; }
     var n = nodes.length < 5 ? nodes.length : 5;
     if (!n) return false;
     for (var i = 0; i < n; i++) if ((nodes[i].textContent || '').replace(/\s+/g, '').length) return false;
@@ -1627,7 +1747,8 @@
   }
   function hlHasVideoCard() {
     var nodes;
-    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return true; }
+    /* Same rule: an unqueryable page is no evidence of a card, so claim nothing. */
+    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return false; }
     var n = nodes.length < 20 ? nodes.length : 20;
     for (var i = 0; i < n; i++) { try { if (nodes[i].querySelector('a[href*="/watch?v="]')) return true; } catch (e) {  } }
     return false;
