@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');
 const a=src.indexOf('function norm(s)'), bIdx=src.indexOf('function anyKw'); const b=src.indexOf('}\n',src.indexOf('return false;',bIdx))+2;
 const code=src.slice(a,b);
-const mk=kw=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+code+'; return {m:function(t){return anyKw(norm(t));}};})()')({keywords:[kw],hideChannels:[],showKeywords:[],showChannels:[]});
+const mk=kw=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+code+'; return {m:function(t){return kwRaw(t);}};})()')({keywords:[kw],hideChannels:[],showKeywords:[],showChannels:[]});
 // [kw, title, expect, note]
 const M=[];const row=(kw,list)=>list.forEach(([t,e,n])=>M.push([kw,t,e,n||'']));
 row('=remix',[
@@ -16,12 +16,12 @@ row('=remix',[
  ['\ud83c\udfb5remix\ud83c\udfb5',1,'emoji neighbours'],['#remix',1],['#remix2027',0],['#nonstopremix',0],['\uff52\uff45\uff4d\uff49\uff58',1,'full-width letters fold to ascii'],
  ['r\u00e9mix',1,'accented e folds'],['remi\u0301x',1,'NFD combining mark on i is stripped, giving remix'],['',0],[' ',0]]);
 row('=nhạc',[
- ['nhạc sĩ',1,'nhạc is a whole word in "nhạc sĩ"'],['nhac si',1],['NHẠC',1],['nhạcsĩ',0],['âm nhạc',1,'nhạc is its own word after a space'],['ânhạc',0],
+ ['nhạc sĩ',1,'nhạc is a whole word in "nhạc sĩ"'],['nhac si',0,'accented keyword, unaccented title: no match (owner rule 2026-12-17)'],['NHẠC',1],['nhạcsĩ',0],['âm nhạc',1,'nhạc is its own word after a space'],['ânhạc',0],
  ['Nhạc,remix',1],['nhạc.',1],['nhạc！',1,'full-width exclamation'],['nhạc。',1],['nhạc\u2019',1],['nhạc-trẻ',1],['nhạc_trẻ',1],['nhạc2026',0],['2026nhạc',0],
  ['#nhạctrẻ',0],['#nhạc #trẻ',1],['nhạcvàng',0],['nhacc',0],['nh\u1ea1c',1,'precomposed'],['nha\u0323c',1,'NFD decomposed title'],['nha\u0323c si',1]]);
-row('nhạc sĩ',[['Nhạc Sĩ Việt',1],['nhạc',0],['sĩ',0],['nhac si',1],['nhạc  sĩ',1,'double space collapsed']]);
+row('nhạc sĩ',[['Nhạc Sĩ Việt',1],['nhạc',0],['sĩ',0],['nhac si',0,'accented keyword, unaccented title: no match'],['nhạc  sĩ',1,'double space collapsed'],['NHẠC SĨ',1,'case folds'],['nhạc sĩ'.normalize('NFD'),1,'NFD title, NFC keyword']]);
 row('=nhạc sĩ',[['Nhạc sĩ Việt',1],['nhạc sĩ,',1],['nhạc sĩa',0],['anhạc sĩ',0],['nhạc',0]]);
-row('=đồ',[['Đồ chơi',1],['do choi',1],['độ',1,'đ folds to d and the tone marks are stripped, so độ and đồ are both "do"'],['Đồng hồ',0],['đồ',1],['ĐỒ',1]]);
+row('=đồ',[['Đồ chơi',1],['do choi',0,'accented keyword, unaccented title: no match'],['độ',0,'another tone: the accented keyword is exact'],['Đồng hồ',0],['đồ',1],['ĐỒ',1],['đổ',0],['đồ ăn',1]]);
 row('=c++',[['learn c++ now',1,'regex-special chars escaped'],['c+++',1,'+ is not a letter or digit, so the boundary after c++ holds'],['c++',1],['abc++',0],['(c++)',1]]);
 row('=.net',[['.net core',1],['asp.net',0,'. precedes: asp then .net: the char before ".net" is p, a letter'],['x .net y',1]]);
 row('=a.b',[['a.b',1],['aXb',0,'dot is escaped, not a wildcard']]);

@@ -3,7 +3,7 @@ const src=fs.readFileSync(root+'/app/src/main/assets/injection.js','utf8');
 const a=src.indexOf('function norm(s)'),bi=src.indexOf('function anyKw');const b=src.indexOf('}\n',src.indexOf('return false;',bi))+2;
 const F=JSON.parse(fs.readFileSync(root+'/filters/filters.json','utf8'));
 const P=id=>F.presets.find(p=>p.id===id).keywords;
-const mk=kw=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+src.slice(a,b)+';return function(t){return anyKw(norm(t));}})()')({keywords:kw,hideChannels:[],showKeywords:[],showChannels:[]});
+const mk=kw=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+src.slice(a,b)+';return function(t){return kwRaw(t);}})()')({keywords:kw,hideChannels:[],showKeywords:[],showChannels:[]});
 const G=mk(P('games')),C=mk(P('code')),D=mk(P('drama'));
 const rows=JSON.parse(fs.readFileSync(__dirname+'/preset-combo-rows.json','utf8'));
 process.exitCode=0;let bad=0;

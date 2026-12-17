@@ -146,6 +146,13 @@
     if (prevPathTitle && t === prevPathTitle) return '';             
     return t;
   }
+  function curTitleX() {
+    if (!exOn) return '';
+    var raw = String(document.title || '').replace(/\s*-\s*YouTube$/, ''), t = normExact(raw);
+    if (!t || t === 'youtube' || t === 'm.youtube.com') return '';
+    if (prevPathTitle && norm(raw) === prevPathTitle) return '';
+    return t;
+  }
   
 
   var preHideT = 0;
@@ -203,85 +210,141 @@
     });
   }
 
+  /* The exact form: compatibility-folded and composed (NFKC), case-folded, accents KEPT. A keyword that carries an accent
+     of its own is compared against this form, so "má" matches "MÁ" and not "ma" (the owner's rule, 2026-12-17). */
+  function capMarks(s) {
+    return s.replace(/(\P{M})(\p{M}+)|^\p{M}+/gu, function (m, b, ms) {
+      if (b === undefined) return '';
+      return ms.length > 16 ? b + Array.from(ms).slice(0, 16).join('') : m;
+    });
+  }
+  function normExact(s) {
+    return jtrim(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, ''))
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/\u00DF/g, 'ss')
+      .replace(/\u03C2/g, '\u03C3')
+      .replace(/\u0131/g, 'i')
+      .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+      .replace(/[\u201C\u201D\u201F]/g, '"')
+      .replace(/\s+/g, ' '));
+  }
+  /* Does the text carry an accent of its own? A combining mark after any base (NFD), or a d-stroke. That is what makes a
+     keyword exact: the accent is part of what the user asked for. */
+  var D_STROKE = /[\u0111\u0110]/;
+  function accented(s) { var t = String(s || ''); return /\p{M}/u.test(t.normalize('NFD')) || D_STROKE.test(t); }
+  /* The form a line is matched in: the exact one when it carries an accent, the folded one otherwise. foldAll is a channel
+     name, which is always matched folded whatever accents it carries. */
+  function exactOf(raw, foldAll) { return !foldAll && accented(raw) ? 1 : 0; }
+  function formOf(raw, foldAll) { return exactOf(raw, foldAll) ? normExact(raw) : norm(raw); }
+
   
 
 
 
 
-  function parseKw(line) {
+  function parseKw(line, foldAll) {
+    foldAll = foldAll === true;   /* a second argument that is not the flag (a map() index) must not fold the line */
     
     var parts = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } ).replace(/[\u2120\u2122]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(/(?:^|\s)!/);
     var excl = parts.slice(1).map(function (x) {
       x = jtrim(x); var w = x.charAt(0) === '='; if (w) x = x.slice(1);
-      var t = norm(x); return t ? { text: t, word: w } : null;
+      var t = formOf(x, foldAll); return t ? { text: t, word: w, ex: exactOf(x, foldAll) } : null;
     }).filter(Boolean);
     var raw = jtrim(parts[0]);
     if (!raw) return null;
     var mode = 'contains';
     if (raw.charAt(0) === '=') { mode = 'word'; raw = raw.slice(1); }
     else if (raw.charAt(0) === '^') { mode = 'starts'; raw = raw.slice(1); }
-    var text = norm(raw).trim();
+    var text = formOf(raw, foldAll).trim();
     if (!text) return null;
-    return { mode: mode, text: text, excl: excl };
+    return { mode: mode, text: text, ex: exactOf(raw, foldAll), excl: excl };
+  }
+  /* A box's rules packed for the page, as one {F, E} pair: the folded half and the exact half. Harness entry point; the
+     page builds the two halves itself (see kws / kwsX). */
+  function packRules(lines, chan, packed) {
+    var r = rulesOf(lines, chan, !!packed, !!chan), F = packList(r, 0), E = packList(r, 1);
+    return { F: F, E: E, n: F.n + E.n, nx: F.nx + E.nx };
   }
   function chanLine(x) { return '=' + jtrim(String(x)).replace(/^[=^]+/, ''); }
-  function chanKw(l) { return arr(l).map(function (x) { return parseKw(chanLine(x)); }).filter(Boolean); }
+  function chanKw(l) { return arr(l).map(function (x) { return parseKw(chanLine(x), true); }).filter(Boolean); }
   
 
 
   
 
-  function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord) {
+  function canonicalRule(line, out, foldAll) {
     var s = String(line), seg = s.split(' !'), head = seg[0], m = 0, j, e, w;
     if (head.charAt(0) === '=') { m = 1; head = head.slice(1); }
     else if (head.charAt(0) === '^') { m = 2; head = head.slice(1); }
     if (!head) return;
-    mode.push(m); txt.push(head);
-    exStart.push(exTxt.length); exCnt.push(seg.length - 1);
-    for (j = 1; j < seg.length; j++) { e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1); if (!e) continue; exTxt.push(e); exWord.push(w ? 1 : 0); }
-  }
-  function packRules(lines, chan, packed) {
-    if (packed) {
-      var pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
-      for (var q = 0; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw);
-      return { n: pt.length, txt: pt, mode: Uint8Array.from(pm), exTxt: pe, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw) };
+    var excl = [];
+    for (j = 1; j < seg.length; j++) {
+      e = seg[j]; w = e.charAt(0) === '='; if (w) e = e.slice(1);
+      if (!e) continue;
+      excl.push({ text: e, word: w ? 1 : 0, ex: !foldAll && accented(e) ? 1 : 0 });
     }
-    var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
+    out.push({ mode: m, text: head, ex: !foldAll && accented(head) ? 1 : 0, excl: excl });
+  }
+  /* Every rule of a box, in the form the box holds it: a canonical line (kwp=1) is taken as it stands, anything else goes
+     through parseKw. A rule is exact when its own text carries an accent; the packed lists are split on that flag. */
+  function rulesOf(lines, chan, packed, foldAll) {
+    var out = [], a = arr(lines), i, j, k, x;
+    if (packed) { for (i = 0; i < a.length; i++) canonicalRule(a[i], out, foldAll); return out; }
     for (i = 0; i < a.length; i++) {
       if (Array.isArray(a[i])) {
         
         var pp = a[i], ph = String(pp[1] || '');
         if (!ph) continue;
-        mode.push(pp[0] | 0); txt.push(ph);
-        exStart.push(exTxt.length); exCnt.push((pp.length - 2) >> 1);
-        for (j = 0; j < (pp.length - 2) >> 1; j++) { exTxt.push(String(pp[2 + j * 2] || '')); exWord.push(pp[3 + j * 2] ? 1 : 0); }
+        var pex = [];
+        for (j = 0; j < (pp.length - 2) >> 1; j++) { x = String(pp[2 + j * 2] || ''); if (x) pex.push({ text: x, word: pp[3 + j * 2] ? 1 : 0, ex: !foldAll && accented(x) ? 1 : 0 }); }
+        out.push({ mode: pp[0] | 0, text: ph, ex: !foldAll && accented(ph) ? 1 : 0, excl: pex });
         continue;
       }
-      k = parseKw(chan ? chanLine(a[i]) : a[i]);
+      k = parseKw(chan ? chanLine(a[i]) : a[i], foldAll);
       if (!k) continue;
-      mode.push(k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0);
-      txt.push(k.text);
-      exStart.push(exTxt.length);
-      exCnt.push(k.excl.length);
-      for (j = 0; j < k.excl.length; j++) { x = k.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); }
+      out.push({ mode: k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0, text: k.text, ex: k.ex, excl: k.excl });
     }
-    return { n: txt.length, txt: txt, mode: Uint8Array.from(mode), exTxt: exTxt, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord) };
+    return out;
+  }
+  function packList(rules, wantExact) {
+    var mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], exEx = [], i, j, r, x;
+    for (i = 0; i < rules.length; i++) {
+      r = rules[i];
+      if ((r.ex ? 1 : 0) !== wantExact) continue;
+      mode.push(r.mode); txt.push(r.text);
+      exStart.push(exTxt.length); exCnt.push(r.excl.length);
+      for (j = 0; j < r.excl.length; j++) { x = r.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); exEx.push(x.ex ? 1 : 0); }
+    }
+    return { n: txt.length, ex: wantExact === 1, nx: exEx.length, txt: txt, mode: Uint8Array.from(mode), exTxt: exTxt, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord), exEx: Uint8Array.from(exEx) };
   }
   function rsN(l) { return l.txt ? l.n : l.length; }
   function rsText(l, i) { return l.txt ? l.txt[i] : l[i].text; }
   function rsMode(l, i) { if (l.txt) return l.mode[i]; var m = l[i].mode; return m === 'word' ? 1 : m === 'starts' ? 2 : 0; }
-  function rsExcl(l, i, hay) {
-    if (!l.txt) return exclOk(l[i], hay);
-    var n = l.exCnt[i], s = l.exStart[i], j, t;
-    for (j = 0; j < n; j++) { t = l.exTxt[s + j]; if (l.exWord[s + j] ? wordHit(t, hay) : hay.indexOf(t) !== -1) return false; }
+  /* hf is the folded haystack, he the exact one; a rule's own form picks which one it is looked for in. */
+  function rsExcl(l, i, hf, he) {
+    if (!l.txt) return exclOk(l[i], hf);
+    var n = l.exCnt[i], s = l.exStart[i], j, t, hay;
+    for (j = 0; j < n; j++) {
+      hay = l.exEx[s + j] ? he : hf;
+      if (!hay) continue;
+      t = l.exTxt[s + j];
+      if (l.exWord[s + j] ? wordHit(t, hay) : hay.indexOf(t) !== -1) return false;
+    }
     return true;
   }
   
 
   
 
-  var kws = packRules(CFG.keywords, false, CFG.kwp === 1);
-  var hideCh = packRules(CFG.hideChannels, true, CFG.kwp === 1), showKw = packRules(CFG.showKeywords, false, CFG.kwp === 1), showCh = packRules(CFG.showChannels, true, CFG.kwp === 1);
+  /* Two packed lists per keyword box: the folded rules and the exact ones. Channel boxes are one folded list: a channel
+     name matches folded whatever accents it carries. */
+  var kwR = rulesOf(CFG.keywords, false, CFG.kwp === 1, false), swR = rulesOf(CFG.showKeywords, false, CFG.kwp === 1, false);
+  var kws = packList(kwR, 0), kwsX = packList(kwR, 1), showKw = packList(swR, 0), showKwX = packList(swR, 1);
+  var hideCh = packList(rulesOf(CFG.hideChannels, true, CFG.kwp === 1, true), 0), showCh = packList(rulesOf(CFG.showChannels, true, CFG.kwp === 1, true), 0);
+  /* true when some keyword box holds a rule with an accent of its own: only then is a second (exact) normalisation of the
+     page text worth computing. */
+  var exOn = kwsX.n > 0 || showKwX.n > 0 || kws.nx > 0 || showKw.nx > 0;
   
   CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
   /* Channel whitelist: one normalisation rule for both sides (NFKC, case, runs of spaces, the " - Topic" and "VEVO"
@@ -294,25 +357,7 @@
   function onWhite(ch) { if (!whiteSet) { whiteSet = {}; for (var i = 0; i < whiteList.length; i++) whiteSet[whiteList[i]] = 1; } return whiteSet[ch] === 1; }
   
   var blockReason = '';
-  var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0 || whiteOn;
-
-  function kwMatches(kw, hayNorm) {
-    if (!kwBase(kw, hayNorm)) return false;
-    for (var xi = 0; xi < kw.excl.length; xi++) {
-      var ex = kw.excl[xi];
-      if (ex.word ? wordHit(ex.text, hayNorm) : hayNorm.indexOf(ex.text) !== -1) return false;
-    }
-    return true;
-  }
-  function kwBase(kw, hayNorm) {
-    if (!hayNorm) return false;
-    if (kw.mode === 'contains') return hayNorm.indexOf(kw.text) !== -1;
-    if (kw.mode === 'starts') return hayNorm.startsWith(kw.text); 
-    
-
-    return wordHit(kw.text, hayNorm);
-  }
-  
+  var topicActive = kws.n > 0 || kwsX.n > 0 || hideCh.n > 0 || showKw.n > 0 || showKwX.n > 0 || showCh.n > 0 || whiteOn;
 
   var LN_RE = /[\p{L}\p{N}\p{M}]/u; 
   function wordHit(text, hay) {
@@ -376,11 +421,34 @@
     for (i = 0; i < m; i++) { ord[i] = tmp[i]; skeys[i] = key[tmp[i]]; }
     return { n: n, keys: skeys, ord: ord, single: Int32Array.from(single), memo: new Map() };
   }
-  function anyOf(list, hayNorm) {
+  /* One parseKw result against a page text: the folded haystack always, the exact one for a text that carries accents.
+     This is the reference path the packed lists are checked against (tools/kw-pack-diff-test.js); the page matches with
+     the packed lists. */
+  function kwMatches(kw, hf, he) {
+    if (!kw || !kw.text) return false;
+    var hay = kw.ex ? he : hf;
+    if (!hay) return false;
+    var hit = kw.mode === 'starts' ? hay.startsWith(kw.text) : kw.mode === 'word' ? wordHit(kw.text, hay) : hay.indexOf(kw.text) !== -1;
+    if (!hit) return false;
+    for (var xi = 0; xi < kw.excl.length; xi++) {
+      var ex = kw.excl[xi], h = ex.ex ? he : hf;
+      if (!h) continue;
+      if (ex.word ? wordHit(ex.text, h) : h.indexOf(ex.text) !== -1) return false;
+    }
+    return true;
+  }
+  function anyOf(list, hf, he) {
+    if (!list) return false;
+    if (Array.isArray(list)) { for (var oi = 0; oi < list.length; oi++) if (kwMatches(list[oi], hf, he)) return true; return false; }
+    if (list.F) return anyOf(list.F, hf, he) || anyOf(list.E, hf, he);
+    var hayNorm = list.ex ? he : hf;
     if (!hayNorm || !rsN(list)) return false;
     var ix = list._ytfIx;
     if (!ix || ix.n !== rsN(list)) { ix = buildIdx(list); list._ytfIx = ix; }
-    var hit = ix.memo.get(hayNorm);
+    /* the memo key carries both forms: two titles that fold alike but differ in accents ("Phim hoạt hình" and
+       "Phim hoat hinh") must not share a verdict */
+    var mk = he ? hayNorm + '\u0001' + he : hayNorm;
+    var hit = ix.memo.get(mk);
     if (hit !== undefined) return hit;
     var res = false, i, k, p, ph, kwMode, st, exMemo = null, ok, lo, hi, mid, want, c;
     var keys = ix.keys, ord = ix.ord, nk = keys.length, single = ix.single, ns = single.length;
@@ -394,7 +462,7 @@
         if (kwMode === 1 && !isWordAt(hayNorm, i, i + 1)) continue;
         ytfStats.verif++;
         ok = exMemo === null ? undefined : exMemo.get(p);
-        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok === undefined) { ok = rsExcl(list, p, hf, he); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
         if (ok) { res = true; break scan; }
       }
       if (i + 1 >= hayNorm.length) continue;
@@ -410,16 +478,25 @@
         ytfStats.verif++;
         
         ok = exMemo === null ? undefined : exMemo.get(p);
-        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok === undefined) { ok = rsExcl(list, p, hf, he); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
         if (ok) { res = true; break scan; }
       }
     }
     
     if (hayNorm.length <= 4096) {
       if (ix.memo.size >= 4096 || (ix.memoChars || 0) + hayNorm.length > 1048576) { ix.memo.clear(); ix.memoChars = 0; }
-      ix.memo.set(hayNorm, res); ix.memoChars = (ix.memoChars || 0) + hayNorm.length;
+      ix.memo.set(mk, res); ix.memoChars = (ix.memoChars || 0) + mk.length;
     }
     return res;
+  }
+  /* One page text in both forms: the folded one plain rules look in, the exact one the accented rules need. The exact
+     side is only built when some rule is exact (exOn), so a keyword list without accents costs what it cost before. */
+  var EMPTY_FORMS = { f: '', e: '' };
+  function hayPair(raw) { return { f: norm(raw), e: exOn ? normExact(raw) : '' }; }
+  function anyOf2(lf, le, h) {
+    if (!h) return false;
+    if (lf.n > 0 && h.f && anyOf(lf, h.f, h.e)) return true;
+    return !!(le && le.n > 0 && h.e && anyOf(le, h.f, h.e));
   }
   /* The page kind does not change between two navigations, and every card asks for it (twice in scanCard0, three times
      more in cardBlocked): cache it against the URL instead of running the same two regexes on location.pathname per card.
@@ -432,12 +509,18 @@
   function onChannelPage() { pageFlags(); return pgChan; }
   function onLibraryPage() { pageFlags(); return pgLib; }
   
+  /* A page text may arrive as its folded string alone (a caller that has no exact form, e.g. a harness) or as the pair
+     {f, e} the scan builds; a string simply has no exact side. */
+  function asHay(x) { return !x ? null : (typeof x === 'string' ? { f: x, e: '' } : x); }
+  /* Raw page text against the keyword box: both forms built here, for a caller that holds unnormalised text. */
+  function kwRaw(raw) { return anyKw({ f: norm(raw), e: exOn ? normExact(raw) : '' }); }
   function cardBlocked(title, channel, noShow, whiteCh) {
     blockReason = '';
-    if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) { blockReason = 'kw'; return true; }
-    if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
-      if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
+    var th = asHay(title), chh = asHay(channel);
+    if (!th && !chh) return false;
+    if ((th && anyOf2(kws, kwsX, th)) || (chh && anyOf2(kws, kwsX, chh)) || (chh && anyOf(hideCh, chh.f, chh.e))) { blockReason = 'kw'; return true; }
+    if ((showKw.n || showKwX.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
+      if ((th && anyOf2(showKw, showKwX, th)) || (chh && anyOf2(showKw, showKwX, chh)) || (chh && anyOf(showCh, chh.f, chh.e))) return false;
       blockReason = 'kw';
       return true;
     }
@@ -446,8 +529,7 @@
     if (whiteOn && wch) { var wn = whiteName(wch); if (wn && !onWhite(wn)) { blockReason = 'whitelist'; return true; } }
     return false;
   }
-  function anyKw(hayNorm) {
-    if (anyOf(kws, hayNorm)) return true;
+  function anyKw(hay) { if (anyOf2(kws, kwsX, asHay(hay))) return true;
     return false;
   }
 
@@ -509,31 +591,36 @@
   
 
   var STATS_CH = /^(?:[\d.,]+\s*(?:[kmb]|tr|nghin|trieu)?\s*)?(?:luot xem|views?)\b|^\d+\s*(?:giay|phut|gio|ngay|tuan|thang|nam|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s*(?:truoc|ago)\b|^\d+\s*(?:videos?|bai hat|tap|shorts?)\b|^(?:playlist|mix|album|podcast|course|view full playlist|xem toan bo danh sach phat|danh sach phat)$|^\d+(?:[.,]\d+)?\s*[kmb]?(?:\s*(?:watching|viewers?|nguoi xem))?$/i;   
-  function ariaChannel(el) {
+  function ariaForms(el) {
     try {
       var t = el.querySelector(TITLE_SEL);
-      if (!t) return '';
+      if (!t) return EMPTY_FORMS;
       var a = t.getAttribute('aria-label');
       if (!a && t.querySelector) { var ch = t.querySelector('[aria-label]'); a = ch ? ch.getAttribute('aria-label') : ''; }
       var m = a ? ARIA_CHAN.exec(a) : null;
-      return m ? norm(m[1]) : '';
-    } catch (e) { return ''; }
+      return m ? { f: norm(m[1]), e: exOn ? normExact(m[1]) : '' } : EMPTY_FORMS;
+    } catch (e) { return EMPTY_FORMS; }
   }
-  var pageChanName = '', pageChanAt = null, pageChanTry = 0;
+  function ariaChannel(el) { return ariaForms(el).f; }
+  var pageChanName = '', pageChanNameX = '', pageChanAt = null, pageChanTry = 0;
   function pageChannel() {
     if (pageChanAt === location.pathname && pageChanName) return pageChanName;
-    pageChanAt = location.pathname; pageChanName = '';
+    pageChanAt = location.pathname; pageChanName = ''; pageChanNameX = '';
     if (!onChannelPage()) return '';
     try {
+      var raw = '';
       var h = document.querySelector('ytm-channel-header-renderer h1, [class*="PageHeaderViewModel"] h1, yt-page-header-view-model h1, ytm-channel-name a, #channel-name a');
-      pageChanName = norm(h ? h.textContent : '');
-      if (!pageChanName) { var m = document.querySelector('meta[property="og:title"]'); pageChanName = norm(m ? m.getAttribute('content') : ''); }
+      raw = h ? (h.textContent || '') : '';
+      pageChanName = norm(raw);
+      if (!pageChanName) { var m = document.querySelector('meta[property="og:title"]'); raw = m ? (m.getAttribute('content') || '') : ''; pageChanName = norm(raw); }
       if (!pageChanName) {
         
-        var t = norm(String(document.title || '').replace(/\s*-\s*YouTube\s*$/, ''));
-        if (t && t !== 'youtube') pageChanName = t;
+        raw = String(document.title || '').replace(/\s*-\s*YouTube\s*$/, '');
+        var t = norm(raw);
+        if (t && t !== 'youtube') pageChanName = t; else raw = '';
       }
-    } catch (e) { pageChanName = ''; }
+      pageChanNameX = exOn && pageChanName ? normExact(raw) : '';
+    } catch (e) { pageChanName = ''; pageChanNameX = ''; }
     
 
 
@@ -543,18 +630,23 @@
     }
     return pageChanName;
   }
+  function pageChanForms() { pageChannel(); return { f: pageChanName, e: pageChanNameX }; }
 
-  function textOf(el, sel, useAria) {
+  /* A node's text in both forms: .f the folded text every plain rule looks in, .e the exact text an accented rule needs
+     (empty unless some keyword is exact, see exOn). */
+  function textForms(el, sel, useAria) {
     var t = el.querySelector ? el.querySelector(sel) : null;
-    if (!t) return '';
-    var own = norm(t.textContent || '');
-    if (!useAria || own) return own;
+    if (!t) return EMPTY_FORMS;
+    var raw = t.textContent || '', own = norm(raw);
+    if (!useAria || own) return { f: own, e: exOn ? normExact(raw) : '' };
     
 
     var a = t.getAttribute('aria-label');
     if (!a && t.querySelector) { var ch = t.querySelector('[aria-label]'); a = ch ? ch.getAttribute('aria-label') : ''; }
-    return a ? norm(ariaClean(a)) : '';
+    var c = a ? ariaClean(a) : '';
+    return c ? { f: norm(c), e: exOn ? normExact(c) : '' } : EMPTY_FORMS;
   }
+  function textOf(el, sel, useAria) { return textForms(el, sel, useAria).f; }
   
   var ARIA_BYLINE = /^([\s\S]*)\s+(?:by|c\u1ee7a)\s+[\s\S]*?[\d.,]+\s*[KMB]?\s*(?:views?|l\u01b0\u1ee3t xem)\b[\s\S]*$/i;
   
@@ -565,18 +657,19 @@
   var ARIA_DURATION_TAIL = /(?:\s+\d+\s+(?:hours?|minutes?|seconds?|ti\u1ebfng|gi\u1edd|ph\u00fat|gi\u00e2y)\s*,?)+\s*$/i;
 
   
-  function linkTitle(el) {
+  function linkForms(el) {
     var as = el.querySelectorAll ? el.querySelectorAll('a[href*="/watch?v="],a[href*="/shorts/"]') : [];
     for (var i = 0; i < as.length && i < 6; i++) {
       var a = as[i];
       var v = a.getAttribute('title') || '';
-      if (!v) { v = norm(a.textContent || ''); }
+      if (!v) { v = a.textContent || ''; }
       if (!v) { v = ariaClean(a.getAttribute('aria-label') || ''); }
-      v = norm(v);
-      if (v) return v;
+      var f = norm(v);
+      if (f) return { f: f, e: exOn ? normExact(v) : '' };
     }
-    return '';
+    return EMPTY_FORMS;
   }
+  function linkTitle(el) { return linkForms(el).f; }
 
   var CONT_ALL = CONTAINERS.join(',');
   var SHORTS_TAGS = selList('shortsTags'), SHORTS_LINK = selJoin('shortsLink');   
@@ -748,26 +841,28 @@
       if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !onLibraryPage())) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
-    var title = textOf(el, TITLE_SEL, true);
-    if (!title) title = textOf(el, 'h3, h4', true);   
-    if (!title) title = linkTitle(el);
+    var tp = textForms(el, TITLE_SEL, true);
+    if (!tp.f) tp = textForms(el, 'h3, h4', true);   
+    if (!tp.f) tp = linkForms(el);
+    var title = tp.f, titleX = tp.e;
     
 
 
     if (!title) return;
-    var channel = textOf(el, CHANNEL_SEL, false);
-    if (!channel && onChannelPage()) channel = ariaChannel(el);   
-    if (channel && STATS_CH.test(channel)) channel = '';
-    if (!channel) channel = pageChannel();
+    var cp = textForms(el, CHANNEL_SEL, false);
+    if (!cp.f && onChannelPage()) cp = ariaForms(el);   
+    if (cp.f && STATS_CH.test(cp.f)) cp = EMPTY_FORMS;
+    if (!cp.f) cp = pageChanForms();
+    var channel = cp.f, channelX = cp.e;
     
     if (onChannelPage() && !channel) { el._ytfNc = 1; try { el.setAttribute('data-ytf-nochan', '1'); } catch (e) {} } else { el._ytfNc = 0; try { el.removeAttribute('data-ytf-nochan'); } catch (e) {} }
     
 
-    if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) channel = title;
+    if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) { channel = title; channelX = titleX; }
     
 
-    if (IS_MUSIC && channel) channel = jtrim(channel.split('\u2022')[0]);
-    if (cardBlocked(title, channel, IS_MUSIC, whiteChannelOf(el, channel))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', blockReason === 'whitelist' ? 'whitelist' : '1'); fillDirty = true; syncCell(el); }
+    if (IS_MUSIC && channel) { channel = jtrim(channel.split('\u2022')[0]); channelX = channelX ? jtrim(channelX.split('\u2022')[0]) : ''; }
+    if (cardBlocked({ f: title, e: titleX }, { f: channel, e: channelX }, IS_MUSIC, whiteChannelOf(el, channel))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', blockReason === 'whitelist' ? 'whitelist' : '1'); fillDirty = true; syncCell(el); }
     else { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; } syncCell(el); }
   }
 
@@ -1063,7 +1158,7 @@
     if (location.pathname.indexOf('/results') !== 0) return;
     var q = '';
     try { q = new URLSearchParams(location.search).get('search_query') || ''; } catch (e) {}
-    var cands = (q && anyKw(norm(q))) ? searchResultsBoxes() : [];
+    var cands = (q && anyKw({ f: norm(q), e: exOn ? normExact(q) : '' })) ? searchResultsBoxes() : [];
     if (cands.length) {
       var box = null;
       for (var ci = 0; ci < cands.length; ci++) if (!cands[ci].querySelector(CHROME_SEL)) { box = cands[ci]; break; }
@@ -1168,18 +1263,19 @@
     if (!topicActive) { if (blockedShown) clearBlocked(); return false; }
     if (!WATCH_RE.test(location.pathname)) return false; 
     var embed = location.pathname.indexOf('/embed/') === 0;
-    var title = curTitle();
-    var channel = textOf(document.body || document, selJoin('watchChannel'), false);
+    var title = curTitle(), titleX = curTitleX();
+    var wf = textForms(document.body || document, selJoin('watchChannel'), false);
+    var channel = wf.f, channelX = wf.e;
     if (!channel) {
       
       var cb = document.querySelector(selJoin('watchChannelBar'));
-      if (cb) channel = norm((cb.getAttribute('aria-label') || '').replace(/[\d.,]+\s*[KMB]?\s+subscribers?/i, ''));
+      if (cb) { var cbRaw = (cb.getAttribute('aria-label') || '').replace(/[\d.,]+\s*[KMB]?\s+subscribers?/i, ''); channel = norm(cbRaw); channelX = exOn ? normExact(cbRaw) : ''; }
 
     }
     if (!channel) {
       
       var oi = document.querySelector('a.slim-video-owner-icon[aria-label]');
-      if (oi) channel = norm((oi.getAttribute('aria-label') || '').replace(/,\s*\d.*$/, '').replace(/\.\s*go to channel\.?$/i, ''));
+      if (oi) { var oiRaw = (oi.getAttribute('aria-label') || '').replace(/,\s*\d.*$/, '').replace(/\.\s*go to channel\.?$/i, ''); channel = norm(oiRaw); channelX = exOn ? normExact(oiRaw) : ''; }
     }
     
 
@@ -1187,17 +1283,17 @@
     if (embed && (!title || title === 'youtube') && !channel) {
       try {
         var pr = window.ytInitialPlayerResponse && window.ytInitialPlayerResponse.videoDetails;
-        if (pr) { if (pr.title) title = norm(pr.title); if (pr.author) channel = norm(pr.author); }
+        if (pr) { if (pr.title) { title = norm(pr.title); titleX = exOn ? normExact(pr.title) : ''; } if (pr.author) { channel = norm(pr.author); channelX = exOn ? normExact(pr.author) : ''; } }
       } catch (e) {  }
     }
     
 
-    var tl = title.replace(/\s*-\s*youtube\s*$/, '');
+    var tl = title.replace(/\s*-\s*youtube\s*$/, ''), tlX = titleX ? titleX.replace(/\s*-\s*youtube\s*$/, '') : '';
     
 
-    var byTitle = !!(title && anyKw(title));
-    var byChannel = !!(channel && anyKw(channel));
-    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked(tl, channel, embed ? true : ownWatch()));
+    var byTitle = !!(title && anyKw({ f: title, e: titleX }));
+    var byChannel = !!(channel && anyKw({ f: channel, e: channelX }));
+    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked({ f: tl, e: tlX }, { f: channel, e: channelX }, embed ? true : ownWatch()));
     if (byTitle || byChannel || byTopic) {
       showUnavailable({ title: tl, channel: channel, byTitle: byTitle, byChannel: byChannel, byTopic: byTopic });
       return true;
@@ -1211,13 +1307,13 @@
     if (blockedShown && blockedFor) {
       var ph = isVi() ? 'Video kh\u00f4ng kh\u1ea3 d\u1ee5ng' : 'Video unavailable';
       var tNow = document.title === ph ? '' : norm(title || '');
-      var cNow = norm(channel || '');
+      var cNow = norm(channel || ''), cNowX = channelX || '';
       var keeps = false;
       
 
       if (blockedFor.byTitle) keeps = tNow === '' || tNow === norm(blockedFor.title || '');
       if (!keeps && blockedFor.byChannel) keeps = cNow !== '' && cNow === norm(blockedFor.channel || '');
-      if (!keeps && blockedFor.byTopic) keeps = !!(tl && tl !== 'youtube' && cNow && cardBlocked(tl, cNow, ownWatch()));
+      if (!keeps && blockedFor.byTopic) keeps = !!(tl && tl !== 'youtube' && cNow && cardBlocked({ f: tl, e: tlX }, { f: cNow, e: cNowX }, ownWatch()));
       if (!keeps) clearBlocked();
     }
     return false;
@@ -1231,7 +1327,7 @@
 
   var SHORTS_TITLE_FALLBACK = SHORTS_TITLE_DEFAULT.concat(['ytm-reel-player-overlay-renderer h1', 'h1']);
   function checkShortsPage() {
-    if (kws.n === 0) return false;
+    if (kws.n === 0 && kwsX.n === 0) return false;
     if (location.pathname.indexOf('/shorts/') !== 0) {
       
       if (skipState.path || skipState.waitPath) resetSkipState();
@@ -1240,13 +1336,15 @@
     
 
     if (skipState.gaveUp === location.pathname && !shortsStillBlocked()) resetSkipState();
-    var title = curTitle();
+    var title = curTitle(), titleX = curTitleX();
     
     var st = selList('shortsTitle'); if (!st.length) st = SHORTS_TITLE_DEFAULT;
-    var overlayTitle = textOf(document.body || document, st.join(','), true);
-    if (!overlayTitle) overlayTitle = textOf(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
-    var channel = textOf(document.body || document, selJoin('shortsChannel'), false);
-    if ((title && anyKw(title)) || (overlayTitle && anyKw(overlayTitle)) || (channel && anyKw(channel))) {
+    var of = textForms(document.body || document, st.join(','), true);
+    if (!of.f) of = textForms(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
+    var overlayTitle = of.f, overlayTitleX = of.e;
+    var sf = textForms(document.body || document, selJoin('shortsChannel'), false);
+    var channel = sf.f, channelX = sf.e;
+    if ((title && anyKw({ f: title, e: titleX })) || (overlayTitle && anyKw({ f: overlayTitle, e: overlayTitleX })) || (channel && anyKw({ f: channel, e: channelX }))) {
       skipBlockedShort();
       return true;
     }
@@ -1297,14 +1395,16 @@
   
 
   function shortsStillBlocked() {
-    if (!kws.n || location.pathname.indexOf('/shorts/') !== 0) return false;
-    var dt = normTitle(document.title);
-    if (dt && dt !== 'youtube' && anyKw(dt)) return true;
-    var t = curTitle();
-    if (t && anyKw(t)) return true;
+    if (!kws.n && !kwsX.n) return false;
+    if (location.pathname.indexOf('/shorts/') !== 0) return false;
+    var dtRaw = String(document.title || '').replace(/\s*-\s*YouTube$/, ''), dt = norm(dtRaw);
+    if (dt && dt !== 'youtube' && anyKw({ f: dt, e: exOn ? normExact(dtRaw) : '' })) return true;
+    var t = curTitle(), tX = curTitleX();
+    if (t && anyKw({ f: t, e: tX })) return true;
     var st = selList('shortsTitle'); if (!st.length) st = SHORTS_TITLE_DEFAULT;
-    var o = textOf(document.body || document, st.join(','), true) || textOf(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
-    if (o && anyKw(o)) return true;
+    var of = textForms(document.body || document, st.join(','), true);
+    if (!of.f) of = textForms(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
+    if (of.f && anyKw(of)) return true;
     var c = shortsChannelText();
     return !!(c && anyKw(c));
   }
@@ -1502,7 +1602,7 @@
 
   
   function filterComments() {
-    if (!CFG.filterComments || kws.n === 0) return;
+    if (!CFG.filterComments || (kws.n === 0 && kwsX.n === 0)) return;
     
 
     if (!WATCH_RE.test(location.pathname)) return;
@@ -1517,8 +1617,8 @@
 
 
       if (!tn) continue;
-      var txt = norm(tn.textContent || '');
-      if (anyKw(txt)) cs[i].classList.add('ytf-keyword-hidden');
+      var raw = tn.textContent || '', txt = norm(raw);
+      if (anyKw({ f: txt, e: exOn ? normExact(raw) : '' })) cs[i].classList.add('ytf-keyword-hidden');
     }
   }
 

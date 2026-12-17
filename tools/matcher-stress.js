@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');
 const a=src.indexOf('function norm(s)'), bIdx=src.indexOf('function anyKw'); const b=src.indexOf('}\n',src.indexOf('return false;',bIdx))+2;
 const code=src.match(/function arr\(x\)[^\n]*\n/)[0]+src.slice(a,b);   /* arr() sits above norm() in injection.js, outside the slice */
-function build(keywords){return new Function('CFG','return (function(){'+code+'; return {norm:norm,anyKw:anyKw,kws:kws,decide:function(t){return anyKw(norm(t));}};})()')({keywords,hideChannels:[],showKeywords:[],showChannels:[]});}
+function build(keywords){return new Function('CFG','return (function(){'+code+'; return {norm:norm,anyKw:anyKw,kws:kws,decide:function(t){return kwRaw(t);}};})()')({keywords,hideChannels:[],showKeywords:[],showChannels:[]});}
 // ---- keyword list (500)
 const pk=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/inject/Presets.kt'),'utf8');
 let base=[];for(const m of pk.matchAll(/Preset\("(\w+)",\s*(true|false),\s*listOf\(([\s\S]*?)\)\)/g)) for(const x of m[3].matchAll(/"([^"]*)"/g)) base.push(x[1]);

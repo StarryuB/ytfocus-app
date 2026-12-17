@@ -1,4 +1,4 @@
-/* matcher memo churn bench (node stand-in, real injection.js matcher code, NOT phone/Chrome). 2000 keyword lines; per-call anyKw(norm(title)) ms.
+/* matcher memo churn bench (node stand-in, real injection.js matcher code, NOT phone/Chrome). 2000 keyword lines; per-call kwRaw(title) ms.
    Cases: repeat (pool 1000 titles, memo hits), unique (every title new, memo full and cleared every 4097 calls), cycle6000 (6000-title loop: clear-all gives 0% hits), each at memo cap 4096 (as shipped), no clear (cap huge), no memo (cap 0).
    Usage: node tools/matcher-memo-churn-bench.js <git-rev> [calls=60000] */
 const path=require('path'),cp=require('child_process');

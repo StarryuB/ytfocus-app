@@ -18,8 +18,10 @@ filtering) and blocks videos by title/channel keywords.
   Chrome not checked). The VPN layer captures the browser traffic by SNI instead.
 - An injected JS/CSS layer applies the toggles and keyword rules to the mweb
   DOM; blocked cards are removed entirely (A->B->C becomes A->C).
-- Keywords match titles and channel names, case- and Vietnamese-diacritic
-  insensitive. `word` = contains, `=word` = exact word, `^word` = starts with.
+- Keywords match titles and channel names. Case never matters; accents do, in one direction: a keyword that
+  carries an accent is compared exactly (`má` matches `MÁ`, not `ma`, `mà` or `mả`; `đá` does not match `da`), and a
+  keyword written without accents matches every accent variant (`cuop` matches `cuop`, `cướp`, `CƯỚP`). NFC and NFD
+  spellings of the same word are the same word. `word` = contains, `=word` = exact word, `^word` = starts with.
   A search query containing a blocked word hides the whole results set; a
   direct link to a blocked video shows a "Video unavailable" style page.
 

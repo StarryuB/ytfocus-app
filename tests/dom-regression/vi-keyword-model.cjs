@@ -3,7 +3,7 @@ const root=path.join(__dirname,'..','..');
 const src=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');
 const a=src.indexOf('function norm(s)'), bIdx=src.indexOf('function anyKw'); const b=src.indexOf('}\n',src.indexOf('return false;',bIdx))+2;
 const code=src.match(/function arr\(x\)[^\n]*\n/)[0]+src.slice(a,b);
-function build(keywords){return new Function('CFG','return (function(){'+code+'; return {norm:norm,kws:kws,decide:function(t){return anyKw(norm(t));}};})()')({keywords,hideChannels:[],showKeywords:[],showChannels:[]});}
+function build(keywords){return new Function('CFG','return (function(){'+code+'; return {norm:norm,kws:kws,decide:function(t){return kwRaw(t);}};})()')({keywords,hideChannels:[],showKeywords:[],showChannels:[]});}
 // independent oracle: explicit Vietnamese table, no NFD
 const VI={a:'àáạảãâầấậẩẫăằắặẳẵ',e:'èéẹẻẽêềếệểễ',i:'ìíịỉĩ',o:'òóọỏõôồốộổỗơờớợởỡ',u:'ùúụủũưừứựửữ',y:'ỳýỵỷỹ',d:'đ'};
 const map={};for(const k in VI)for(const ch of VI[k]){map[ch]=k;map[ch.toUpperCase()]=k}

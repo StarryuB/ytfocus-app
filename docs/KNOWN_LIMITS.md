@@ -192,3 +192,13 @@ Do not try B again as a way to get pagination.
 On a query with cards ("neovim setup", 11 cards, 11 visible) scrollY stayed 0 and the first card's top stayed at
 94 px across 8 s: the search header does not drift and the grid does not jump.
 
+## Keywords and accents (rule of 2026-12-17)
+
+An accented keyword is exact: `má` matches `MÁ` and `má`, and no other tone (`ma`, `mà`, `mả`, `mã`, `mạ`). `đá`
+does not match `da` or `dá`; `đ` and `d` are different letters. A keyword written without accents keeps the old
+behaviour and matches every accent variant, because that is how the owner types: `cuop` hides `cuop`, `cướp` and
+`CƯỚP`, and `da` hides `đá`.
+
+Consequences worth knowing: the two legitimate spellings of one word (`hòa` / `hoà`, `thủy` / `thuỷ`) are different
+keywords under this rule, and a title that writes a look-alike letter (eth `Ð` instead of `đ`) does not match an
+accented keyword. Channel names are always matched folded, so a channel list typed without accents keeps working.

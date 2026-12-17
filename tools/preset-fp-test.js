@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');
 const a=src.indexOf('function norm(s)'), bi=src.indexOf('function anyKw'); const b=src.indexOf('}\n',src.indexOf('return false;',bi))+2;
 const code=src.slice(a,b);
-const build=k=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+code+'; return {decide:function(t){return anyKw(norm(t));}};})()')({keywords:k,hideChannels:[],showKeywords:[],showChannels:[]});
+const build=k=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+code+'; return {decide:function(t){return kwRaw(t);}};})()')({keywords:k,hideChannels:[],showKeywords:[],showChannels:[]});
 const pk=fs.readFileSync(path.join(root,'app/src/main/java/com/ytfocus/app/inject/Presets.kt'),'utf8');
 const preset=id=>{const m=pk.match(new RegExp('Preset\\("'+id+'",\\s*(?:true|false),\\s*listOf\\(([\\s\\S]*?)\\)\\)'));return [...m[1].matchAll(/"([^"]*)"/g)].map(x=>x[1])};
 const rows=[

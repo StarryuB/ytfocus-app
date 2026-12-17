@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path');const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');
 const a=src.indexOf('function norm(s)'),bi=src.indexOf('function anyKw');const b=src.indexOf('}\n',src.indexOf('return false;',bi))+2;
-const mk=k=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+src.slice(a,b)+';var N=norm;return {hit:function(t){return anyKw(norm(t));},norm:norm};})()')({keywords:k,hideChannels:[],showKeywords:[],showChannels:[]});
+const mk=k=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+src.slice(a,b)+';var N=norm;return {hit:function(t){return kwRaw(t);},norm:norm};})()')({keywords:k,hideChannels:[],showKeywords:[],showChannels:[]});
 const F=JSON.parse(fs.readFileSync(path.join(root,'filters/filters.json'),'utf8'));
 const T=[
 ['code','=coding','Coding for kids',['Morse coding practice']],
