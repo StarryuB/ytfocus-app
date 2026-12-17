@@ -169,6 +169,39 @@ class ContentEncodingDecodeTest {
         for (e in listOf("br", "zstd", "gzip, br", "br, gzip", "compress")) assertNull(e, Http1.decodeForRewrite(e, gz(PAGE.toByteArray())))
     }
 
+    /* ---------------- the two helpers the decode path is built from ---------------- */
+
+    @Test fun hasGzipMagic_readsTheMemberHeaderAndNothingElse() {
+        assertTrue(Http1.hasGzipMagic(gz(PAGE.toByteArray())))
+        assertTrue("two bytes are enough to tell", Http1.hasGzipMagic(byteArrayOf(0x1f, 0x8b.toByte())))
+        assertFalse("a plain page", Http1.hasGzipMagic(PAGE.toByteArray()))
+        assertFalse("one byte is not a header", Http1.hasGzipMagic(byteArrayOf(0x1f)))
+        assertFalse("empty", Http1.hasGzipMagic(ByteArray(0)))
+        assertFalse("the bytes in the other order", Http1.hasGzipMagic(byteArrayOf(0x8b.toByte(), 0x1f)))
+        assertFalse("a deflate body does not start like a gzip member", Http1.hasGzipMagic(deflate(PAGE.toByteArray())))
+    }
+
+    private fun callInflate(data: ByteArray, max: Long = Long.MAX_VALUE, onBytes: (Long) -> Unit = {}, nowrap: Boolean = false): ByteArray {
+        val m = Http1::class.java.getDeclaredMethod("inflate", ByteArray::class.java, Long::class.javaPrimitiveType, kotlin.jvm.functions.Function1::class.java, Boolean::class.javaPrimitiveType)
+        m.isAccessible = true
+        try { return m.invoke(Http1, data, max, onBytes, nowrap) as ByteArray } catch (e: java.lang.reflect.InvocationTargetException) { throw e.cause ?: e }
+    }
+
+    @Test fun inflate_readsZlibAndRawAndRefusesWhatItCannotFinish() {
+        val page = PAGE.toByteArray()
+        assertArrayEquals("zlib", page, callInflate(deflate(page)))
+        assertArrayEquals("raw", page, callInflate(rawDeflate(page), nowrap = true))
+        var seen = 0L
+        callInflate(deflate(page), onBytes = { seen = it })
+        assertEquals("every growth step is reported, the last one is the whole body", page.size.toLong(), seen)
+        val z = deflate(page)
+        assertNotNull("cut short", runCatching { callInflate(z.copyOf(z.size / 2)) }.exceptionOrNull())
+        assertNotNull("empty", runCatching { callInflate(ByteArray(0)) }.exceptionOrNull())
+        assertNotNull("not deflate", runCatching { callInflate(page) }.exceptionOrNull())
+        assertNotNull("over the cap", runCatching { callInflate(z, max = page.size - 1L) }.exceptionOrNull())
+        assertNotNull("raw mode refuses a zlib body", runCatching { callInflate(z, nowrap = true) }.exceptionOrNull())
+    }
+
     /* ---------------- the relay, end to end ---------------- */
 
     @Test fun aDeflatePageReachesTheBrowserDecodedAndInjected() {
