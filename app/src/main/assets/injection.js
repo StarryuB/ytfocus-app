@@ -442,10 +442,29 @@
   function onChannelPage() { pageFlags(); return pgChan; }
   function onLibraryPage() { pageFlags(); return pgLib; }
   
+  /* A video can credit more than one channel ("Title by A and B 1.2M views"), and a co-author is
+     an author: a blocked co-author hides the card, a whitelisted one keeps it. Only these two
+     decisions split the string; keyword matching still reads the whole thing. */
+  function chanParts(s) {
+    var a = String(s || '').split(/\s+and\s+/i);
+    return a.length > 1 ? a : [String(s || '')];
+  }
+  function anyOfChan(list, s) {
+    if (anyOf(list, s)) return true;
+    var ps = chanParts(s);
+    if (ps.length < 2) return false;
+    for (var i = 0; i < ps.length; i++) { var p = jtrim(ps[i]); if (p && anyOf(list, p)) return true; }
+    return false;
+  }
+  function onWhiteAny(s) {
+    var ps = chanParts(s);
+    for (var i = 0; i < ps.length; i++) { var wn = whiteName(ps[i]); if (wn && onWhite(wn)) return true; }
+    return false;
+  }
   function cardBlocked(title, channel, noShow, whiteCh) {
     blockReason = '';
     if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) { blockReason = 'kw'; return true; }
+    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOfChan(hideCh, channel))) { blockReason = 'kw'; return true; }
     if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
       if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
       blockReason = 'kw';
@@ -453,7 +472,7 @@
     }
     
     var wch = whiteCh || channel;
-    if (whiteOn && wch) { var wn = whiteName(wch); if (wn && !onWhite(wn)) { blockReason = 'whitelist'; return true; } }
+    if (whiteOn && wch) { var wn = whiteName(wch); if (wn && !onWhiteAny(wch)) { blockReason = 'whitelist'; return true; } }
     return false;
   }
   function anyKw(hayNorm) {
