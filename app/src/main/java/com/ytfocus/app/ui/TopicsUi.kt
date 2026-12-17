@@ -1,6 +1,7 @@
 package com.ytfocus.app.ui
 
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.focus.focusRequester
@@ -58,6 +59,8 @@ fun TopicsPage(back: () -> Unit, edit: (Int) -> Unit) {
     var expired by remember { mutableStateOf(-1) }
     /* the Undo row is only followed by a focus move when it held focus (the user may have moved on) */
     var undoHeld by remember { mutableStateOf(false) }
+    /* adding a topic failed (the store could not be read, or the write was refused): one line says so, once */
+    var addFailed by remember { mutableStateOf(false) }
     val addFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val target = when {
         refocus in topics.indices -> refocus
@@ -109,20 +112,48 @@ fun TopicsPage(back: () -> Unit, edit: (Int) -> Unit) {
                     Entry(if (p.show) stringResource(R.string.preset_only_show, name) else name, stringResource(if (p.show) R.string.topic_mode_show else R.string.topic_mode_hide),
                         value = if (have) "✓" else "+",
                         state = stringResource(if (have) R.string.preset_state_added else R.string.preset_state_add),
-                        action = if (have) null else ({ scope.launch { Settings.addPreset(ctx, name, p) } }))
+                        /* the preset tap can fail the same two ways the Add row can (the stored list is unreadable, or the
+                           write is refused) and addPreset answers nothing, so the page reads the outcome back: the same one
+                           line as a refused Add, no second state and no new string */
+                        action = if (have || topics.size >= Topics.MAX_TOPICS) null else ({ scope.launch {
+                            Settings.addPreset(ctx, name, p)
+                            addFailed = Settings.topicsFlow(ctx).first().none { it.preset == p.id }
+                        } }))
                 }
             }
         }
         if (!full) Card {
             Entry(stringResource(R.string.topics_add), value = "+", action = {
-                scope.launch { val i = Settings.addTopic(ctx, Topic(newName)); if (i >= 0) open(i) }
+                scope.launch { val i = Settings.addTopic(ctx, Topic(newName)); if (i >= 0) { addFailed = false; open(i) } else addFailed = true }
             }, mod = if (expired >= 0 && topics.isEmpty()) Modifier.focusRequester(addFocus) else Modifier)
+        }
+        /* The two ways adding cannot work, said in one short line under the list, in a polite live region so it is read
+           out. No dialog, no toast, no new screen: the row itself is the only thing that changes. */
+        if (topics.size >= Topics.MAX_TOPICS || addFailed) Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+            val fullNote = if (topics.size >= Topics.MAX_TOPICS) stringResource(R.string.topics_full, Topics.MAX_TOPICS) else null
+            val failNote = if (addFailed) stringResource(R.string.topics_add_failed) else null
+            TopicsAddNotes(fullNote, failNote)
+        }
+    }
+}
+
+/** The one line the Topics page shows when adding a topic cannot work: at the cap, or when the store refused the add. */
+@Composable
+internal fun TopicsAddNotes(full: String?, failed: String?) {
+    if (full != null) Card {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Label(full, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
+        }
+    }
+    if (failed != null) Card {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Label(failed, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
         }
     }
 }
 
 @Composable
-fun TopicEditPage(index: Int, back: () -> Unit) {
+fun TopicEditPage(index: Int, back: () -> Unit, saveFailedNow: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     /* the box that last took the cursor in this page: saved, so a rotation puts the cursor back where typing stopped.
@@ -145,7 +176,9 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
         return
     }
     /* mode and On/Off change only their own field of the stored topic; text is written by the debounce below */
-    fun patch(f: (Topic) -> Topic) = scope.launch { Settings.updateTopicById(ctx, tid, f) }
+    /* the last write said it did not land: one short line above the hint, in a polite live region */
+    var saveFailed by rememberSaveable(index) { mutableStateOf(saveFailedNow) }
+    fun patch(f: (Topic) -> Topic) = scope.launch { if (!Settings.updateTopicById(ctx, tid, f)) saveFailed = true }
     /* text edits go through a short debounce so a keystroke is not a DataStore write */
     var pendingText by remember(index) { mutableStateOf<Triple<String, String, String>?>(null) }
     LaunchedEffect(pendingText) {
@@ -153,7 +186,7 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
         delay(300)
         /* the box text is split into lines once, after the pause, not on every committed keystroke */
         val txt = TopicText(p.first, com.ytfocus.app.inject.KeywordText.lines(p.second), com.ytfocus.app.inject.KeywordText.lines(p.third))
-        Settings.updateTopicById(ctx, tid) { Topics.mergeText(it, txt) }
+        saveFailed = !Settings.updateTopicById(ctx, tid) { Topics.mergeText(it, txt) }
         pendingText = ImeCommit.pendingAfterWrite(pendingText, p)
     }
     fun saveText(n: String, k: String, c: String) { pendingText = Triple(n, k, c) }
@@ -175,7 +208,7 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
     /* the latest text is saved on leave and on stop even while the IME still composes the last word */
     val flushText: suspend () -> Unit = {
         ImeCommit.unsavedOnLeave(TopicText(name, lines(kw), lines(ch)), TopicText(t.name, t.keywords, t.channels))
-            ?.let { p -> Settings.updateTopicById(ctx, tid) { Topics.mergeText(it, p) } }
+            ?.let { p -> if (!Settings.updateTopicById(ctx, tid) { Topics.mergeText(it, p) }) saveFailed = true }
     }
     val leave: () -> Unit = {
         scope.launch {
@@ -196,6 +229,12 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
     }
     CompositionLocalProvider(LocalFocusSlot provides focusSlot) {
     PageScaffold(stringResource(R.string.topic_edit_title), leave) {
+        /* first child: every field on this page writes, and the answer has to be on the first screen rather than at the
+           bottom of a page that scrolls past the mode, the switch and three boxes */
+        if (saveFailed) Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+            Label(stringResource(R.string.topic_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
+                mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        }
         Section(stringResource(R.string.topic_name)) {
             Card { Field(stringResource(R.string.topic_name), name, 1, singleLine = true) { v, c -> name = v; if (c) saveText(v, kw, ch) } }
         }

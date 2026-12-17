@@ -218,9 +218,10 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
     LaunchedEffect(filtersBad) { if (!filtersBad && retried) { retried = false; if (tryHeld) runCatching { startFocus.requestFocus() }; tryHeld = false; view.announceForAccessibility(filtersUpdated) } }
     val serviceIntent = remember { Intent(ctx, YtVpnService::class.java).setAction(YtVpnService.ACTION_START) }
     var noDialog by rememberSaveable { mutableStateOf(false) }   /* this device has no VPN confirmation screen */
+    var wantFailed by rememberSaveable { mutableStateOf(false) }   /* the remembered on/off could not be written */
     /* a start by another route (alert tap, system Always-on) ends an older refusal: after a later Stop it must not come back as "denied" */
     /* the user's choice is remembered here, from the real state, so a later app open can bring the filter back (AutoStart) */
-    LaunchedEffect(isRunning) { if (isRunning) { denied = false; noDialog = false; Settings.setWantOn(ctx, true) } }
+    LaunchedEffect(isRunning) { if (isRunning) { denied = false; noDialog = false; if (!Settings.setWantOn(ctx, true)) wantFailed = true } }
     val vpnPerm = rememberLauncherForActivityResult(StartActivityForResult()) { res ->
         if (ConsentPolicy.of(res.resultCode) == ConsentResult.GRANTED) {
             denied = false
@@ -258,6 +259,8 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             Label(stringResource(when (statusLine) { StatusLine.ON -> R.string.vpn_running; StatusLine.NEEDS_CERT -> R.string.vpn_cert_needed; StatusLine.ON_IDLE -> R.string.vpn_on_idle; StatusLine.CHECKING -> R.string.cert_state_checking; StatusLine.OFF -> R.string.vpn_stopped }),
                 size = HexTokens.StatusSp, muted = true, lines = Int.MAX_VALUE)
         }
+        /* the remembered on/off could not be written: said in one line, in a polite live region, under the status line */
+        if (wantFailed) Label(stringResource(R.string.filter_state_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
 
     PageScaffold("YTFocus", underTitle = homeStatusSlot) {
@@ -267,7 +270,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             if (stopViaSettings) {
                 openVpnSettings { ctx.startActivity(Intent(it)) }
             } else if (isRunning) {
-                scope.launch { Settings.setWantOn(ctx, false) }   /* Stop is a choice: a later app open must not turn it back on */
+                scope.launch { if (!Settings.setWantOn(ctx, false)) wantFailed = true }   /* Stop is a choice: a later app open must not turn it back on */
                 val i = Intent(ctx, YtVpnService::class.java).setAction(YtVpnService.ACTION_STOP)
                 UiStart.call({ if (StopPolicy.needsForegroundStart(isStop = true)) ContextCompat.startForegroundService(ctx, i) else ctx.startService(i) }, { })   /* a refused Stop leaves the filter on; Home still says Stop */
             } else startFilter()
@@ -352,11 +355,17 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
 }
 
 @Composable
-fun BlocksPage(back: () -> Unit) {
+fun BlocksPage(back: () -> Unit, saveFailedNow: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val config by remember(ctx) { Settings.configFlow(ctx) }.collectAsState(initial = Config())
+    /* the last switch said the write did not land: one line for the whole page, in a polite live region */
+    var toggleFailed by rememberSaveable { mutableStateOf(saveFailedNow) }
     PageScaffold(stringResource(R.string.section_blocks), back) {
+        /* first child: a switch anywhere on this page can fail, and the answer has to be on the first screen, not at
+           the bottom of a page that scrolls past every group (measured: the last-child version was below the fold at
+           1.0 on a 320 dp screen) */
+        if (toggleFailed) Label(stringResource(R.string.toggle_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         TOGGLE_GROUPS.forEach { (captionRes, fields) ->
             Section(stringResource(captionRes)) {
                 Card {
@@ -368,7 +377,7 @@ fun BlocksPage(back: () -> Unit) {
                         val note = if (field == "redirectHomeToSubs" && config.redirectHomeToSubs) stringResource(R.string.t_redirectNote) else null
                         Toggle(title, note, Config.valueOf(config, field) && !ignored, enabled = !ignored, disabledReason = stringResource(R.string.t_ignored_reason),
                             label = if (note != null) "$title. $note" else title) { v ->
-                            scope.launch { Settings.setToggle(ctx, field, v) }
+                            scope.launch { if (!Settings.setToggle(ctx, field, v)) toggleFailed = true }
                         }
                     }
                 }
@@ -389,18 +398,20 @@ fun KeywordsPage(back: () -> Unit) {
     /* debounce: a keystroke is not a DataStore write */
     /* kwCommitted: only text the IME has committed is written while typing; keywords holds the latest text (composing too) for leave */
     var kwCommitted by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
+    /* the last write said it did not land: one short line under the box, in the same polite live region the over-limit note uses */
+    var kwSaveFailed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(kwCommitted) {
         val k = kwCommitted ?: return@LaunchedEffect
         delay(300)
-        Settings.setKeywords(ctx, k)
+        kwSaveFailed = !Settings.setKeywords(ctx, k)
     }
     /* flush pending text so backing out inside the debounce window does not drop the last keystrokes */
-    val leave: () -> Unit = { scope.launch { keywords?.let { Settings.setKeywords(ctx, it) }; back() } }
+    val leave: () -> Unit = { scope.launch { keywords?.let { if (!Settings.setKeywords(ctx, it)) kwSaveFailed = true }; back() } }
     /* Home or a recents swipe while the IME still composes the last word: that text is never "committed", so save it when the app stops, not only on Back */
     val stopOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(stopOwner) {
         val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) { kwCommitted = null; scope.launch(kotlinx.coroutines.NonCancellable) { keywords?.let { Settings.setKeywords(ctx, it) } } }   /* kwCommitted = null cancels the pending debounce: an older committed text must not overwrite this flush of the latest (composing) text; NonCancellable: on a recreate the composition is destroyed in the same task, before this posted write would run */
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) { kwCommitted = null; scope.launch(kotlinx.coroutines.NonCancellable) { keywords?.let { if (!Settings.setKeywords(ctx, it)) kwSaveFailed = true } } }   /* kwCommitted = null cancels the pending debounce: an older committed text must not overwrite this flush of the latest (composing) text; NonCancellable: on a recreate the composition is destroyed in the same task, before this posted write would run */
         }
         stopOwner.lifecycle.addObserver(obs)
         onDispose { stopOwner.lifecycle.removeObserver(obs) }
@@ -459,6 +470,7 @@ fun KeywordsPage(back: () -> Unit) {
             )
             }
         }
+        if (kwSaveFailed) Label(stringResource(R.string.keywords_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         val kwText = remember(rawKw, keywords) { keywords ?: rawKw!!.joinToString("\n") }
         val kwOver = remember(kwText) { com.ytfocus.app.inject.KeywordText.overLimit(kwText) }
         if (kwOver) Label(nbspAfterNumbers(stringResource(R.string.kw_truncated, com.ytfocus.app.inject.KeywordText.MAX_LINES, com.ytfocus.app.inject.KeywordText.MAX_LINE_CHARS)), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
@@ -659,16 +671,19 @@ fun WhitelistPage(back: () -> Unit) {
     val raw by remember(ctx) { Settings.rawWhitelistFlow(ctx) }.collectAsState(initial = null as List<String>?)
     var text by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
     var committed by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
+    /* the last write said it did not land: one short line under the box, in a polite live region */
+    var wlSaveFailed by rememberSaveable { mutableStateOf(false) }
+    var wlSwitchFailed by rememberSaveable { mutableStateOf(false) }
     /* a keystroke is not a DataStore write */
-    LaunchedEffect(committed) { val t = committed ?: return@LaunchedEffect; delay(300); Settings.setWhitelist(ctx, t) }
-    val leave: () -> Unit = { scope.launch { text?.let { Settings.setWhitelist(ctx, it) }; back() } }
+    LaunchedEffect(committed) { val t = committed ?: return@LaunchedEffect; delay(300); wlSaveFailed = !Settings.setWhitelist(ctx, t) }
+    val leave: () -> Unit = { scope.launch { text?.let { if (!Settings.setWhitelist(ctx, it)) wlSaveFailed = true }; back() } }
     if (raw == null) { PageScaffold(stringResource(R.string.whitelist_title), leave) {}; return }
     var tfv by rememberSaveable(stateSaver = BoundedTextFieldValueSaver) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(raw!!.joinToString("\n"))) }
     PageScaffold(stringResource(R.string.whitelist_title), leave) {
         Card {
             val on = stringResource(R.string.t_whitelistOn)
             Toggle(on, stringResource(R.string.whitelist_on_note), config.whitelistOn, label = on + ". " + stringResource(R.string.whitelist_on_note)) { v ->
-                scope.launch { Settings.setToggle(ctx, "whitelistOn", v) }
+                scope.launch { if (!Settings.setToggle(ctx, "whitelistOn", v)) wlSwitchFailed = true }
             }
         }
         Card {
@@ -690,6 +705,8 @@ fun WhitelistPage(back: () -> Unit) {
                 }
             )
         }
+        if (wlSwitchFailed) Label(stringResource(R.string.toggle_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
+        if (wlSaveFailed) Label(stringResource(R.string.whitelist_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         val shown = text ?: raw!!.joinToString("\n")
         val count = com.ytfocus.app.inject.KeywordText.lines(shown).count { it.isNotBlank() }
         Label(stringResource(R.string.whitelist_count, count), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))

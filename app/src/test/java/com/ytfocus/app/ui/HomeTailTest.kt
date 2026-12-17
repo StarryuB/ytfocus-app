@@ -10,7 +10,7 @@ class HomeTailTest {
     private fun src(n: String) = listOf(File("src/main/java/com/ytfocus/app/ui/$n"), File("app/src/main/java/com/ytfocus/app/ui/$n")).first { it.exists() }.readText().replace(Regex("\\s+"), " ")
 
     @Test fun homeClearsAnOldRefusalWhenTheFilterRuns() {
-        assertTrue(src("HomeScreen.kt").contains("LaunchedEffect(isRunning) { if (isRunning) { denied = false; noDialog = false; Settings.setWantOn(ctx, true) } }"))
+        assertTrue(src("HomeScreen.kt").contains("LaunchedEffect(isRunning) { if (isRunning) { denied = false; noDialog = false; if (!Settings.setWantOn(ctx, true)) wantFailed = true } }"))
     }
 
     @Test fun homeAndStatusReReadTheChangingState() {

@@ -108,13 +108,15 @@ From docs/EMPTY_ERROR_STATES.md. Three taps do nothing and say nothing; each nee
 |---|---|---|---|
 | Topics, Add topic or a preset when the stored list cannot be read | nothing happens | "Topics could not be read. Nothing was changed." under the Add row | The page looks empty and the button looks dead. |
 | Topics, Add topic at 100 topics | nothing happens | "The topic limit is 100." | Same. |
-| A saved setting or keyword list that fails to write | looks saved | "Could not save. Try again." as a line on the page | The text stays in the box and is lost on leave. |
+| A saved setting or keyword list that fails to write | the keywords page says "Could not save the keywords." in one line (closed 2026-12-17); the other settings screens still look saved | "Could not save. Try again." as a line on the page | The text stays in the box and is lost on leave. |
 | Language page, Reset filters with no cached filters | nothing happens | show the existing "Filters reset" line without Undo (no new string) | One tap, no sign it ran. |
 
 
 ## Topic limit (Add topic at 100)
 
-From docs/ADD_TOPIC_SILENT_LIMIT.md. Two ways to fix the silent tap need no new string (hide the rows at 100, or an inert row showing "100"). These are the lines that would make it clear. Nothing is changed.
+From docs/ADD_TOPIC_SILENT_LIMIT.md. Two ways to fix the silent tap need no new string (hide the rows at 100, or an inert row showing "100"). These are the lines that would make it clear.
+
+**Closed 2026-12-17:** the Topics page now answers both silent taps in one line under the list, in its polite live region. The strings that shipped are `topics_full` ("You already have the maximum of %1$d topics.", the number taken from `Topics.MAX_TOPICS`) and `topics_add_failed` ("Could not save the topic."), in EN and VI. The rows below are kept as the record of what was proposed; see docs/ADD_TOPIC_SILENT_LIMIT.md, which is now marked closed.
 
 | where | now | proposal | reason |
 |---|---|---|---|

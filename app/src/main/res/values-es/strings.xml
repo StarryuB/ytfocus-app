@@ -11,6 +11,7 @@
     <string name="cert_install">Instalar certificado</string>
     <string name="keywords_title">Bloquear por palabra clave</string>
     <string name="keywords_hint">skibidi\n=game\n^reseña</string>
+    <string name="keywords_save_failed">Palabras clave sin guardar.</string>
     <string name="keywords_help">Una palabra clave por línea. Una palabra normal coincide en cualquier parte del título o del nombre del canal. =palabra solo coincide con esa palabra exacta. ^palabra coincide con títulos o nombres de canal que empiezan por ella.</string>
     <string name="section_blocks">Ocultar elementos</string>
     <string name="vpn_denied">Permiso de VPN denegado</string>
@@ -93,6 +94,9 @@
     <string name="topic_keywords">Palabras clave</string>
     <string name="topic_channels">Canales</string>
     <string name="topic_syntax_hint">Pon = delante para una palabra completa y ^ para empezar por. Añade un espacio y luego !palabra para saltar los títulos que contengan ese texto, o un espacio y luego !=palabra para saltar solo la palabra completa, por ejemplo =game !nba. La coincidencia ignora mayúsculas y acentos, así que !mua también salta \"mưa\". Los caracteres invisibles de ancho cero se quitan de los títulos, así que una frase con un espacio no coincidirá con un título donde ese espacio sea un carácter de ancho cero.</string>
+    <string name="topics_full">Ya tienes el máximo de %1$d temas.</string>
+    <string name="topics_add_failed">No se pudo guardar el tema.</string>
+    <string name="topic_save_failed">No se guardaron los cambios del tema.</string>
     <string name="topic_hint">Solo mostrar conserva los vídeos que coincidan con algún tema.</string>
     <string name="topic_syntax_title">Sintaxis de palabras clave</string>
     <string name="topic_on">Activado</string>
@@ -224,6 +228,9 @@
     <string name="whitelist_title">Solo estos canales</string>
     <string name="t_whitelistOn">Solo estos canales</string>
     <string name="whitelist_on_note">Los vídeos de otros canales se ocultan</string>
+    <string name="toggle_save_failed">No se guardó este ajuste.</string>
+    <string name="filter_state_save_failed">Estado del filtro sin guardar. Puede que no se reinicie.</string>
+    <string name="whitelist_save_failed">No se guardó la lista de canales.</string>
     <string name="whitelist_note">Un nombre de canal por línea. La tarjeta cuyo canal no se puede leer se deja como está.</string>
     <string name="whitelist_hint">Nombres de canales, uno por línea</string>
     <string name="whitelist_count">%1$d canales</string>

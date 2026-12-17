@@ -7,7 +7,8 @@ import org.junit.Test
 /**
  * PROPOSAL tests, not part of the gate. Source: docs/ADD_TOPIC_SILENT_LIMIT.md, option 1 (hide the Add row and the Presets section at 100 topics).
  * Option 1 landed in the merged form (atCap / if(!full), 3bca577c); the pins are updated to that form and unignored (GREEN on today's code). The app is NOT changed by this file.
- * NOT COMPILED, NOT RUN (gradle is paused); the RED claim is from reading the source (see tools/add-topic-limit-options.js, run with node).
+ * Compiled and run with the JVM suite. It is GREEN: the closed shape is pinned here, and tools/add-topic-limit-options.js follows the same
+ * shape in node.
  */
 class AddTopicLimitProposalRedTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()

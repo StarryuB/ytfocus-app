@@ -261,4 +261,15 @@ class SettingsBackupMigrationTest {
         assertEquals(Config.TOGGLE_FIELDS.size, r.settings.toggles.size)
         assertEquals("a schema-2 file is not held to the schema-3 count rule", Config.TOGGLE_FIELDS.size - 1, r.missingToggles.size)
     }
+
+    @Test fun aFileFromTheOneOhBuildLosesOnlyTheToggleThatArrivedAfterIt() {
+        /* The published 1.0 wrote schema 3 with the 29 toggles it had; whitelistOn came later. Such a file is a real
+           upgrade path, so it must import, and the line the user sees must name exactly one setting back at its default. */
+        val t = fullToggles().apply { remove("whitelistOn") }
+        val r = ok(v3(JSONObject().put("toggles", t).put("keywords", "old keyword").put("topics", JSONArray())))
+        assertEquals("only the toggle that did not exist when the file was written", listOf("whitelistOn"), r.missingToggles)
+        assertEquals(false, r.settings.toggles["whitelistOn"])
+        assertTrue("the note names it: ${r.notes}", r.notes.any { it.contains("whitelistOn") })
+        assertEquals("the rest of the file still comes through", "old keyword", r.settings.keywords)
+    }
 }

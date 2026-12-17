@@ -30,10 +30,40 @@ done
 cd "$root" || exit 2
 
 # The one list both a full run and --list use, in run order.
+# Gates whose file name does not match the globs below, so a glob alone would never run them: this list is explicit,
+# and tools/gate-registry-test.js fails when a file in tools/ is neither run here nor listed with a reason in
+# tools/gates-not-run.txt. Adding a gate means adding it here (or giving the file a -test name).
+EXTRA_GATES="
+tools/add-topic-limit-options.js
+tools/check-gates-test.py
+tools/check-gradle-test-config.py
+tools/check-node-asserts.py
+tools/check-r8-reflection.py
+tools/check-src-pins-test.py
+tools/check-test-skips.py
+tools/dead-strings-audit.js
+tools/doc-line-refs-test.py
+tools/filters-publish-check-test.py
+tools/focus-sequence-model.js
+tools/jvm-list-check.py
+tools/settings-toggles-persist.js
+tools/settings-untouched-drop-bilingual.js
+tools/setup-back-nav.js
+tools/shortsredir.js
+tools/skips-documented-test.py
+tools/status-cooccurrence.js
+tools/status-page-values.js
+tools/strings-audit.py
+tools/topics-screen-states.js
+tools/empty-error-states-table.js
+tools/topics-add-at-limit-red.js
+tools/home-tail-audit.js
+"
 list_checks() {
   for f in tools/*-test.js tools/oracle-probe-model.js app/src/test/*-test.js; do [ -f "$f" ] && echo "node $f"; done
   # a report script that also asserts: it sat unrun for weeks after the comment strip broke its source slice
   [ -f tests/dom-regression/keyword-syntax-vs-real-titles.mjs ] && echo "node tests/dom-regression/keyword-syntax-vs-real-titles.mjs"
+  for f in $EXTRA_GATES; do [ -f "$f" ] || continue; case "$f" in *.py) echo "python3 $f";; *) echo "node $f";; esac; done
   [ -f tools/doc-sim.py ] && echo "python3 tools/doc-sim.py ."
   return 0
 }

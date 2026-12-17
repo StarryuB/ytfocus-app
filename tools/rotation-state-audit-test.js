@@ -33,7 +33,7 @@ T('keywords page text: keywords, kwCommitted and the field value are rememberSav
   assert.ok(/var tfv by rememberSaveable\(stateSaver = BoundedTextFieldValueSaver\)/.test(hs), 'tfv');
 });
 T('ON_STOP flushes the latest text: keywords page writes the store, topic editor calls the latest flushText', () => {
-  assert.ok(/Lifecycle\.Event\.ON_STOP\) \{ kwCommitted = null; scope\.launch(\(kotlinx\.coroutines\.NonCancellable\))? \{ keywords\?\.let \{ Settings\.setKeywords\(ctx, it\) \} \} \}/.test(hs), 'keywords ON_STOP flush changed');
+  assert.ok(/Lifecycle\.Event\.ON_STOP\) \{ kwCommitted = null; scope\.launch(\(kotlinx\.coroutines\.NonCancellable\))? \{ keywords\?\.let \{ if \(!Settings\.setKeywords\(ctx, it\)\) kwSaveFailed = true \} \} \}/.test(hs), 'keywords ON_STOP flush changed (it must cancel the debounce, flush the latest text and read the answer)');
   assert.ok(/rememberUpdatedState\(flushText\)/.test(tu) && /Lifecycle\.Event\.ON_STOP/.test(tu), 'topic editor ON_STOP flush changed');
 });
 T('every plain var-by-remember is a pinned ephemeral (live reading, poll tick, focus/hold flag); a new unclassified one fails', () => {
@@ -44,7 +44,7 @@ T('every plain var-by-remember is a pinned ephemeral (live reading, poll tick, f
     'BrowsersUi.kt': ['chosen'],   // the picker's working set, seeded from BrowserPrefs on every composition: a recreate re-reads the stored set, so losing it is fine
     'SettingsScreen.kt': ['toReset','undoHeld'],
     'SetupScreen.kt': ['keyUsed','snap','tick'],
-    'TopicsUi.kt': ['boxCoords','expired','fieldSize','focusedNow','pendingText','refocus','undo','undoHeld'],   // focusedNow: the restore retry already landed the cursor in THIS composition; a recreate starts it again, so losing it is fine. fieldSize: the box's measured size, taken again on the first layout after a recreate, so losing it is fine. boxCoords: the request probe's reading, this box's own layout coordinates written by onGloballyPositioned and only read inside the log line, taken again on the first layout after a recreate
+    'TopicsUi.kt': ['addFailed','boxCoords','expired','fieldSize','focusedNow','pendingText','refocus','undo','undoHeld'],   // addFailed: a notice about the last tap on Add or a preset; nothing to restore, the next tap raises it again   // focusedNow: the restore retry already landed the cursor in THIS composition; a recreate starts it again, so losing it is fine. fieldSize: the box's measured size, taken again on the first layout after a recreate, so losing it is fine. boxCoords: the request probe's reading, this box's own layout coordinates written by onGloballyPositioned and only read inside the log line, taken again on the first layout after a recreate
   };
   const uiDir = path.join(ROOT, 'app/src/main/java/com/ytfocus/app/ui');
   const files = [...fs.readdirSync(uiDir).filter(f => f.endsWith('.kt')).map(f => path.join(uiDir, f)), path.join(ROOT, 'app/src/main/java/com/ytfocus/app/MainActivity.kt')];

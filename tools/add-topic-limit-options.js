@@ -1,61 +1,85 @@
-// Add topic at the 100-topic cap: today's source, and the check that the proposed option 1 is RED on it.
+// Add topic at the 100-topic cap: the gap this file was written for is CLOSED (2026-12-17). It now pins what the
+// source does today, so the record cannot drift back into describing a silent tap.
 // Source model only, no device. Usage: node tools/add-topic-limit-options.js [--write docs/ADD_TOPIC_SILENT_LIMIT.md]
-const fs=require('fs'),p=require('path');const A=p.join(__dirname,'..','app/src/main/java/com/ytfocus/app/');
-const flat=f=>fs.readFileSync(A+f,'utf8').replace(/\/\*[\s\S]*?\*\//g,'').split('\n').map(l=>l.replace(/(^|\s)\/\/.*$/,'')).join('\n').replace(/\s+/g,'');
-const t=flat('ui/TopicsUi.kt'),s=flat('data/Settings.kt'),tp=flat('inject/Topics.kt');
-let bad=0;const L=[];const ck=(n,ok)=>{L.push((ok?'ok   ':'FAIL ')+n);if(!ok)bad++;};
-// facts about today
-ck('MAX_TOPICS is 100',tp.includes('constvalMAX_TOPICS=100'));
-ck('addTopic returns -1 at the cap and writes nothing',s.includes('if(n>=Topics.MAX_TOPICS){n=-1;return@edit}'));
-ck('Topics.append refuses at the cap',tp.includes('if(l.size>=MAX_TOPICS)returntoJson(l)returntoJson(l+fresh(l,t))')||tp.includes('if(l.size>=MAX_TOPICS)returntoJson(l);returntoJson(l+fresh(l,t))'));
-ck('Topics.addPreset refuses at the cap (a preset tap is silent too)',tp.includes('||l.size>=MAX_TOPICS)returntoJson(l)'));
-ck('the Add row handler drops a negative result',t.includes('vali=Settings.addTopic(ctx,Topic(newName));if(i>=0)open(i)}'));
-ck('the Add row has no condition on the list size today',t.includes('Card{Entry(stringResource(R.string.topics_add)')&&!t.split('Card{Entry(stringResource(R.string.topics_add)')[0].slice(-80).includes('MAX_TOPICS'));
-ck('the page reads topics through fromJson only: it cannot tell unreadable from empty',s.includes('ds.data.safe().map{Topics.fromJson(it.str(TOPICS))}'));
-ck('Entry shows a value only with an action or a state (a bare disabled row would hide it)',fs.readFileSync(A+'ui/HexAtoms.kt','utf8').replace(/\s+/g,'').includes('valhasValue=(action!=null||state!=null)&&value.isNotEmpty()'));
-// proposed option 1: the same two blocks, guarded by the cap (RED today)
-const o1a=t.includes('if(topics.size<Topics.MAX_TOPICS)Card{Entry(stringResource(R.string.topics_add)');
-const o1b=t.includes('if(topics.size<Topics.MAX_TOPICS)Section(stringResource(R.string.topics_presets))');
-L.push((o1a?'GREEN':'RED (as intended)')+' option 1: Add row hidden at the cap');
-L.push((o1b?'GREEN':'RED (as intended)')+' option 1: Presets section hidden at the cap');
-const strs=(fs.readFileSync(p.join(__dirname,'..','app/src/main/res/values/strings.xml'),'utf8').match(/<string name=/g)||[]).length;
-L.push('strings in values/strings.xml: '+strs+' (option 1 and option 2 add none)');
+const fs = require('fs'), p = require('path');
+const A = p.join(__dirname, '..', 'app/src/main/java/com/ytfocus/app/');
+const flat = f => fs.readFileSync(A + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(l => l.replace(/(^|\s)\/\/.*$/g, '')).join('\n').replace(/\s+/g, '');
+const t = flat('ui/TopicsUi.kt'), s = flat('data/Settings.kt'), tp = flat('inject/Topics.kt');
+const en = fs.readFileSync(p.join(__dirname, '..', 'app/src/main/res/values/strings.xml'), 'utf8');
+const vi = fs.readFileSync(p.join(__dirname, '..', 'app/src/main/res/values-vi/strings.xml'), 'utf8');
+let bad = 0; const L = []; const ck = (n, ok) => { L.push((ok ? 'ok   ' : 'FAIL ') + n); if (!ok) bad++; };
+
+// the cap, unchanged
+ck('MAX_TOPICS is 100', tp.includes('constvalMAX_TOPICS=100'));
+ck('Topics.append refuses at the cap', tp.includes('if(l.size>=MAX_TOPICS)returntoJson(l)') || tp.includes('if(l.size>=MAX_TOPICS)returntoJson(l);'));
+ck('Topics.addPreset refuses at the cap', tp.includes('||l.size>=MAX_TOPICS)returntoJson(l)'));
+
+// the store: addTopic answers -1 and writes nothing when it cannot add
+ck('addTopic answers -1 and only reports an index after the write', s.includes('varn=-1') && s.includes('n=at'));
+ck('addTopic returns early on an unreadable list', s.includes('if(unreadable(cur))return@edit'));
+
+// what the page does with that answer (the closure)
+ck('the Add row reports a refused add instead of dropping it', t.includes('if(i>=0){addFailed=false;open(i)}elseaddFailed=true'));
+ck('the cap line names the limit from MAX_TOPICS', t.includes('stringResource(R.string.topics_full,Topics.MAX_TOPICS)'));
+ck('a refused add has its own line', t.includes('R.string.topics_add_failed'));
+ck('both lines sit in one polite live region', t.includes('liveRegion=LiveRegionMode.Polite') && t.includes('TopicsAddNotes(fullNote,failNote)'));
+ck('the preset rows cannot fire at the cap', t.includes('have||topics.size>=Topics.MAX_TOPICS'));
+
+// the strings exist, in both languages
+for (const [n, xml] of [['en', en], ['vi', vi]]) {
+  ck(n + ': topics_full exists and takes the limit as %1$d', new RegExp('<string name="topics_full">[^<]*%1\\$d').test(xml));
+  ck(n + ': topics_add_failed exists', /<string name="topics_add_failed">[^<]+</.test(xml));
+}
+
+// what is still true and is not this gap
+ck('the page still cannot tell an unreadable list from an empty one (it reads through fromJson)', s.includes('ds.data.safe().map{Topics.fromJson(it.str(TOPICS))}'));
+
 console.log(L.join('\n'));
-if(process.argv[2]==='--write'){
-const md=`# Add topic at 100 topics
+if (process.argv[2] === '--write') {
+  const md = `# Add topic at 100 topics: closed
 
-Source model, no device. Generated by tools/add-topic-limit-options.js, which pins every fact below to the source text.
+Source model, no device. Generated by \`tools/add-topic-limit-options.js\`, which pins every fact below to the source text.
 
-## Today
+**Closed 2026-12-17.** The gap this file was written for is gone; the sections below record what it was and what
+the app does now. Nothing here asks for work.
 
-- The list holds at most 100 topics (MAX_TOPICS). At 100, the Add topic row and every preset row still look tappable. The tap reaches the store, which refuses and returns -1; the handler drops -1, so nothing happens and nothing is said.
-- Same for a preset that is not yet added: the store refuses at 100 and the row does nothing. This one was not in the earlier silent-tap list.
-- The page reads the list through one conversion that returns an empty list for unreadable stored text, so the page cannot tell an unreadable list from an empty one. The unreadable case needs a new signal from the store, not only a UI change.
+## What the gap was
 
-## Option 1 (lowest risk, no new string): hide the rows that cannot work
+- At 100 topics the Add topic row and every preset row looked tappable. The tap reached the store, which refused
+  and answered -1, and the handler dropped -1: nothing happened and nothing was said.
+- A preset that was not yet added behaved the same way at 100.
+- With an unreadable stored list the same -1 came back, and again nothing was said.
 
-At 100 topics the Add topic row and the Presets section are not drawn. The 100 topic rows stay, so there is nothing to tap that does nothing. Change: two conditions on the size of the list in the page. No store change, no new string, no change in any other state.
+## What the app does now
 
-- Tab stops at 100: Back, Undo when open, 100 topics. The Add stop and the preset stops are gone (list range becomes 2 to 107 only below the cap; at the cap it is 101 to 102).
-- A deleted topic brings the rows back at once (99 topics), and so does Undo\'s reverse.
-- Weak spot: the user sees a short page end with no explanation. Discovery is by the 100 rows, not by a line.
+- One short line under the list, in the page's existing polite live region, for exactly those two cases and
+  nothing else:
+  - at the cap: \`topics_full\`, with the number taken from \`Topics.MAX_TOPICS\` ("You already have the maximum of 100 topics.");
+  - a refused add: \`topics_add_failed\` ("Could not save the topic.").
+- No dialog, no toast, no new screen, no new button, and no other action gained feedback.
+- The Add row is still hidden at the cap (as before), and a preset row can no longer be a silent "+" if that
+  changes: it does not fire at the cap either.
+- Both strings exist in English and Vietnamese; \`TopicsAddNotesTest\` renders both lines and the case where
+  neither is shown.
 
-## Option 2 (no new string, visible): keep the Add row, make it inert and show the number
+## Options that were weighed and not taken
 
-At 100 the Add row has no action and shows the value "100" instead of "+", with the state read from the number, so TalkBack says "Add topic, 100". Not a Tab stop, no dead tap. Needs the Entry call to pass a state (the row only shows a value with an action or a state), and the number is not a resource string. Weak spot: "100" next to "Add topic" is a hint, not a sentence; and the Presets rows still need option 1 or a state, and none of the existing strings ("Added", "Add", "Only: %1$d") says the limit.
+- Option 1, hide the rows that cannot work: no longer needed, the line explains the cap instead of leaving a
+  short page end with no reason.
+- Option 2, keep the Add row and show "100" in it: still a hint rather than a sentence, and it needs a state the
+  row does not have.
 
-## Recommended
+## Still open, and not this gap
 
-Option 1. It changes the fewest states, and it is the only one that works for presets too without a state string. Option 2 is better only if the owner wants the row to stay visible.
-
-## Strings that would make it clear (not applied; listed in the proposal files)
-
-- "The topic limit is 100." as a line under the Add row at 100 (already proposed once; kept).
-- "Topics could not be read. Nothing was changed." for the unreadable list (already proposed once; kept). Needs the store to say the list is unreadable.
+The page reads the list through one conversion that returns an empty list for unreadable stored text, so it
+cannot tell an unreadable list from an empty one. The refused-add line covers the tap; a store that says "this
+list could not be read" would be a separate change.
 
 ## Check
 
-tools/add-topic-limit-options.js: every fact above is ok. Option 1 is RED on today's source (both blocks), as intended. The matching Kotlin test is proposal/AddTopicLimitProposalRedTest.kt, ignored, NOT COMPILED, NOT RUN. strings.xml is unchanged.
-`.replace(/\\'/g,"'");
-fs.writeFileSync(process.argv[3],md);}
-process.exit(bad?1:0);
+\`node tools/add-topic-limit-options.js\`: every fact above is ok, and the suite runs this check
+(\`EXTRA_GATES\` in \`tools/run-node-checks.sh\`).
+`.replace(/\\`/g, '`');
+  fs.writeFileSync(process.argv[3], md);
+}
+process.exit(bad ? 1 : 0);

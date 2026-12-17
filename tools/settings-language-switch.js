@@ -58,10 +58,18 @@ if (topicsUi.includes('"code"tostringResource(R.string.preset_code)') && topicsU
   row('GREEN', 'L7', 'the Presets section renders its names from stringResource at display time, so it follows the switch both ways, and the Add/Added state keys on the stored preset id, not the name. A topic added from a preset keeps the name it was added with, same rule as L5');
 else row('RED', 'L7', 'the preset rendering or add path changed');
 
-/* L8: a damaged stored language can never wedge the app. */
-if (l10n.includes('if(lang=="vi")"vi"else"en"') && l10n.includes('defaultFor(Locale.getDefault())') && l10n.includes('catch(_:Throwable){defaultFor(Locale.getDefault())}'))
-  row('GREEN', 'L8', 'a stored value that is not "vi" reads as English, a damaged prefs file falls back to the device default (Vietnamese on a Vietnamese device, English otherwise), and L10n.current cannot throw out of attachBaseContext');
-else row('RED', 'L8', 'the language fallback changed');
+/* L8: a stored language the app does not ship can never wedge the app, and the fallback is one place: the first
+   entry of Languages.all. The pin follows that chain instead of naming a language, so adding or reordering the
+   shipped languages does not turn it red, while losing a link does. */
+const languages = flat('app/src/main/java/com/ytfocus/app/Languages.kt');
+const fallbackChain = l10n.includes('Languages.byTag(lang).tag')                       /* an unsupported stored tag reads as the fallback */
+  && languages.includes('funbyTag(tag:String?):Lang=all.firstOrNull{it.tag==tag}?:fallback')   /* byTag: anything unknown, null included, is the fallback */
+  && languages.includes('valfallback:Langget()=all[0]')                                /* the fallback is the first shipped language, not a hard-coded tag */
+  && l10n.includes('if(stored==null)defaultFor(Locale.getDefault())')                   /* nothing chosen yet */
+  && l10n.includes('catch(_:Throwable){defaultFor(Locale.getDefault())}');              /* a damaged file cannot throw out of attachBaseContext */
+if (fallbackChain)
+  row('GREEN', 'L8', 'a stored language the app does not ship reads as the fallback: Languages.byTag returns the first shipped entry for anything unknown (null included), L10n.current uses it, a missing choice and a damaged prefs file both land on the same default, and current() cannot throw out of attachBaseContext');
+else row('RED', 'L8', 'the fallback chain broke: an unsupported stored tag, a missing choice or a damaged prefs file must still land on Languages.fallback, and L10n.current must not throw');
 
 for (const [st, id, s] of rows) console.log((st === 'RED' ? 'RED  ' : st === 'ok' ? 'ok   ' : 'GREEN') + ' ' + id + '  ' + s);
 

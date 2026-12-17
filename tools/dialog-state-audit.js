@@ -27,7 +27,7 @@ const S={
  // keyword clash warning: derived from the text, recomputed after a recreate
  warnDerived:tp.includes('valissues=remember(text)')||tp.includes('remember(text){'),
  // no double save: the stop flush cancels the pending debounce first, and a leave with nothing pending writes nothing
- noDoubleFlush:hs.includes('ON_STOP){kwCommitted=null;scope.launch(kotlinx.coroutines.NonCancellable){keywords?.let{Settings.setKeywords(ctx,it)}}')&&edit.includes('ON_STOP){dropPendingText();scope.launch(kotlinx.coroutines.NonCancellable){latestFlush()}')&&edit.includes('ImeCommit.unsavedOnLeave('),
+ noDoubleFlush:hs.includes('ON_STOP){kwCommitted=null;scope.launch(kotlinx.coroutines.NonCancellable){keywords?.let{if(!Settings.setKeywords(ctx,it))kwSaveFailed=true}}')&&edit.includes('ON_STOP){dropPendingText();scope.launch(kotlinx.coroutines.NonCancellable){latestFlush()}')&&edit.includes('ImeCommit.unsavedOnLeave('),
 };
 // D2 model: delete at 0, recreate at +2 s of a 5 s window
 {const at=0,window=5000,rotateAt=2000;const inMem=true;const after=recreate=>recreate&&inMem?{left:window-(rotateAt-at)}:null;

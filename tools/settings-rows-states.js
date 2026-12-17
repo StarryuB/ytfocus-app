@@ -19,8 +19,10 @@ ck('language rows: radio role, selected = tick; no live region on the page excep
 ck('Reset row: no live region, no pending state: the row stays tappable while it runs',/Entry\(stringResource\(R\.string\.reset_filters\)/.test(raw('ui/SettingsScreen.kt'))&&!ss.includes('resetting')&&!ss.includes('pending'));
 // toggles
 const bp=btw(hs,'funBlocksPage(','funKeywordsPage(');
-ck('Blocks page keeps no local state: every switch value comes from the stored config flow',!/mutableStateOf|rememberSaveable/.test(bp)&&bp.includes('Settings.configFlow(ctx)')&&bp.includes('Toggle(title,note,Config.valueOf(config,field)&&!ignored,enabled=!ignored'));
-ck('a toggle write goes through Settings.setToggle in scope.launch; the switch moves only when the store changes (a failed write leaves it where it was)',bp.includes('scope.launch{Settings.setToggle(ctx,field,v)}'));
+ck('Blocks page keeps no switch value in local state: every switch value comes from the stored config flow. The only local state is the notice flag for a refused write (toggleFailed), which is a line, not a value',
+  JSON.stringify([...bp.matchAll(/var(\w+)by(?:remember|rememberSaveable)\{mutableStateOf/g)].map(m=>m[1]))===JSON.stringify(['toggleFailed'])
+  &&bp.includes('Settings.configFlow(ctx)')&&bp.includes('Toggle(title,note,Config.valueOf(config,field)&&!ignored,enabled=!ignored'));
+ck('a toggle write goes through Settings.setToggle in scope.launch; the switch moves only when the store changes, and a failed write leaves it where it was AND is said in one line on the page',bp.includes('scope.launch{if(!Settings.setToggle(ctx,field,v))toggleFailed=true}'));
 ck('Toggle: Switch role, one row, disabled rows get the reason as state and are not focusable; no live region of its own',hx.includes('role=Role.Switch')&&hx.includes('stateDescription=disabledReason')&&!btw(hx,'funToggle(','funBigButton(').includes('liveRegion'));
 ck('only one switch can be disabled by another: the ignored reason (Open Subscriptions as Home)',bp.includes('disabledReason=stringResource(R.string.t_ignored_reason)'));
 // about

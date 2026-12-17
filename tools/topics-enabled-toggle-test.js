@@ -7,7 +7,7 @@ const R=p=>fs.readFileSync(path.join(root,p),'utf8');
 const tp=R('app/src/main/java/com/ytfocus/app/inject/Topics.kt'),ui=R('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt'),st=R('app/src/main/java/com/ytfocus/app/data/Settings.kt');
 let bad=0;const chk=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}else console.log('ok',m)};
 chk(/patch \{ s -> s\.copy\(enabled = it\) \}/.test(ui),'the switch writes the absolute new value, not a flip');
-chk(/fun patch\(f: \(Topic\) -> Topic\) = scope\.launch \{ Settings\.updateTopicById\(ctx, tid, f\) \}/.test(ui),'one launch = one by-id edit per tap, no debounce on mode / On-Off');
+chk(/fun patch\(f: \(Topic\) -> Topic\) = scope\.launch \{ if \(!Settings\.updateTopicById\(ctx, tid, f\)\) saveFailed = true \}/.test(ui),'one launch = one by-id edit per tap, no debounce on mode / On-Off');
 const rb=tp.slice(tp.indexOf('fun replaceById'),tp.indexOf('fun replaceById')+420);
 chk(!/atCap|MAX_TOPICS/.test(rb),'replaceById has no cap check: a toggle works at 100 topics');
 chk(/enabled = t\.enabled \|\| t\.keywords\.isNotEmpty\(\) \|\| t\.channels\.isNotEmpty\(\)/.test(ui),'switch is locked only for turning ON a topic with no lines (can always turn off)');

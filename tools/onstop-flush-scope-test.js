@@ -26,6 +26,6 @@ T('every ON_STOP launch carries NonCancellable', () => {
   }
 });
 T('topic editor ON_STOP flush is NonCancellable', () => assert.ok(/ON_STOP\) \{ dropPendingText\(\); scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ latestFlush\(\) \} \}/.test(tu)));
-T('keywords ON_STOP flush is NonCancellable', () => assert.ok(/ON_STOP\) \{ kwCommitted = null; scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ keywords\?\.let \{ Settings\.setKeywords\(ctx, it\) \} \} \}/.test(hs)));
+T('keywords ON_STOP flush is NonCancellable (and reads the answer, so a refused write is said on screen)', () => assert.ok(/ON_STOP\) \{ kwCommitted = null; scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ keywords\?\.let \{ if \(!Settings\.setKeywords\(ctx, it\)\) kwSaveFailed = true \} \} \}/.test(hs)));
 T('checks can fail', () => assert.ok(!/scope\.launch\(kotlinx\.coroutines\.NonCancellable\)/.test('scope.launch { x() }')));
 if (failed) { console.log('FAIL ' + failed + ' of ' + n); process.exit(1); } else console.log('ALL GREEN (' + n + ' checks)');

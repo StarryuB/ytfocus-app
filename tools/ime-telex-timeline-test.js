@@ -64,11 +64,12 @@ T('model: leave with nothing unsaved writes nothing', () => {
 const hs = rd('app/src/main/java/com/ytfocus/app/ui/HomeScreen.kt');
 const tu = rd('app/src/main/java/com/ytfocus/app/ui/TopicsUi.kt');
 T('Home keywords box: the debounce is 300 ms and writes only the committed state', () => {
-  assert.ok(/LaunchedEffect\(kwCommitted\) \{\s*val k = kwCommitted \?: return@LaunchedEffect\s*delay\(300\)\s*Settings\.setKeywords\(ctx, k\)/.test(hs));
+  assert.ok(/LaunchedEffect\(kwCommitted\) \{\s*val k = kwCommitted \?: return@LaunchedEffect\s*delay\(300\)\s*kwSaveFailed = !Settings\.setKeywords\(ctx, k\)/.test(hs));
 });
 T('Home: Back and ON_STOP flush the LATEST text (keywords), never only the committed state', () => {
-  assert.ok(/val leave: \(\) -> Unit = \{ scope\.launch \{ keywords\?\.let \{ Settings\.setKeywords\(ctx, it\) \}; back\(\) \} \}/.test(hs));
-  assert.ok(/ON_STOP\) \{ kwCommitted = null; scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ keywords\?\.let \{ Settings\.setKeywords\(ctx, it\) \} \}/.test(hs));
+  /* leave must save the latest text, and since 2026-12-17 it also reads the answer so a refused write is said on screen */
+  assert.ok(/val leave: \(\) -> Unit = \{ scope\.launch \{ keywords\?\.let \{ if \(!Settings\.setKeywords\(ctx, it\)\) kwSaveFailed = true \}; back\(\) \} \}/.test(hs));
+  assert.ok(/ON_STOP\) \{ kwCommitted = null; scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ keywords\?\.let \{ if \(!Settings\.setKeywords\(ctx, it\)\) kwSaveFailed = true \} \}/.test(hs));
 });
 T('Topics editor: the debounce is 300 ms and a newer pending text survives a finished write', () => {
   assert.ok(/LaunchedEffect\(pendingText\) \{\s*val p = pendingText \?: return@LaunchedEffect\s*delay\(300\)/.test(tu));

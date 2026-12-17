@@ -13,10 +13,14 @@
     <string name="whitelist_title">Only these channels</string>
     <string name="t_whitelistOn">Only these channels</string>
     <string name="whitelist_on_note">Videos from other channels are hidden</string>
+    <string name="whitelist_save_failed">Could not save the channel list.</string>
+    <string name="filter_state_save_failed">Could not save the filter state. It may not restart itself.</string>
+    <string name="toggle_save_failed">Could not save this setting.</string>
     <string name="whitelist_note">One channel name per line. A card whose channel cannot be read is left alone.</string>
     <string name="whitelist_hint">Channel names, one per line</string>
     <string name="whitelist_count">%1$d channels</string>
     <string name="keywords_hint">skibidi\n=game\n^review</string>
+    <string name="keywords_save_failed">Could not save the keywords.</string>
     <string name="keywords_help">One keyword per line. A plain word matches anywhere in a title or channel name. =word matches that exact word only. ^word matches titles or channel names that start with it.</string>
     <string name="section_blocks">Hide page elements</string>
     <string name="vpn_denied">VPN permission denied</string>
@@ -95,6 +99,8 @@
     <string name="setup_skip_battery_note">Skipping this: Android may pause the filter when the screen is off.</string>
     <string name="topics_title">Topics</string>
     <string name="topics_add">Add topic</string>
+    <string name="topics_full">You already have the maximum of %1$d topics.</string>
+    <string name="topics_add_failed">Could not save the topic.</string>
     <string name="topic_new_name">New topic</string>
     <string name="topic_edit_title">Topic</string>
     <string name="topic_name">Name</string>
@@ -103,6 +109,7 @@
     <string name="topic_keywords">Keywords</string>
     <string name="topic_channels">Channels</string>
     <string name="topic_syntax_hint">Prefix = for a whole word, ^ for starts with. Add a space then !word to skip titles containing that text, or a space then !=word to skip only the whole word, e.g. =game !nba. Matching ignores case and accents, so !mua also skips \"mưa\". Hidden zero-width characters are removed from titles, so a phrase with a space will not match a title where that space is a zero-width character.</string>
+    <string name="topic_save_failed">Could not save your changes to this topic.</string>
     <string name="topic_hint">Show only keeps videos matching any topic.</string>
     <string name="topic_syntax_title">Keyword syntax</string>
     <string name="topic_on">On</string>

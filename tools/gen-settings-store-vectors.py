@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """tools/gen-settings-store-vectors.py: hand-written spec for SettingsStore / Config prefs (DataStore Preferences file -> Config), shared as vectors.
-toggles: the 29 stored boolean keys and their defaults (spec, not read from code). scenarios: prefs written raw (typed) -> optional writes through setToggle/setKeywords -> Config read back.
+toggles: the 30 stored boolean keys and their defaults (hand-written spec, kept equal to Config.TOGGLE_FIELDS by tools/settings-store-vectors-test.js, which fails when the two lists drift). scenarios: prefs written raw (typed) -> optional writes through setToggle/setKeywords -> Config read back.
 A value of the wrong type under a key (string 'true' for a boolean, an int for a string) reads as the DEFAULT and never throws. Unknown keys are ignored and setToggle ignores unknown fields.
 topicBool: org.json coercion of show/enabled in stored topics JSON as ANDROID does it (Boolean, or the string 'true'/'false' in any case; numbers, null and other strings give the default);
 the JVM org.json of the test classpath may differ, which is what that test is for. Kotlin: SettingsStoreVectorsTest. JS: tools/settings-store-vectors-test.js (every CFG.<name> that injection.js reads is a stored key)."""
 import json
 TRUE = "hideHome hideSidebar hideRecommended hideChat hidePlaylist hideFundraiser hideEndscreen hideEndcards hideShorts hideComments hideMixes hideMerch hideVideoInfo hideHeader hideNotifications hideInapt hideExplore hideMoreFromYouTube hideSubscriptions disableAutoplay disableAnnotations".split()
-FALSE = "hideInaptShelves hideActionBar hideChannelBar hideDescription hideCommentAvatars redirectHomeToSubs filterComments showOnChannels".split()
+FALSE = "hideInaptShelves hideActionBar hideChannelBar hideDescription hideCommentAvatars redirectHomeToSubs filterComments showOnChannels whitelistOn".split()   # whitelistOn: stored since the Channels page landed; the spec had missed it
 toggles = {k: True for k in TRUE}; toggles.update({k: False for k in FALSE})
 S = []
 def sc(name, prefs=(), writes=(), toggles_exp=None, keywords=None, hideChannels=None, showKeywords=None, showChannels=None):

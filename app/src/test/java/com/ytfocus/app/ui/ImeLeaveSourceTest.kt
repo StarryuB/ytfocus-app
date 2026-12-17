@@ -41,7 +41,7 @@ class ImeLeaveSourceTest {
     @Test fun keywordsPageLeaveSavesLatestAndDebounceSavesCommitted() {
         val s = src("HomeScreen.kt")
         val page = s.substring(s.indexOf("fun KeywordsPage"))
-        assertTrue("leave must save keywords (latest text)", page.contains("val leave: () -> Unit = { scope.launch { keywords?.let { Settings.setKeywords(ctx, it) }; back() } }"))
+        assertTrue("leave must save keywords (latest text) and read the answer", page.contains("val leave: () -> Unit = { scope.launch { keywords?.let { if (!Settings.setKeywords(ctx, it)) kwSaveFailed = true }; back() } }"))
         assertTrue("debounce must read kwCommitted", page.contains("LaunchedEffect(kwCommitted)"))
         assertTrue("onValueChange must track keywords and set kwCommitted only when committed",
             page.contains("keywords = t; if (c) kwCommitted = t"))

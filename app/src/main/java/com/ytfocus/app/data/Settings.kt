@@ -119,6 +119,15 @@ internal object SettingsStore {
         com.ytfocus.app.proxy.SwallowLog.w("prefs read", e); emit(emptyPreferences())
     }
 
+    /** [guarded] with an answer: true when the write landed, false when the failure was swallowed into the log. A screen that shows the saved
+        text must read this, so a write that did not land is said in one line instead of looking saved. Callers that do not need the answer keep
+        using [guarded], whose behaviour is unchanged. */
+    private suspend fun guardedOr(what: String, block: suspend () -> Unit): Boolean {
+        try { block(); return true } catch (e: java.io.IOException) { com.ytfocus.app.proxy.SwallowLog.w("prefs write $what", e); return false }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { com.ytfocus.app.proxy.SwallowLog.w("prefs write $what", e); return false }   /* a throwing transform must not end the app from a UI coroutine */
+    }
+
     /**
      * What YtVpnService runs for the life of the service: every Config of [flow] goes to [apply] (FilterConfig.update). Nothing that leaves the flow may kill the
      * process (an uncaught exception on a Default thread) or end the collection (settings frozen until a restart): a failure is logged and the flow is collected again
@@ -206,9 +215,9 @@ internal object SettingsStore {
     suspend fun addPreset(ds: DataStore<Preferences>, name: String, p: com.ytfocus.app.inject.Preset) {
         guarded("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.addPreset(cur, name, p) } }
     }
-    suspend fun updateTopicById(ds: DataStore<Preferences>, id: String, f: (Topic) -> Topic) {
-        guarded("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.replaceById(cur, id, f) } }
-    }
+    /** true when the edit was written; false when the store refused it (the editor says so in one line). */
+    suspend fun updateTopicById(ds: DataStore<Preferences>, id: String, f: (Topic) -> Topic): Boolean =
+        guardedOr("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.replaceById(cur, id, f) } }
     suspend fun updateTopic(ds: DataStore<Preferences>, index: Int, f: (Topic) -> Topic) {
         guarded("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.replaceAt(cur, index, f) } }
     }
@@ -234,16 +243,16 @@ internal object SettingsStore {
     suspend fun removeTopicIfEmpty(ds: DataStore<Preferences>, index: Int, defaultName: String, altDefault: String = defaultName) {
         guarded("edit") { ds.edit { val cur = it.str(TOPICS); if (!unreadable(cur)) it[TOPICS] = Topics.removeIfEmpty(cur, index, defaultName, altDefault) } }
     }
-    suspend fun setKeywords(ds: DataStore<Preferences>, text: String) {
-        guarded("edit") { ds.edit { it[KEYWORDS] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
-    }
+    /** true when the list was written; false when the store refused it (the page says so in one line). */
+    suspend fun setKeywords(ds: DataStore<Preferences>, text: String): Boolean =
+        guardedOr("edit") { ds.edit { it[KEYWORDS] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
 
-    suspend fun setWhitelist(ds: DataStore<Preferences>, text: String) {
-        guarded("edit") { ds.edit { it[WHITELIST] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
-    }
-    suspend fun setWantOn(ds: DataStore<Preferences>, value: Boolean) {
-        guarded("edit") { ds.edit { it[WANT_ON] = value } }
-    }
+    /** true when the list was written; false when the store refused it (the page says so in one line). */
+    suspend fun setWhitelist(ds: DataStore<Preferences>, text: String): Boolean =
+        guardedOr("edit") { ds.edit { it[WHITELIST] = com.ytfocus.app.inject.KeywordText.clamp(text) } }
+    /** true when the choice was written; false when the store refused it (Home says so in one line). */
+    suspend fun setWantOn(ds: DataStore<Preferences>, value: Boolean): Boolean =
+        guardedOr("edit") { ds.edit { it[WANT_ON] = value } }
     /* ---------- backup and restore (data/SettingsBackup.kt, data/SettingsBackupIo.kt) ---------- */
 
     /** Everything a backup carries, read from the store; null when the store cannot be read (a damaged file is replaced by the
@@ -292,9 +301,10 @@ internal object SettingsStore {
     suspend fun wantOn(ds: DataStore<Preferences>): Boolean? =
         runCatching { ds.data.first()[WANT_ON] }.getOrElse { false }
 
-    suspend fun setToggle(ds: DataStore<Preferences>, field: String, value: Boolean) {
-        if (field !in Config.TOGGLE_FIELDS) return   /* no junk keys in the file */
-        guarded("edit") { ds.edit { it[booleanPreferencesKey(field)] = value } }
+    /** true when the switch was written; false for an unknown field or a refused write (the page says so in one line). */
+    suspend fun setToggle(ds: DataStore<Preferences>, field: String, value: Boolean): Boolean {
+        if (field !in Config.TOGGLE_FIELDS) return false   /* no junk keys in the file */
+        return guardedOr("edit") { ds.edit { it[booleanPreferencesKey(field)] = value } }
     }
 }
 
@@ -313,18 +323,18 @@ object Settings {
     /** Each edit reads the stored list inside the DataStore transaction, so a screen with a stale list cannot overwrite other topics. */
     suspend fun addTopic(ctx: Context, t: Topic): Int = SettingsStore.addTopic(ctx.dataStore, t)
     suspend fun addPreset(ctx: Context, name: String, p: com.ytfocus.app.inject.Preset) = SettingsStore.addPreset(ctx.dataStore, name, p)
-    suspend fun updateTopicById(ctx: Context, id: String, f: (Topic) -> Topic) = SettingsStore.updateTopicById(ctx.dataStore, id, f)
+    suspend fun updateTopicById(ctx: Context, id: String, f: (Topic) -> Topic): Boolean = SettingsStore.updateTopicById(ctx.dataStore, id, f)
     suspend fun updateTopic(ctx: Context, index: Int, f: (Topic) -> Topic) = SettingsStore.updateTopic(ctx.dataStore, index, f)
     suspend fun removeTopic(ctx: Context, index: Int) = SettingsStore.removeTopic(ctx.dataStore, index)
     suspend fun removeTopicById(ctx: Context, id: String): Int = SettingsStore.removeTopicById(ctx.dataStore, id)
     suspend fun insertTopic(ctx: Context, index: Int, t: Topic) = SettingsStore.insertTopic(ctx.dataStore, index, t)
     suspend fun removeTopicIfEmptyById(ctx: Context, id: String, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmptyById(ctx.dataStore, id, defaultName, altDefault)
     suspend fun removeTopicIfEmpty(ctx: Context, index: Int, defaultName: String, altDefault: String = defaultName) = SettingsStore.removeTopicIfEmpty(ctx.dataStore, index, defaultName, altDefault)
-    suspend fun setKeywords(ctx: Context, text: String) = SettingsStore.setKeywords(ctx.dataStore, text)
+    suspend fun setKeywords(ctx: Context, text: String): Boolean = SettingsStore.setKeywords(ctx.dataStore, text)
 
-    suspend fun setWhitelist(ctx: Context, text: String) = SettingsStore.setWhitelist(ctx.dataStore, text)
-    suspend fun setToggle(ctx: Context, field: String, value: Boolean) = SettingsStore.setToggle(ctx.dataStore, field, value)
-    suspend fun setWantOn(ctx: Context, value: Boolean) = SettingsStore.setWantOn(ctx.dataStore, value)
+    suspend fun setWhitelist(ctx: Context, text: String): Boolean = SettingsStore.setWhitelist(ctx.dataStore, text)
+    suspend fun setToggle(ctx: Context, field: String, value: Boolean): Boolean = SettingsStore.setToggle(ctx.dataStore, field, value)
+    suspend fun setWantOn(ctx: Context, value: Boolean): Boolean = SettingsStore.setWantOn(ctx.dataStore, value)
     suspend fun wantOn(ctx: Context): Boolean? = SettingsStore.wantOn(ctx.dataStore)
 
     /* Backup and restore: the document is built and checked in SettingsBackup, the files in SettingsBackupIo, the write here. */
