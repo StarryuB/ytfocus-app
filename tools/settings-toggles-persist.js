@@ -33,7 +33,12 @@ const withCases = [...block(rawFc, 'fun with', 'TOGGLE_FIELDS').matchAll(/"(\w+)
 const defaults = [...block(rawFc, 'data class Config(', ') {').matchAll(/val (\w+): Boolean = (true|false)/g)].map(m => [m[1], m[2] === 'true']);
 
 const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-const allEqual = same(groups, labels) && same(groups, fields) && same(groups, valueOfCases) && same(groups, withCases) && same(groups, defaults.map(d => d[0]));
+/* The Home page carries every toggle except the ones that live on their own page: the channel whitelist
+   switch is on the Channels page and has its own label there (tools/gap-docs-test.js says the same). */
+const offHomePage = ['whitelistOn'];
+const homeFields = fields.filter(f => !offHomePage.includes(f));
+const allEqual = same(groups, labels) && same(groups, homeFields) && same(fields, valueOfCases) && same(fields, withCases)
+  && same(fields, defaults.map(d => d[0])) && offHomePage.every(f => fields.includes(f));
 
 /* T1: the write lands before the UI flips. */
 if (home.includes('valconfigbyremember(ctx){Settings.configFlow(ctx)}.collectAsState(initial=Config())')
@@ -62,7 +67,7 @@ else row('RED', 'T4', 'the live follow changed; a toggle could need a restart th
 
 /* T5: code defaults are the first-open UI. */
 const defTrue = defaults.filter(d => d[1]).length, defFalse = defaults.length - defTrue;
-if (settings.includes('p.bool(f)?:Config.valueOf(Config(),f)') && home.includes('collectAsState(initial=Config())') && defaults.length === 29)
+if (settings.includes('p.bool(f)?:Config.valueOf(Config(),f)') && home.includes('collectAsState(initial=Config())') && defaults.length === fields.length)
   row('GREEN', 'T5', 'defaults match at first open: the UI starts from Config(), and a missing key in the store falls back to the same Config() default (' + defTrue + ' on, ' + defFalse + ' off), so the first frame can never disagree with the code defaults');
 else row('RED', 'T5', 'the default path changed (defaults found: ' + defaults.length + ')');
 

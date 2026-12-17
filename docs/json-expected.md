@@ -14,7 +14,7 @@ Branch order: empty-fast c16c04b, json-shapes5 0306687, json-robust 9e7953f, nex
 | json-coverage | RealCoverageTest.watchNextMixPanelHideKeywordRemovesItsItems, watchNextMixPanelIsKeptWhenShowOnlyIsExempt | n/a | GREEN expected. playlistPanelVideoRenderer IS in VIDEO_KEYS (95d0c17f), and Hide always wins: a Hide keyword removes matching watch-queue items. Only Show-only is exempt on an own-list watch (process(text, true)): the queue stays whole. (The first version of this row said the queue is untouched by keywords; the r11d run showed 25 -> 23 and that claim was dropped.) | a RED on the first is a product finding |
 
 Other expectations
-- ConfigTest: 29 toggles, unchanged (json-shelf adds no toggle).
+- ConfigTest: the toggle set is unchanged (json-shelf adds no toggle); the count is whatever `Config.TOGGLE_FIELDS` holds, 30 in this build.
 - Full suite on json-shelf: previous 706 + 4 = 710 expected, and whatever unhook-gap adds. Do not count on exact numbers.
 - All tests that read /work/ytf/... use Assume, so a missing capture directory means SKIPPED, not failed.
 
