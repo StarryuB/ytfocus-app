@@ -301,9 +301,10 @@ internal object SettingsStore {
     suspend fun wantOn(ds: DataStore<Preferences>): Boolean? =
         runCatching { ds.data.first()[WANT_ON] }.getOrElse { false }
 
-    suspend fun setToggle(ds: DataStore<Preferences>, field: String, value: Boolean) {
-        if (field !in Config.TOGGLE_FIELDS) return   /* no junk keys in the file */
-        guarded("edit") { ds.edit { it[booleanPreferencesKey(field)] = value } }
+    /** true when the switch was written; false for an unknown field or a refused write (the page says so in one line). */
+    suspend fun setToggle(ds: DataStore<Preferences>, field: String, value: Boolean): Boolean {
+        if (field !in Config.TOGGLE_FIELDS) return false   /* no junk keys in the file */
+        return guardedOr("edit") { ds.edit { it[booleanPreferencesKey(field)] = value } }
     }
 }
 
@@ -332,7 +333,7 @@ object Settings {
     suspend fun setKeywords(ctx: Context, text: String): Boolean = SettingsStore.setKeywords(ctx.dataStore, text)
 
     suspend fun setWhitelist(ctx: Context, text: String): Boolean = SettingsStore.setWhitelist(ctx.dataStore, text)
-    suspend fun setToggle(ctx: Context, field: String, value: Boolean) = SettingsStore.setToggle(ctx.dataStore, field, value)
+    suspend fun setToggle(ctx: Context, field: String, value: Boolean): Boolean = SettingsStore.setToggle(ctx.dataStore, field, value)
     suspend fun setWantOn(ctx: Context, value: Boolean) = SettingsStore.setWantOn(ctx.dataStore, value)
     suspend fun wantOn(ctx: Context): Boolean? = SettingsStore.wantOn(ctx.dataStore)
 

@@ -44,7 +44,7 @@ function analyse(src) {
 
   /* T1: the write lands before the UI flips. */
   if (home.includes('valconfigbyremember(ctx){Settings.configFlow(ctx)}.collectAsState(initial=Config())')
-    && home.includes('scope.launch{Settings.setToggle(ctx,field,v)}')
+    && home.includes('scope.launch{if(!Settings.setToggle(ctx,field,v))toggleFailed=true}')
     && home.includes('Toggle(title,note,Config.valueOf(config,field)&&!ignored'))
     row('GREEN', 'T1', 'write first, UI follows: the switch state is the DataStore flow (collectAsState), and a tap only launches Settings.setToggle; the toggle flips when the stored value comes back, not optimistically');
   else row('RED', 'T1', 'the toggle UI stopped being flow-driven or the tap stopped writing');
@@ -55,7 +55,7 @@ function analyse(src) {
   else row('RED', 'T2', 'toggle sets differ: groups=' + groups.length + ' labels=' + labels.length + ' fields=' + fields.length + ' valueOf=' + valueOfCases.length + ' with=' + withCases.length + ' defaults=' + defaults.length + ' offHomeRow=' + offHomeHasItsOwnRow);
 
   /* T3: process death: stored, guarded, and re-read at start. */
-  if (settings.includes('if(field!inConfig.TOGGLE_FIELDS)return') && settings.includes('guarded("edit"){ds.edit{it[booleanPreferencesKey(field)]=value}}')
+  if (settings.includes('if(field!inConfig.TOGGLE_FIELDS)returnfalse') && settings.includes('guardedOr("edit"){ds.edit{it[booleanPreferencesKey(field)]=value}}')
     && vpn.includes('Settings.configFlowStrict(this@YtVpnService).first()'))
     row('GREEN', 'T3', 'survives a process death: the write is a guarded DataStore edit (junk keys refused), and the service re-reads the strict config flow at every start (2 s budget) before filtering');
   else row('RED', 'T3', 'the store write or the start read changed');

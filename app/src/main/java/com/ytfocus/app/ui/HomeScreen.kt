@@ -356,6 +356,8 @@ fun BlocksPage(back: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val config by remember(ctx) { Settings.configFlow(ctx) }.collectAsState(initial = Config())
+    /* the last switch said the write did not land: one line for the whole page, in a polite live region */
+    var toggleFailed by rememberSaveable { mutableStateOf(false) }
     PageScaffold(stringResource(R.string.section_blocks), back) {
         TOGGLE_GROUPS.forEach { (captionRes, fields) ->
             Section(stringResource(captionRes)) {
@@ -368,12 +370,13 @@ fun BlocksPage(back: () -> Unit) {
                         val note = if (field == "redirectHomeToSubs" && config.redirectHomeToSubs) stringResource(R.string.t_redirectNote) else null
                         Toggle(title, note, Config.valueOf(config, field) && !ignored, enabled = !ignored, disabledReason = stringResource(R.string.t_ignored_reason),
                             label = if (note != null) "$title. $note" else title) { v ->
-                            scope.launch { Settings.setToggle(ctx, field, v) }
+                            scope.launch { if (!Settings.setToggle(ctx, field, v)) toggleFailed = true }
                         }
                     }
                 }
             }
         }
+        if (toggleFailed) Label(stringResource(R.string.toggle_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
     }
 }
 
@@ -664,6 +667,7 @@ fun WhitelistPage(back: () -> Unit) {
     var committed by rememberSaveable(stateSaver = BoundedNullableStringSaver) { mutableStateOf<String?>(null) }
     /* the last write said it did not land: one short line under the box, in a polite live region */
     var wlSaveFailed by rememberSaveable { mutableStateOf(false) }
+    var wlSwitchFailed by rememberSaveable { mutableStateOf(false) }
     /* a keystroke is not a DataStore write */
     LaunchedEffect(committed) { val t = committed ?: return@LaunchedEffect; delay(300); wlSaveFailed = !Settings.setWhitelist(ctx, t) }
     val leave: () -> Unit = { scope.launch { text?.let { if (!Settings.setWhitelist(ctx, it)) wlSaveFailed = true }; back() } }
@@ -673,7 +677,7 @@ fun WhitelistPage(back: () -> Unit) {
         Card {
             val on = stringResource(R.string.t_whitelistOn)
             Toggle(on, stringResource(R.string.whitelist_on_note), config.whitelistOn, label = on + ". " + stringResource(R.string.whitelist_on_note)) { v ->
-                scope.launch { Settings.setToggle(ctx, "whitelistOn", v) }
+                scope.launch { if (!Settings.setToggle(ctx, "whitelistOn", v)) wlSwitchFailed = true }
             }
         }
         Card {
@@ -695,6 +699,7 @@ fun WhitelistPage(back: () -> Unit) {
                 }
             )
         }
+        if (wlSwitchFailed) Label(stringResource(R.string.toggle_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         if (wlSaveFailed) Label(stringResource(R.string.whitelist_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         val shown = text ?: raw!!.joinToString("\n")
         val count = com.ytfocus.app.inject.KeywordText.lines(shown).count { it.isNotBlank() }

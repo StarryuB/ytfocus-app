@@ -52,13 +52,13 @@ fun BlocksPage() {
     val config by remember(ctx) { Settings.configFlow(ctx) }.collectAsState(initial = Config())
     Toggle(title, note, Config.valueOf(config, field) && !ignored, enabled = true,
         disabledReason = stringResource(R.string.t_ignored_reason), label = title + stringResource(R.string.t_redirectNote)) { v ->
-        scope.launch { Settings.setToggle(ctx, field, v) }
+        scope.launch { if (!Settings.setToggle(ctx, field, v)) toggleFailed = true }
     }
 }
 
 @Composable
 fun WhitelistPage() {
-    ${opts.noOffHomeRow ? '' : 'Toggle(on) { v -> scope.launch { Settings.setToggle(ctx, "' + OFF + '", v) } }'}
+    ${opts.noOffHomeRow ? '' : 'Toggle(on) { v -> scope.launch { if (!Settings.setToggle(ctx, "' + OFF + '", v)) toggleFailed = true } }'}
 }
 `;
 };
@@ -66,8 +66,8 @@ fun WhitelistPage() {
 const settings = (opts = {}) => `package x
 object SettingsStore {
     suspend fun setToggle(ds: DataStore<Preferences>, field: String, value: Boolean) {
-        ${opts.noGuard ? '' : 'if (field !in Config.TOGGLE_FIELDS) return'}
-        guarded("edit") { ds.edit { it[booleanPreferencesKey(field)] = value } }
+        ${opts.noGuard ? '' : 'if (field !in Config.TOGGLE_FIELDS) return false'}
+        return guardedOr("edit") { ds.edit { it[booleanPreferencesKey(field)] = value } }
     }
     fun configFlow(ds: DataStore<Preferences>): Flow<Config> = ds.data.map { p -> Config().let { c -> Config.TOGGLE_FIELDS.fold(c) { acc, f -> Config.with(acc, f, p.bool(f) ?: Config.valueOf(Config(), f)) } } }
     fun follow(sc: CoroutineScope, flow: Flow<Config>) = sc.launch { try { flow.collect { pause = 250L; apply(it) } } catch (_: Throwable) { } }

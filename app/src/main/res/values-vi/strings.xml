@@ -14,6 +14,7 @@
     <string name="t_whitelistOn">Chỉ các kênh này</string>
     <string name="whitelist_on_note">Video từ kênh khác bị ẩn</string>
     <string name="whitelist_save_failed">Không lưu được danh sách kênh.</string>
+    <string name="toggle_save_failed">Không lưu được cài đặt này.</string>
     <string name="whitelist_note">Mỗi dòng một tên kênh. Thẻ không đọc được tên kênh thì để nguyên.</string>
     <string name="whitelist_hint">Tên kênh, mỗi dòng một tên</string>
     <string name="whitelist_count">%1$d kênh</string>
