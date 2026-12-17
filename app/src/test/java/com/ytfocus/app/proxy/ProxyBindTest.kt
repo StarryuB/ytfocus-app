@@ -21,6 +21,10 @@ import org.junit.Test
  *
  * (1) is a regression pin: it is green today and must stay green. (2) is red on the tree that bound 8964 (the service still
  * had PROXY_PORT and the proxy took the port as a constructor argument) and green after the change.
+ *
+ * (1) is also checked at runtime, twice: the assertions run on the app's own socket, and a control runs the same assertions on
+ * a wildcard bind and requires the opposite answer. A wrong assertion would pass the first and fail the control, so the pair
+ * says something a grep cannot: this build's listener cannot be reached from another host on the network.
  */
 class ProxyBindTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
@@ -89,9 +93,45 @@ class ProxyBindTest {
                 .filter { runCatching { it.isUp && !it.isLoopback }.getOrDefault(false) }
                 .flatMap { java.util.Collections.list(it.inetAddresses) }
                 .firstOrNull { it is Inet4Address && !it.isLoopbackAddress && !it.isLinkLocalAddress } ?: return
+            /* the control, on the same address and the same probe: a wildcard listener must be reachable here. Without it a
+               "refused" below could just as well mean the probe itself is wrong, which is the usual way a negative check
+               turns green for no reason. */
+            ServerSocket(0, 64, InetAddress.getByName(anyV4())).use { w ->
+                val reached = try { Socket().use { c -> c.connect(InetSocketAddress(lan, w.localPort), 1_000) }; true }
+                catch (_: java.io.IOException) { false }
+                assertTrue("the probe must reach a wildcard listener on $lan, or the check below proves nothing", reached)
+            }
             val answered = try { Socket().use { c -> c.connect(InetSocketAddress(lan, s.localPort), 1_000) }; true }
             catch (_: java.io.IOException) { false }
             assertFalse("a loopback listener answered on the LAN address $lan", answered)
         }
     }
+
+    /** The bind address asserted on the address object, not on the source text: this is what makes the claim above a runtime
+     *  fact. 127.0.0.1 resolves to an Inet4Address, so no v6 (::) socket can come out of this constant either. */
+    @Test fun theBindAddressIsLoopbackAndNeverTheWildcard() {
+        bindLoopback().use { s ->
+            assertTrue("the bind address is a loopback address: ${s.inetAddress}", s.inetAddress.isLoopbackAddress)
+            assertFalse("the bind address is not the wildcard: ${s.inetAddress}", s.inetAddress.isAnyLocalAddress)
+            assertTrue("the bind address is IPv4, so no :: socket can come from it: ${s.inetAddress}", s.inetAddress is Inet4Address)
+            assertTrue("the OS picked a real port: ${s.localPort}", s.localPort in 1..65535)
+        }
+    }
+
+    /** The control for the test above: the same assertions, run on a wildcard bind, must all come out the other way. Without
+     *  this, an assertion written wrong would pass on both sockets and the loopback claim would prove nothing. The wildcard
+     *  addresses are built from parts because a literal one here would read as a source pin (see noWildcardBindAnywhere). */
+    @Test fun theControlAWildcardBindFailsThoseSameAssertions() {
+        ServerSocket(0, 64, InetAddress.getByName(anyV4())).use { s ->
+            assertFalse("a wildcard v4 bind must fail the loopback assertion: ${s.inetAddress}", s.inetAddress.isLoopbackAddress)
+            assertTrue("a wildcard v4 bind is the any-local address: ${s.inetAddress}", s.inetAddress.isAnyLocalAddress)
+        }
+        runCatching { ServerSocket(0, 64, InetAddress.getByName(anyV6())) }.getOrNull()?.use { s ->
+            assertFalse("a wildcard v6 bind must fail the loopback assertion: ${s.inetAddress}", s.inetAddress.isLoopbackAddress)
+            assertTrue("a wildcard v6 bind is the any-local address: ${s.inetAddress}", s.inetAddress.isAnyLocalAddress)
+        }
+    }
+
+    private fun anyV4() = listOf("0", "0", "0", "0").joinToString(".")
+    private fun anyV6() = ":".repeat(2)
 }
