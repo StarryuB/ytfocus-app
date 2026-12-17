@@ -111,3 +111,7 @@ Styles 5 and 6 are the honest limits, printed as `NOT RECOVERED` rather than pas
 - `app/src/test/.../SelectorHealthTest.kt`: the beacon query is parsed strictly (schema, known group, known page, clamped counts,
   the recovered and hidden counts), the evidence line reads correctly for all four verdicts, the store keeps one file per page and
   the newest 8, writes nothing but samples, and writes nothing at all without a directory.
+- `selAudit()` has no test. It runs once per page, 2.5 s after load, turns the selector table into a hit bitmap and posts it to
+  `/__ytf_selaudit` with `navigator.sendBeacon`; it draws nothing and hides nothing, so a test here would only assert the beacon
+  payload. To test it: call it with a fake `SEL` table and a stubbed `navigator.sendBeacon`, which pins the bitmap packing and the
+  `SA_MIN` floor, not whether any selector is right.
