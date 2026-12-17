@@ -300,10 +300,14 @@ def check(root):
         bad.append("RC_CHECKLIST.md says versionCode %s at %s, build says %d at %s" % (m.group(1), m.group(2), code, name))
     rct = read_text(p)
     m = re.search(r'`versionName = "([^"]+)"`', rct)
-    if m and m.group(1) != name:
+    if not m:
+        bad.append('RC_CHECKLIST.md has no `versionName = "N.NN"` line to check')
+    elif m.group(1) != name:
         bad.append('RC_CHECKLIST.md tells the reader to set versionName = "%s", build says %s' % (m.group(1), name))
     m = re.search(r'Commit "release (\d+\.\d+)", tag `v(\d+\.\d+)`', rct)
-    if m and (m.group(1) != name or m.group(2) != name):
+    if not m:
+        bad.append('RC_CHECKLIST.md has no Commit "release N.NN", tag `vN.NN` line to check')
+    elif m.group(1) != name or m.group(2) != name:
         bad.append('RC_CHECKLIST.md says commit "release %s", tag `v%s`, build says %s' % (m.group(1), m.group(2), name))
     p = os.path.join(root, "docs", "RC_CHECKLIST.vi.md")
     if os.path.exists(p):
@@ -344,6 +348,9 @@ def main():
     version = a.version.strip() or next_version(old_name, a.bump)
     if not re.match(r"^\d+(\.\d+)*$", version):
         die("versionName %r is not numeric" % version)
+    if a.bump == "none" and version != old_name:
+        die("--bump none does not raise the versionCode, so it cannot introduce %s over %s; "
+            "use --bump next for a new versionName" % (version, old_name))
     # --bump none means "do not move the numbers": a tree that already states this version and
     # versionCode is built as it stands, so one tag has exactly one versionCode and a re-run of the
     # same commit gives the same versionCode and the same bytes. Only a new versionName raises the

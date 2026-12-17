@@ -145,4 +145,18 @@ console.log(bad ? 'FAIL ' + bad : 'ALL GREEN');
   ok(v.status === 2 && /no gh token/.test(v.stdout), 'version-identity: no token is exit 2, never a pass');
 }
 
+// --bump none must not be able to introduce a new versionName (that is a bump under another name),
+// and the two checklist lines must be mandatory: a tree that drops them is red, not unchecked.
+{
+  const r2 = fixture();
+  let q = sh('python3', [prep, '--bump', 'none', '--version', '1.49'], r2);
+  ok(q.status !== 0 && /--bump none does not raise the versionCode/.test(q.stdout + q.stderr), '--bump none refuses to introduce a new versionName');
+  const rcPath = path.join(r2, 'docs', 'RC_CHECKLIST.md');
+  const rcText = fs.readFileSync(rcPath, 'utf8');
+  fs.writeFileSync(rcPath, rcText.split('\n').filter((l) => !l.includes('versionName = "1.48"') && !l.includes('release 1.48')).join('\n'));
+  q = sh('python3', [prep, '--check'], r2);
+  ok(q.status !== 0 && /has no `versionName = "N\.NN"` line to check/.test(q.stdout), 'prepare --check is red when the checklist drops the versionName line');
+  ok(q.status !== 0 && /has no Commit "release N\.NN"/.test(q.stdout), 'prepare --check is red when the checklist drops the release and tag line');
+}
+
 process.exit(bad ? 1 : 0);

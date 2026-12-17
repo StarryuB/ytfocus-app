@@ -8,8 +8,9 @@
 #
 #   exit 0  no other versionCode exists for this versionName
 #   exit 1  another versionCode is already published under this versionName
-#   exit 2  the published side could not be read (no gh, no token, network) - the caller must treat
-#           this as "not checked", never as a pass
+#   exit 2  the published side could not be read (no gh, no token, network). The caller fails the
+#           gate on it: at release time "could not check" is RED, not a skip. This gate passes only
+#           by reading the release and finding no other versionCode under this versionName.
 set -u
 name=$1
 code=$2
