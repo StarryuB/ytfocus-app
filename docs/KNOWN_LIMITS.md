@@ -192,3 +192,25 @@ Do not try B again as a way to get pagination.
 On a query with cards ("neovim setup", 11 cards, 11 visible) scrollY stayed 0 and the first card's top stayed at
 94 px across 8 s: the search header does not drift and the grid does not jump.
 
+
+## i/y folding: "kỹ" and "kĩ" are different words to the filter (measured on real captures, 2026-12-17)
+
+Vietnamese writes the same word with i or y ("kỹ thuật" / "kĩ thuật", "Mỹ" / "Mĩ"), and the filter does not fold the two. Keyword
+rules v2 added that fold (`9b92439`, "i/y folding: kỹ and kĩ are the same word"), and the 1.0 rewrite dropped it (`37f508a`); no
+current code path folds i and y, and no document promised it after that.
+
+Why it is not simply put back, measured on 1,398 card texts from 80 real corpus pages (40 search, 20 channel, 10 watch, 10
+playlist) with the real matcher: the plain keyword mode matches substrings, so folding turns short Vietnamese keywords into very
+common Latin ones. "kỹ" folds to "ki", which matches "Kino", "Skins", "Fly By".
+
+| option | correct cases saved (14 pairs: kỹ/kĩ, mỹ/mĩ, quý/quí, lý/lí, tỷ/tỉ, kỷ/kỉ, kỹ năng/kĩ năng, mỹ thuật/mĩ thuật) | cards hidden that the filter does not hide today |
+|---|---|---|
+| no fold (today) | 0/14 | 0 |
+| fold i/y everywhere | 14/14 | 2,471 |
+| fold i/y only word-final, only for a keyword carrying a Vietnamese mark | 14/14 | 1,624 |
+
+Hiding a card the user did not ask to hide costs more than letting one through, so the fold stays out. A whole-word-scoped fold
+(only the `=` exact-word mode) was tried on the same sample but the experimental build changed no hidden set and saved 0 of the 14
+pairs, so it is unmeasured rather than safe: nobody should read this as "option 4 works".
+
+Workaround for the user: type both spellings as two keyword lines ("kỹ" and "kĩ").
