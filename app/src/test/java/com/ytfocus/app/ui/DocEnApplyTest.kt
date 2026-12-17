@@ -36,7 +36,7 @@ class DocEnApplyTest {
         val lines = readme.lines().filter { it.contains("switch") }
         assertEquals("only the Android switch widget keeps the word: $lines", 1, lines.size)
         assertTrue(lines[0].contains("button or switch"))
-        assertTrue(notes.contains("30 toggles that hide page elements") && notes.contains("The 30 toggles are tested only"))
+        assertTrue(notes.contains("29 toggles that hide page elements") && notes.contains("The 29 toggles are tested only"))
     }
 
     @Test fun tlsHandshakes() {

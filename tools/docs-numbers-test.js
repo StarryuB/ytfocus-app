@@ -39,7 +39,11 @@ const cfg = rd(J + 'inject/FilterConfig.kt');
 const ctor = cfg.slice(cfg.indexOf('data class Config'));
 const decl = [...ctor.matchAll(/^\s*val (\w+): Boolean = (true|false),?/gm)];
 const toggles = decl.length, defOn = decl.filter(m => m[2] === 'true').length;
-pinNum('toggle count', toggles, [['docs/GUIDE.md', { unit: 'toggles' }], ['docs/RELEASE_NOTES_1.0.md', { unit: 'toggles' }], ['docs/en-docs-audit.md', { unit: 'toggles' }]]);
+pinNum('toggle count', toggles, [['docs/GUIDE.md', { unit: 'toggles' }], ['docs/en-docs-audit.md', { unit: 'toggles' }]]);
+/* docs/RELEASE_NOTES_1.0.md describes a build that shipped, not this tree: the published v1.0 asset has 29 toggles
+   (whitelistOn, the 30th field in Config today, is not in its classes.dex - checked 2026-12-17), so it is pinned to
+   that number and not to the current code's. */
+pinNum('toggle count (v1.0 asset)', 29, [['docs/RELEASE_NOTES_1.0.md', { unit: 'toggles' }]]);
 pinNum('default-on count', defOn, [['docs/GUIDE.md', { unit: 'on by default' }], ['docs/en-docs-audit.md', { unit: 'default-on' }]]);
 // Limits
 const flows = codeNum(J + 'vpn/TcpBridge.kt', /MAX_FLOWS = (\d+)/);
