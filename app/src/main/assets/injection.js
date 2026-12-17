@@ -513,15 +513,25 @@
       /* A card's byline holds the name AND the metadata ("8.2K watching", "59M views") in two items, and
          querySelector returns whichever YouTube rendered first: read every item and take the one that is not
          metadata. When none qualifies, the first item is the old answer and stays. */
-      var its = null, first = '';
-      try { its = el.querySelectorAll(CHANNEL_ITEM_SEL); } catch (e) { its = null; }
-      for (var i = 0; its && i < its.length; i++) {
-        var v = norm(its[i].textContent || '');
-        if (!v) continue;
-        if (!first) first = v;
-        if (!STATS_CH.test(v)) { t = v; break; }
+      /* One query for the first item, which is the name unless YouTube rendered the metadata first ("8.2K watching");
+         only then is the rest of the card asked, and a card with no item at all asks nothing. */
+      var one = null;
+      try { one = el.querySelector(CHANNEL_ITEM_SEL); } catch (e) { one = null; }
+      var v0 = one ? norm(one.textContent || '') : '';
+      if (v0 && !STATS_CH.test(v0)) { t = v0; }
+      else if (one && el.querySelectorAll) {
+        /* The first item is either metadata or empty, so the rest of the card is read exactly as before. A card that
+           matches no item at all (one === null) asks nothing: there is nothing further to find. */
+        var its = null, first = '';
+        try { its = el.querySelectorAll(CHANNEL_ITEM_SEL); } catch (e) { its = null; }
+        for (var i = 0; its && i < its.length; i++) {
+          var v = norm(its[i].textContent || '');
+          if (!v) continue;
+          if (!first) first = v;
+          if (!STATS_CH.test(v)) { t = v; break; }
+        }
+        if (!t) t = first;
       }
-      if (!t) t = first;
     }
     if (t) return t;
     if (!channel) return '';
@@ -594,7 +604,17 @@
   /* A group is a priority list: read the most specific selector that has text, not whichever node the DOM put
      first. querySelector on a comma-joined list follows document order, so a card's merged byline container beat
      the clean item inside it purely because the container comes first. */
+  /* A group is a priority list: read the most specific selector that has text, not whichever node the DOM put first.
+     One query over the whole group comes first: when nothing in the group matches, no single selector can, so the
+     ordered pass is skipped. That is not a shortcut with a different answer - it is the same answer without asking
+     nine selectors about a card that has no byline yet. */
   function textOfList(el, arr, useAria) {
+    if (!el || !el.querySelector || !arr || !arr.length) return '';
+    var joined = arr.filter(Boolean).join(',');
+    if (!joined) return '';
+    var any = null;
+    try { any = el.querySelector(joined); } catch (e) { any = null; }
+    if (!any) return '';
     for (var i = 0; i < arr.length; i++) { var v = textOf(el, arr[i], useAria); if (v) return v; }
     return '';
   }
@@ -817,7 +837,7 @@
       if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !onLibraryPage())) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
-    var title = textOfList(el, selList('title'), true);
+    var title = textOf(el, TITLE_SEL, true);
     if (!title) title = textOf(el, 'h3, h4', true);   
     if (!title) title = linkTitle(el);
     
