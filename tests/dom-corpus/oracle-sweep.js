@@ -41,7 +41,20 @@ if (MERGE) {
   console.log('TOTAL pages '+tot.pages+', real cards '+cards+', over-hide '+over+' ('+(cards?(100*over/cards).toFixed(4):'0')+'%), under-hide '+under+' ('+(cards?(100*under/cards).toFixed(4):'0')+'%), load failures '+tot.loadFailures.length+', scan '+Math.round(tot.ms/1000)+'s');
   process.exit(0);
 }
-const sh=val('shard','0/1').split('/').map(Number); const [si,sn]=sh;
+const sh=val('shard','0/1').split('/').map(Number); /* The keyword for a page comes from its own first card title, but a title is not a keyword a
+ * user typed: " !" (and "‼", which NFKC turns into "!!") is the exclusion operator, so a title
+ * like "Best Of !! Part 2" would carry an exclusion and stop the card being hidden at all
+ * (parseKw, injection.js). Cut the prefix at the first " !" after NFKC and refuse a prefix that
+ * starts with "=" or "^", the other operators. */
+function safeKeyword(title){
+  let t=String(title||'').normalize('NFKC');
+  const cut=t.search(/\s+[!\u203C]/);
+  if(cut>=0) t=t.slice(0,cut);
+  t=t.trim();
+  if(/^[=^]/.test(t)) return '';
+  return t.slice(0,60);
+}
+const [si,sn]=sh;
 const all=[]; for(const t of C.types()) all.push(...C.byType(t));
 const pages=all.filter((_,i)=>i%sn===si);
 const out={shard:si+'/'+sn,pages:pages.length,byType:{},violations:[],loadFailures:[],ms:0};
@@ -58,7 +71,8 @@ for(const row of pages){
   bt.cards+=cards.length;
   const withTitle=cards.find(c=>H.cardText(c).title.length>12);
   const kws=['zzq'+row.sha256.slice(0,6)];
-  if(withTitle) kws.push(H.cardText(withTitle).title.slice(0,60));
+  const kw=safeKeyword(withTitle?H.cardText(withTitle).title:'');
+  if(kw) kws.push(kw);
   let run;
   try{ run=await H.runInjection(row,{keywords:kws},{settle:200,dom}); }catch(e){ out.loadFailures.push(row.file+': injection '+e.message); dom.window.close(); continue; }
   const now=H.cards(run.doc);

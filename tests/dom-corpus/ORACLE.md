@@ -43,3 +43,16 @@ in shards and merge:
 
 One shard of 40 is about 29 pages and 8 s on a 1 vCPU box; the whole 1,155-page corpus is
 about 330 s. The merge prints one line per page type plus the totals the report quotes.
+
+## The keyword is not a keyword a person typed
+
+The measurement takes the keyword from the page's own first card title, and a title is not a
+query a user wrote: `" !"` is the exclusion operator (`parseKw`, `injection.js`), and `‼` (U+203C
+plus U+FE0F) becomes `!!` under NFKC. A title like "Best Of !! Part 2" would therefore carry an
+exclusion that removes the very card the oracle expects to see hidden, and the page would be
+scored as an under-hide that is not one.
+
+So the sweep cuts the prefix at the first `\s+[!‼]` after NFKC, refuses a prefix that starts with
+`=` or `^` (the other operators), and keeps the first 60 characters. The oracle must avoid the
+keyword syntax before it can expect a literal match. Measured before this fix: 7 under-hide;
+after it: 1 (2026-12-17).
