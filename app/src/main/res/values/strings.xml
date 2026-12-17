@@ -95,6 +95,8 @@
     <string name="setup_skip_battery_note">Skipping this: Android may pause the filter when the screen is off.</string>
     <string name="topics_title">Topics</string>
     <string name="topics_add">Add topic</string>
+    <string name="topics_full">You already have the maximum of %1$d topics.</string>
+    <string name="topics_add_failed">Could not save the topic.</string>
     <string name="topic_new_name">New topic</string>
     <string name="topic_edit_title">Topic</string>
     <string name="topic_name">Name</string>

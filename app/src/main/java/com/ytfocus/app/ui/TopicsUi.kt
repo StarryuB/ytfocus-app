@@ -58,6 +58,8 @@ fun TopicsPage(back: () -> Unit, edit: (Int) -> Unit) {
     var expired by remember { mutableStateOf(-1) }
     /* the Undo row is only followed by a focus move when it held focus (the user may have moved on) */
     var undoHeld by remember { mutableStateOf(false) }
+    /* adding a topic failed (the store could not be read, or the write was refused): one line says so, once */
+    var addFailed by remember { mutableStateOf(false) }
     val addFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val target = when {
         refocus in topics.indices -> refocus
@@ -109,14 +111,36 @@ fun TopicsPage(back: () -> Unit, edit: (Int) -> Unit) {
                     Entry(if (p.show) stringResource(R.string.preset_only_show, name) else name, stringResource(if (p.show) R.string.topic_mode_show else R.string.topic_mode_hide),
                         value = if (have) "✓" else "+",
                         state = stringResource(if (have) R.string.preset_state_added else R.string.preset_state_add),
-                        action = if (have) null else ({ scope.launch { Settings.addPreset(ctx, name, p) } }))
+                        action = if (have || topics.size >= Topics.MAX_TOPICS) null else ({ scope.launch { Settings.addPreset(ctx, name, p) } }))
                 }
             }
         }
         if (!full) Card {
             Entry(stringResource(R.string.topics_add), value = "+", action = {
-                scope.launch { val i = Settings.addTopic(ctx, Topic(newName)); if (i >= 0) open(i) }
+                scope.launch { val i = Settings.addTopic(ctx, Topic(newName)); if (i >= 0) { addFailed = false; open(i) } else addFailed = true }
             }, mod = if (expired >= 0 && topics.isEmpty()) Modifier.focusRequester(addFocus) else Modifier)
+        }
+        /* The two ways adding cannot work, said in one short line under the list, in a polite live region so it is read
+           out. No dialog, no toast, no new screen: the row itself is the only thing that changes. */
+        if (topics.size >= Topics.MAX_TOPICS || addFailed) Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+            val fullNote = if (topics.size >= Topics.MAX_TOPICS) stringResource(R.string.topics_full, Topics.MAX_TOPICS) else null
+            val failNote = if (addFailed) stringResource(R.string.topics_add_failed) else null
+            TopicsAddNotes(fullNote, failNote)
+        }
+    }
+}
+
+/** The one line the Topics page shows when adding a topic cannot work: at the cap, or when the store refused the add. */
+@Composable
+internal fun TopicsAddNotes(full: String?, failed: String?) {
+    if (full != null) Card {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Label(full, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
+        }
+    }
+    if (failed != null) Card {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Label(failed, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
         }
     }
 }

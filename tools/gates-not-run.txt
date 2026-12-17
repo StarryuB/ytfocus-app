@@ -40,7 +40,6 @@ tools/dom-fuzz-seeded.js | sweep: prints what it found, never exits non-zero
 tools/dom-fuzz-shelf-mix.js | sweep: prints what it found, never exits non-zero
 tools/dom-fuzz-shorts-nested.js | sweep: prints what it found, never exits non-zero
 tools/dom-perf-long-lists-bench.js | bench: prints measurements, exits non-zero only on a bad argument
-tools/empty-error-states-table.js | RED by design: its SILENT row is the same missing note as topics-add-at-limit-red.js; it is a table for a human, and it goes green when that note exists
 tools/endscreen-sweep.js | sweep: prints what it found, never exits non-zero
 tools/entry-value-slack.py | tool/helper: no pass/fail verdict and no failing exit code
 tools/es-layout-audit.py | tool: run by hand for a one-off measurement or report
@@ -157,7 +156,6 @@ tools/strings-quotes.py | tool: run by hand for a one-off measurement or report
 tools/sweep-bench.js | bench: prints measurements, exits non-zero only on a bad argument
 tools/toggle-evidence.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/toggle-wrap-measure.py | tool: run by hand for a one-off measurement or report
-tools/topics-add-at-limit-red.js | RED by design: a written spec for a note the app does not show yet (its header says so); it becomes a suite gate only when that behaviour exists
 tools/topics-tail-audit.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/undo-rotation-check.js | tool/helper: no pass/fail verdict and no failing exit code
 tools/vi-app-terms.py | tool: run by hand for a one-off measurement or report

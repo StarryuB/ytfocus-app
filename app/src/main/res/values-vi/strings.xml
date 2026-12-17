@@ -95,6 +95,8 @@
     <string name="setup_skip_battery_note">Bỏ qua bước này: Android có thể tạm dừng bộ lọc khi màn hình tắt.</string>
     <string name="topics_title">Chủ đề</string>
     <string name="topics_add">Thêm chủ đề</string>
+    <string name="topics_full">Bạn đã có tối đa %1$d chủ đề.</string>
+    <string name="topics_add_failed">Không lưu được chủ đề.</string>
     <string name="topic_new_name">Chủ đề mới</string>
     <string name="topic_edit_title">Chủ đề</string>
     <string name="topic_name">Tên</string>
