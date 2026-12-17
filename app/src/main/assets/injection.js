@@ -232,7 +232,7 @@
       .normalize('NFC');
   }
   function normExact(s) {
-    return jtrim(tonePos(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, ''))
+    return jtrim(tonePos(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, '').replace(/[\uFE0E\uFE0F]/g, ''))
       .normalize('NFKC')
       .toLowerCase()
       .replace(/\u00DF/g, 'ss')

@@ -72,7 +72,7 @@ object JsonFilter {
            to plain ASCII, so styled titles cannot evade keyword matching.
            Mirrors injection.js norm(), including its pre-pass: NFKD canonical reordering is quadratic on long
            mark runs (80k = 1.1 s, 1M = 3 min on the JVM), so runs are bounded before NFKD runs. */
-        var t = Normalizer.normalize(foldMarks(foldUnicodeNew(s).replace(CF_RE, "").replace("\u2122", "").replace("\u2120", "")), Normalizer.Form.NFKD)
+        var t = Normalizer.normalize(foldMarks(foldUnicodeNew(s).replace(CF_RE, "").replace("\u2122", "").replace("\u2120", "").replace("\uFE0E", "").replace("\uFE0F", "")), Normalizer.Form.NFKD)
         t = t.replace(CF_RE, "")
         /* Accents fold only after Latin/Greek/Cyrillic letters; in Hangul, kana, Thai and Indic scripts
            the marks are part of the letter. Mirrors injection.js norm(). */
@@ -93,7 +93,7 @@ object JsonFilter {
      *  accent of its own is compared against this form, so "má" matches "MÁ" and not "ma" (the owner's rule, 2026-12-17).
      *  Mirrors injection.js normExact(). */
     fun normExact(s: String): String {
-        var t = Normalizer.normalize(capMarks(foldUnicodeNew(s).replace(CF_RE, "").replace("\u2122", "").replace("\u2120", "")), Normalizer.Form.NFKC)
+        var t = Normalizer.normalize(capMarks(foldUnicodeNew(s).replace(CF_RE, "").replace("\u2122", "").replace("\u2120", "").replace("\uFE0E", "").replace("\uFE0F", "")), Normalizer.Form.NFKC)
         t = t.replace(CF_RE, "")
         t = Normalizer.normalize(t, Normalizer.Form.NFC)
         var tp = Normalizer.normalize(t, Normalizer.Form.NFD)
