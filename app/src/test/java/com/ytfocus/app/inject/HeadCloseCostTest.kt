@@ -31,7 +31,11 @@ class HeadCloseCostTest {
     @Test fun fiftyThousandCommentsDoNotCostSeconds() {
         /* warm up first: the first call in a JVM pays class loading and the JIT, and this case is about the shape, not the start-up */
         spliceMs(100)
+        val before = PageInjector.bangSearches()
         val (ms, _) = spliceMs(50_000)
+        val searches = PageInjector.bangSearches() - before
+        /* the counter is the deterministic half of this case: one scan per page, whatever the comment count */
+        assertTrue("50 000 comments cost $searches \"--!>\" lookups: the scan is per comment, not per page", searches <= 2)
         assertTrue(
             "splicing a page with 50 000 comments took ${ms}ms, over the bound of ${Slow.ms(1_000)}ms: the cost grows with the comment count",
             ms <= Slow.ms(1_000)

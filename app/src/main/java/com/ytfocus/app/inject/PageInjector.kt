@@ -110,6 +110,7 @@ class PageInjector(ctx: Context) : HtmlProcessor {
             (YouTube desktop: <custom-style>), the start of that element, so the payload stays inside the head. Unsure: the real </head>. */
         internal fun headClose(html: String): Int {
             var i = 0
+            var bangEnd = Int.MIN_VALUE   /* the "--!>" cursor: looked for once per scan, and only when a comment is met */
             var st = 0                    /* 0: before <head>, 1: inside an explicit <head>, -1: not sure (old behaviour) */
             var cand = -1                 /* first element that closed the head implicitly: used only when a real </head> follows (else the old fallback) */
             var supp: String? = null      /* inside <noscript> (raw text with scripting on) or <template>: no implicit-close detection */
@@ -121,7 +122,13 @@ class PageInjector(ctx: Context) : HtmlProcessor {
                     /* HTML: "<!-->" and "<!--->" are whole (empty) comments; otherwise it ends at the first "-->" or "--!>" */
                     if (html.startsWith("<!-->", i)) { i += 5; continue }
                     if (html.startsWith("<!--->", i)) { i += 6; continue }
-                    val a = html.indexOf("-->", i + 4); val b = html.indexOf("--!>", i + 4)
+                    val a = html.indexOf("-->", i + 4)
+                    /* "--!>" is rare, so looking for it again per comment made the scan quadratic: every comment paid a whole-document
+                       scan that returned -1 (50 000 comments on a 1 M page: 4.5 s). One cursor for the whole scan, advanced past the
+                       comments already read: a page without one pays a single scan, and a page with no comment pays none. */
+                    if (bangEnd == Int.MIN_VALUE) { bangSearches.incrementAndGet(); bangEnd = html.indexOf("--!>") }
+                    while (bangEnd in 0 until i + 4) { bangSearches.incrementAndGet(); bangEnd = html.indexOf("--!>", bangEnd + 4) }
+                    val b = bangEnd
                     val e = if (a < 0) b else if (b < 0) a else minOf(a, b)
                     if (e < 0) return -1; i = e + (if (e == b) 4 else 3); continue
                 }
@@ -162,6 +169,10 @@ class PageInjector(ctx: Context) : HtmlProcessor {
                 i = gt + 1
             }
         }
+
+        private val bangSearches = java.util.concurrent.atomic.AtomicInteger(0)
+        /** How many "--!>" lookups headClose has made since the process started: one per page, not one per comment (a test pins it). */
+        fun bangSearches(): Int = bangSearches.get()
 
         /** Index of the "</script" that ends a script whose body starts at [from], following the HTML script-data states:
             "<!--" escapes, "<script" inside an escape double-escapes, and in that state "</script" does not end the element. -1 when unterminated. */
