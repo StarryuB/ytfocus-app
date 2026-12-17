@@ -4,9 +4,16 @@ const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'app/src/main/assets/injection.js'),'utf8');
 const a=src.indexOf('function norm(s)'), bIdx=src.indexOf('function anyKw'); const b=src.indexOf('}\n',src.indexOf('return false;',bIdx))+2;
 const code=src.slice(a,b);
-const mk=kw=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+code+'; return {m:function(t){return anyKw(norm(t));}};})()')({keywords:[kw],hideChannels:[],showKeywords:[],showChannels:[]});
+/* Both forms go in: anyKw(norm(t)) handed the matcher a folded string, so an accented rule was only ever compared
+   against folded text and this gate could not tell the two laws apart. */
+const mk=kw=>new Function('CFG','return (function(){function arr(x){return Array.isArray(x)?x:[];}'+code+'; return {m:function(t){return anyKw({f:norm(t),e:normExact(t)});}};})()')({keywords:[kw],hideChannels:[],showKeywords:[],showChannels:[]});
 // [kw, title, expect, note]
 const M=[];const row=(kw,list)=>list.forEach(([t,e,n])=>M.push([kw,t,e,n||'']));
+/* The law of 2026-12-17, stated as a row before the matcher implements it: an accented rule matches its own accents
+   only. This row must be RED until the exact rule set exists - if it is green on a folded-only matcher, this gate is
+   not seeing the accent form at all. */
+row('=nhạc',[['nhạc',1,'own accent'],['nhac',0,'accented rule must miss the unaccented title']]);
+row('nhac',[['nhạc',1,'unaccented rule still folds every variant']]);
 row('=remix',[
  ['premix',0],['remix',1],['remixer',0],['re-mix',0,'hyphen splits the word'],['remix,',1],['remixes',0],['REMIX',1],['Remix!',1],['(remix)',1],['[remix]',1],
  ['"remix"',1],['remix.',1],['remix?',1],['remix:',1],['remix;',1],['a/remix/b',1],['a|remix|b',1],['a_remix_b',1,'underscore is not a letter or digit'],['remix2027',0,'digit neighbour'],['2027remix',0],

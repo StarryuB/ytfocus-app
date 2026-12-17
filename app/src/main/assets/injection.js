@@ -185,6 +185,49 @@
       .replace(/\s+/g, ' '));
   }
 
+  /* The exact form: the same text with the accents KEPT, so a keyword that carries an accent of its own can be compared
+     against it while an unaccented keyword keeps using norm(). Owner's rule, 2026-12-17: an accented keyword matches its
+     own accents only; an unaccented one folds every variant.
+     Two things happen here that norm() does not do:
+       - the tone of oa / oe / uy is moved to the second vowel, for every tone, so "hoà"/"hòa", "khoẻ"/"khỏe",
+         "thuỷ"/"thủy" are the same word (the same decision, same day);
+       - U+FE0E / U+FE0F are dropped: they choose how a character is DRAWN, not what it is, so "❤" and "❤️" are the same
+         heart. They are dropped here and, in a later commit, in norm() as well - the two forms of one text must never
+         disagree about which characters they are looking at. */
+  var TONE_MARKS = '[\u0300\u0301\u0309\u0303\u0323]';
+  var TONE_OA = new RegExp('([oO])(' + TONE_MARKS + ')([aAeEyY])', 'g');
+  var TONE_UY = new RegExp('([uU])(' + TONE_MARKS + ')([yY])', 'g');
+  var D_STROKE = /[\u0111\u0110]/;
+  /* Bounds a mark run at 16 without folding it: NFKC canonical reordering is quadratic on a long run, and a mark with no
+     letter to sit on is not an accent at all. */
+  function capMarks(s) {
+    return s.replace(/(\P{M})(\p{M}+)|^\p{M}+/gu, function (m, b, ms) {
+      if (b === undefined) return '';
+      return ms.length > 16 ? b + Array.from(ms).slice(0, 16).join('') : m;
+    });
+  }
+  function tonePos(t) {
+    return t.normalize('NFD')
+      .replace(TONE_OA, '$1$3$2')
+      .replace(TONE_UY, '$1$3$2')
+      .normalize('NFC');
+  }
+  function normExact(s) {
+    return jtrim(tonePos(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, '').replace(/[\uFE0E\uFE0F]/g, ''))
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/\u00DF/g, 'ss')
+      .replace(/\u03C2/g, '\u03C3')
+      .replace(/\u0131/g, 'i')
+      .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+      .replace(/[\u201C\u201D\u201F]/g, '"')
+      .replace(/\s+/g, ' ')));
+  }
+  /* Does the text carry an accent of its own: a combining mark after a base, or a d-stroke. */
+  function accented(s) { var t = String(s || ''); return /\p{M}/u.test(t.normalize('NFD')) || D_STROKE.test(t); }
+  function exactOf(raw, foldAll) { return !foldAll && accented(raw) ? 1 : 0; }
+  function formOf(raw, foldAll) { return exactOf(raw, foldAll) ? normExact(raw) : norm(raw); }
+
   
   var WSC = /[\s\u001C-\u001F]/;
   function jtrim(s) { var i = 0, j = s.length; while (i < j && WSC.test(s.charAt(i))) i++; while (j > i && WSC.test(s.charAt(j - 1))) j--; return s.slice(i, j); }
@@ -208,12 +251,13 @@
 
 
 
-  function parseKw(line) {
+  function parseKw(line, foldAll) {
+    foldAll = foldAll === true;   /* a channel list folds everything, whatever accents it carries */
     
     var parts = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } ).replace(/[\u2120\u2122]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(/(?:^|\s)!/);
     var excl = parts.slice(1).map(function (x) {
       x = jtrim(x); var w = x.charAt(0) === '='; if (w) x = x.slice(1);
-      var t = norm(x); return t ? { text: t, word: w } : null;
+      var t = norm(x); return t ? { text: t, word: w, textE: normExact(x), ex: exactOf(x, foldAll) } : null;
     }).filter(Boolean);
     var raw = jtrim(parts[0]);
     if (!raw) return null;
@@ -222,7 +266,7 @@
     else if (raw.charAt(0) === '^') { mode = 'starts'; raw = raw.slice(1); }
     var text = norm(raw).trim();
     if (!text) return null;
-    return { mode: mode, text: text, excl: excl };
+    return { mode: mode, text: text, textE: normExact(raw).trim(), ex: exactOf(raw, foldAll), excl: excl };
   }
   function chanLine(x) { return '=' + jtrim(String(x)).replace(/^[=^]+/, ''); }
   function chanKw(l) { return arr(l).map(function (x) { return parseKw(chanLine(x)); }).filter(Boolean); }
@@ -235,50 +279,58 @@
      written "lofi != lofi girl" kept the space in the exclusion (" lofi girl"), wordHit() never matched it and the
      exclusion was silently dead on the canonical path while the same line worked on the other one. Canonical lines
      arrive already normalised, so norm() here is idempotent. */
-  function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord) {
+  function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord, txtE, exTxtE, exEx, foldAll) {
     var s = String(line), seg = s.split(' !'), head = jtrim(seg[0]), m = 0, j, e, w, start;
     if (head.charAt(0) === '=') { m = 1; head = head.slice(1); }
     else if (head.charAt(0) === '^') { m = 2; head = head.slice(1); }
-    head = norm(head).trim();
+    var headRaw = jtrim(head);
+    head = norm(headRaw).trim();
     if (!head) return;
-    mode.push(m); txt.push(head);
+    mode.push(m); txt.push(head); txtE.push(normExact(headRaw).trim());
     start = exTxt.length;
     for (j = 1; j < seg.length; j++) {
       e = jtrim(seg[j]); w = e.charAt(0) === '='; if (w) e = jtrim(e.slice(1));
       if (!e) continue;
       exTxt.push(norm(e)); exWord.push(w ? 1 : 0);
+      exTxtE.push(normExact(e)); exEx.push(exactOf(e, foldAll === true));
     }
     exStart.push(start); exCnt.push(exTxt.length - start);
   }
   function packRules(lines, chan, packed) {
     if (packed) {
-      var pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
-      for (var q = 0; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw);
-      return { n: pt.length, txt: pt, mode: Uint8Array.from(pm), exTxt: pe, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw) };
+      var pm = [], pt = [], pe = [], ps = [], pc = [], pw = [], ptE = [], peE = [], px = [];
+      for (var q = 0; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw, ptE, peE, px, !!chan);
+      return { n: pt.length, txt: pt, txtE: ptE, mode: Uint8Array.from(pm), exTxt: pe, exTxtE: peE, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw), exEx: Uint8Array.from(px) };
     }
-    var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
+    var a = arr(lines), mode = [], txt = [], txtE = [], exTxt = [], exTxtE = [], exEx = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
     for (i = 0; i < a.length; i++) {
       if (Array.isArray(a[i])) {
         
         var pp = a[i], ph = String(pp[1] || '');
         if (!ph) continue;
-        mode.push(pp[0] | 0); txt.push(ph);
+        mode.push(pp[0] | 0); txt.push(ph); txtE.push(formOf(ph, !!chan));
         exStart.push(exTxt.length); exCnt.push((pp.length - 2) >> 1);
-        for (j = 0; j < (pp.length - 2) >> 1; j++) { exTxt.push(String(pp[2 + j * 2] || '')); exWord.push(pp[3 + j * 2] ? 1 : 0); }
+        for (j = 0; j < (pp.length - 2) >> 1; j++) {
+          var xe = String(pp[2 + j * 2] || '');
+          exTxt.push(xe); exWord.push(pp[3 + j * 2] ? 1 : 0);
+          exTxtE.push(formOf(xe, !!chan)); exEx.push(exactOf(xe, !!chan));
+        }
         continue;
       }
       k = parseKw(chan ? chanLine(a[i]) : a[i]);
       if (!k) continue;
       mode.push(k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0);
-      txt.push(k.text);
+      txt.push(k.text); txtE.push(k.textE);
       exStart.push(exTxt.length);
       exCnt.push(k.excl.length);
-      for (j = 0; j < k.excl.length; j++) { x = k.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); }
+      for (j = 0; j < k.excl.length; j++) { x = k.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); exTxtE.push(x.textE); exEx.push(x.ex); }
     }
-    return { n: txt.length, txt: txt, mode: Uint8Array.from(mode), exTxt: exTxt, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord) };
+    return { n: txt.length, txt: txt, txtE: txtE, mode: Uint8Array.from(mode), exTxt: exTxt, exTxtE: exTxtE, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord), exEx: Uint8Array.from(exEx) };
   }
   function rsN(l) { return l.txt ? l.n : l.length; }
   function rsText(l, i) { return l.txt ? l.txt[i] : l[i].text; }
+  function rsTextE(l, i) { return l.txt ? l.txtE[i] : (l[i].textE || l[i].text); }
+  function rsExTextE(l, i) { return l.txt ? l.exTxtE[i] : (l[i].exTxtE || l[i].exTxt); }
   function rsMode(l, i) { if (l.txt) return l.mode[i]; var m = l[i].mode; return m === 'word' ? 1 : m === 'starts' ? 2 : 0; }
   function rsExcl(l, i, hay) {
     if (!l.txt) return exclOk(l[i], hay);
@@ -386,11 +438,21 @@
     for (i = 0; i < m; i++) { ord[i] = tmp[i]; skeys[i] = key[tmp[i]]; }
     return { n: n, keys: skeys, ord: ord, single: Int32Array.from(single), memo: new Map() };
   }
-  function anyOf(list, hayNorm) {
+  /* A hay is {f, e}: the folded text and the same text with its accents kept. A plain string is both, so every caller
+     that still passes norm(title) keeps working - but it also keeps the exact form folded, which is why the gates are
+     being moved to pass both before the matcher learns to use them. */
+  function asHay(x) {
+    if (x && typeof x === 'object' && typeof x.f === 'string') return x;
+    var v = String(x == null ? '' : x);
+    return { f: v, e: v };
+  }
+  function anyOf(list, hayIn) {
+    var h = asHay(hayIn), hayNorm = h.f;
     if (!hayNorm || !rsN(list)) return false;
     var ix = list._ytfIx;
     if (!ix || ix.n !== rsN(list)) { ix = buildIdx(list); list._ytfIx = ix; }
-    var hit = ix.memo.get(hayNorm);
+    var mkey = h.e === h.f ? h.f : h.f + '\u0000' + h.e;
+    var hit = ix.memo.get(mkey);
     if (hit !== undefined) return hit;
     var res = false, i, k, p, ph, kwMode, st, exMemo = null, ok, lo, hi, mid, want, c;
     var keys = ix.keys, ord = ix.ord, nk = keys.length, single = ix.single, ns = single.length;
@@ -427,7 +489,7 @@
     
     if (hayNorm.length <= 4096) {
       if (ix.memo.size >= 4096 || (ix.memoChars || 0) + hayNorm.length > 1048576) { ix.memo.clear(); ix.memoChars = 0; }
-      ix.memo.set(hayNorm, res); ix.memoChars = (ix.memoChars || 0) + hayNorm.length;
+      ix.memo.set(mkey, res); ix.memoChars = (ix.memoChars || 0) + hayNorm.length;
     }
     return res;
   }
@@ -444,10 +506,11 @@
   
   function cardBlocked(title, channel, noShow, whiteCh) {
     blockReason = '';
-    if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOf(hideCh, channel))) { blockReason = 'kw'; return true; }
+    var T = asHay(title), C = asHay(channel);
+    if (!T.f && !T.e && !C.f && !C.e) return false;
+    if ((T.f && anyOf(kws, T)) || (C.f && anyOf(kws, C)) || (C.f && anyOf(hideCh, C))) { blockReason = 'kw'; return true; }
     if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
-      if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
+      if ((T.f && anyOf(showKw, T)) || (C.f && anyOf(showKw, C)) || (C.f && anyOf(showCh, C))) return false;
       blockReason = 'kw';
       return true;
     }
@@ -456,8 +519,8 @@
     if (whiteOn && wch) { var wn = whiteName(wch); if (wn && !onWhite(wn)) { blockReason = 'whitelist'; return true; } }
     return false;
   }
-  function anyKw(hayNorm) {
-    if (anyOf(kws, hayNorm)) return true;
+  function anyKw(hay) {
+    if (anyOf(kws, hay)) return true;
     return false;
   }
 
