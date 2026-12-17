@@ -17,7 +17,7 @@ ck('Home keywords: the text box value uses the bounded saver',/var tfv by rememb
 ck('Topic editor: kw and ch use the bounded saver',/var kw by rememberSaveable\(index, stateSaver = BoundedStringSaver\)/.test(tu)&&/var ch by rememberSaveable\(index, stateSaver = BoundedStringSaver\)/.test(tu));
 ck('Topic editor: Field text box uses the bounded saver',/var tfv by rememberSaveable\(stateSaver = BoundedTextFieldValueSaver\)/.test(tu));
 // every user-typed text state is also flushed to the store when the app stops (the other half of the guarantee)
-ck('Home keywords flush on ON_STOP',/ON_STOP\) \{ kwCommitted = null; scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ keywords\?\.let \{ Settings\.setKeywords/.test(hs));
+ck('Home keywords flush on ON_STOP, through NonCancellable so a recreate cannot cut it',/ON_STOP\) \{ kwCommitted = null; scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ keywords\?\.let \{ if \(!Settings\.setKeywords/.test(hs));
 ck('Topic editor flushes on ON_STOP',/ON_STOP\) \{ dropPendingText\(\); scope\.launch\(kotlinx\.coroutines\.NonCancellable\) \{ latestFlush\(\) \} \}/.test(tu));
 // no unbounded saved string of typed text anywhere in ui/
 for(const f of fs.readdirSync(ui).filter(f=>f.endsWith('.kt')&&f!=='SavedText.kt')){rd(f).split('\n').forEach((l,i)=>{if(/rememberSaveable(\(index\))? \{ mutableStateOf(<String\?>)?\((null|t\.(keywords|channels)\.joinToString)/.test(l))ck(f+':'+(i+1)+' unbounded saved text: '+l.trim().slice(0,90),false);});}
