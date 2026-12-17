@@ -1,6 +1,7 @@
 package com.ytfocus.app.ui
 
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.focus.focusRequester
@@ -111,7 +112,13 @@ fun TopicsPage(back: () -> Unit, edit: (Int) -> Unit) {
                     Entry(if (p.show) stringResource(R.string.preset_only_show, name) else name, stringResource(if (p.show) R.string.topic_mode_show else R.string.topic_mode_hide),
                         value = if (have) "✓" else "+",
                         state = stringResource(if (have) R.string.preset_state_added else R.string.preset_state_add),
-                        action = if (have || topics.size >= Topics.MAX_TOPICS) null else ({ scope.launch { Settings.addPreset(ctx, name, p) } }))
+                        /* the preset tap can fail the same two ways the Add row can (the stored list is unreadable, or the
+                           write is refused) and addPreset answers nothing, so the page reads the outcome back: the same one
+                           line as a refused Add, no second state and no new string */
+                        action = if (have || topics.size >= Topics.MAX_TOPICS) null else ({ scope.launch {
+                            Settings.addPreset(ctx, name, p)
+                            addFailed = Settings.topicsFlow(ctx).first().none { it.preset == p.id }
+                        } }))
                 }
             }
         }
