@@ -7,7 +7,7 @@ import com.ytfocus.app.inject.Topics
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Everything a backup carries, in the shape the app uses it: the 29 toggles, the keyword box text, the topics, the language and the filter switch. */
+/** Everything a backup carries, in the shape the app uses it: every toggle in [Config.TOGGLE_FIELDS], the keyword box text, the topics, the language and the filter switch. */
 internal data class BackupSettings(
     val toggles: Map<String, Boolean>,
     val keywords: String,
@@ -46,7 +46,7 @@ internal sealed class BackupRead {
  *   "app": "ytfocus", "kind": "settings", "schema": 3,
  *   "exportedAt": "2026-12-15T02:10:00Z", "appVersion": "1.48",
  *   "settings": {
- *     "toggles": { "hideHome": true, ... },   // the 29 Config.TOGGLE_FIELDS
+ *     "toggles": { "hideHome": true, ... },   // every Config.TOGGLE_FIELDS toggle
  *     "keywords": "line\nline",               // the keyword box text, as typed
  *     "topics": [ { "name": ..., "show": ..., "enabled": ..., "keywords": [...], "channels": [...], "preset": ..., "id": ... } ],
  *     "language": "en" | "vi",
