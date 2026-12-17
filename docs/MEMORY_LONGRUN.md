@@ -13,7 +13,7 @@ about growth with TIME, not with one request.
 | DNS cache | There is none: DnsUpstream keeps one preferred-server index and nothing else (DnsUpstream.kt:14 (preferred)); answer TTLs are used per answer, never stored | DnsUpstream.kt |
 | Topic draft / saved state | SAVED_TEXT_MAX_CHARS 50_000 per saved copy (SavedText.kt:12 (SAVED_TEXT_MAX_CHARS)); a longer draft is not put in the Bundle at all (it is already flushed to DataStore). Pinned by SavedStateSizeBoundPinTest | SavedText.kt |
 | Page heap: match memo | At most 4096 entries or 1 M characters, then cleared and rebuilt (injection.js:299) | injection.js |
-| Page heap: observer batch | At most 3000 mutation records judged per callback, a bigger dump marks the page once (injection.js:1933-1934); the trailing checks batch at 120 ms (injection.js:1998); dirty[] drains per animation frame with a 400 ms backstop for a hidden tab (injection.js:1042 (markDirty)) | injection.js |
+| Page heap: observer batch | At most 3000 mutation records judged per callback, a bigger dump marks the page once (injection.js:1933-1934); the trailing checks batch at 120 ms (injection.js:1998); dirty[] drains per animation frame with a 400 ms backstop for a hidden tab (injection.js:1055 (markDirty)) | injection.js |
 
 ## The defect this audit found (fixed on the same branch)
 
