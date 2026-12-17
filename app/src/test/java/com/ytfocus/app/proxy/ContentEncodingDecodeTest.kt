@@ -1,0 +1,180 @@
+package com.ytfocus.app.proxy
+
+import com.ytfocus.app.inject.HtmlProcessor
+import org.bouncycastle.asn1.x500.X500Name
+import org.bouncycastle.asn1.x509.Extension
+import org.bouncycastle.asn1.x509.GeneralName
+import org.bouncycastle.asn1.x509.GeneralNames
+import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
+import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
+import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.math.BigInteger
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.security.KeyPairGenerator
+import java.security.KeyStore
+import java.util.Date
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.zip.Deflater
+import java.util.zip.DeflaterOutputStream
+import javax.net.ssl.*
+
+/**
+ * Content-Encoding on the HTML path beyond gzip: a deflate body used to reach the browser unrewritten, which means an
+ * unfiltered page. It is now decoded (zlib-wrapped or raw) and rewritten; anything genuinely undecodable (br, zstd, a
+ * corrupt or cut stream) still passes through untouched, byte for byte.
+ */
+class ContentEncodingDecodeTest {
+    @get:org.junit.Rule val proxyStateRule = com.ytfocus.app.proxy.ProxyStateRule()
+    @get:org.junit.Rule val isolatedFilterState = IsolatedFilterState()
+
+    private class Req(val method: String, val path: String)
+    private lateinit var server: ServerSocket
+    private lateinit var serverCtx: SSLContext
+    private lateinit var clientCtx: SSLContext
+    private val hits = AtomicInteger()
+    private val script = ConcurrentLinkedQueue<(SSLSocket, Req) -> Unit>()
+    @Volatile private var running = true
+
+    private fun ctxFor(san: String): Pair<SSLContext, SSLContext> {
+        val kp = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+        val name = X500Name("CN=$san")
+        val now = System.currentTimeMillis()
+        val cert = JcaX509v3CertificateBuilder(name, BigInteger.valueOf(now), Date(now - 60000), Date(now + 3600000), name, kp.public)
+            .addExtension(Extension.subjectAlternativeName, false, GeneralNames(GeneralName(GeneralName.dNSName, san)))
+            .build(JcaContentSignerBuilder("SHA256withRSA").build(kp.private))
+            .let { JcaX509CertificateConverter().getCertificate(it) }
+        val ks = KeyStore.getInstance("PKCS12").apply { load(null, null); setKeyEntry("k", kp.private, CharArray(0), arrayOf(cert)) }
+        val s = SSLContext.getInstance("TLS").apply { init(javax.net.ssl.KeyManagerFactory.getInstance(javax.net.ssl.KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, CharArray(0)) }.keyManagers, null, null) }
+        val ts = KeyStore.getInstance("PKCS12").apply { load(null, null); setCertificateEntry("c", cert) }
+        val c = SSLContext.getInstance("TLS").apply { init(null, javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm()).apply { init(ts) }.trustManagers, null) }
+        return s to c
+    }
+
+    private fun readHead(i: InputStream): String? {
+        val b = ByteArrayOutputStream(); var t = 0
+        while (b.size() < 70000) { val c = i.read(); if (c < 0) return null; b.write(c); t = (t shl 8) or c; if (t == 0x0D0A0D0A) break }
+        return String(b.toByteArray(), Charsets.ISO_8859_1)
+    }
+
+    @Before fun up() {
+        val (s, c) = ctxFor("www.youtube.com"); serverCtx = s; clientCtx = c
+        server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+        kotlin.concurrent.thread(isDaemon = true) {
+            while (running) {
+                val raw = try { server.accept() } catch (e: Exception) { break }
+                kotlin.concurrent.thread(isDaemon = true) {
+                    try {
+                        val ssl = serverCtx.socketFactory.createSocket(raw, null, raw.port, true) as SSLSocket
+                        ssl.useClientMode = false
+                        val inp = BufferedInputStream(ssl.inputStream)
+                        val behavior = script.poll()
+                        while (true) {
+                            val head = readHead(inp) ?: break
+                            val line = head.substringBefore("\r\n")
+                            val len = Regex("(?i)content-length:\\s*(\\d+)").find(head)?.groupValues?.get(1)?.toInt() ?: 0
+                            val body = ByteArray(len); var got = 0
+                            while (got < len) { val r = inp.read(body, got, len - got); if (r < 0) break; got += r }
+                            hits.incrementAndGet()
+                            val req = Req(line.substringBefore(' '), line.substringAfter(' ').substringBefore(' '))
+                            if (behavior == null) { ssl.outputStream.write("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok".toByteArray()); ssl.outputStream.flush() }
+                            else { behavior(ssl, req); break }
+                        }
+                        try { ssl.close() } catch (_: Exception) {}
+                    } catch (_: Exception) { try { raw.close() } catch (_: Exception) {} }
+                }
+            }
+        }
+    }
+
+    @After fun down() { ProxyTestPools.closeAll(); running = false; try { server.close() } catch (_: Exception) {} }
+
+    private fun pool() = TrackedPool(
+        protect = {},
+        route = { _, _ -> InetSocketAddress("127.0.0.1", server.localPort) },
+        sslFactory = { clientCtx.socketFactory as SSLSocketFactory },
+        readTimeoutMs = 2000
+    )
+
+    private val injecting = HtmlProcessor { h, _, _ -> h.replace("</head>", "<!--INJ--></head>") }
+
+    private class Out(val bytes: ByteArray, val threw: Throwable?) {
+        val text get() = String(bytes, Charsets.ISO_8859_1)
+        val status get() = text.substringBefore("\r\n")
+        fun hdr(name: String): String? = text.substringBefore("\r\n\r\n").split("\r\n").drop(1).firstOrNull { it.startsWith("$name:", true) }?.substringAfter(':')?.trim()
+    }
+
+    private fun relay(pool: OriginPool, req: String = "GET /feed HTTP/1.1\r\nHost: www.youtube.com\r\n\r\n"): Out {
+        val out = ByteArrayOutputStream(); var err: Throwable? = null
+        val th = kotlin.concurrent.thread { try { Http1.relay(BufferedInputStream(req.toByteArray(Charsets.ISO_8859_1).inputStream()), out, "www.youtube.com", pool, injecting) } catch (e: Throwable) { err = e } }
+        th.join(20_000)
+        assertFalse("relay must end in bounded time", th.isAlive)
+        return Out(out.toByteArray(), err)
+    }
+
+    private fun count(s: String, n: String) = s.windowed(n.length).count { it == n }
+    private fun w(s: SSLSocket, text: String) { s.outputStream.write(text.toByteArray(Charsets.ISO_8859_1)); s.outputStream.flush() }
+    private val PAGE = "<!doctype html><html><head><title>t</title></head><body>hello</body></html>"
+    private fun gz(b: ByteArray) = ByteArrayOutputStream().also { o -> java.util.zip.GZIPOutputStream(o).use { it.write(b) } }.toByteArray()
+    private fun deflate(b: ByteArray) = ByteArrayOutputStream().also { o -> DeflaterOutputStream(o).use { it.write(b) } }.toByteArray()
+    private fun rawDeflate(b: ByteArray): ByteArray {
+        val d = Deflater(Deflater.DEFAULT_COMPRESSION, true); d.setInput(b); d.finish()
+        val buf = ByteArray(b.size + 64); val n = d.deflate(buf); d.end()
+        return buf.copyOf(n)
+    }
+
+    /* ---------------- decodeForRewrite ---------------- */
+
+    @Test fun zlibDeflateIsDecoded() {
+        assertArrayEquals(PAGE.toByteArray(), Http1.decodeForRewrite("deflate", deflate(PAGE.toByteArray())))
+        assertArrayEquals(PAGE.toByteArray(), Http1.decodeForRewrite(" Deflate ", deflate(PAGE.toByteArray())))
+    }
+
+    @Test fun rawDeflateIsDecodedToo() {
+        assertArrayEquals(PAGE.toByteArray(), Http1.decodeForRewrite("deflate", rawDeflate(PAGE.toByteArray())))
+    }
+
+    @Test fun cutOrCorruptDeflateIsNotDecoded() {
+        val z = deflate(PAGE.toByteArray())
+        assertNull("cut short", Http1.decodeForRewrite("deflate", z.copyOf(z.size / 2)))
+        val bad = z.copyOf(); bad[bad.size - 1] = (bad[bad.size - 1] + 1).toByte()
+        assertNull("bad checksum", Http1.decodeForRewrite("deflate", bad))
+        assertNull("not deflate at all", Http1.decodeForRewrite("deflate", PAGE.toByteArray()))
+    }
+
+    @Test fun brotliAndZstdAreStillNotDecoded() {
+        for (e in listOf("br", "zstd", "gzip, br", "br, gzip", "compress")) assertNull(e, Http1.decodeForRewrite(e, gz(PAGE.toByteArray())))
+    }
+
+    /* ---------------- the relay, end to end ---------------- */
+
+    @Test fun aDeflatePageReachesTheBrowserDecodedAndInjected() {
+        val z = deflate(PAGE.toByteArray())
+        script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Encoding: deflate\r\nContent-Length: ${z.size}\r\n\r\n"); s.outputStream.write(z); s.outputStream.flush() }
+        val o = relay(pool())
+        assertNull(o.threw); assertEquals("HTTP/1.1 200 OK", o.status)
+        assertEquals("the browser gets plain bytes", "identity", o.hdr("Content-Encoding"))
+        assertEquals("the payload is spliced in", 1, count(o.text, "<!--INJ-->"))
+        assertTrue("and the page body is the decoded one", o.text.contains("hello"))
+        assertEquals("the answer is framed for the rewritten body", o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1).size, o.hdr("Content-Length")!!.toInt())
+    }
+
+    @Test fun aBrotliPageStillGoesThroughUntouched() {
+        val z = gz(PAGE.toByteArray())
+        script.add { s, _ -> w(s, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Encoding: br\r\nContent-Length: ${z.size}\r\n\r\n"); s.outputStream.write(z); s.outputStream.flush() }
+        val o = relay(pool())
+        assertNull(o.threw); assertEquals("HTTP/1.1 200 OK", o.status)
+        assertEquals("br", o.hdr("Content-Encoding"))
+        assertEquals(0, count(o.text, "<!--INJ-->"))
+        assertArrayEquals("bytes untouched", z, o.text.substringAfter("\r\n\r\n").toByteArray(Charsets.ISO_8859_1))
+    }
+}

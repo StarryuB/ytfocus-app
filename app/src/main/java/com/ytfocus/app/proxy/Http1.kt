@@ -414,7 +414,7 @@ object Http1 {
         return safe
     }
 
-    /** Decode a body for rewriting. Null when it cannot be decoded (unknown Content-Encoding such as br/zstd, corrupt gzip, or too large): the caller then passes the original bytes through untouched. */
+    /** Decode a body for rewriting. Null when it cannot be decoded (unknown Content-Encoding such as br/zstd, corrupt gzip or deflate, or too large): the caller then passes the original bytes through untouched. */
     /** Whether the (already decoded) body may be rewritten as UTF-8 text. */
     private val META_CHARSET = Regex("(?i)<meta\\b[^>]*?charset\\s*=\\s*[\"']?\\s*([^\\s\"';>/]+)")
     internal fun utf8Rewritable(ctype: String, body: ByteArray): Boolean {
@@ -445,13 +445,42 @@ object Http1 {
         } catch (e: java.nio.charset.CharacterCodingException) { false }
     }
 
+    /** True when [data] starts with the gzip member header (RFC 1952 2.3.1: ID1=0x1f, ID2=0x8b). A body that does not is not gzip whatever its Content-Encoding says. */
+    internal fun hasGzipMagic(data: ByteArray): Boolean = data.size >= 2 && data[0] == 0x1f.toByte() && data[1] == 0x8b.toByte()
+
     internal fun decodeForRewrite(contentEncoding: String?, raw: ByteArray, onBytes: (Long) -> Unit = {}, max: Long = rewriteCapHtml().toLong()): ByteArray? {
         val enc = contentEncoding?.trim()?.lowercase().orEmpty()
         return when {
             enc.isEmpty() || enc == "identity" -> raw
             enc == "gzip" -> try { gunzip(raw, max, onBytes) } catch (e: Exception) { null }
+            /* deflate is zlib-wrapped (RFC 9110 8.4.1.2 names the zlib format), but some servers send the raw stream instead: both are tried */
+            enc == "deflate" -> try { inflate(raw, max, onBytes, nowrap = false) } catch (e: Exception) { try { inflate(raw, max, onBytes, nowrap = true) } catch (e2: Exception) { null } }
             else -> null
         }
+    }
+
+    /** Inflate a deflate body ([nowrap] = a raw deflate stream, no zlib header). A cut, corrupt or over-cap stream throws: the caller then passes the original bytes through. */
+    private fun inflate(data: ByteArray, max: Long, onBytes: (Long) -> Unit, nowrap: Boolean): ByteArray {
+        if (data.isEmpty()) throw java.io.IOException("empty deflate body")
+        val out = java.io.ByteArrayOutputStream(minOf(maxOf(data.size * 3, 64 * 1024), 1 shl 22))
+        val inf = java.util.zip.Inflater(nowrap)
+        try {
+            val buf = ByteArray(64 * 1024)
+            var off = 0
+            while (!inf.finished()) {
+                val n = inf.inflate(buf)
+                if (n > 0) {
+                    out.write(buf, 0, n); onBytes(out.size().toLong())
+                    if (out.size() > max) throw java.io.IOException("deflate body over the rewrite cap")
+                } else if (inf.needsInput()) {
+                    if (off >= data.size) throw java.io.IOException("deflate body cut short")
+                    val step = minOf(8192, data.size - off)
+                    inf.setInput(data, off, step); off += step
+                } else if (inf.needsDictionary()) throw java.io.IOException("deflate needs a dictionary")
+                else throw java.io.IOException("deflate made no progress")
+            }
+        } finally { inf.end() }
+        return out.toByteArray()
     }
 
     /** The request's Content-Length: 0 when absent; BadRequest for an empty, signed or non-digit value or two values that disagree ("5, 5" is one value). */
@@ -1245,7 +1274,8 @@ object Http1 {
                 var bodyOut: ByteArray = rawBody
                 /* rewrite only what we can decode; unknown encoding (br, zstd) or corrupt gzip goes through untouched with its original Content-Encoding */
                 var budgetSkip = false
-                val isz = gzipIsize(rawBody)
+                /* only a body that really is gzip has a usable ISIZE trailer: on any other body those four bytes are page text */
+                val isz = if (encHeader?.trim()?.lowercase() == "gzip" && hasGzipMagic(rawBody)) gzipIsize(rawBody) else -1L
                 val decodeNeed = if (encHeader?.trim()?.lowercase() == "gzip") (if (isz in 1..rewriteCap.toLong()) isz else rewriteCap.toLong()) else 0L
                 /* a small body (a scroll's youtubei JSON of a few KB) holds almost no heap and is done in ~1 ms: it never queues for or is refused by the gate */
                 val gateSize = if (isz in 1..rewriteCap.toLong()) isz else rawBody.size.toLong()

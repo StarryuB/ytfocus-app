@@ -1758,7 +1758,7 @@ class RelayLimitsTest {
     }
     @Test fun unsupportedOrNestedEncodingsOfAnHtmlPageGoThroughUntouched() {
         val raw = gz(PAGE.toByteArray())
-        for (enc in listOf("deflate", "zstd", "gzip, gzip", "x-gzip", "br, gzip", "compress")) for (req in listOf(html11, html10)) passedThrough(req, enc, raw, "$enc ${req.substringAfter("HTTP/").take(3)}")
+        for (enc in listOf("zstd", "gzip, gzip", "x-gzip", "br, gzip", "compress")) for (req in listOf(html11, html10)) passedThrough(req, enc, raw, "$enc ${req.substringAfter("HTTP/").take(3)}")
     }
     @Test fun aPlainBodyLabelledGzipIsRelayedAsIsNotA502() {
         val raw = PAGE.toByteArray()
@@ -2211,9 +2211,10 @@ class RelayLimitsTest {
         assertFalse("never keep-alive after a cut body", res.single()); assertEquals(0L, BodyBudget.inUse()); assertEquals(0L, TailBudget.inUse())
         assertTrue("it is not answered as a complete 200 with a short body", bytes.size < body.size)
     }
-    @Test fun decodeForRewriteOnlyUnderstandsGzipAndIdentity() {
+    @Test fun decodeForRewriteUnderstandsGzipIdentityAndDeflate() {
         val raw = gz("{}".toByteArray())
-        for (e in listOf("br", "zstd", "deflate", "gzip, br", "br, gzip", "compress")) assertNull(e, Http1.decodeForRewrite(e, raw))
+        for (e in listOf("br", "zstd", "gzip, br", "br, gzip", "compress")) assertNull(e, Http1.decodeForRewrite(e, raw))
+        assertArrayEquals("deflate decodes too", "{}".toByteArray(), Http1.decodeForRewrite("deflate", java.io.ByteArrayOutputStream().also { o -> java.util.zip.DeflaterOutputStream(o).use { it.write("{}".toByteArray()) } }.toByteArray()))
         assertNull("corrupt gzip", Http1.decodeForRewrite("gzip", raw.copyOf(raw.size - 6)))
         assertArrayEquals("{}".toByteArray(), Http1.decodeForRewrite(" GZip ", raw)); assertSame(raw, Http1.decodeForRewrite(null, raw)); assertSame(raw, Http1.decodeForRewrite("identity", raw))
     }
