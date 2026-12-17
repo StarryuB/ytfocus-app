@@ -44,6 +44,8 @@ const v22=mk(22);
 r=sc('stale-mirror-pinned',(fs,st)=>seed(fs,st,20),(u)=>u==='x1'?{k:'ok',body:v22.text,etag:'e',sig:v22.sig}:{k:'ok',body:same.text,etag:'e',sig:same.sig},{extra:()=>['x1']});
 ck('both mirrors not newer, pinned newer',r.out==='UPDATED'&&r.cacheAfter===22&&r.calls.join(',')==='u1,u2,x1');
 row('Both mirrors hold our version, the commit-pinned copy holds v22','UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain','no');
+r=sc('portal',null,()=>({k:'ok',body:'<html><body>Log in to Wi-Fi</body></html>',etag:'e',sig:null}));
+ck('captive portal',r.out==='OFFLINE'&&r.cacheAfter===null&&r.stamp===NOW-(DAY-RETRY));row('A captive portal answers 200 with an HTML page','OFFLINE; not a rejected list, no filter-list row; next try in 1 h','no');
 r=sc('gate',(fs,st)=>{seed(fs,st,20);fs.f.set('/filters/filters.checked',String(NOW-1000));},()=>({k:'fail'}));ck('gate',r.out==='SKIPPED'&&r.calls.length===0);row('Checked less than 24 h ago, not forced','SKIPPED; no request','no');
 ck('recordsSuccess',recordsSuccess('UPDATED')&&recordsSuccess('UNCHANGED')&&!recordsSuccess('STALE')&&!recordsSuccess('REJECTED')&&!recordsSuccess('OFFLINE')&&!recordsSuccess('SKIPPED')&&!recordsSuccess(null));row('Which outcomes stamp lastSuccess','UPDATED and UNCHANGED only; a publisher that is behind (STALE) does not','no');
 const rv=mk(22,{revoke:[20]});r=sc('revoke',(fs,st)=>seed(fs,st,20,{prev:19}),()=>({k:'ok',body:rv.text,etag:'e',sig:rv.sig}));ck('revoke',r.out==='UPDATED'&&r.cacheAfter===22&&r.fs.read('/filters/filters.json.prev')===mk(19).text);row('Remote v22 revokes the cached v20','UPDATED; v20 is not kept as .prev (the older v19 stays as .prev)','v20 on purpose');

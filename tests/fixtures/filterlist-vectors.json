@@ -15115,7 +15115,7 @@
 "disabled_applied": null
 },
 {
-"name": "signed but unparsable",
+"name": "signed but unparsable (a JSON object this version cannot use)",
 "cur": 5,
 "cached": null,
 "cached_disabled": false,
@@ -15124,7 +15124,7 @@
 "k": "ok",
 "v": null,
 "sig": "good",
-"raw": "not json"
+"raw": "{\"schema\":1,\"version\":99}"
 }
 ],
 "extra": [],
@@ -15132,6 +15132,64 @@
 "applied": null,
 "stored": null,
 "checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "a captive portal page on every mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "<html><body>Log in to Wi-Fi</body></html>"
+},
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "<html><body>Log in to Wi-Fi</body></html>"
+}
+],
+"extra": [],
+"outcome": "OFFLINE",
+"applied": null,
+"stored": null,
+"checked": "retry",
+"force": true,
+"last_checked": null,
+"extra_called": null,
+"disabled_applied": null
+},
+{
+"name": "a portal page, then a good mirror",
+"cur": 5,
+"cached": null,
+"cached_disabled": false,
+"urls": [
+{
+"k": "ok",
+"v": null,
+"sig": "none",
+"raw": "<html><body>Log in to Wi-Fi</body></html>"
+},
+{
+"k": "ok",
+"v": 6,
+"sig": "good",
+"disabled": false
+}
+],
+"extra": [],
+"outcome": "UPDATED",
+"applied": 6,
+"stored": 6,
+"checked": "now",
 "force": true,
 "last_checked": null,
 "extra_called": null,
@@ -15440,7 +15498,7 @@
 "k": "ok",
 "v": null,
 "sig": "good",
-"raw": "not json"
+"raw": "{\"schema\":1,\"version\":99}"
 },
 {
 "k": "ok",

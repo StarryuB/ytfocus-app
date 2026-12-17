@@ -250,6 +250,13 @@ data class FilterList(
         }
         private val SELECTOR_SEP = Regex("[\\s>+~]+")
 
+        /**
+         * A filter list is a JSON object. A 200 whose body is not even that - an HTML page from a captive portal, a proxy error
+         * page, an empty body - is the network answering, not the publisher, so the caller must not report it as a list problem.
+         * Cheap on purpose: the first non-space character, no parsing of an unverified body.
+         */
+        fun looksLikeList(body: String): Boolean = body.trimStart('\uFEFF', ' ', '\t', '\r', '\n').startsWith("{")
+
         fun parse(text0: String?): FilterList? {
             if (text0 == null || text0.length > MAX_BYTES) return null
             val text = text0.removePrefix("\uFEFF")
@@ -596,6 +603,10 @@ object FilterUpdater {
                     is FilterFetcher.R.NotModified -> { if (etag == null) continue; sawNotModified = true; return null }
                     is FilterFetcher.R.Fail -> continue
                     is FilterFetcher.R.Ok -> {
+                        /* a 200 that is not a JSON object is not a list at all: a captive portal or a proxy interstitial answered. The
+                           signature is not consulted and this is not a rejection, so the attempt ends as OFFLINE (no "filter list
+                           problem" row for a page the publisher never wrote); the next mirror is still asked. */
+                        if (!FilterList.looksLikeList(r.body)) continue
                         /* signature first: a body not signed by the maintainer key is never parsed, saved or applied; try the next mirror */
                         if (!store.accepts(r.body, r.sig)) { sawRejected = true; continue }
                         val parsed = FilterList.parse(r.body)

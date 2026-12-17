@@ -28,6 +28,7 @@ How this was checked: `tools/filters-remote-model.js` is a node port of FilterSt
 | After that, a signed v25 (above bundled, below the disabled v30) | STALE; the floor is 30, so the kill switch cannot be undone except by a version above 30 | no |
 | First mirror serves garbage, second is good | UPDATED from the second mirror | no |
 | Both mirrors hold our version, the commit-pinned copy holds v22 | UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain | no |
+| A captive portal answers 200 with an HTML page | OFFLINE; not a rejected list, no filter-list row; next try in 1 h | no |
 | Checked less than 24 h ago, not forced | SKIPPED; no request | no |
 | Which outcomes stamp lastSuccess | UPDATED and UNCHANGED only; a publisher that is behind (STALE) does not | no |
 | Remote v22 revokes the cached v20 | UPDATED; v20 is not kept as .prev (the older v19 stays as .prev) | v20 on purpose |

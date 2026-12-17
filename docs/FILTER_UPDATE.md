@@ -49,6 +49,10 @@ pinned by unit tests; not run against the live endpoints in this audit.
 
 ## Corrupt, truncated or wrong-shape downloads
 
+- A 200 whose body is not a JSON object (a captive portal, a proxy error page, an empty body) is the network
+  answering, not the publisher: `FilterList.looksLikeList` sends it down the failure path, so the attempt ends
+  as OFFLINE and Home/Status raise no filter-list row (FilterPortalInterstitialTest).
+
 - Fetch: hard cap at 1 MB (FilterList.MAX_BYTES), strict UTF-8 (malformed bytes fail, no silent
   U+FFFD), both over-long and undecodable bodies are Fail (FilterFetcherHttpTest).
 - Parse (FilterList.kt:253 (parse)) is all-or-nothing: schema 1, nesting depth <= 16, no U+FFFD,

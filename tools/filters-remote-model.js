@@ -52,6 +52,7 @@ class Store{
     if(etag!=null&&this.validEtag(etag.trim())) yield* fs.writeText(P('filters.etag'),etag.trim()); else yield* fs.delete(P('filters.etag'));
   }
 }
+const looksLikeList=b=>typeof b==='string'&&b.replace(/^\uFEFF/,'').trimStart().startsWith('{');
 const effective=(bundled,cand)=>(cand==null||cand.disabled||cand.version<=bundled.version)?bundled:cand;
 // FilterUpdater.update. fetcher(url,etag) -> {k:'ok',body,etag,sig} | {k:'304'} | {k:'fail'} | throws
 function update(current,store,fetcher,now,force,urls=['u1','u2'],extra=()=>[],onNew=()=>{}){
@@ -62,6 +63,7 @@ function update(current,store,fetcher,now,force,urls=['u1','u2'],extra=()=>[],on
   const attempt=us=>{ for(const u of us){ let got; try{got=fetcher(u,etag);}catch(e){ got={k:'fail'}; }
       if(got.k==='304'){ if(etag==null) continue; sawNM=true; return null; }
       if(got.k==='fail') continue;
+      if(!looksLikeList(got.body)) continue;  /* not a JSON object: a captive portal or a proxy page, the network's answer, not a rejection */
       if(!verify(got.body,got.sig)){ sawRejected=true; continue; }
       const parsed=parse(got.body);
       if(parsed==null){ sawRejected=true; continue; }
@@ -80,5 +82,5 @@ const refreshGate=(store,now,lastAttemptMs,force)=>force?'RUN':((now-store.lastC
 const mk=(version,extra={})=>{const o=Object.assign({schema:1,version,css:'a{display:none}'},extra);const t=JSON.stringify(o);return {text:t,sig:signOf(t),obj:o};};
 /* Filters.refresh stamps lastSuccess only for these: STALE (the publisher is behind) is not a success, or the 14 day staleness row could never appear */
 const recordsSuccess=o=>o==='UPDATED'||o==='UNCHANGED';
-module.exports={drive,runUntil,Fs,Store,Crash,update,effective,refreshGate,recordsSuccess,parse,verify,signOf,mk,INTERVAL_MS,OFFLINE_RETRY_MS};
+module.exports={drive,runUntil,Fs,Store,Crash,update,effective,refreshGate,recordsSuccess,looksLikeList,parse,verify,signOf,mk,INTERVAL_MS,OFFLINE_RETRY_MS};
 
