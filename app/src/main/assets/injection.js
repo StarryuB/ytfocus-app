@@ -1688,7 +1688,9 @@
 
   function hlCardsEmpty() {
     var nodes;
-    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return false; }
+    /* A page we could not query tells us nothing: answer "the cards may be empty" so the audit makes no claim.
+       Answering false here meant the audit believed it had measured the page and could call a group DEAD. */
+    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return true; }
     var n = nodes.length < 5 ? nodes.length : 5;
     if (!n) return false;
     for (var i = 0; i < n; i++) if ((nodes[i].textContent || '').replace(/\s+/g, '').length) return false;
@@ -1696,7 +1698,8 @@
   }
   function hlHasVideoCard() {
     var nodes;
-    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return true; }
+    /* Same rule: an unqueryable page is no evidence of a card, so claim nothing. */
+    try { nodes = CONT_ALL ? document.querySelectorAll(CONT_ALL) : []; } catch (e) { return false; }
     var n = nodes.length < 20 ? nodes.length : 20;
     for (var i = 0; i < n; i++) { try { if (nodes[i].querySelector('a[href*="/watch?v="]')) return true; } catch (e) {  } }
     return false;
