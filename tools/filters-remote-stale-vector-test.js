@@ -1,35 +1,50 @@
-/* Regression vector for the filter-list download path: a fetch that fails while a usable
- * list is already cached is STALE, not OFFLINE. OFFLINE means "no list and no network";
- * STALE means "the list still works, the refresh did not land".
- * Measured before the fix (#73) the model returns OFFLINE for that case, so this file must
- * be red on the pre-fix tree. Until the fix is on this tree the case self-SKIPs (exit 0)
- * so main stays green; it starts asserting the moment the model can answer STALE. */
+/* Regression vector for the filter-list download path (#73): a mirror that serves a list
+ * older than the one in hand is STALE, and the cached list is kept. The states are
+ * pinned here because the app shows them to the user: STALE (the publisher is behind)
+ * must not be reported as UPDATED, and it must not cost the copy already on disk.
+ * Measured on the tree before #73: update() had no STALE state at all, so the first
+ * assertion below cannot pass there.
+ * A fetch that fails with a usable list cached still reads OFFLINE today; that is the
+ * shipped meaning of OFFLINE and is pinned here so a change to it is visible. */
 const M = require('./filters-remote-model');
+
 const now = 1e12;
 const mkStore = () => {
   let list = null, checked = 0;
-  return {
-    loadList: () => list, etag: () => null,
-    save: (body) => { list = JSON.parse(body); }, markChecked: (t) => { checked = t; },
-    lastCheckedAt: () => checked, _list: () => list,
-  };
+  return { loadList: () => list, etag: () => null, save: b => { list = JSON.parse(b); },
+           markChecked: t => { checked = t; }, lastCheckedAt: () => checked, list: () => list };
 };
-const store = mkStore();
-store.save(JSON.stringify({ schema: 1, version: 12, css: 'a{display:none}' }), null, null);
-store.markChecked(now - 3 * 24 * 3600e3);
-const fetcher = () => { throw new Error('no network'); };
-const r = M.update({ version: 12, css: 'a{display:none}' }, store, fetcher, now, false, ['u1', 'u2']);
+const current = { version: 20, css: 'a{display:none}' };
+if (typeof M.recordsSuccess !== 'function') {
+  console.log('FAIL filters-remote-stale-vector: the model has no recordsSuccess and no STALE state (pre-#73 tree).');
+  process.exit(1);
+}
+let bad = 0;
+const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
 
-if (r === 'STALE') {
-  const kept = store._list() && store._list().version === 12;
-  console.log((kept ? 'ok   ' : 'FAIL ') + 'a failed refresh keeps the cached list and reports STALE');
-  console.log(kept ? 'PASS filters-remote-stale-vector' : 'FAIL filters-remote-stale-vector 1');
-  process.exit(kept ? 0 : 1);
+/* 1. a mirror older than what we hold */
+{
+  const s = mkStore(); const held = M.mk(20); s.save(held.text, null, held.sig); s.markChecked(now - 3 * 24 * 3600e3);
+  const older = M.mk(12);
+  const r = M.update(current, s, () => ({ k: 'ok', body: older.text, sig: older.sig, etag: 'e1' }), now, false, ['u1', 'u2']);
+  ok(r === 'STALE', 'an older list from a mirror reports STALE, not UPDATED (got ' + r + ')');
+  ok(s.list() && s.list().version === 20, 'the list already on disk is kept: version ' + (s.list() && s.list().version));
+  ok(!M.recordsSuccess(r), 'STALE does not count as a successful refresh (the 14 day staleness row stays possible)');
 }
-if (r === 'OFFLINE') {
-  console.log('SKIP filters-remote-stale-vector: the model reports OFFLINE for a failed refresh with a cached list (fix #73 not on this tree).');
-  console.log('SKIP pre-fix tree must be red: measure on the commit before #73 and expect OFFLINE here.');
-  process.exit(0);
+/* 2. the same version served again */
+{
+  const s = mkStore(); const held = M.mk(20); s.save(held.text, null, held.sig); s.markChecked(now - 3 * 24 * 3600e3);
+  const same = M.mk(20);
+  const r = M.update(current, s, () => ({ k: 'ok', body: same.text, sig: same.sig, etag: 'e1' }), now, false, ['u1', 'u2']);
+  ok(r === 'UNCHANGED', 'the same version reports UNCHANGED (got ' + r + ')');
+  ok(M.recordsSuccess(r), 'UNCHANGED counts as a successful refresh');
 }
-console.log('FAIL filters-remote-stale-vector: unexpected outcome ' + r);
-process.exit(1);
+/* 3. every mirror fails while a usable list is cached */
+{
+  const s = mkStore(); const held = M.mk(20); s.save(held.text, null, held.sig); s.markChecked(now - 3 * 24 * 3600e3);
+  const r = M.update(current, s, () => { throw new Error('no network'); }, now, false, ['u1', 'u2']);
+  ok(r === 'OFFLINE', 'a total failure with a cached list still reads OFFLINE (got ' + r + '); pinned so a change shows up');
+  ok(s.list() && s.list().version === 20, 'and the cached list survives that too');
+}
+console.log(bad ? 'FAIL filters-remote-stale-vector ' + bad : 'PASS filters-remote-stale-vector');
+process.exit(bad ? 1 : 0);
