@@ -879,8 +879,13 @@
 
 
 
-  var empQueue = null, empSeen = [];
-  function beginEmptied() { empQueue = []; empSeen = []; }
+  var empQueue = null, empSeen = [], empDepth = 0;
+  /* The emptied-section bookkeeping is a batch: beginEmptied() ... endEmptied(). Two batches can overlap (a mutation
+     callback whose scan queues a flush, a flush that runs a scan which mutates again), and the inner end used to take the
+     queue away from the outer one: the outer end then read a null list and threw, which cut the rest of that callback.
+     The depth counter gives the queue to the outermost batch only; an inner begin/end does nothing, and a stray end
+     without a begin is a no-op instead of a throw. */
+  function beginEmptied() { if (empDepth++ > 0) return; empQueue = []; empSeen = []; }
   function queueEmptied(sec) {
     if (!sec) return;
     if (!empQueue) { scanEmptied(sec); return; }
@@ -888,7 +893,9 @@
     empSeen.push(sec); empQueue.push(sec);
   }
   function endEmptied() {
+    if (empDepth > 0) { if (--empDepth > 0) return 0; }
     var list = empQueue; empQueue = null; empSeen = [];
+    if (!list) return 0;
     for (var ei = 0; ei < list.length; ei++) scanEmptied(list[ei]);
     return list.length;
   }  function scanEmptied(scope) {
