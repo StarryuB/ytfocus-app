@@ -6,8 +6,8 @@ Add a gate here when it is found to skip for a reason that no run can clear, and
 
 ## apk-cert-continuity (release workflow)
 
-- What it would check: the signing certificate of the built APK against the fingerprint recorded in `tools/release/cert-pin.txt`, so a release cannot go out under a different key than the one before it. `tools/release/gates.sh:204 (run_gate apk-cert-continuity)` calls `run_gate apk-cert-continuity apk_cert_matches "$APK" "$CERT_FP_PIN"`.
-- Why it never runs: `tools/release/cert-pin.txt` is not in the repo, so the same file falls through to `skip_gate apk-cert-continuity "no certificate pin recorded yet"` (`tools/release/gates.sh:206 (skip_gate apk-cert-continuity "no certificate pin recorded yet")`). Release run 50029013627 reports exactly that line: `apk-cert-continuity SKIP 0s no certificate pin recorded yet`.
+- What it would check: the signing certificate of the built APK against the fingerprint recorded in `tools/release/cert-pin.txt`, so a release cannot go out under a different key than the one before it. `tools/release/gates.sh:208 (run_gate apk-cert-continuity)` calls `run_gate apk-cert-continuity apk_cert_matches "$APK" "$CERT_FP_PIN"`.
+- Why it never runs: `tools/release/cert-pin.txt` is not in the repo, so the same file falls through to `skip_gate apk-cert-continuity "no certificate pin recorded yet"` (`tools/release/gates.sh:210 (skip_gate apk-cert-continuity "no certificate pin recorded yet")`). Release run 50029013627 reports exactly that line: `apk-cert-continuity SKIP 0s no certificate pin recorded yet`.
 - A second reason it cannot run today: the workflow signs with `signing: ephemeral` (the default), and its own step says `ephemeral key in this run: no certificate pin to hold to`. A certificate generated inside the run cannot be held to a pin recorded in the repo. The workflow also passes `--allow-skip apk-cert-continuity`, so the SKIP does not fail the run.
 - What would make it run: sign with a stable key, and commit the fingerprint the pack step already prints ("certificate pin for the next release: <sha256>" in the step summary) as `tools/release/cert-pin.txt`.
 
