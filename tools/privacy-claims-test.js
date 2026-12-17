@@ -48,7 +48,7 @@ check('only FilterList.kt opens a URL connection', JSON.stringify(urlOpeners) ==
 check('no User-Agent is set in the code', files.every(f => !/User-Agent/i.test(code[f])));
 const dns = code[J + 'vpn/YtVpnService.kt'].match(/UPSTREAM_DNS = listOf\(([^)]*)\)/);
 check('upstream DNS is 8.8.8.8 then 1.1.1.1 and README says so', !!dns && /"8\.8\.8\.8", "1\.1\.1\.1"/.test(dns[1]) && readme.includes('8.8.8.8') && readme.includes('1.1.1.1'));
-check('proxy listens on 127.0.0.1:8964 (README)', /PROXY_PORT = 8964/.test(code[J + 'vpn/YtVpnService.kt']) && /InetAddress\.getByName\("127\.0\.0\.1"\)/.test(code[J + 'proxy/ProxyServer.kt']) && readme.includes('127.0.0.1:8964'));
+check('proxy listens on loopback only, on a port the OS picks (README)', /internal fun bindLoopback\(backlog: Int = 64\): ServerSocket = ServerSocket\(0, backlog, InetAddress\.getByName\("127\.0\.0\.1"\)\)/.test(code[J + 'proxy/ProxyServer.kt']) && !/PROXY_PORT/.test(code[J + 'vpn/YtVpnService.kt']) && readme.includes('on a port the OS picks when it starts'));
 check('proxy needs a per-process random token', /SecureRandom\(\)\.nextBytes/.test(code[J + 'proxy/ProxyAuth.kt']) && readme.includes('random per-process token'));
 const inj = rd('app/src/main/assets/injection.js');
 check('injection.js is present and non-trivial (an empty file would pass the beacon check vacuously)', inj.length > 10000, inj.length + ' bytes');

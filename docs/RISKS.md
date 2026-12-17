@@ -138,7 +138,7 @@ What the app does:
 
 Fail mode: the filter is off and stays off after the disarm. How the user recovers: install or update a supported browser and open the app, then press Start.
 
-- After the disarm, one "filter stopped" alert with the browser-missing text is posted, so the user hears about it even when the app process is gone (`YtVpnService.kt:184 (StopAlert.showBrowserMissing)`, `WatchdogRestart.kt:76 (showBrowserMissing)`). It is cleared when a filter is up again (`YtVpnService.kt:466 (clearBrowserMissing)`). Before this change the only sign was the Home error line, which lives in memory.
+- After the disarm, one "filter stopped" alert with the browser-missing text is posted, so the user hears about it even when the app process is gone (`YtVpnService.kt:184 (StopAlert.showBrowserMissing)`, `WatchdogRestart.kt:76 (showBrowserMissing)`). It is cleared when a filter is up again (`YtVpnService.kt:465 (clearBrowserMissing)`). Before this change the only sign was the Home error line, which lives in memory.
 
 Not read: nothing open here.
 
@@ -158,7 +158,7 @@ Scenario: a network with no IPv4 at all. The filter hides IPv6 addresses of YouT
 
 Frequency (estimate): rare, some mobile carriers abroad. Most IPv6-only networks have 464XLAT and work.
 
-What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:466 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
+What the app does: when the tun is built for a network without IPv4, one notification says YouTube may not load and to switch to a network with IPv4 (`YtVpnService.kt:465 (StopAlert.showIpv6Only)`, `WatchdogRestart.kt:80 (showIpv6Only)`). It is cleared when a tun is built for a network with IPv4. Before this change nothing was shown.
 
 How the user recovers: press Stop, or switch network.
 

@@ -115,9 +115,12 @@ internal fun publishUnlessStopped(server: ServerSocket, stopped: () -> Boolean, 
     return true
 }
 
+/** A loopback-only listening socket on a port the OS picks. A fixed port is a port another app on the phone can hold first: then the
+ *  bind fails and the filter never starts. The proxy publishes the port it got as [ProxyServer.boundPort]. */
+internal fun bindLoopback(backlog: Int = 64): ServerSocket = ServerSocket(0, backlog, InetAddress.getByName("127.0.0.1"))
+
 class ProxyServer(
-    private val vpn: VpnService,
-    private val port: Int
+    private val vpn: VpnService
 ) {
     /* bounded: a flood of connections is closed at the door instead of growing threads without limit */
     private val pool = java.util.concurrent.ThreadPoolExecutor(0, MAX_HANDLER_THREADS, 60L, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.SynchronousQueue())
@@ -128,6 +131,9 @@ class ProxyServer(
     @Volatile private var idleSweep: java.util.concurrent.ScheduledFuture<*>? = null
     @Volatile private var caWatch: java.util.concurrent.ScheduledFuture<*>? = null
     @Volatile private var stopped = false
+    /** The port the loopback socket actually bound to (0 until it is bound, and again after stop()): the bridge reads it for every CONNECT. */
+    @Volatile var boundPort: Int = 0
+        private set
     val isStopped: Boolean get() = stopped
 
     fun startBlocking() {
@@ -146,9 +152,10 @@ class ProxyServer(
            costs a keystore read, and a missing or unreadable store leaves the pause alone. */
         caWatch = Watch.every(10_000) { if (CaTrustState.paused) CaTrustState.recheck(isCaInstalledOrNull(vpn)) }
         if (stopped) caWatch?.cancel(false)
-        val server = ServerSocket(port, 64, InetAddress.getByName("127.0.0.1"))
-        if (!publishUnlessStopped(server, { stopped }) { serverSocket = it }) { ProxyLog.i("proxy stopped before it bound; socket released"); return }
-        ProxyLog.i("YTFocus proxy listening on 127.0.0.1:$port")
+        val server = bindLoopback()
+        boundPort = server.localPort   /* set before the socket is published: a bridge that connects at once must not read 0 */
+        if (!publishUnlessStopped(server, { stopped }) { serverSocket = it }) { boundPort = 0; ProxyLog.i("proxy stopped before it bound; socket released"); return }
+        ProxyLog.i("YTFocus proxy listening on 127.0.0.1:${server.localPort}")
         try {
             acceptLoop(server, { c ->
                 val tAccept = System.nanoTime()
@@ -171,6 +178,7 @@ class ProxyServer(
 
     fun stop() {
         stopped = true
+        boundPort = 0   /* 0 = not serving: a bridge that reads it now fails its CONNECT at once, like a closed socket */
         idleSweep?.cancel(false)
         caWatch?.cancel(false)
         live.closeAll()   /* running tunnels and MITM sessions end now, not at their idle limit */
