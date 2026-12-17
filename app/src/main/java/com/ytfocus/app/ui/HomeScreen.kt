@@ -355,13 +355,17 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
 }
 
 @Composable
-fun BlocksPage(back: () -> Unit) {
+fun BlocksPage(back: () -> Unit, saveFailedNow: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val config by remember(ctx) { Settings.configFlow(ctx) }.collectAsState(initial = Config())
     /* the last switch said the write did not land: one line for the whole page, in a polite live region */
-    var toggleFailed by rememberSaveable { mutableStateOf(false) }
+    var toggleFailed by rememberSaveable { mutableStateOf(saveFailedNow) }
     PageScaffold(stringResource(R.string.section_blocks), back) {
+        /* first child: a switch anywhere on this page can fail, and the answer has to be on the first screen, not at
+           the bottom of a page that scrolls past every group (measured: the last-child version was below the fold at
+           1.0 on a 320 dp screen) */
+        if (toggleFailed) Label(stringResource(R.string.toggle_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         TOGGLE_GROUPS.forEach { (captionRes, fields) ->
             Section(stringResource(captionRes)) {
                 Card {
@@ -379,7 +383,6 @@ fun BlocksPage(back: () -> Unit) {
                 }
             }
         }
-        if (toggleFailed) Label(stringResource(R.string.toggle_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
     }
 }
 

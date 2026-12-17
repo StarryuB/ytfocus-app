@@ -146,7 +146,7 @@ internal fun TopicsAddNotes(full: String?, failed: String?) {
 }
 
 @Composable
-fun TopicEditPage(index: Int, back: () -> Unit) {
+fun TopicEditPage(index: Int, back: () -> Unit, saveFailedNow: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     /* the box that last took the cursor in this page: saved, so a rotation puts the cursor back where typing stopped.
@@ -170,7 +170,7 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
     }
     /* mode and On/Off change only their own field of the stored topic; text is written by the debounce below */
     /* the last write said it did not land: one short line above the hint, in a polite live region */
-    var saveFailed by rememberSaveable(index) { mutableStateOf(false) }
+    var saveFailed by rememberSaveable(index) { mutableStateOf(saveFailedNow) }
     fun patch(f: (Topic) -> Topic) = scope.launch { if (!Settings.updateTopicById(ctx, tid, f)) saveFailed = true }
     /* text edits go through a short debounce so a keystroke is not a DataStore write */
     var pendingText by remember(index) { mutableStateOf<Triple<String, String, String>?>(null) }
@@ -222,6 +222,12 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
     }
     CompositionLocalProvider(LocalFocusSlot provides focusSlot) {
     PageScaffold(stringResource(R.string.topic_edit_title), leave) {
+        /* first child: every field on this page writes, and the answer has to be on the first screen rather than at the
+           bottom of a page that scrolls past the mode, the switch and three boxes */
+        if (saveFailed) Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+            Label(stringResource(R.string.topic_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
+                mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        }
         Section(stringResource(R.string.topic_name)) {
             Card { Field(stringResource(R.string.topic_name), name, 1, singleLine = true) { v, c -> name = v; if (c) saveText(v, kw, ch) } }
         }
@@ -252,10 +258,6 @@ fun TopicEditPage(index: Int, back: () -> Unit) {
         Section(stringResource(R.string.topic_channels)) {
             Card { Field(stringResource(R.string.topic_channels), ch, 3) { v, c -> ch = v; if (c) saveText(name, kw, v) } }
             KeywordWarnings(ch, max = 0)
-        }
-        if (saveFailed) Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
-            Label(stringResource(R.string.topic_save_failed), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
-                mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         }
         Label(stringResource(R.string.topic_hint), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE,
             mod = Modifier.padding(horizontal = 16.dp))
