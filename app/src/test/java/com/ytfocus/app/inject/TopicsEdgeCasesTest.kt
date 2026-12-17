@@ -4,9 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Kotlin side of tests/dom-regression/topics-edge-cases-model.mjs (24 cases, which pass on the real injection.js matcher).
- * Uses the real Topics.compile and JsonFilter.Blocker.blocks (the Kotlin twin of cardBlocked) on normalised text, as matchesKw does.
- * A failure here = a JS/Kotlin parity bug (the JS table is green). Not compiled or run: no JVM on rig Y.
+ * Kotlin side of tests/dom-regression/topics-edge-cases-model.mjs (24 cases). That model runs the real injection.js
+ * matcher; as of 2026-12-17 it also runs again (its slices died when injection.js moved to packed keyword lists, so it
+ * exited 2 before checking anything while this comment claimed a green table that had never been run). It now hands
+ * cardBlocked both text forms, like the page, and its 24 expectations were regenerated from the page with --write.
+ * Uses the real Topics.compile and JsonFilter.Blocker.blocks (the Kotlin twin of cardBlocked) on raw text.
+ * A failure here = a JS/Kotlin parity bug. Not compiled or run by the author: no JVM on the rig.
  */
 class TopicsEdgeCasesTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
