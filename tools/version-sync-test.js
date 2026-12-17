@@ -20,6 +20,10 @@ function check(f){
   if(!(f.rn.split('\n')[0]||'').includes('YTFocus '+vn+' ')) out.push(`RELEASE_NOTES_${vn}.md title does not name ${vn}`);
   let m=f.status.match(/Current RC: (\d+\.\d+) vc(\d+)/); if(!m) out.push('STATUS.md has no "Current RC: N.NN vcN"'); else if(m[1]!==vn||m[2]!==vc) out.push(`STATUS.md says ${m[1]} vc${m[2]}, build says ${vn} vc${vc}`);
   m=f.rc.match(/it is (\d+) at (\d+\.\d+)/); if(!m) out.push('RC_CHECKLIST.md has no "it is N at V"'); else if(m[1]!==vc||m[2]!==vn) out.push(`RC_CHECKLIST.md says versionCode ${m[1]} at ${m[2]}, build says ${vc} at ${vn}`);
+  // Every version name the checklist prints is the build's version. A sentence prepare.py has no
+  // pattern for ("clean checkout of tag v1.0", "sha256sum ytfocus-1.0.apk") sends the reader to the
+  // wrong tag or the wrong file name. "3.8" is the RAM figure in section 2, not a version.
+  f.rc.split('\n').forEach((line,i)=>{for(const hit of line.match(/(?<![\d.])v?(\d+\.\d+)(?!\.?\d)/g)||[]){const n=hit.replace(/^v/,''); if(n!==vn&&n!=='3.8') out.push(`RC_CHECKLIST.md:${i+1} names ${n}, build says ${vn}: ${line.trim().slice(0,80)}`)}});
   return out;
 }
 const gradle=rd('app/build.gradle.kts'); const vn0=(gradle.match(/versionName\s*=\s*"([^"]+)"/)||[])[1];
@@ -39,4 +43,5 @@ mut('changelog',x=>x+`\n## ${vnNext(vn0)} (versionCode ${vc0+1})\n`);
 mut('rn',x=>x.replace(`YTFocus ${vn0} `,`YTFocus ${vnPrev(vn0)} `));
 mut('status',x=>x.replace(`Current RC: ${vn0} vc${vc0}`,`Current RC: ${vn0} vc${vc0-1}`));
 mut('rc',x=>x.replace(`it is ${vc0} at ${vn0}`,`it is ${vc0-1} at ${vn0}`));
+mut('rc',x=>x.replace(`tag \`v${vn0}\``,`tag \`v${vnPrev(vn0)}\``));
 console.log(fail?'FAIL':'ALL GREEN'); process.exit(fail?1:0);
