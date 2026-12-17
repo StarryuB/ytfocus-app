@@ -647,8 +647,9 @@
  },
  "ytd-guide-entry-renderer:has(a[title=\"Shorts\"])": {
   "verdict": "(c) KEEP",
-  "reason": "DO NOT DELETE: the node exists in the real signed-out guide (trending-desktop.html.gz, 1 entry titled Shorts); the row is DEAD only because jsdom cannot evaluate :has(), so the audit reports no match whatever the page holds.",
-  "remeasure": "a Playwright/Chrome run, which evaluates :has()",
+  "status": "LIVE",
+  "capture": "trending-desktop.html.gz:1",
+  "reason": "LIVE in the committed captures: 1 guide entry titled Shorts in trending-desktop.html.gz, measured with :has() evaluated and the same count with <style>/<script> stripped, so it is not a match inside a style or JSON blob. DO NOT DELETE: it is the real signed-out guide entry.",
   "sources": [
    "css"
   ]
@@ -663,8 +664,9 @@
  },
  "ytd-guide-entry-renderer:has(a[title=\"Subscriptions\"])": {
   "verdict": "(c) KEEP",
-  "reason": "DO NOT DELETE: the node exists in the real signed-out guide (trending-desktop.html.gz, 1 entry titled Subscriptions); DEAD only because jsdom cannot evaluate :has().",
-  "remeasure": "a Playwright/Chrome run, which evaluates :has()",
+  "status": "LIVE",
+  "capture": "trending-desktop.html.gz:1",
+  "reason": "LIVE in the committed captures: 1 guide entry titled Subscriptions in trending-desktop.html.gz, measured with :has() evaluated and the same count with <style>/<script> stripped, so it is not a match inside a style or JSON blob. DO NOT DELETE: it is the real signed-out guide entry.",
   "sources": [
    "css"
   ]
