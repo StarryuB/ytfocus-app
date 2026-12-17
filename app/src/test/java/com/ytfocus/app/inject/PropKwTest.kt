@@ -73,7 +73,7 @@ class PropKwTest {
     private fun kw(raw: String): JsonFilter.Kw? = JsonFilter.Kw(raw).takeIf { it.phrase.isNotEmpty() }
     private fun hit(raw: String, title: String): Int {
         val k = kw(raw) ?: return -1
-        return if (k.matches(JsonFilter.norm(title))) 1 else 0
+        return if (k.matches(title)) 1 else 0
     }
     private fun esc(s: String) = buildString {
         append('"')

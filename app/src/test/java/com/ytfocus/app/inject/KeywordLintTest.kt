@@ -43,10 +43,10 @@ class KeywordLintTest {
     }
     /* every flagged line really behaves the way the warning says */
     @Test fun flaggedLinesBehaveAsWarned() {
-        assertEquals("glued bang is plain text", false, JsonFilter.Kw("remix!sĩ").matches(JsonFilter.norm("remix sĩ")))
-        assertEquals(true, JsonFilter.Kw("remix!sĩ").matches(JsonFilter.norm("remix!sĩ")))
-        for (s in listOf("!sĩ", "!=remix")) assertEquals(s + " matches nothing", false, JsonFilter.Kw(s).matches(JsonFilter.norm("remix sĩ")))
-        assertEquals(false, JsonFilter.Kw("^^nba").matches(JsonFilter.norm("nba finals")))
-        assertEquals(true, JsonFilter.Kw("^^nba").matches(JsonFilter.norm("^nba finals")))
+        assertEquals("glued bang is plain text", false, JsonFilter.Kw("remix!sĩ").matches("remix sĩ"))
+        assertEquals(true, JsonFilter.Kw("remix!sĩ").matches("remix!sĩ"))
+        for (s in listOf("!sĩ", "!=remix")) assertEquals(s + " matches nothing", false, JsonFilter.Kw(s).matches("remix sĩ"))
+        assertEquals(false, JsonFilter.Kw("^^nba").matches("nba finals"))
+        assertEquals(true, JsonFilter.Kw("^^nba").matches("^nba finals"))
     }
 }
