@@ -494,7 +494,12 @@
      merged fallback is cut at the bullet. Keywords keep using `channel`, so their matching is unchanged. */
   var CHANNEL_ITEM_SEL = '.ytmBadgeAndBylineRendererItemByline, .media-item-byline, .compact-media-item-byline, #channel-name, .ytd-channel-name, #byline';
   function whiteChannelOf(el, channel) {
-    var t = textOf(el, CHANNEL_ITEM_SEL, false);
+    var t = '';
+    /* A desktop channel node repeats the name (link + #text + tooltip), so the whole node reads "NAME NAME" and an
+       exact whitelist match misses: the link's own text is the name. No mobile capture has this node. */
+    var cn = el && el.querySelector ? el.querySelector('#channel-name a, .ytd-channel-name a') : null;
+    if (cn) t = norm(cn.textContent || '');
+    if (!t) t = textOf(el, CHANNEL_ITEM_SEL, false);
     if (t) return t;
     if (!channel) return '';
     var cut = jtrim(String(channel).split('•')[0]);
