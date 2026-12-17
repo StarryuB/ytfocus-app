@@ -1,5 +1,5 @@
 // Seeded dynamic fuzz with REAL card markup: cards are cut out of the real HTML fixtures (tests/dom-regression/fixtures, gz or plain), cloned into a blank youtube.com page, then keyword / hidden-channel / show-only / playlist / Shorts rules are checked after dynamic changes (recycle: another real card's content put into the same element, move between containers, / <-> /feed/library, detach + re-attach).
-// Oracle (independent of the page script): truth for each card is taken ONCE from the pristine real card: title = text of its first title-selector node, channel = text of its first channel-selector node (cards with an empty title or an aria-only title are left out), kind from its markup (desktop content-id-PL.. class, mobile /playlist?list=PL.. first link, /shorts/ first link). Hidden iff blocked keyword (substring, accents folded) in title or channel, or hidden channel (whole word) in channel, or show-only topic missing (not on /feed/library), or Shorts+hideShorts, or playlist+hidePlaylist (not on /feed/library).
+// Oracle (independent of the page script): truth for each card is taken ONCE from the pristine real card: title = text of its first title-selector node, channel = text of its first channel-selector node when that text is a channel name at all (a stat line such as "498 watching" or a kind label such as "playlist" is not: see chanName) (cards with an empty title or an aria-only title are left out), kind from its markup (desktop content-id-PL.. class, mobile /playlist?list=PL.. first link, /shorts/ first link). Hidden iff blocked keyword (substring, accents folded) in title or channel, or hidden channel (whole word) in channel, or show-only topic missing (not on /feed/library), or Shorts+hideShorts, or playlist+hidePlaylist (not on /feed/library).
 // A navigation is pushState + a yt-navigate-finish event (what YouTube dispatches after a SPA navigation).
 // Usage: NODE_PATH=<jsdom> node tools/dom-fuzz-real-cards.js [seeds=20] [firstSeed=1]   (DBG=1 prints a failing card)
 const fs=require('fs'),path=require('path'),zlib=require('zlib');const {JSDOM,VirtualConsole}=require('jsdom');
@@ -17,6 +17,14 @@ const TSEL=SELO.title.join(',');
 /* channel selectors the app adds on top of filters.json (injection.js EXTRA_CHANNEL, e.g. the yt-lockup-view-model metadata row): read from the app source so the oracle cannot drift from it */
 const EXTRA_CH=(()=>{const m=/var EXTRA_CHANNEL = (\[[^\]]*\]);/.exec(src);if(!m)throw new Error('EXTRA_CHANNEL not found in injection.js');return (new Function('return '+m[1]))()})();
 const CSEL=SELO.channel.concat(EXTRA_CH).join(',');
+/* A byline row's text is not always a channel NAME. On a Mix card the first row is the live viewer count
+   ("498 watching"); on a playlist lockup it is the kind label ("playlist"). The app drops those before matching
+   channels (injection.js STATS_CH), so such a card has no channel and cannot match a keyword or a hidden channel.
+   The oracle used to take that text as the channel name and so claimed cards were blocked that are not
+   (2026-12-17, seeds 1..6: search-mixcards keyword "watching", dom-lockup-3b1b-playlists hideChannels ["playlist"]). */
+const KIND_LABEL = /^(?:playlist|mix|album|podcast|course|shorts?|view full playlist|xem toan bo danh sach phat|danh sach phat)$/;
+const COUNT_LINE = /^(?:\d[\d.,]*\s*(?:[kmb]|tr|nghin|trieu)?\s*)?(?:luot xem|views?|watching|viewers?|nguoi xem)$|^\d[\d.,]*\s*[kmb]?$|^\d+\s+(?:giay|phut|gio|ngay|tuan|thang|nam|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+(?:truoc|ago)$|^\d+\s+(?:videos?|bai hat|tap|shorts?)$/;
+function chanName(s) { const f = fold(s); return (!f || KIND_LABEL.test(f) || COUNT_LINE.test(f)) ? '' : f }
 /* ---- pool of real cards ---- */
 function loadPool(){
   const pool=[];
@@ -27,13 +35,21 @@ function loadPool(){
     let n=0;
     for(const el of d.querySelectorAll(CONT)){
       if(el.parentElement&&el.parentElement.closest(CONT))continue;   /* top-level cards only */
-      const t=el.querySelector(TSEL),c=el.querySelector(CSEL);const title=t?fold(t.textContent):'',chan=c?fold(c.textContent):'';
+      const t=el.querySelector(TSEL),c=el.querySelector(CSEL);const title=t?fold(t.textContent):'';
+      /* The channel a card shows: the byline row's plain text when that is a name at all, else the row's link to the
+         channel (a Mix card reads <a href="/channel/..">Lofi Girl</a> then "498 watching"), else no channel. pick is the
+         plain text only, so the words the generator draws from are the same ones earlier runs used. */
+      const pick=c?fold(c.textContent):'';
+      let chan=chanName(pick);
+      if(!chan&&c){const row=c.closest?c.closest('.ytContentMetadataViewModelMetadataRow'):null;
+        const ba=row?row.querySelector('a[href^="/channel/"],a[href^="/@"]'):null;
+        if(ba)chan=chanName(ba.textContent)}
       if(!title)continue;   /* aria-only or empty titles: the oracle cannot know the text */
       const a=el.querySelector('a[href]'),href=a?a.getAttribute('href')||'':'';
       const host=el.querySelector('[class*="content-id-"]'),cls=host?host.getAttribute('class')||'':'';
       const kind=/^(\/shorts\/)/.test(href)||/SHORTS/.test(el.tagName)?'short':(/(^|\s)content-id-PL[\w-]{10,}(\s|$)/.test(cls)||/^(https?:\/\/[^\/]*)?\/playlist\?list=(?!RD)/.test(href)||/PLAYLIST/.test(el.tagName))?'playlist':'other';
       if(/(^|\s)content-id-RD/.test(cls)||/^(https?:\/\/[^\/]*)?\/playlist\?list=RD/.test(href)||/RADIO/.test(el.tagName))continue;   /* mixes: design/other lanes */
-      pool.push({fx:f,tag:el.tagName,html:el.outerHTML,title,chan,kind});
+      pool.push({fx:f,tag:el.tagName,html:el.outerHTML,title,chan,pick,kind});
       if(++n>=40)break;
     }
   }
@@ -46,11 +62,11 @@ async function one(seed,mode){
   const R=rng(seed*6151+mode*17+3);
   /* pick cards, then keywords from their text so some cards match */
   const nC=4+Math.floor(R()*8),picks=[];for(let i=0;i<nC;i++)picks.push(POOL[Math.floor(R()*POOL.length)]);
-  const allw=[].concat(...picks.map(p=>words(p.title).concat(words(p.chan))));
+  const allw=[].concat(...picks.map(p=>words(p.title).concat(words(p.pick))));   /* raw: a stat line still seeds keywords, the verdict below uses the filtered name */
   const pickw=()=>allw.length?allw[Math.floor(R()*allw.length)]:'zzqq';
   const cfg={keywords:[],hideChannels:[],showKeywords:[],showChannels:[],showOnChannels:true,hideShorts:!!(mode&1),hidePlaylist:!!(mode&2)};
   const kwOn=!!(mode&4),chOn=!!(mode&8),showOn=!!(mode&16);
-  if(kwOn)cfg.keywords=[pickw()];if(chOn){const cw=picks.map(p=>words(p.chan)).flat();cfg.hideChannels=[cw.length?cw[Math.floor(R()*cw.length)]:'zzqq']}
+  if(kwOn)cfg.keywords=[pickw()];if(chOn){const cw=picks.map(p=>words(p.pick)).flat();cfg.hideChannels=[cw.length?cw[Math.floor(R()*cw.length)]:'zzqq']}
   if(showOn)cfg.showKeywords=[pickw()];
   const errs=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.message||e).split('\n')[0]+' @ '+String((e.detail&&e.detail.stack)||e.stack||'').split('\n').slice(1,4).join(' | ')));
   const dom=new JSDOM('<!doctype html><body><div id="hostA"></div><div id="hostB"></div></body>',{url:'https://m.youtube.com/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
@@ -90,9 +106,38 @@ async function one(seed,mode){
   const pageErr=errs.length?errs[0]:null;
   w.close();return {fails,pageErr,hidden:cards.filter(c=>hid(c.el)).length,n:cards.length};
 }
+/* One card, one hidden channel: did the app hide it? */
+async function oneCard(p,hideChannel){
+  const errs=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.message||e).split('\n')[0]));
+  const dom=new JSDOM('<!doctype html><body><div id="hostA"></div></body>',{url:'https://m.youtube.com/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
+  const w=dom.window,d=w.document,A=d.getElementById('hostA');
+  const el=mkEl(d,p);A.appendChild(el);
+  const cfg={keywords:[],hideChannels:[hideChannel],showKeywords:[],showChannels:[],showOnChannels:true,hideShorts:false,hidePlaylist:false};
+  try{w.eval(src.replace('__YTF_SELECTORS__',sel).replace('__YTF_CONFIG__',JSON.stringify(cfg)))}catch(e){errs.push('eval '+e.message)}
+  await wait(100);
+  const h=el.classList.contains('ytf-keyword-hidden');w.close();return {h,err:errs[0]||null};
+}
+/* Byline channel pass (deterministic, no seed): the cards whose byline row keeps the channel in a link and a stat
+   line in the metadata-text span (search-mixcards: <a href="/channel/..">Lofi Girl</a> then "498 watching"). Hiding
+   the channel must hide the card; hiding the stat line must not hide it. This is the class the app missed on
+   2026-12-17: it read the span, dropped it as a stat line, and left the card with no channel at all. */
+async function bylinePass(F,PE){
+  const set=POOL.filter(p=>p.chan&&p.chan!==p.pick);
+  for(const p of set){
+    const r1=await oneCard(p,p.chan);
+    if(r1.err){PE.push({seed:'byline',mode:p.chan,msg:r1.err})}
+    else if(!r1.h)F.push({k:'MISS not hidden',seed:'byline',mode:0,ops:'',fx:p.fx,tag:p.tag,kind:p.kind,lib:false,cfg:JSON.stringify([[], [p.chan], []]),title:p.title.slice(0,50),chan:p.chan.slice(0,30)});
+    const r2=await oneCard(p,p.pick);
+    if(r2.err){PE.push({seed:'byline',mode:p.pick,msg:r2.err})}
+    else if(r2.h)F.push({k:'FALSE-POSITIVE hidden',seed:'byline',mode:0,ops:'',fx:p.fx,tag:p.tag,kind:p.kind,lib:false,cfg:JSON.stringify([[], [p.pick], []]),title:p.title.slice(0,50),chan:p.pick.slice(0,30)});
+  }
+  console.log('byline pass: '+set.length+' cards with the channel in the byline link, '+set.length*2+' verdicts');
+  return set.length;
+}
 (async()=>{POOL=loadPool();const F=[],PE=[];const t0=Date.now();let hid=0,tot=0;
  for(let s=FIRST;s<FIRST+SEEDS;s++){let sh=0,sn=0,se=0;for(let m=0;m<32;m++){const r=await one(s,m);F.push(...r.fails);if(r.pageErr){se++;PE.push({seed:s,mode:m,msg:r.pageErr})}hid+=r.hidden;tot+=r.n;sh+=r.hidden;sn+=r.n}
    console.log('seed '+s+': hidden '+sh+'/'+sn+' cards, page errors '+se+'/32 configs');}
+ await bylinePass(F,PE);
  const cnt={};F.forEach(x=>{const k=x.k+' ['+(x.fx||'')+' '+(x.kind||'')+(x.lib?' lib':'')+']';cnt[k]=(cnt[k]||0)+1});
  console.log('pool',POOL.length,'real cards from',new Set(POOL.map(p=>p.fx)).size,'fixtures; seeds',SEEDS,'x 32 configs; checked',tot,'cards,',hid,'hidden by the app',(Date.now()-t0)+' ms');
  console.log('FAIL counts',JSON.stringify(cnt,null,1));F.slice(0,6).forEach(x=>console.log('  ',JSON.stringify(x)));
