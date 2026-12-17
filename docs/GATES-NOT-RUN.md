@@ -20,3 +20,19 @@ Kept here because the measurement method is the part that is easy to get wrong.
 - It has teeth: with the fix removed the case fails with `read=-2 (still open)`; with the fix it passes.
 - Why counting descriptors cannot be the measurement: the JVM reclaims a dropped Socket's descriptor through a Cleaner, so a real leak settles back to baseline and reads as clean. An fd-count assertion stayed green with the fix removed, which is why it was withdrawn.
 - Without `shutdownOutput()` the relay never sees the truncation: it waits, logs "Read timed out" twice and takes the 502 path, so the case would not measure what its name says.
+
+## postmerge-check.sh step 4 (JVM tests)
+
+`tools/postmerge-check.sh` step 4 runs only where gradle and `local.properties` exist. Three SKIP doors, and none of them is red:
+
+- `YTF_PM_SKIP_JVM=1`
+- no `local.properties` in the worktree
+- no gradle at `$GRADLE`
+
+On a machine without a JDK the script reports `0 red` while one of its five steps never ran. The SUMMARY line names the skip (`skipped: jvm(no local.properties)`), but the `0 red` reads as five green steps unless you know.
+
+CI does not call `postmerge-check.sh` at all: `grep -rn "postmerge-check" .github/ tools/` (excluding the script itself) returns nothing. So this step has no automatic gate. JVM coverage for merges comes from the rig's full-suite pre-flight, not from this script.
+
+The other four steps are not a gap: they duplicate `run-node-checks.sh` and `run-python-gates.sh`, which CI does run, so wiring the whole script into CI would run them twice.
+
+Do not turn the three SKIP doors red. That would make the script unusable on a machine without a JDK, and people would set `YTF_PM_SKIP_JVM=1` to get past it, which is the opposite of what the gate is for. A loud, named SKIP in the SUMMARY is enough, as long as it is written down here.
