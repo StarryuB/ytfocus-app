@@ -6,7 +6,7 @@ const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?
 const T=path.join(R,'app/src/test/java');const M=path.join(R,'app/src/main');
 const tests=walk(T).filter(f=>f.endsWith('.kt'));
 for(const f of tests){fs.readFileSync(f,'utf8').split('\n').forEach((l,i)=>{if(/"""[^"]*\\\\/.test(l))ck('doubled backslash in raw string '+path.relative(R,f)+':'+(i+1),false);});}
-const need={'HexSpacingGuardTest':1,'HexPaletteCoverageTest':2,'HexStatesGuardTest':2,'HexA11yStateTest':2,'HexNotColorOnlyTest':1,'HexReviewTest':1,'A11yAuditTest':2,'LiveRegionCoverageTest':2,'TextFieldRulesTest':1,'LinesAtLargeFontTest':2};
+const need={'HexSpacingGuardTest':1,'HexPaletteCoverageTest':2,'HexStatesGuardTest':2,'HexA11yStateTest':2,'HexNotColorOnlyTest':1,'HexReviewTest':1,'A11yAuditTest':2,'LiveRegionCoverageTest':2,'TextFieldRulesTest':1,'LinesAtLargeFontTest':2,'HexTokenFloorsTest':1};
 for(const [n,c] of Object.entries(need)){const f=tests.find(x=>path.basename(x)===n+'.kt');const t=f?fs.readFileSync(f,'utf8'):'';ck(n+' has '+c+' "scan broken" assertion(s)',(t.match(/scan broken/g)||[]).length>=c);}
 const ui=walk(path.join(M,'java/com/ytfocus/app/ui')).filter(f=>f.endsWith('.kt'));const lines=f=>fs.readFileSync(f,'utf8').split('\n');
 const cnt=(re,files)=>files.reduce((a,f)=>a+lines(f).filter(l=>re.test(l)).length,0);
