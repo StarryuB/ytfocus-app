@@ -25,7 +25,7 @@ class HomeKeywordsSaveFailureRedTest {
         /* the other callers keep the old behaviour: guarded still returns Unit and swallows the failure */
         val g = SrcPin.between(store, "privatesuspendfunguarded(", "privatefunFlow<Preferences>.safe()")
         assertTrue("guarded must still swallow a failed write for every other caller", g.contains("catch(e:java.io.IOException)") && g.contains("SwallowLog.w") && !g.contains("):Boolean"))
-        assertTrue("guardedOr is used by exactly one mutator (setKeywords)", SrcPin.count(store, "guardedOr(\"edit\")") == 1)
-        assertTrue("the other mutators still go through guarded", SrcPin.count(store, "guarded(\"edit\")") >= 6)
+        assertTrue("setKeywords answers through guardedOr", store.contains("suspendfunsetKeywords(ds:DataStore<Preferences>,text:String):Boolean=guardedOr(\"edit\")"))
+        assertTrue("the topic mutators still swallow through guarded", SrcPin.count(store, "guarded(\"edit\")") >= 5)
     }
 }

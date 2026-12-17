@@ -24,7 +24,7 @@ class ViStringsConsistencyTest {
 
     @Test fun oneWayOfAddressingTheReader() {
         for ((k, v) in all) assertTrue("$k: $v", !Regex("(?<!\\w)(anh|chị|em|mình|tôi|quý)(?!\\w)").containsMatchIn(v))
-        assertEquals(setOf("cert_body", "setup_b1", "home_notifications_off", "home_cert_expiring.0"), all.filter { Regex("(?<!\\w)[Bb]ạn(?!\\w)").containsMatchIn(it.value) }.keys)
+        assertEquals(setOf("cert_body", "setup_b1", "home_notifications_off", "home_cert_expiring.0", "topics_full"), all.filter { Regex("(?<!\\w)[Bb]ạn(?!\\w)").containsMatchIn(it.value) }.keys)
     }
 
     @Test fun hayAndChamAreNotMixed() {
