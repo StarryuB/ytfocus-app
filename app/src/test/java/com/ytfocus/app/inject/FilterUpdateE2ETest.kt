@@ -99,7 +99,7 @@ class FilterUpdateE2ETest {
 
         /* downgrade: validly signed older version is not applied */
         publish(1)
-        assertEquals(FilterUpdater.Outcome.UNCHANGED, run(url, v2, st, 5000, got))
+        assertEquals("a signed older list: the publisher is behind, nothing applied", FilterUpdater.Outcome.STALE, run(url, v2, st, 5000, got))
         assertTrue(got.isEmpty())
         assertEquals(2, store(dir).loadList()!!.version)
 

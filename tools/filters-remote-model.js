@@ -70,12 +70,15 @@ function update(current,store,fetcher,now,force,urls=['u1','u2'],extra=()=>[],on
     return null; };
   let r=attempt(urls); if(r) return r;
   if(!sawNM){ r=attempt(extra()); if(r) return r; }
-  if(sawNM||sawSame||sawOlder){ store.markChecked(now); return 'UNCHANGED'; }
+  if(sawNM||sawSame){ store.markChecked(now); return 'UNCHANGED'; }
+  if(sawOlder){ store.markChecked(now); return 'STALE'; }  /* the publisher is behind: nothing was delivered */
   if(sawRejected){ store.markChecked(now-(INTERVAL_MS-OFFLINE_RETRY_MS)); return 'REJECTED'; }
   store.markChecked(now-(INTERVAL_MS-OFFLINE_RETRY_MS)); return 'OFFLINE';
 }
 // Filters.refresh gate (non-forced): the stamp gate and the in-process attempt gate
 const refreshGate=(store,now,lastAttemptMs,force)=>force?'RUN':((now-store.lastCheckedAt(now)<INTERVAL_MS||now-lastAttemptMs<OFFLINE_RETRY_MS)?'SKIP':'RUN');
 const mk=(version,extra={})=>{const o=Object.assign({schema:1,version,css:'a{display:none}'},extra);const t=JSON.stringify(o);return {text:t,sig:signOf(t),obj:o};};
-module.exports={drive,runUntil,Fs,Store,Crash,update,effective,refreshGate,parse,verify,signOf,mk,INTERVAL_MS,OFFLINE_RETRY_MS};
+/* Filters.refresh stamps lastSuccess only for these: STALE (the publisher is behind) is not a success, or the 14 day staleness row could never appear */
+const recordsSuccess=o=>o==='UPDATED'||o==='UNCHANGED';
+module.exports={drive,runUntil,Fs,Store,Crash,update,effective,refreshGate,recordsSuccess,parse,verify,signOf,mk,INTERVAL_MS,OFFLINE_RETRY_MS};
 

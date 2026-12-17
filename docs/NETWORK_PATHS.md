@@ -26,7 +26,8 @@ The tun, the DNS relay and the origin connections are the user's own traffic, ma
 | 200, valid signature, parses, version above the floor | `UPDATED`, saved as the current pair, the previous pair kept | 24 h |
 | 304 with a stored ETag | `UNCHANGED` | 24 h |
 | 304 without an ETag | failure (a protocol error) | next mirror |
-| 200 with a list whose version is not above the floor | `UNCHANGED`; the next mirror and then the pinned copy are still asked (a mirror can be stale) | 24 h |
+| 200 with a list at exactly our version | `UNCHANGED`; the next mirror and then the pinned copy are still asked (a mirror can be stale) | 24 h |
+| 200 with a signed list older than ours (the publisher is behind) | `STALE`; nothing saved, and the refresh does not stamp `lastSuccess`, so the 14 day row counts from the last list that actually arrived | 24 h |
 | 4xx, 5xx, timeout, offline, DNS failure, cut body | failure on every mirror: `OFFLINE` | 1 h |
 | Corrupt JSON, bad signature, hostile content | `REJECTED`, nothing saved | 1 h |
 | The fetcher throws something that is not an exception (heap error, a bug), or the fallback resolver throws | `OFFLINE` (see below) | 1 h |

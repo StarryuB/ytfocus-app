@@ -91,7 +91,7 @@ class FilterListTest {
         var called = false
         val o1 = FilterUpdater.update(cur, store, Fake(listOf(FilterList_ok(withVersion(5), null))), 1L, true, listOf("u")) { called = true }
         val o2 = FilterUpdater.update(cur, store, Fake(listOf(FilterList_ok(withVersion(6), null))), 2L, true, listOf("u")) { called = true }
-        assertEquals(FilterUpdater.Outcome.UNCHANGED, o1); assertEquals(FilterUpdater.Outcome.UNCHANGED, o2); assertFalse(called)
+        assertEquals("older than ours: the publisher is behind", FilterUpdater.Outcome.STALE, o1); assertEquals("exactly ours: nothing to do", FilterUpdater.Outcome.UNCHANGED, o2); assertFalse(called)
         assertNull(store.loadList())
     }
 

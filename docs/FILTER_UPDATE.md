@@ -36,9 +36,12 @@ pinned by unit tests; not run against the live endpoints in this audit.
 ## Version: only up
 
 - A downloaded list applies only when its version is strictly higher than the active one
-  (FilterList.kt:566 (update)); equal or lower is UNCHANGED and nothing is saved
-  (FilterListTest.lowerOrEqualVersionIsNotApplied,
+  (FilterList.kt:575 (update)); equal is UNCHANGED, lower is STALE (the publisher is behind), and
+  nothing is saved either way (FilterListTest.lowerOrEqualVersionIsNotApplied,
   FilterAttackTest.hijackedListWithLowerOrSameVersionNeverApplies).
+- Only UPDATED and UNCHANGED stamp `lastSuccess` (FilterUpdater.recordsSuccess): a STALE answer
+  delivered nothing, so the 14 day "filters are stale" row keeps counting from the last list that
+  actually arrived (FilterStalePublisherTest).
 - At startup the bundled list is the floor and the cache replaces it only when newer
   (FilterList.kt:351 (pick), :301 (init); FilterListTest.pickKeepsHigherVersionOnly).
 - Version must be a plain integer 1..1_000_000; strings, floats and overflows are rejected

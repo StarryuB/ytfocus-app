@@ -35,7 +35,7 @@ class FilterRollbackTest {
     }
     @Test fun aLowerVersionIsStillRefused() {
         val s = cache(14); val (o, got) = run(s, FilterList.parse(list(14))!!, list(13))
-        assertNull(got); assertEquals(FilterUpdater.Outcome.UNCHANGED, o); assertEquals(14, s.loadList()!!.version)
+        assertNull(got); assertEquals(FilterUpdater.Outcome.STALE, o); assertEquals(14, s.loadList()!!.version)
     }
     @Test fun killSwitchRaisesTheFloorAndIsNotApplied() {
         val bundled = FilterList.parse(list(13))!!
@@ -51,7 +51,7 @@ class FilterRollbackTest {
     }
     @Test fun aReplayedListThatRevokesSomethingElseStaysRefused() {
         val s = cache(40); val (o, got) = run(s, FilterList.parse(list(40))!!, list(30, revoke = listOf(29)))
-        assertNull(got); assertEquals(FilterUpdater.Outcome.UNCHANGED, o); assertEquals(40, s.loadList()!!.version)
+        assertNull(got); assertEquals(FilterUpdater.Outcome.STALE, o); assertEquals(40, s.loadList()!!.version)
     }
     @Test fun theRevokedBadListIsNotKeptAsPrev() {
         val s = cache(1_000_000); run(s, FilterList.parse(list(1_000_000))!!, list(15, revoke = listOf(1_000_000)))

@@ -41,7 +41,7 @@ class FilterRevokeAttackTest {
     }
     @Test fun replayedListNamingOtherVersionsDoesNothing() {
         val s = cache(40); val (o, got) = run(s, 40, list(30, org.json.JSONArray(listOf(29, 31, 39))))
-        assertNull(got); assertEquals(FilterUpdater.Outcome.UNCHANGED, o); assertEquals(40, s.loadList()!!.version)
+        assertNull(got); assertEquals(FilterUpdater.Outcome.STALE, o); assertEquals(40, s.loadList()!!.version)
     }
     @Test fun revokeOfMoreThanFiftyIsRefused() { assertNull(FilterList.parse(list(15, org.json.JSONArray((1..51).toList())))); assertNotNull(FilterList.parse(list(60, org.json.JSONArray((1..50).toList())))) }
     @Test fun badRevokeEntriesRefuseTheWholeList() {

@@ -556,7 +556,15 @@ object FilterUpdater {
     /** After a failed (offline) attempt, try again no sooner than this. */
     const val OFFLINE_RETRY_MS = 60L * 60 * 1000
 
-    enum class Outcome { UPDATED, UNCHANGED, REJECTED, OFFLINE, SKIPPED }
+    enum class Outcome { UPDATED, UNCHANGED, STALE, REJECTED, OFFLINE, SKIPPED }
+
+    /**
+     * A refresh worked when it took a newer list (UPDATED) or the server confirmed the one we run: a 304, or a body at
+     * exactly our version (UNCHANGED). STALE is the publisher's copy being OLDER than ours: nothing was delivered, so it is
+     * not a success - the 14 day "filters are stale" row counts from the last success, and stamping one here would hide a
+     * channel that has stopped delivering for as long as the app keeps checking.
+     */
+    internal fun recordsSuccess(o: Outcome?): Boolean = o == Outcome.UPDATED || o == Outcome.UNCHANGED
 
     /**
      * One update attempt. Tries each URL in order; an accepted list (valid signature, version above [current]) is saved and
@@ -612,7 +620,10 @@ object FilterUpdater {
         attempt(urls)?.let { return it }
         /* Pinned fallback (jsDelivr by commit sha, immutable so json and .sig cannot be mixed-age) only when the plain mirrors failed or were rejected, never on 304. */
         if (!sawNotModified) attempt(try { extraUrls() } catch (e: Throwable) { com.ytfocus.app.proxy.SwallowLog.w("filter fallback urls", e); emptyList() })?.let { return it }
-        if (sawNotModified || sawSame || sawOlder) { store.markChecked(now); return Outcome.UNCHANGED }
+        if (sawNotModified || sawSame) { store.markChecked(now); return Outcome.UNCHANGED }
+        /* a signed list that is older than ours: the publisher is behind, nothing was delivered. The next check waits the normal
+           24 h (an app start forces one), and lastSuccess is not touched, so the staleness row can finally count from the truth. */
+        if (sawOlder) { store.markChecked(now); return Outcome.STALE }
         /* no source had a usable list and at least one body claimed to be one: the short retry (a mirror usually fixes it within hours), never the whole 24 h */
         if (sawRejected) { store.markChecked(now - (INTERVAL_MS - OFFLINE_RETRY_MS)); return Outcome.REJECTED }
         /* offline: remember the attempt so the next page load does not fetch again; the 24 h gate then opens after OFFLINE_RETRY_MS */
@@ -729,7 +740,7 @@ object Filters {
                     resetGuard.runIfValid(gen) { current = FilterList.effective(bundledList ?: fallback(), n); RendererKeys.applyFrom(current.rendererKeys); FilterConfig.reload() }
                 }
                 if (!resetGuard.stillValid(gen)) { if (resetGuard.clearsStale(gen)) s.clear(); return@Thread }   /* Reset ran while this download was in flight: what it saved goes too, unless Undo put the old cache back since */
-                if (o == FilterUpdater.Outcome.UPDATED || o == FilterUpdater.Outcome.UNCHANGED) s.markSuccess(System.currentTimeMillis())
+                if (FilterUpdater.recordsSuccess(o)) s.markSuccess(System.currentTimeMillis())
                 lastOutcome = o
             } catch (e: Throwable) {
                 /* anything that escaped update (a failing apply, a heap error): the attempt failed, the process must not */

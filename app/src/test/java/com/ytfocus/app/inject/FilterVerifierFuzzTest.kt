@@ -117,7 +117,7 @@ class FilterVerifierFuzzTest {
         for ((name, b) in bodies) { var out: FilterUpdater.Outcome? = null; timed("signed $name", 20_000) { out = run(FilterFetcher.R.Ok(b, null, sig(b))).also { same(it.third); assertNull(name, it.second) }.first }; assertEquals(name, FilterUpdater.Outcome.REJECTED, out) }
     }
     @Test fun aSignedReplayOfTheSameOrOlderVersionIsUnchanged() {
-        for (v in listOf(shipped.version, shipped.version - 1).filter { it >= 1 }) { val t = listText(v); val (o, got, st) = run(FilterFetcher.R.Ok(t, null, sig(t))); assertEquals(v.toString(), FilterUpdater.Outcome.UNCHANGED, o); assertNull(got); same(st) }
+        for (v in listOf(shipped.version, shipped.version - 1).filter { it >= 1 }) { val t = listText(v); val (o, got, st) = run(FilterFetcher.R.Ok(t, null, sig(t))); assertEquals(v.toString(), if (v == shipped.version) FilterUpdater.Outcome.UNCHANGED else FilterUpdater.Outcome.STALE, o); assertNull(got); same(st) }
     }
     @Test fun aBadFirstMirrorFallsThroughToAGoodSecondOne() {
         val t = listText(shipped.version + 1)

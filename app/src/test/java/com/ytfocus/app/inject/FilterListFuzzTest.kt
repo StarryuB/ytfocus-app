@@ -146,7 +146,7 @@ class FilterListFuzzTest {
         for (b in listOf(base.take(base.length / 2), "", "{}", "[]", older, base, "\u0000".repeat(100), base.replace("\"css\"", "\"css2\""))) {
             val (o, applied, _) = updateWith(FilterFetcher.R.Ok(b, null, "x"), ok)
             assertNull("body of ${b.length} chars was applied", applied)
-            assertTrue(o == FilterUpdater.Outcome.REJECTED || o == FilterUpdater.Outcome.UNCHANGED)
+            assertTrue(o == FilterUpdater.Outcome.REJECTED || o == FilterUpdater.Outcome.UNCHANGED || o == FilterUpdater.Outcome.STALE)
         }
     }
     @Test fun failuresAndNotModifiedKeepTheCurrentList_regression() {

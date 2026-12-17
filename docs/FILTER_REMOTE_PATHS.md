@@ -17,18 +17,19 @@ How this was checked: `tools/filters-remote-model.js` is a node port of FilterSt
 | Broken JSON, correct signature | REJECTED; cache untouched; retry in 1 h | no |
 | Valid JSON, wrong signature | REJECTED; never parsed or saved | no |
 | Body cut short (signature is for the whole file) | REJECTED; cache untouched | no |
-| Remote v3 below bundled v13 (the real remote today) | UNCHANGED; not saved; next check in 24 h; refresh counts as a success | no |
-| Remote older than the cached list (replay by a stale mirror) | UNCHANGED; cache stays | no |
+| Remote v3 below bundled v13 (the real remote today) | STALE; not saved; next check in 24 h; NOT a successful refresh | no |
+| Remote older than the cached list (replay by a stale mirror) | STALE; cache stays | no |
 | Remote has the same version as the cache | UNCHANGED; not rewritten | no |
 | Remote v21 above the cached v20 | UPDATED; v20 kept as .prev | no |
 | 304 Not Modified (cache matches its ETag) | UNCHANGED; mirrors not tried | no |
 | 304 although no conditional request was sent | treated as a failed fetch (OFFLINE) | no |
 | ETag on disk, but the active list is the bundled v13 (cache v5) | full download, no If-None-Match | no |
 | Signed list v30 with disabled=true | UPDATED and saved; NOT applied, bundled v13 is active; floor is now 30 | the cached v20 is replaced, bundled applies |
-| After that, a signed v25 (above bundled, below the disabled v30) | UNCHANGED; the floor is 30, so the kill switch cannot be undone except by a version above 30 | no |
+| After that, a signed v25 (above bundled, below the disabled v30) | STALE; the floor is 30, so the kill switch cannot be undone except by a version above 30 | no |
 | First mirror serves garbage, second is good | UPDATED from the second mirror | no |
 | Both mirrors hold our version, the commit-pinned copy holds v22 | UPDATED from the pinned copy: a mirror that is not newer no longer ends the chain | no |
 | Checked less than 24 h ago, not forced | SKIPPED; no request | no |
+| Which outcomes stamp lastSuccess | UPDATED and UNCHANGED only; a publisher that is behind (STALE) does not | no |
 | Remote v22 revokes the cached v20 | UPDATED; v20 is not kept as .prev (the older v19 stays as .prev) | v20 on purpose |
 | Stamp from the future (clock was ahead when written) | counts as never checked; next page load refreshes | no |
 | Clock set back 5 h after an attempt (process stays alive) | non-forced refresh is skipped until the clock passes the attempt time plus 1 h; forced refresh still runs (Filters.lastAttemptMs has no lower bound) | no |
