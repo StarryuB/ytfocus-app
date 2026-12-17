@@ -2,5 +2,9 @@
  {
   "entry": "vpn/YtIpSet.kt:removeEldestEntry",
   "why": "One-line size > maxEntries predicate of the two anonymous LinkedHashMaps; the cap (maxEntries) is exercised by YtIpSetTest, VpnUdpDnsTest and DnsHostileFuzzTest."
+ },
+ {
+  "entry": "inject/JsonFilter.kt:matchesKw",
+  "why": "private helper that only JsonFilter.process can reach: it is the per-card keyword test inside the JSON path. It is exercised end to end by every filter test that drives process() with real configs (BlockerFuzzTest, TopicsEdgeCasesTest, ImeViFuzzTest, KeywordLintTest, the real-card oracle), so a unit test naming it would have to copy its private inputs to reach the same lines."
  }
 ]
