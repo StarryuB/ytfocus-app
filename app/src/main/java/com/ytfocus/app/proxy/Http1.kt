@@ -1291,6 +1291,11 @@ object Http1 {
                 } else ByteArray(0)
                 if (shortBody) {
                     ProxyLog.w("origin closed the body short of its Content-Length: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " declared " + contentLen + " bytes")
+                    /* nothing was answered, so this socket is neither reusable nor wanted: close it here. The generic paths below
+                       close or pool the socket themselves, and this early return skips both, which would leave one descriptor of a
+                       dead origin open per truncated answer. */
+                    originAlive = false
+                    try { sock?.close() } catch (_: Exception) {}
                     return false
                 }
                 tm.headFound = System.nanoTime(); tm.fullBody = tm.headFound
