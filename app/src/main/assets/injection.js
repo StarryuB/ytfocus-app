@@ -543,7 +543,26 @@
     pageChanAt = location.pathname; pageChanName = '';
     if (!onChannelPage()) return '';
     try {
-      var h = document.querySelector('ytm-channel-header-renderer h1, [class*="PageHeaderViewModel"] h1, yt-page-header-view-model h1, ytm-channel-name a, #channel-name a');
+      /* The page's own header wins over any channel link that merely comes first in the document: a card or a
+         "featured channels" shelf above the header made the whole page read as that channel, and the whitelist then
+         hid every card on it. The list runs from the exact header shapes to the broad channel links, which match
+         every video item and every channel shelf on the page, and a candidate that disagrees with the page's own
+         title is dropped (a SPA can show a shelf before it renders the header). */
+      var HDR = ['ytm-channel-header-renderer h1', 'yt-page-header-view-model h1', '[class*="PageHeaderViewModel"] h1', 'ytm-channel-name a', '#channel-name a'];
+      var dt = norm(String(document.title || '').replace(/\s*-\s*YouTube\s*$/i, ''));
+      var ogm = document.querySelector('meta[property="og:title"]');
+      var ogt = norm(ogm ? (ogm.getAttribute('content') || '') : '').replace(/\s*-\s*YouTube\s*$/i, '');
+      var want = (dt || ogt).toLowerCase();
+      var h = null;
+      for (var hi = 0; hi < HDR.length; hi++) {
+        var c = null;
+        try { c = document.querySelector(HDR[hi]); } catch (e) { c = null; }
+        if (!c) continue;
+        var cv = norm(c.textContent || '');
+        if (!cv) continue;
+        if (want && cv.toLowerCase() !== want) continue;
+        h = c; break;
+      }
       pageChanName = norm(h ? h.textContent : '');
       if (!pageChanName) { var m = document.querySelector('meta[property="og:title"]'); pageChanName = norm(m ? m.getAttribute('content') : ''); }
       if (!pageChanName) {
