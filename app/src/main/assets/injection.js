@@ -556,6 +556,14 @@
   
 
   var EXTRA_CHANNEL = ['.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child .ytContentMetadataViewModelMetadataText'];
+  /* A lockup byline row can put the channel in a link and the live viewer count in the row's metadata-text span:
+     search-mixcards-desktop's Mix card reads <a href="/channel/...">Lofi Girl</a> then "498 watching". The span was
+     chosen, STATS_CH threw it out as a stat line, and the card was left with no channel at all, so hiding the
+     channel "Lofi Girl" (or a keyword in that name) did not hide it. When the chosen text is a stat line, read the
+     row's link to the channel instead; when that reads as a label too ("Playlist", the byline of a playlist lockup
+     whose link points at /@3blue1brown), the card has no channel name. */
+  var BYLINE_CH_SEL = ['.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child a[href^="/channel/"]',
+    '.ytLockupMetadataViewModelMetadata .ytContentMetadataViewModelMetadataRow:first-child a[href^="/@"]'].join(',');
   if (SEL && typeof SEL === 'object') { if (!Array.isArray(SEL.channel)) SEL.channel = []; for (var xh = 0; xh < EXTRA_CHANNEL.length; xh++) if (SEL.channel.indexOf(EXTRA_CHANNEL[xh]) < 0) SEL.channel.push(EXTRA_CHANNEL[xh]); }
   
 
@@ -856,7 +864,7 @@
     if (!title) return;
     var cp = textForms(el, CHANNEL_SEL, false);
     if (!cp.f && onChannelPage()) cp = ariaForms(el);   
-    if (cp.f && STATS_CH.test(cp.f)) cp = EMPTY_FORMS;
+    if (cp.f && STATS_CH.test(cp.f)) { var bcp = textForms(el, BYLINE_CH_SEL, false); cp = (bcp.f && !STATS_CH.test(bcp.f)) ? bcp : EMPTY_FORMS; }
     if (!cp.f) cp = pageChanForms();
     var channel = cp.f, channelX = cp.e;
     
