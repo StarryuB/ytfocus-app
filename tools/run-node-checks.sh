@@ -42,9 +42,12 @@ tools/check-r8-reflection.py
 tools/check-src-pins-test.py
 tools/check-test-skips.py
 tools/dead-strings-audit.js
+tools/dialog-state-audit.js
 tools/doc-line-refs-test.py
 tools/filters-publish-check-test.py
+tools/focus-order-table.js
 tools/focus-sequence-model.js
+tools/font-scale-measure.js
 tools/jvm-list-check.py
 tools/settings-toggles-persist.js
 tools/settings-untouched-drop-bilingual.js
