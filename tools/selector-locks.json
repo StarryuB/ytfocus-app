@@ -814,6 +814,11 @@
   },
   {
    "src": "css",
+   "sel": "ytd-playlist-sidebar-primary-info-renderer #description",
+   "full": "html.ytf-hide-description ytd-playlist-sidebar-primary-info-renderer #description"
+  },
+  {
+   "src": "css",
    "sel": "ytd-comment-view-model #author-thumbnail",
    "full": "html.ytf-hide-comment-avatars ytd-comment-view-model #author-thumbnail"
   },

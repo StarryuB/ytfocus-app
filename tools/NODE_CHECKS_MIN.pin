@@ -12,4 +12,6 @@
 # tools/jsonfilter-accent-parity-test.js (PR #79's behaviour, ported onto the packed-list model).
 # 432 on 2b59ef0 + the accent rule: 431 plus tests/dom-regression/kotlin-js-fixtures-test.cjs, the JS side of
 # the Kotlin-vs-JS fixture, which the suite never ran (it lives in tests/, outside the glob).
-432
+# 433 on 2e25063: 432 plus tools/generated-inputs-check.py, wired into EXTRA_GATES now that every case it can run on
+# this tree is green (24 cases: 22 identical, 2 cannot-run for the corpus capture dirs, 0 failing).
+433

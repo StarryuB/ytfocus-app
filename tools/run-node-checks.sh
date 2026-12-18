@@ -33,6 +33,10 @@ cd "$root" || exit 2
 # Gates whose file name does not match the globs below, so a glob alone would never run them: this list is explicit,
 # and tools/gate-registry-test.js fails when a file in tools/ is neither run here nor listed with a reason in
 # tools/gates-not-run.txt. Adding a gate means adding it here (or giving the file a -test name).
+# generated-inputs-check.py is python, not a node file: it regenerates every generated fixture and doc in a copy of the
+# tree and compares. It needs node and jsdom (the selector case) beside python3, so it belongs in the shard job
+# that already installs jsdom. It sat outside every runner until 2026-12-18, which is how a fixture drifted from
+# its generator and the selector audit lost a row.
 EXTRA_GATES="
 tools/add-topic-limit-options.js
 tools/check-gates-test.py
@@ -48,6 +52,7 @@ tools/filters-publish-check-test.py
 tools/focus-order-table.js
 tools/focus-sequence-model.js
 tools/font-scale-measure.js
+tools/generated-inputs-check.py
 tools/jvm-list-check.py
 tools/settings-toggles-persist.js
 tools/settings-untouched-drop-bilingual.js

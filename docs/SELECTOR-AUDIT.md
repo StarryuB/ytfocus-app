@@ -240,6 +240,7 @@ Captures: chan-featured-asmr.html, chan-featured-french.html, channel-shorts.htm
 | css | `ytd-watch-metadata ytd-text-inline-expander` | LIVE | watch-comments-desktop.html.gz:1, watch-endscreen-desktop.html.gz:1, watch-fundraiser-desktop.html.gz:1 |  |
 | css | `ytm-watch ytm-crawler-description` | LIVE | embed-m.html.gz:1, kw6-watch-vi-toan.html.gz:1, watch-mobile-comments.html.gz:1 |  |
 | css | `ytm-watch ytm-expandable-video-description-body-renderer` | DEAD (no match in captures) |  | data: expandableVideoDescriptionBodyRenderer x1 in real ytInitialData (anonymous, rig IP) |
+| css | `ytd-playlist-sidebar-primary-info-renderer #description` | LIVE | desktop-playlist.html.gz:2 |  |
 | css | `ytd-comment-view-model #author-thumbnail` | LIVE | watch-comments-desktop.html.gz:20, desktop-watch-mix.html.gz:20, watch-player-desktop.html.gz:20 |  |
 | css | `ytd-comment-thread-renderer #author-thumbnail` | LIVE | watch-comments-desktop.html.gz:20, desktop-watch-mix.html.gz:20, watch-player-desktop.html.gz:20 |  |
 | css | `comments-entry-point-teaser-view-model avatar-view-model` | LIVE | embed-m.html.gz:1, kw6-watch-vi-toan.html.gz:1, watch-kotlin-live.html:1 |  |

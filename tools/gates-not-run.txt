@@ -60,7 +60,6 @@ tools/gen-settings-store-vectors.py | tool/helper: no pass/fail verdict and no f
 tools/gen-show-channel-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
 tools/gen-topic-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
 tools/gen-topics-store-vectors.py | tool/helper: no pass/fail verdict and no failing exit code
-tools/generated-inputs-check.py | GATE, regenerate-and-compare for the generated fixtures and docs; not wired yet because it fails today on two dead generators (norm-pairs, norm-codepoints) and needs jsdom for the selector case
 tools/gradle-shard-classes.py | tool/helper: no pass/fail verdict and no failing exit code
 tools/header-sweep.js | sweep: prints what it found, never exits non-zero
 tools/heap-probe-parse.js | tool: run by hand for a one-off measurement or report

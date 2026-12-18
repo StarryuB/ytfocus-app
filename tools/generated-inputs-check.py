@@ -60,8 +60,12 @@ for tool, doc, name in DOCS:
     CASES.append(dict(file=doc, outdir=True, out_name=name, gen=['node', tool, '--write', '{out}/' + name]))
 # One run writes two committed files (the report and the lock list), so this case compares both. It needs jsdom, like every
 # jsdom test: NODE_PATH is set from the repo's own copy when there is one.
+# Three generators write this file, in this order: selector-audit.js writes the base table and the dead-verdict section,
+# containers-sweep.js appends its marked section, mobile-evidence.js appends the next one. Running only the first truncates
+# the other two (measured 2026-12-18: 330 lines against the committed 401), so the case runs the whole recipe.
 CASES.append(dict(file='docs/SELECTOR-AUDIT.md', in_tree=True, also=['tools/selector-locks.json'], jsdom=True,
-                  gen=['node', 'tools/selector-audit.js', '.', '--write']))
+                  gen=['sh', '-c', 'node tools/selector-audit.js . --write && node tools/containers-sweep.js . --write'
+                       ' && node tools/mobile-evidence.js . --write']))
 _TREE = {'dir': None}
 def tree_copy():
     if _TREE['dir'] is None:
