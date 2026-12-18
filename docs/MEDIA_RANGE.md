@@ -30,7 +30,7 @@ pass-through:
   (`Http1.kt:376 (PASS_THROUGH_DESTS)`, `Http1.kt:405-408 (rewritableKind)`), so its Range header
   is forwarded verbatim and its Accept-Encoding is preserved rather than replaced
   (`Http1.kt:410-414 (upstreamAcceptEncoding)`; pinned RelayRangeTest.kt:104, :114).
-- A 206 answer is never treated as a document: `Http1.kt:1152 (partial)` forces isHtml/isJson
+- A 206 answer is never treated as a document: `Http1.kt:1208 (partial)` forces isHtml/isJson
   false, so no injection and no JSON filtering touch the bytes, and Content-Range/Content-Length
   stay true (RelayRangeTest.kt:104-130, RelayLimitsTest.kt:1559, :1543). A 206 that lies about
   being text/html is still not rewritten (RelayRangeTest.kt:141).

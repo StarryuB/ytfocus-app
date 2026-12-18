@@ -829,8 +829,10 @@ class RelayLimitsTest {
     }
 
     /* ---- big uploads are streamed to the origin, not held in the heap ---- */
-    private fun bigPost(mb: Int, send: Int = mb): java.io.InputStream {
-        val head = "POST /youtubei/v1/upload HTTP/1.1\r\nHost: www.youtube.com\r\nContent-Length: ${mb * 1024 * 1024}\r\n\r\n".toByteArray()
+    /** [id] tags the request path so the fake origin can attribute a connection to the flow that opened it; -1 leaves the
+        request exactly as it was. */
+    private fun bigPost(mb: Int, send: Int = mb, id: Int = -1): java.io.InputStream {
+        val head = "POST /youtubei/v1/upload${if (id >= 0) "?f=$id" else ""} HTTP/1.1\r\nHost: www.youtube.com\r\nContent-Length: ${mb * 1024 * 1024}\r\n\r\n".toByteArray()
         val gen = object : java.io.InputStream() {
             var left = send.toLong() * 1024 * 1024
             override fun read(): Int { if (left <= 0) return -1; left--; return 'u'.code }
@@ -841,26 +843,36 @@ class RelayLimitsTest {
         }
         return java.io.SequenceInputStream(java.io.ByteArrayInputStream(head), gen)
     }
-    private fun countingOrigin(total: java.util.concurrent.atomic.AtomicLong): (SSLSocket, Req) -> Unit = { s, r ->
+    private fun countingOrigin(total: java.util.concurrent.atomic.AtomicLong, perFlow: List<java.util.concurrent.atomic.AtomicLong>? = null): (SSLSocket, Req) -> Unit = { s, r ->
+        val flow = Regex("[?&]f=(\\d+)").find(r.path)?.groupValues?.get(1)?.toIntOrNull()
         val inp = r.inp!!; val b = ByteArray(64 * 1024); var left = r.len
-        while (left > 0) { val k = inp.read(b, 0, minOf(b.size, left)); if (k < 0) break; total.addAndGet(k.toLong()); left -= k }
+        while (left > 0) {
+            val k = inp.read(b, 0, minOf(b.size, left)); if (k < 0) break
+            total.addAndGet(k.toLong()); if (flow != null && perFlow != null && flow in perFlow.indices) perFlow[flow].addAndGet(k.toLong()); left -= k
+        }
         ok(s)
     }
     @Test fun uploadsTimes8Stream() {
         val total = java.util.concurrent.atomic.AtomicLong()
-        repeat(8) { script.add(countingOrigin(total)) }
+        val perFlow = List(8) { java.util.concurrent.atomic.AtomicLong() }
+        repeat(8) { script.add(countingOrigin(total, perFlow)) }
         System.gc(); Thread.sleep(200)
         val base = used(); val peak = java.util.concurrent.atomic.AtomicLong(base); val run = java.util.concurrent.atomic.AtomicBoolean(true)
         val sampler = thread(isDaemon = true) { while (run.get()) { System.gc(); peak.set(maxOf(peak.get(), used())); Thread.sleep(100) } }   /* gc first: the budget is about the live set, not churn between collections */
         val outs = java.util.Collections.synchronizedList(mutableListOf<String>()); val errs = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
         val p = pool()
-        val ths = List(8) { thread { try { val o = ByteArrayOutputStream(); Http1.relay(BufferedInputStream(bigPost(12)), o, "www.youtube.com", p, injecting); outs.add(String(o.toByteArray(), Charsets.ISO_8859_1).substringBefore("\r\n")) } catch (t: Throwable) { errs.add(t) } } }
+        val ths = List(8) { k -> thread { try { val o = ByteArrayOutputStream(); Http1.relay(BufferedInputStream(bigPost(12, id = k)), o, "www.youtube.com", p, injecting); outs.add(String(o.toByteArray(), Charsets.ISO_8859_1).substringBefore("\r\n")) } catch (t: Throwable) { errs.add(t) } } }
         ths.forEach { it.join(120_000) }
         run.set(false); sampler.join(60_000)
         val mb = (peak.get() - base) / (1 shl 20)
-        println("upload12x8: origin got ${total.get()} B, statuses ${outs.distinct()}, peak heap growth $mb MB, errors ${errs.map { it.javaClass.simpleName }}")
+        println("upload12x8: origin got ${total.get()} B per flow ${perFlow.map { it.get() }}, statuses ${outs.distinct()}, peak heap growth $mb MB, errors ${errs.map { it.javaClass.simpleName }}")
+        /* a flow still uploading is not "bytes lost": say which flow and how far it got. Only a finished run can be compared
+           byte for byte, so this assert comes first and its message names the flow and its count. */
+        val stuck = ths.indices.filter { ths[it].isAlive }
+        assertTrue("upload still running when the join gave up: " + stuck.map { "flow $it sent ${perFlow[it].get()} of " + (12 * 1024 * 1024) + " B" } + " (the total would read as loss, so it is not compared until every flow has ended)", stuck.isEmpty())
         assertTrue("no error: $errs", errs.isEmpty())
-        assertEquals("every byte reaches the origin", 8L * 12 * 1024 * 1024, total.get())
+        assertEquals("every byte reaches the origin, per flow ${perFlow.map { it.get() }}", 8L * 12 * 1024 * 1024, total.get())
+        for (k in 0 until 8) assertEquals("flow $k sent its whole body", 12L * 1024 * 1024, perFlow[k].get())
         assertEquals(listOf("HTTP/1.1 200 OK"), outs.distinct())
     }
     @Test fun uploadsTimes8SurviveA64MbHeap() {
@@ -1758,11 +1770,24 @@ class RelayLimitsTest {
     }
     @Test fun unsupportedOrNestedEncodingsOfAnHtmlPageGoThroughUntouched() {
         val raw = gz(PAGE.toByteArray())
-        for (enc in listOf("deflate", "zstd", "gzip, gzip", "x-gzip", "br, gzip", "compress")) for (req in listOf(html11, html10)) passedThrough(req, enc, raw, "$enc ${req.substringAfter("HTTP/").take(3)}")
+        for (enc in listOf("zstd", "gzip, gzip", "x-gzip", "br, gzip", "compress")) for (req in listOf(html11, html10)) passedThrough(req, enc, raw, "$enc ${req.substringAfter("HTTP/").take(3)}")
     }
-    @Test fun aPlainBodyLabelledGzipIsRelayedAsIsNotA502() {
+    @Test fun aPlainBodyLabelledGzipIsRewrittenAsIdentityNotRelayedWithTheLabel() {
+        /* the label used to travel with the plain bytes: the browser then fails to decode the page and shows nothing.
+           A body that does not start with the gzip header was never compressed, so it is served as identity, and that makes
+           it a page the filter can and must rewrite: the bytes are the page with the payload spliced in, not the origin's
+           bytes untouched. Untouched bytes would render the page UNFILTERED, the silent pass this lane closes
+           (EncodingRewriteTest.aPageLabelledGzipThatIsNotCompressedReachesTheBrowserIntact pins the same rule). */
         val raw = PAGE.toByteArray()
-        for (req in listOf(html11, html10)) passedThrough(req, "gzip", raw, "mislabelled ${req.substringAfter("HTTP/").take(3)}")
+        val expect = String(raw, Charsets.UTF_8).replace("</head>", "<!--INJ--></head>").toByteArray(Charsets.UTF_8)
+        for (req in listOf(html11, html10)) {
+            seen.clear(); script.clear()
+            script.add { s, _ -> rawSend(s, "text/html; charset=utf-8", "gzip", raw) }
+            val (bytes, _) = relayAll(req, 1); val (a, left) = parseAnswers(bytes)
+            assertEquals("mislabelled: one answer", 0, left)
+            assertEquals("mislabelled: identity", listOf("Content-Encoding: identity"), a[0].h("Content-Encoding").map { it.trim() })
+            assertArrayEquals("mislabelled: served as identity it is a page the filter rewrites, so the bytes carry the payload and a fresh Content-Length", expect, a[0].body)
+        }
     }
     @Test fun anEmptyBodyLabelledGzipIsRelayedAsIs() {
         for (req in listOf(html11, html10)) passedThrough(req, "gzip", ByteArray(0), "empty gzip ${req.substringAfter("HTTP/").take(3)}")
@@ -2211,9 +2236,10 @@ class RelayLimitsTest {
         assertFalse("never keep-alive after a cut body", res.single()); assertEquals(0L, BodyBudget.inUse()); assertEquals(0L, TailBudget.inUse())
         assertTrue("it is not answered as a complete 200 with a short body", bytes.size < body.size)
     }
-    @Test fun decodeForRewriteOnlyUnderstandsGzipAndIdentity() {
+    @Test fun decodeForRewriteUnderstandsGzipIdentityAndDeflate() {
         val raw = gz("{}".toByteArray())
-        for (e in listOf("br", "zstd", "deflate", "gzip, br", "br, gzip", "compress")) assertNull(e, Http1.decodeForRewrite(e, raw))
+        for (e in listOf("br", "zstd", "gzip, br", "br, gzip", "compress")) assertNull(e, Http1.decodeForRewrite(e, raw))
+        assertArrayEquals("deflate decodes too", "{}".toByteArray(), Http1.decodeForRewrite("deflate", java.io.ByteArrayOutputStream().also { o -> java.util.zip.DeflaterOutputStream(o).use { it.write("{}".toByteArray()) } }.toByteArray()))
         assertNull("corrupt gzip", Http1.decodeForRewrite("gzip", raw.copyOf(raw.size - 6)))
         assertArrayEquals("{}".toByteArray(), Http1.decodeForRewrite(" GZip ", raw)); assertSame(raw, Http1.decodeForRewrite(null, raw)); assertSame(raw, Http1.decodeForRewrite("identity", raw))
     }

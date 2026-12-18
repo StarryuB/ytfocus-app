@@ -46,8 +46,9 @@ class Http1HardenTest {
     }
     @Test fun unknownEncodingAndCorruptGzipAreNotDecoded() {
         val raw = "<html>x</html>".toByteArray()
-        for (e in listOf("br", "zstd", "deflate", "gzip, br", "compress")) assertNull(e, Http1.decodeForRewrite(e, raw))
-        assertNull(Http1.decodeForRewrite("gzip", "not gzip at all".toByteArray()))
+        for (e in listOf("br", "zstd", "gzip, br", "compress")) assertNull(e, Http1.decodeForRewrite(e, raw))
+        /* a body with the gzip label that was never compressed is identity, not an undecodable body (see ContentEncodingDecodeTest) */
+        assertArrayEquals("not gzip at all".toByteArray(), Http1.decodeForRewrite("gzip", "not gzip at all".toByteArray()))
         val g = gz(raw); g[g.size - 3] = (g[g.size - 3] + 1).toByte()
         assertNull(Http1.decodeForRewrite("gzip", g))
         assertNull(Http1.decodeForRewrite("gzip", g.copyOf(g.size / 2)))

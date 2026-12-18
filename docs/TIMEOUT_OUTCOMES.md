@@ -11,10 +11,10 @@ The timeout *values* per stage live in docs/TIMEOUTS.md (pinned by TimeoutConsis
 | streamed subresource drips or dies | cut by the stream deadline; what arrived keeps flowing, then the connection closes: a chunked answer ends WITHOUT the terminal 0-chunk, a Content-Length answer ends short, so the browser errors instead of showing a half page as complete | ProxyFailureInjectionTest.truncatedSubresourceStreamsThenClosesInsteadOfA502, brokenChunkedSubresourceStreamsThenClosesInsteadOfA502 |
 | close-delimited body stalls | a timeout is an error, never an end-of-body: the stalled body is not presented as complete (Http1.kt:1183) | ProxyFailureInjectionTest.stalledNoLengthBodyIsNotPresentedAsComplete |
 | dies before any answer byte, request not sent yet / GET | retried (below), else clean 502 | ProxyFailureInjectionTest.getIsRetriedOnceThenAClean502 |
-| dies mid-upload (streamed body) | no replay is possible; clean 502 if nothing reached the browser yet, else a plain close (Http1.kt:1315-1320) | ProxyFailureInjectionTest.postIsNotReplayedWhenTheOriginDropsAfterReceivingIt |
+| dies mid-upload (streamed body) | no replay is possible; clean 502 if nothing reached the browser yet, else a plain close (Http1.kt:1320-1320) | ProxyFailureInjectionTest.postIsNotReplayedWhenTheOriginDropsAfterReceivingIt |
 | 502 page itself | a complete short HTML answer (`Connection: close`, no body on a HEAD), never a blank page (Http1.kt badGateway :917) | OriginErrorsTest.assertWellFormed |
 
-## Retry policy (Http1.kt:1311-1342)
+## Retry policy (Http1.kt:1316-1342)
 
 | Request | Retried? | Pinned by |
 | --- | --- | --- |
