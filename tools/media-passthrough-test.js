@@ -17,8 +17,15 @@ t('isInjectableType accepts text/html only',
 t('a partial (Range) answer is never treated as HTML or JSON',
   /val isHtml = ctype\.contains\("text\/html", true\) && !partial/.test(http1) &&
   /val isJson = ctype\.contains\("application\/json", true\) && !partial/.test(http1));
-t('only an html document or a youtubei JSON answer is held for rewriting',
-  /val candidate = \(wantsJson \|\| isHtml\) && !noBody/.test(http1));
+t('only an html document, a sniffed html page, a text/xml page or a youtubei JSON answer is held for rewriting',
+  /val candidate = \(wantsJson \|\| isHtml \|\| sniffPage \|\| textishPage\) && !noBody/.test(http1));
+t('the sniff only runs when the answer carries no Content-Type at all, on a top-level navigation',
+  /val sniffPage = ctype\.isBlank\(\) && tm\.topLevel && !partial && !noBody/.test(http1));
+t('the sniffer accepts an html document and nothing else',
+  /internal fun looksLikeHtml\(b: ByteArray\): Boolean \{[\s\S]{0,600}?return head\.startsWith\("<!doctype html"\) \|\| head\.startsWith\("<html"\)/.test(http1));
+t('a download type is never a textish page (pdf, png, apk, octet-stream stay streamed)',
+  /internal fun isTextishNonHtml\(ctype: String\): Boolean \{[\s\S]{0,400}?return t == "text\/plain" \|\| t == "application\/xhtml\+xml" \|\| t == "application\/xml" \|\| t == "text\/xml"/.test(http1) &&
+  !/isTextishNonHtml[\s\S]{0,400}?(pdf|image\/|octet-stream|package-archive)/.test(http1));
 t('the JSON rewrite needs a youtubei API path',
   /val wantsJson = isJson && cfg\.needsJsonFilter\(\) &&[\s\S]{0,120}isApiPath/.test(http1));
 

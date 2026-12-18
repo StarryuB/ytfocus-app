@@ -10,6 +10,22 @@ class TestTimeoutRuleTest {
     private fun stmt(f: () -> Unit) = object : Statement() { override fun evaluate() { f() } }
     private val d = Description.createTestDescription(TestTimeoutRuleTest::class.java, "x")
 
+    /* A deadline that reports but does not stop the body leaves a thread holding the socket, the lock or the worker after
+       every test has finished: the suite then hangs with nothing red. The body here sleeps far past the deadline, so only an
+       interrupt can end it; the test passes when the thread is gone shortly after the timeout. */
+    @Test fun aStuckTestIsInterruptedAtTheDeadlineSoItsThreadDoesNotOutliveTheRun() {
+        var worker: Thread? = null
+        try {
+            TestTimeoutRule(1).apply(stmt { worker = Thread.currentThread(); Thread.sleep(60_000) }, d).evaluate()
+            fail("no timeout")
+        } catch (e: org.junit.runners.model.TestTimedOutException) { }
+        val w = worker
+        assertNotNull("the body ran", w)
+        val end = System.currentTimeMillis() + com.ytfocus.app.Slow.ms(3_000)
+        while (w!!.isAlive && System.currentTimeMillis() < end) Thread.sleep(20)
+        assertFalse("the body thread must be interrupted at the deadline, not left sleeping: ${w.state}", w.isAlive)
+    }
+
     @Test fun aPassingTestPasses() { var n = 0; TestTimeoutRule(5).apply(stmt { n++ }, d).evaluate(); assertEquals(1, n) }
     @Test fun aStuckTestFailsWithATimeoutInsteadOfHanging() {
         val t0 = System.currentTimeMillis()

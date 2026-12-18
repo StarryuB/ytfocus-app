@@ -163,10 +163,36 @@ class EncodingRewriteTest {
         assertByteIdentical(body, relay(req("/watch?v=x")))
     }
 
+    /* Commit 2 of this lane changed what a gzip label over a plain body means, and this test used to pin the old rule
+       ("keep the label, pass the bytes"). The new rule is pinned here, and the old case is split in two because they
+       are two different failures:
+       - the body does not start with a gzip header (0x1f 0x8b): it was never compressed. Keeping the gzip label only
+         gives the browser a decode error and a blank page, so the bytes are served as identity and the page renders
+         (and is filtered). The magic check is the proof that it is not gzip: no gzip member starts any other way.
+       - the body does start with a gzip header and will not decode (crc, size, truncation): it WAS compressed and the
+         damage is in the stream. The plain text cannot be recovered, so the bytes and the label go through untouched
+         and the browser shows its own error. */
+    @Test fun plainBodyUnderAGzipLabelIsServedAsIdentity() {
+        val page = "<!doctype html><html><head><title>t</title></head><body><p>never compressed</p></body></html>"
+        respond = { clResponse("text/html; charset=utf-8", "gzip", page.toByteArray(Charsets.UTF_8)) }
+        val r = relay(req("/watch?v=x"))
+        val h = headOf(r)
+        assertTrue("the label is rewritten: $h", h.lines().any { it.equals("Content-Encoding: identity", true) })
+        assertFalse("no gzip label left: $h", h.lines().any { it.equals("Content-Encoding: gzip", true) })
+        assertTrue("the page renders and is filtered", text(bodyOf(r)).contains("<!--INJ-->"))
+    }
+
     @Test fun corruptGzipPassesThroughUnchanged() {
-        val body = "this is not a gzip stream at all, just bytes".toByteArray(Charsets.ISO_8859_1)
+        /* a real member that cannot be read: the magic and the framing are gzip, the compression method byte is not, so
+           the stream fails on its first byte. The plain text cannot be recovered, so the bytes and the label both go
+           through and the browser shows its own error. */
+        val full = gz("<!doctype html><html><head><title>t</title></head><body><p>damaged</p></body></html>")
+        val body = full.copyOf().also { it[2] = 0x07 }   /* CM = 7: no such gzip compression method */
+        assertTrue("still starts like a gzip member", body[0] == 0x1f.toByte() && body[1] == 0x8b.toByte())
+        assertNull("and it does not decode", Http1.decodeForRewrite("gzip", body))
         respond = { clResponse("text/html; charset=utf-8", "gzip", body) }
         val r = relay(req("/watch?v=x"))
+        assertEquals("status; head=" + headOf(r).replace("\r\n", " | "), "HTTP/1.1 200 OK", text(r).lineSequence().first())
         assertByteIdentical(body, r)
         assertTrue("original Content-Encoding kept", headOf(r).lines().any { it.equals("Content-Encoding: gzip", true) })
     }

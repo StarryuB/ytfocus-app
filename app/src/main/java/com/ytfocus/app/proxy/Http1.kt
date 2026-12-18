@@ -414,7 +414,7 @@ object Http1 {
         return safe
     }
 
-    /** Decode a body for rewriting. Null when it cannot be decoded (unknown Content-Encoding such as br/zstd, corrupt gzip, or too large): the caller then passes the original bytes through untouched. */
+    /** Decode a body for rewriting. Null when it cannot be decoded (unknown Content-Encoding such as br/zstd, corrupt gzip or deflate, or too large): the caller then passes the original bytes through untouched. */
     /** Whether the (already decoded) body may be rewritten as UTF-8 text. */
     private val META_CHARSET = Regex("(?i)<meta\\b[^>]*?charset\\s*=\\s*[\"']?\\s*([^\\s\"';>/]+)")
     internal fun utf8Rewritable(ctype: String, body: ByteArray): Boolean {
@@ -445,13 +445,69 @@ object Http1 {
         } catch (e: java.nio.charset.CharacterCodingException) { false }
     }
 
+    /** The types a top-level answer may carry while the browser still renders HTML out of it, and the filter cannot splice
+        into: plain text (shown as source) and the XML types. A download type is not in this list on purpose. */
+    internal fun isTextishNonHtml(ctype: String): Boolean {
+        val t = ctype.substringBefore(';').trim().lowercase()
+        return t == "text/plain" || t == "application/xhtml+xml" || t == "application/xml" || t == "text/xml"
+    }
+
+    /** A body that starts like an HTML document (a BOM and whitespace allowed). Used only for a top-level answer that carries no
+        Content-Type at all, where the browser sniffs the body and may render it as a page. */
+    internal fun looksLikeHtml(b: ByteArray): Boolean {
+        var i = 0
+        if (b.size >= 3 && b[0] == 0xEF.toByte() && b[1] == 0xBB.toByte() && b[2] == 0xBF.toByte()) i = 3
+        while (i < b.size && (b[i] == ' '.code.toByte() || b[i] == '\n'.code.toByte() || b[i] == '\r'.code.toByte() || b[i] == '\t'.code.toByte())) i++
+        val head = String(b, i, minOf(b.size - i, 32), Charsets.ISO_8859_1).lowercase()
+        return head.startsWith("<!doctype html") || head.startsWith("<html")
+    }
+
+    /** True when [data] starts with the gzip member header (RFC 1952 2.3.1: ID1=0x1f, ID2=0x8b). A body that does not is not gzip whatever its Content-Encoding says. */
+    internal fun hasGzipMagic(data: ByteArray): Boolean = data.size >= 2 && data[0] == 0x1f.toByte() && data[1] == 0x8b.toByte()
+
     internal fun decodeForRewrite(contentEncoding: String?, raw: ByteArray, onBytes: (Long) -> Unit = {}, max: Long = rewriteCapHtml().toLong()): ByteArray? {
         val enc = contentEncoding?.trim()?.lowercase().orEmpty()
         return when {
             enc.isEmpty() || enc == "identity" -> raw
-            enc == "gzip" -> try { gunzip(raw, max, onBytes) } catch (e: Exception) { null }
+            /* a body labelled gzip that does not even start with the gzip header was never compressed (a broken origin or
+               cache): treating it as identity lets the page be rewritten and rendered, where keeping the label only gives the
+               browser a decode error and a blank page. A real gzip member that fails to decode is still refused below. */
+            enc == "gzip" -> if (!hasGzipMagic(raw)) raw else try { gunzip(raw, max, onBytes) } catch (e: Exception) { null }
+            /* deflate is zlib-wrapped (RFC 9110 8.4.1.2 names the zlib format), but some servers send the raw stream instead: both are tried */
+            enc == "deflate" -> try { inflate(raw, max, onBytes, nowrap = false) } catch (e: Exception) {
+                try { inflate(raw, max, onBytes, nowrap = true) } catch (e2: Exception) {
+                    /* neither zlib nor raw: a body that is plain UTF-8 text was never compressed (the same broken origin as the
+                       gzip label above), and passing it on with the deflate label only gives the browser a decode error. A binary
+                       body that fails both inflate attempts is still passed through untouched. */
+                    if (utf8Rewritable("", raw)) raw else null
+                }
+            }
             else -> null
         }
+    }
+
+    /** Inflate a deflate body ([nowrap] = a raw deflate stream, no zlib header). A cut, corrupt or over-cap stream throws: the caller then passes the original bytes through. */
+    private fun inflate(data: ByteArray, max: Long, onBytes: (Long) -> Unit, nowrap: Boolean): ByteArray {
+        if (data.isEmpty()) throw java.io.IOException("empty deflate body")
+        val out = java.io.ByteArrayOutputStream(minOf(maxOf(data.size * 3, 64 * 1024), 1 shl 22))
+        val inf = java.util.zip.Inflater(nowrap)
+        try {
+            val buf = ByteArray(64 * 1024)
+            var off = 0
+            while (!inf.finished()) {
+                val n = inf.inflate(buf)
+                if (n > 0) {
+                    out.write(buf, 0, n); onBytes(out.size().toLong())
+                    if (out.size() > max) throw java.io.IOException("deflate body over the rewrite cap")
+                } else if (inf.needsInput()) {
+                    if (off >= data.size) throw java.io.IOException("deflate body cut short")
+                    val step = minOf(8192, data.size - off)
+                    inf.setInput(data, off, step); off += step
+                } else if (inf.needsDictionary()) throw java.io.IOException("deflate needs a dictionary")
+                else throw java.io.IOException("deflate made no progress")
+            }
+        } finally { inf.end() }
+        return out.toByteArray()
     }
 
     /** The request's Content-Length: 0 when absent; BadRequest for an empty, signed or non-digit value or two values that disagree ("5, 5" is one value). */
@@ -1174,7 +1230,22 @@ object Http1 {
                 val wantsJson = isJson && cfg.needsJsonFilter() &&
                     com.ytfocus.app.inject.JsonFilter.isApiPath(reqLine.substringAfter(' ').substringBefore(' '))
                 var originAlive = !originClose
-                val candidate = (wantsJson || isHtml) && !noBody
+                /* A top-level navigation whose answer carries no Content-Type at all: the browser sniffs the body and renders it as a
+                   page, so it is a page for the filter too. It is held like an HTML page and only rewritten when the body really starts
+                   like HTML; otherwise it is counted and logged rather than passing through silently. */
+                val sniffPage = ctype.isBlank() && tm.topLevel && !partial && !noBody
+                /* A top-level answer typed as plain text or XML rather than HTML: the browser still renders HTML from it
+                   (text/plain shows the source, xhtml+xml parses it as XML), and the filter cannot splice its payload into
+                   either without corrupting it. Held only so the body can be sniffed; when it starts like HTML it is
+                   counted and logged instead of passing silently. Download types (octet-stream, pdf, images, archives) are
+                   not pages and are never held: they stream through untouched. */
+                val textishPage = tm.topLevel && !partial && !noBody && !isHtml && !isJson && isTextishNonHtml(ctype)
+                val candidate = (wantsJson || isHtml || sniffPage || textishPage) && !noBody
+                /* the answers that are a document the user sees: an HTML page, a page with no Content-Type that sniffs as
+                   HTML, and a page typed as text/plain or XML. Every place that gives up on rewriting one of these counts
+                   it as a skipped PAGE, never as a skipped response: the number on the Status line is about what the user
+                   looked at unfiltered, and a navigation carries Sec-Fetch-Dest: document, which is what pageSkipped needs. */
+                val documentLike = isHtml || sniffPage || textishPage
                 val chunkedIn = if (isChunked && !noBody) ChunkedIn(srvIn) { originAlive = false } else null   /* a trailer cut short leaves bytes on the socket: not for the pool */
                 val src0: java.io.InputStream? = when {
                     noBody -> null
@@ -1209,12 +1280,29 @@ object Http1 {
                 val bufferIt = bufferOk && !partialStream && (preRead != null || hold.takeOrAlone(reserve))
                 var charged0 = reserve
                 val grewStopped = BooleanArray(1)   /* a refused growth step: what was read is sent, the rest is streamed untouched */
-                val head: ByteArray = preRead ?: if (src == null) ByteArray(0) else if (bufferIt) readUpToWith(ByteArray(0), src, rewriteCap, contentLen, { cap -> if (cap <= charged0) true else if (hold.growOrAlone(cap - charged0)) { charged0 = cap.toLong(); true } else false }, grewStopped) else ByteArray(0)
+                var shortBody = false
+                val head: ByteArray = preRead ?: if (src == null) ByteArray(0) else if (bufferIt) try {
+                    readUpToWith(ByteArray(0), src, rewriteCap, contentLen, { cap -> if (cap <= charged0) true else if (hold.growOrAlone(cap - charged0)) { charged0 = cap.toLong(); true } else false }, grewStopped)
+                } catch (e: java.io.EOFException) {
+                    /* the origin closed before its own Content-Length: this answer is truncated. Nothing has reached the client
+                       yet, and a retry would put a different exchange (the next origin's bytes, or a 500) in its place, so the
+                       client connection is closed instead: it sees the truncation, never a complete-looking answer. */
+                    shortBody = true; ByteArray(0)
+                } else ByteArray(0)
+                if (shortBody) {
+                    ProxyLog.w("origin closed the body short of its Content-Length: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " declared " + contentLen + " bytes")
+                    /* nothing was answered, so this socket is neither reusable nor wanted: close it here. The generic paths below
+                       close or pool the socket themselves, and this early return skips both, which would leave one descriptor of a
+                       dead origin open per truncated answer. */
+                    originAlive = false
+                    try { sock?.close() } catch (_: Exception) {}
+                    return false
+                }
                 tm.headFound = System.nanoTime(); tm.fullBody = tm.headFound
                 if (src != null && (!bufferIt || grewStopped[0] || head.size > rewriteCap)) {
                     val sh = clientResponseHeaders(respHeaders, stripCsp = false, close = !clientKeepAlive)
                     /* the same counting as every other unfiltered answer: a youtubei JSON or top-level page that streams past the cap is not evidence of filtering */
-                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
+                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (documentLike && tm.topLevel) tm.pageSkipped()
                     if (candidate) ProxyLog.w("big-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + (if (bufferOk) " body budget exhausted" else " over " + rewriteCap + " bytes") + ", streamed unrewritten")
                     val framing = when { contentLen != null -> "Content-Length: $contentLen"; isChunked -> "Transfer-Encoding: chunked"; else -> "Connection: close" }
                     sh.add(framing)
@@ -1237,6 +1325,8 @@ object Http1 {
                     return clientKeepAlive && contentLen != null || clientKeepAlive && isChunked
                 }
                 val rawBody: ByteArray = head
+                /* the sniffed page is rewritten only when its body really starts like HTML */
+                val htmlBody = isHtml || (sniffPage && looksLikeHtml(rawBody))
 
                 /* build client response */
                 val outHeaders = clientResponseHeaders(respHeaders, stripCsp = isInjectableType(header(respHeaders, "content-type")), close = !clientKeepAlive)
@@ -1245,13 +1335,14 @@ object Http1 {
                 var bodyOut: ByteArray = rawBody
                 /* rewrite only what we can decode; unknown encoding (br, zstd) or corrupt gzip goes through untouched with its original Content-Encoding */
                 var budgetSkip = false
-                val isz = gzipIsize(rawBody)
+                /* only a body that really is gzip has a usable ISIZE trailer: on any other body those four bytes are page text */
+                val isz = if (encHeader?.trim()?.lowercase() == "gzip" && hasGzipMagic(rawBody)) gzipIsize(rawBody) else -1L
                 val decodeNeed = if (encHeader?.trim()?.lowercase() == "gzip") (if (isz in 1..rewriteCap.toLong()) isz else rewriteCap.toLong()) else 0L
                 /* a small body (a scroll's youtubei JSON of a few KB) holds almost no heap and is done in ~1 ms: it never queues for or is refused by the gate */
                 val gateSize = if (isz in 1..rewriteCap.toLong()) isz else rawBody.size.toLong()
-                val needGate = (wantsJson || isHtml) && rawBody.isNotEmpty() && gateSize >= RewriteGate.MIN_BYTES
-                val gateOk = !needGate || hold.enterGate(force = isHtml && tm.topLevel).also { if (!it) budgetSkip = true }
-                val canDecode = gateOk && (wantsJson || isHtml) && rawBody.isNotEmpty() && hold.takeOrAlone(decodeNeed).also { if (!it) budgetSkip = true }
+                val needGate = (wantsJson || htmlBody) && rawBody.isNotEmpty() && gateSize >= RewriteGate.MIN_BYTES
+                val gateOk = !needGate || hold.enterGate(force = htmlBody && tm.topLevel).also { if (!it) budgetSkip = true }
+                val canDecode = gateOk && (wantsJson || htmlBody) && rawBody.isNotEmpty() && hold.takeOrAlone(decodeNeed).also { if (!it) budgetSkip = true }
                 val dt0 = System.nanoTime()
                 var decGrown = 0L   /* decoded bytes past the first trailer's promise (multi-member or a lying isize): charged as the buffer grows; a refusal ends the decode */
                 var decRefused = false
@@ -1282,10 +1373,18 @@ object Http1 {
                     outHeaders.removeAll { it.startsWith("Content-Encoding", true) }
                     outHeaders.add("Content-Encoding: identity")
                 } else if (budgetSkip) {
-                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
+                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (documentLike && tm.topLevel) tm.pageSkipped()
                     ProxyLog.w("big-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " body budget exhausted, not rewritten")
+                } else if (textishPage && rawBody.isNotEmpty() && looksLikeHtml(rawBody)) {
+                    /* a page the browser will render from a text/xml type: nothing the filter can safely splice into */
+                    if (tm.topLevel) tm.pageSkipped()
+                    ProxyLog.w("ctype-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " content-type=" + ctype + " but the body starts like HTML, passed through unfiltered")
+                } else if (sniffPage && rawBody.isNotEmpty()) {
+                    /* no Content-Type and not HTML: nothing the filter can inject into, and the browser may still render it */
+                    if (tm.topLevel) tm.pageSkipped()
+                    ProxyLog.w("no-ctype-skip: " + host + " " + logPath(reqLine.substringAfter(' ').substringBefore(' ')) + " no Content-Type and the body is not HTML, passed through unfiltered")
                 } else if ((wantsJson || isHtml) && rawBody.isNotEmpty()) {
-                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (isHtml && tm.topLevel) tm.pageSkipped()
+                    if (wantsJson) com.ytfocus.app.inject.InjectEvidence.tracker.jsonSkipped() else if (documentLike && tm.topLevel) tm.pageSkipped()
                     /* origin ignored our Accept-Encoding: gzip, identity and sent br/zstd (or the gzip is
                        corrupt): this page goes through UNFILTERED. Loud, not silent. */
                     ProxyLog.w(brSkipMessage(host, logPath(reqLine.substringAfter(' ').substringBefore(' ')), encHeader, ctype, upstreamAcceptEncoding(reqLine, reqHeaders)))

@@ -7,9 +7,9 @@ What a WebSocket handshake meets on each path, and why YouTube live chat is not 
 The relay is a buffered HTTP/1.1 path and cannot relay a protocol switch, so it says so:
 
 - `Http1.kt:963-965`: an Upgrade request (or a nested CONNECT) is refused before the origin is
-  contacted. The answer is `Http1.kt:531 (NOT_IMPLEMENTED)`: 501, Content-Length: 0,
+  contacted. The answer is `Http1.kt:586 (NOT_IMPLEMENTED)`: 501, Content-Length: 0,
   Connection: close. No hang, no half-open state, nothing upstream.
-- Detection is header-based (`Http1.kt:525-528 (isUpgrade)`): an `Upgrade` header OR a
+- Detection is header-based (`Http1.kt:582-584 (isUpgrade)`): an `Upgrade` header OR a
   Connection token "upgrade". `Upgrade-Insecure-Requests: 1` is correctly NOT an upgrade
   (pinned RelayLimitsTest.kt:1668).
 - Pins: RelayLimitsTest.kt:1663 (connectInsideTheTunnelIs501AndNothingGoesUpstream, 501, nothing upstream), WsUpgradeTimeoutTest.kt:94 (a

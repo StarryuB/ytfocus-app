@@ -7,7 +7,7 @@ file is the request side.
 
 ## The gate order (Http1.kt:948-986, relayImpl request head)
 
-Every check runs before a single byte reaches the origin; a refusal is `Http1.kt:908 (badRequest)`
+Every check runs before a single byte reaches the origin; a refusal is `Http1.kt:964 (badRequest)`
 (400, connection closes, `toOrigin` stays empty - asserted by the `refused` helper,
 Http1RequestShapeTest.kt:76).
 
@@ -25,7 +25,7 @@ Http1RequestShapeTest.kt:76).
    "Transfer-Encoding : chunked" (space before colon) is 400 even though it is a valid token
    (`Http1.kt:49`, Http1RequestShapeTest.kt:84, differential fuzz in ReqHeaderNameTest.kt:11).
 4. Framing: disagreeing or malformed Content-Length values are 400
-   (`Http1.kt:458 (requestContentLength)` -> `Http1.kt:980`); agreement is accepted
+   (`Http1.kt:514 (requestContentLength)` -> `Http1.kt:980`); agreement is accepted
    (Http1HeaderModelTest.kt:86, HttpStreamFuzz2Test.kt:148). Transfer-Encoding wins over
    Content-Length when both are present (`Http1.kt:980` branches on `reqChunked`).
 
@@ -49,7 +49,7 @@ Http1RequestShapeTest.kt:76).
 - Duplicate Content-Length: agreement is fine, disagreement is 400 (see gate 4).
 - Giant headers: one header line may reach 64 KiB (`Http1.kt:158 (MAX_HEAD_BYTES)`), the whole
   head is capped at MAX_HEADERS = 100 lines / MAX_HEAD_BYTES total (`Http1.kt:157-158`), and the
-  head has its own deadline from the first byte (`Http1.kt:946 (headDl)`; a head that never
+  head has its own deadline from the first byte (`Http1.kt:1002 (headDl)`; a head that never
   terminates times out, ProxySlowTest.kt:43).
 
 ## Why there is no smuggle path

@@ -260,6 +260,47 @@ class RelayFuzzTest {
         assertTrue("bounded", System.currentTimeMillis() - t0 < com.ytfocus.app.Slow.ms(10_000)); assertWellFormed(o, "two CL")
         assertEquals("two different Content-Length values are an error, not a guess", "HTTP/1.1 502 Bad Gateway", o.status)
     }
+    /* A truncated answer on a response the relay HOLDS for rewriting (a document, text/html) is answered with a closed
+       connection. The socket to the origin is then nobody's: it is not reusable and nothing was relayed from it, so it must
+       be closed now. This asks the ORIGIN, not the app's descriptor count: an abandoned Socket is only reclaimed when the
+       JVM's Cleaner happens to run, so counting /proc/self/fd shows nothing (measured: the pre-fix code passes that test), while
+       the peer either sees the close within a moment or never does. HTTP/1.0 keeps the answer off the streamed-head path, so
+       the body goes through the buffered read where the early return lives. */
+    @Test fun aTruncatedBodyOnAHeldAnswerClosesTheOriginSocketInsteadOfAbandoningIt() {
+        val srv = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
+        val sawClose = java.util.concurrent.atomic.AtomicBoolean(false)
+        val peerRead = java.util.concurrent.atomic.AtomicReference("not read")
+        val origin = thread(isDaemon = true) {
+            try {
+                val raw = srv.accept()
+                val ssl = serverCtx.socketFactory.createSocket(raw, null, raw.port, true) as SSLSocket
+                ssl.useClientMode = false
+                val inp = ssl.inputStream
+                var t = 0; var n = 0
+                while (n < 20000) { val c = inp.read(); if (c < 0) break; n++; t = (t shl 8) or c; if (t == 0x0D0A0D0A) break }
+                val o = ssl.outputStream
+                o.write("HTTP/1.0 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: 1000\r\n\r\nabc".toByteArray()); o.flush()
+                /* end OUR side of the body only (so the relay sees the truncation), then keep the socket open and listen:
+                   -1 means the relay closed the connection, a timeout means it abandoned the socket to a later GC */
+                ssl.shutdownOutput()
+                ssl.soTimeout = com.ytfocus.app.Slow.ms(3_000).toInt()
+                val r = try { inp.read() } catch (e: java.net.SocketTimeoutException) { -2 }
+                peerRead.set(if (r == -1) "EOF" else "read=$r (still open)")
+                sawClose.set(r == -1)
+                try { ssl.close() } catch (_: Exception) {}
+            } catch (_: Exception) {}
+        }
+        try {
+            val p2 = TrackedPool(protect = {}, route = { _, _ -> InetSocketAddress("127.0.0.1", srv.localPort) }, sslFactory = { clientCtx.socketFactory }, readTimeoutMs = 10_000)
+            val doc10 = "GET /feed HTTP/1.0\r\nHost: www.youtube.com\r\nSec-Fetch-Dest: document\r\n\r\n"
+            val out = ByteArrayOutputStream()
+            val keep = Http1.relay(BufferedInputStream(doc10.toByteArray(Charsets.ISO_8859_1).inputStream()), out, "www.youtube.com", p2, injecting)
+            assertFalse("a truncated answer is not a keep-alive answer", keep)
+            origin.join(com.ytfocus.app.Slow.ms(5_000))
+            assertTrue("the origin must see the connection close, not wait for a GC: ${peerRead.get()}", sawClose.get())
+        } finally { try { srv.close() } catch (_: Exception) {} }
+    }
+
     @Test fun nothingLeaksAfterManyBrokenOrigins() {
         fun fds() = java.io.File("/proc/self/fd").list()!!.size
         val p = pool()
