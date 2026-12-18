@@ -21,7 +21,12 @@ const S={
  resetSaved:ss.includes('varundoOpenbyrememberSaveable{mutableStateOf(false)}')&&ss.includes('varundoEndbyrememberSaveable{mutableStateOf(0L)}'),
  resetOnce:ss.includes('action={if(!undoOpen)scope.launch(Dispatchers.IO){')&&ss.includes('if(kept){undoEnd='),
  // Cert lines and the installer result
- certLines:cs.includes('varfailedbyrememberSaveable')&&cs.includes('varexportFailedbyrememberSaveable')&&cs.includes('rememberLauncherForActivityResult(StartActivityForResult()){tick++}'),
+ /* the cert page installs through Android Settings (11+ answers no result), so the re-read is driven by ON_RESUME, not by
+    an activity result: one observer, added once in a DisposableEffect keyed on the owner and removed on dispose, one tick++
+    in the whole file. A second bump site or a second observer would re-read the store more than once per return. */
+ certLines:cs.includes('varfailedbyrememberSaveable')&&cs.includes('varexportFailedbyrememberSaveable')&&
+   cs.includes('DisposableEffect(owner){valobs=LifecycleEventObserver{_,ev->if(ev==Lifecycle.Event.ON_RESUME)tick++}')&&
+   cs.includes('onDispose{owner.lifecycle.removeObserver(obs)}')&&(cs.split('tick++').length-1)===1,
  // typed text: every text box keeps a saveable TextFieldValue/String (the IME composition is inside it)
  fieldSaved:tp.includes('vartfvbyrememberSaveable(stateSaver=BoundedTextFieldValueSaver)')&&hs.includes('vartfvbyrememberSaveable(stateSaver=BoundedTextFieldValueSaver)')&&edit.includes('varnamebyrememberSaveable(index,stateSaver=BoundedStringSaver)')&&st.includes('BoundedTextFieldValueSaver'),
  // keyword clash warning: derived from the text, recomputed after a recreate
@@ -36,7 +41,7 @@ const S={
 row('D3  the delete write and the Undo push are one NonCancellable unit (a recreate cannot run the delete twice or drop the push), and the Undo tap is NonCancellable too',S.deleteOnce&&S.undoOnce);
 row('D4  process death ends the topic Undo (TopicUndo is in memory), the same rule as the Reset filter list Undo (its orphan copy is dropped when the page opens): one consistent rule, nothing half-restored',S.undoPeek&&ss.includes('LaunchedEffect(Unit){if(!undoOpen)kotlinx.coroutines.withContext(Dispatchers.IO){com.ytfocus.app.inject.Filters.dropUndoCopy(ctx)}}'));
 row('D5  rotation inside the Reset filter list Undo window: the open flag and the window end are saved (same 5 s, not a restarted one); a second Reset tap is ignored while the row is open, so the copy cannot be replaced mid-window',S.resetSaved&&S.resetOnce);
-row('D6  rotation or process death with a cert result line up: the failed and export-failed lines are saved; the installer launcher re-registers and the result bumps the re-read tick exactly once',S.certLines);
+row('D6  rotation or process death with a cert result line up: the failed and export-failed lines are saved, and coming back from the system installer bumps the re-read tick exactly once (one ON_RESUME observer, added once and removed on dispose)',S.certLines);
 row('D7  typed text (topic name, keywords, channels, the Home keywords box) is held in rememberSaveable text state, so a recreate keeps it, IME composition included',S.fieldSaved);
 row('D8  the duplicate-marker warning is derived from the text (remember(text)), so after a recreate it recomputes from the restored text and cannot go stale while typing',S.warnDerived);
 row('D9  no save runs twice after a recreate: the ON_STOP flush cancels the pending debounce (kwCommitted = null / dropPendingText), and the leave flush writes only when something is unsaved (unsavedOnLeave)',S.noDoubleFlush);
