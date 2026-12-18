@@ -56,6 +56,15 @@ const languageRows=[...between(languagesSrc,'val all: List<Lang> = listOf(','\n 
 const backupRows=targets(block(backupSrc,'fun BackupCard('));
 const pageSrc=settings.slice(settings.indexOf('PageScaffold(stringResource(R.string.language)'));
 const pageTargets=targets(pageSrc);
+/* The Undo row is on the page only while its window is open, and the table has to say so. The sentence was added to
+   docs/FOCUS_ORDER_TABLE.md by hand in #113 because targets() only reads a gate that sits on the call's own line, and this
+   one wraps a Card on the line above. The condition is read from the source here and checked, so the sentence cannot
+   outlive the gate that makes it true. */
+const pageCond={'filters_reset_done':'a filter-list reset just happened (undo window open)'};
+{
+  const gateAt=pageSrc.indexOf('if (undoOpen) Card('), rowAt=pageSrc.indexOf('filters_reset_done');
+  ck('the Language page Undo row is inside if (undoOpen), so the table may state that condition',gateAt>=0&&rowAt>gateAt);
+}
 const langLoopAt=pageSrc.indexOf('Languages.all.forEachIndexed');
 const backupAt=pageSrc.indexOf('BackupCard(pick)');
 if(langLoopAt<0)throw new Error('marker not found: Languages.all.forEachIndexed on the Language page');
@@ -66,7 +75,7 @@ ck('the language rows are a loop over Languages.all ('+languageRows.map(r=>r.tag
   languageRows.length>=2&&inLoop.length===1&&languageRows.every(r=>languagesSrc.includes('Lang("'+r.tag+'", R.string.'+r.label+')')));
 ck('the Backup card is a call on the Language page and its rows are focus targets: '+backupRows.map(r=>r.kind+':'+r.label).join(' > '),backupRows.length===3);
 const pageEvents=[];
-for(const t of pageTargets)pageEvents.push({at:t.at,rows:(t.at>=langLoopAt&&t.at<langLoopEnd)?languageRows.map(r=>({kind:'Entry',label:r.label,cond:''})):[t]});
+for(const t of pageTargets)pageEvents.push({at:t.at,rows:(t.at>=langLoopAt&&t.at<langLoopEnd)?languageRows.map(r=>({kind:'Entry',label:r.label,cond:''})):[{...t,cond:t.cond||pageCond[t.label]||''}]});
 pageEvents.push({at:backupAt,rows:backupRows.map(r=>({kind:r.kind,label:r.label,cond:''}))});
 pageEvents.sort((a,b)=>a.at-b.at);
 screens.push(['Language page (Settings)',pageEvents.flatMap(e=>e.rows)]);
