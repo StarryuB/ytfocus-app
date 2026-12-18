@@ -1,4 +1,8 @@
 # Independent reference, written from the written spec (not from matcher code).
+#
+# Spec of 2026-12-17, the part this file covers: an accented keyword matches its OWN accents only, an unaccented keyword
+# folds every variant, and the tone of a diphthong may sit on either vowel in oa / oe / uy (hoà = hòa, thuỷ = thủy).
+import re
 import unicodedata as U
 WS=set(' \t\n\v\f\r\u00a0\u1680\u2028\u2029\u202f\u205f\u3000\ufeff')|{chr(c) for c in range(0x2000,0x200b)}
 def cat(c): return U.category(c)
@@ -26,6 +30,39 @@ def norm(s):
             prev=True
         else: out.append(c); prev=False
     return ''.join(out).strip(' \x1c\x1d\x1e\x1f')
+TONES='\u0300\u0301\u0303\u0309\u0323'   # grave, acute, tilde, hook above, dot below
+def norm_exact(s):
+    """Accents kept (spec of 2026-12-17). The tone of a diphthong is moved to the second vowel, so the two legitimate
+    spellings of one word agree: hoà = hòa, khoẻ = khỏe, thuỷ = thủy. A different tone is still a different word."""
+    t=U.normalize('NFKC',s.replace('\u2122','').replace('\u2120',''))
+    t=''.join(c for c in t if cat(c)!='Cf')
+    d=_drop_leading_marks(U.normalize('NFD',t))
+    d=re.sub('([oO])(['+TONES+'])([aAeEyY])',lambda m:m.group(1)+m.group(3)+m.group(2),d)
+    d=re.sub('([uU])(['+TONES+'])([yY])',lambda m:m.group(1)+m.group(3)+m.group(2),d)
+    t=U.normalize('NFC',d)
+    t=t.lower().replace('\u00df','ss').replace('\u03c2','\u03c3').replace('\u0131','i')
+    for q in '\u2018\u2019\u201b\u2032': t=t.replace(q,"'")
+    for q in '\u201c\u201d\u201f': t=t.replace(q,'"')
+    out=[];prev=False
+    for c in t:
+        if c in WS:
+            if not prev: out.append(' ')
+            prev=True
+        else: out.append(c); prev=False
+    return ''.join(out).strip(' \x1c\x1d\x1e\x1f')
+def _drop_leading_marks(t):
+    """A mark with no letter before it is not an accent, so it starts no word: norm() drops every mark that has no base
+    (its fold loop starts with keep=False), and the exact form drops the run at the start for the same reason. A mark
+    later in the text stays: it belongs to the character before it, whatever that character is (an emoji included)."""
+    i=0
+    while i<len(t) and cat(t[i])[0]=='M': i+=1
+    return t[i:]
+def accented(s):
+    """Carries an accent of its own: a combining mark after a base, or a d-stroke."""
+    return any(c in '\u0111\u0110' for c in s) or any(cat(c)[0]=='M' for c in U.normalize('NFD',s))
+def form(s):
+    return norm_exact(s) if accented(s) else norm(s)
+
 def strip_ws(s):
     i,j=0,len(s)
     while i<j and (s[i] in WS or '\x1c'<=s[i]<='\x1f'): i+=1
@@ -55,23 +92,28 @@ def parse(line):
     for x in parts[1:]:
         x=strip_ws(x); w=x.startswith('=')
         if w: x=x[1:]
-        n=norm(x)
-        if n: ex.append((n,w))
+        n=form(x)
+        if n: ex.append((n,w,accented(x)))
     if not raw: return None
     mode='c'
     if raw[0]=='=': mode='w'; raw=raw[1:]
     elif raw[0]=='^': mode='s'; raw=raw[1:]
-    text=strip_ws(norm(raw))
+    text=strip_ws(form(raw))
     if not text: return None
-    return mode,text,ex
+    return mode,text,accented(raw),ex
 def match(kw,title):
+    """Two forms of the page text, as the page builds them: the folded one an unaccented rule looks in, the exact one an
+    accented rule looks in (spec of 2026-12-17). A rule or exclusion that carries an accent keeps its own accents."""
     p=parse(kw)
     if p is None: return None
-    mode,text,ex=p
-    h=norm(title)
+    mode,text,exact,ex=p
+    hf=norm(title); he=norm_exact(title)
+    h=he if exact else hf
     if not h: return False
     ok = word_in(text,h) if mode=='w' else h.startswith(text) if mode=='s' else text in h
     if not ok: return False
-    for t,w in ex:
-        if (word_in(t,h) if w else t in h): return False
+    for t,w,e in ex:
+        hh=he if e else hf
+        if not hh: continue
+        if (word_in(t,hh) if w else t in hh): return False
     return True
