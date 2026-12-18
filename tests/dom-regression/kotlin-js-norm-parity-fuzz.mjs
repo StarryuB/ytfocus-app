@@ -5,8 +5,11 @@ import fs from 'node:fs'; import zlib from 'node:zlib'; import path from 'node:p
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = fs.readFileSync(path.join(root, 'app/src/main/assets/injection.js'), 'utf8');
 const ix = s => { const i = src.indexOf(s); if (i < 0) { console.error('FAIL slice', s); process.exit(2); } return i; };
-const a = ix('/* ---------- text normalization'), b = ix('  var kws = arr(CFG.keywords)'), c0 = ix('  function kwMatches('), c1 = ix('  /* Many keywords: one Aho-Corasick');
-const J = new Function('CFG', 'arr', src.slice(a, b) + src.slice(c0, c1) + 'return { norm: norm, parseKw: parseKw, kwMatches: kwMatches };')({}, x => x);
+/* One slice covers norm..cardBlocked, which holds norm, normExact, tonePos, capMarks, parseKw and kwMatches; the
+   markers this used to pin (a section comment and the Aho-Corasick note) no longer exist in injection.js, so --emit
+   could not run at all. The page hands every text in both forms (folded + accents kept), so the harness does too. */
+const a = ix('  function norm(s)'), b = ix('  function cardBlocked(');
+const J = new Function('CFG', 'arr', src.slice(a, b) + 'return { norm: norm, normExact: normExact, parseKw: parseKw, kwMatches: kwMatches };')({ keywords: [], hideChannels: [], showKeywords: [], showChannels: [], whitelist: [], whitelistOn: false }, x => Array.isArray(x) ? x : []);
 // ---- Kotlin simulation (JsonFilter.kt) ----
 const CF = /\p{Cf}+/gu, LONG = /\p{M}{17,}/gu, MARK_RUN = /(\P{M})(\p{M}+)|^\p{M}+/gu, KEEP = /^(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}])\p{L}$/u;
 const KWS = /[\s\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/g; // Kotlin WS_RE (Java \s is ASCII only, the rest listed)
@@ -20,11 +23,22 @@ const kWordHit = (text, hay) => { if (!text) return false; let from = 0; for (;;
   const before = at === 0 ? null : hay.codePointAt(at - 1 - ((hay.charCodeAt(at - 1) >= 0xDC00 && hay.charCodeAt(at - 1) <= 0xDFFF && at > 1 && hay.charCodeAt(at - 2) >= 0xD800 && hay.charCodeAt(at - 2) <= 0xDBFF) ? 1 : 0));
   if (!split && (at === 0 || !isWordCp(before)) && (end >= hay.length || !isWordCp(hay.codePointAt(end)))) return true; from = at + 1; } };
 const EXCL = /(?:^|[\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF])!/;
-const kKw = raw0 => { const parts = kTrim(raw0.replace(LONG, m => Array.from(m).slice(0, 16).join('')).replace(/\u2122/g, '').replace(/\u2120/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(EXCL);
-  const excl = parts.slice(1).map(x => { x = kTrim(x); const w = x.startsWith('='); if (w) x = x.slice(1); const t = kNorm(x); return t ? { t, w } : null; }).filter(Boolean);
+// ---- the accent rule of 2026-12-17, as JsonFilter.kt implements it: normExact keeps the accents, a rule that carries
+//      an accent of its own is compared against that form, every other rule against the folded one ----
+const kCap = t => t.replace(MARK_RUN, (m, b, ms) => { if (b === undefined) return ''; const arr = Array.from(ms); return arr.length > 16 ? b + arr.slice(0, 16).join('') : m; });
+const TONE = '[\u0300\u0301\u0309\u0303\u0323]';
+const kTone = t => t.normalize('NFD').replace(new RegExp('([oO])(' + TONE + ')([aAeEyY])', 'g'), '$1$3$2').replace(new RegExp('([uU])(' + TONE + ')([yY])', 'g'), '$1$3$2').normalize('NFC');
+const kNormExact = s => { let t = kTone(kCap(s.replace(CF, '').replace(/\u2122/g, '').replace(/\u2120/g, ''))).normalize('NFKC'); t = t.replace(CF, ''); t = t.normalize('NFC');
+  t = t.toLowerCase().replace(/\u00DF/g, 'ss').replace(/\u03C2/g, '\u03C3').replace(/\u0131/g, 'i').replace(/[\u2018\u2019\u201B\u2032]/g, "'").replace(/[\u201C\u201D\u201F]/g, '"').replace(KWS, ' '); return kTrim(t); };
+const kAccented = s => /[\u0111\u0110]/.test(s) || /\p{M}/u.test(s.normalize('NFD'));
+const kForm = (x, foldAll) => (!foldAll && kAccented(x)) ? kNormExact(x) : kNorm(x);
+const kKw = (raw0, foldAll = false) => { const parts = kTrim(raw0.replace(LONG, m => Array.from(m).slice(0, 16).join('')).replace(/\u2122/g, '').replace(/\u2120/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(EXCL);
+  const excl = parts.slice(1).map(x => { x = kTrim(x); const w = x.startsWith('='); if (w) x = x.slice(1); const t = kForm(x, foldAll); return t ? { t, w, ex: !foldAll && kAccented(x) } : null; }).filter(Boolean);
   let r = kTrim(parts[0]), mode = 0; if (r.startsWith('=')) { r = r.slice(1); mode = 1; } else if (r.startsWith('^')) { r = r.slice(1); mode = 2; }
-  const phrase = kNorm(r); return phrase ? { mode, phrase, excl } : null; };
-const kMatches = (k, h) => { const hit = k.mode === 1 ? kWordHit(k.phrase, h) : k.mode === 2 ? h.startsWith(k.phrase) : h.includes(k.phrase); return hit && !k.excl.some(e => e.w ? kWordHit(e.t, h) : h.includes(e.t)); };
+  const exact = !foldAll && kAccented(r), phrase = kForm(r, foldAll); return phrase ? { mode, phrase, exact, excl } : null; };
+const kMatches = (k, h) => { const hay = k.exact ? h.exact : h.fold; if (!hay) return false;
+  const hit = k.mode === 1 ? kWordHit(k.phrase, hay) : k.mode === 2 ? hay.startsWith(k.phrase) : hay.includes(k.phrase);
+  return hit && !k.excl.some(e => { const hh = e.ex ? h.exact : h.fold; if (!hh) return false; return e.w ? kWordHit(e.t, hh) : hh.includes(e.t); }); };
 // ---- inputs ----
 const text = o => !o ? '' : typeof o === 'string' ? o : o.simpleText || (Array.isArray(o.runs) ? o.runs.map(r => r.text || '').join('') : '') || o.content || '';
 const cards = new Map();
@@ -46,7 +60,9 @@ let nd = 0, normDiff = 0, shown = 0; const diffs = [];
 const hex = s => Array.from(s).map(c => c.codePointAt(0).toString(16)).join(' ');
 for (const [k, h] of pairs) {
   const jn = J.norm(h), kn = kNorm(h); if (jn !== kn) { normDiff++; if (diffs.length < 8) diffs.push(`NORM ${JSON.stringify(h)} [${hex(h)}] js=${JSON.stringify(jn)} kt=${JSON.stringify(kn)}`); }
-  const jk = J.parseKw(k), kk = kKw(k); const jm = !!jk && J.kwMatches(jk, J.norm(h)), km = !!kk && kMatches(kk, kNorm(h));
+  const jk = J.parseKw(k), kk = kKw(k);
+  const jm = !!jk && J.kwMatches(jk, J.norm(h), J.normExact(h));
+  const km = !!kk && kMatches(kk, { fold: kNorm(h), exact: kNormExact(h) });
   if (!!jk !== !!kk || jm !== km) { nd++; if (diffs.length < 16) diffs.push(`MATCH kw=${JSON.stringify(k)} [${hex(k)}] title=${JSON.stringify(h)} js=${jm} kt=${km} parsed js=${jk ? 1 : 0} kt=${kk ? 1 : 0}`); }
 }
 // every BMP+astral code point alone and in context
@@ -56,7 +72,8 @@ const ei = process.argv.indexOf('--emit');
 if (ei > 0) { // fixtures for NormParityFixtureTest.kt: strings as UTF-16 code units in hex (4 digits), space separated, "-" = empty
   const H = x => x.length ? Array.from({ length: x.length }, (_, i) => x.charCodeAt(i).toString(16).padStart(4, '0')).join(' ') : '-';
   const out = process.argv[ei + 1]; const rows = ['#keyword\ttitle\tjsMatch(0/1)\tjsMode(-1 dropped,0 contains,1 word,2 starts)\tjsNormTitle'];
-  for (const [k, h] of pairs) { const jk = J.parseKw(k); rows.push([H(k), H(h), jk && J.kwMatches(jk, J.norm(h)) ? 1 : 0, jk ? ({ contains: 0, word: 1, starts: 2 })[jk.mode] : -1, H(J.norm(h))].join('\t')); }
+  /* the page hands every text in both forms (folded + accents kept); the fixture records the same contract */
+  for (const [k, h] of pairs) { const jk = J.parseKw(k); rows.push([H(k), H(h), jk && J.kwMatches(jk, J.norm(h), J.normExact(h)) ? 1 : 0, jk ? ({ contains: 0, word: 1, starts: 2 })[jk.mode] : -1, H(J.norm(h))].join('\t')); }
   fs.writeFileSync(path.join(out, 'norm-pairs.tsv'), rows.join('\n') + '\n');
   const cp = ['#codepoint(hex)\tjsNorm of "a"+cp+"b" (code units)'], same = []; for (let c = 0; c < 0x110000; c++) { if (c >= 0xD800 && c <= 0xDFFF) continue; const t = 'a' + String.fromCodePoint(c) + 'b', n = J.norm(t); if (n !== t.toLowerCase()) cp.push(c.toString(16) + '\t' + H(n)); else if (c % 5003 === 0) same.push(c.toString(16) + '\t' + H(n)); }
   fs.writeFileSync(path.join(out, 'norm-codepoints.tsv'), cp.concat(same).join('\n') + '\n');
