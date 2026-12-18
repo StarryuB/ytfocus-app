@@ -51,7 +51,7 @@ function analyse(src) {
 
   /* T2: one set of toggles everywhere. */
   if (allEqual && groups.length > 0)
-    row('GREEN', 'T2', groups.length + ' toggles, one set everywhere: the page groups, the labels, the store field list, the valueOf/with mapping and the Config defaults all name the same fields, so no toggle can be shown but never stored, or stored but never shown' + (OFF_HOME_PAGE.length ? '; ' + OFF_HOME_PAGE.join(', ') + ' is the only row off the Home page, and its own page writes it' : ''));
+    row('GREEN', 'T2', fields.length + ' toggles, one set everywhere: the page groups, the labels, the store field list, the valueOf/with mapping and the Config defaults all name the same fields, so no toggle can be shown but never stored, or stored but never shown' + (OFF_HOME_PAGE.length ? '; ' + OFF_HOME_PAGE.join(', ') + ' is the only row off the Home page (' + groups.length + ' there), and its own page writes it' : ''));
   else row('RED', 'T2', 'toggle sets differ: groups=' + groups.length + ' labels=' + labels.length + ' fields=' + fields.length + ' valueOf=' + valueOfCases.length + ' with=' + withCases.length + ' defaults=' + defaults.length + ' offHomeRow=' + offHomeHasItsOwnRow);
 
   /* T3: process death: stored, guarded, and re-read at start. */

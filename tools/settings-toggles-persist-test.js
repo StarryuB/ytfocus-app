@@ -131,6 +131,15 @@ const row = (res, id) => (res.rows.find(r => r[1] === id) || ['?', id, ''])[0];
   check('a field with no default is RED', row(res, 'T5') === 'RED');
 }
 
+/* 8. the T2 line counts the toggles from Config.TOGGLE_FIELDS, not from the Home page's rows: the off-home
+   field is in the store and in the labels' set but not in TOGGLE_GROUPS, so a count taken from the groups
+   understates the set (it read 29 while Config held 30). */
+{
+  const res = analyse(sources());
+  const t2 = (res.rows.find(r => r[1] === 'T2') || ['?', 'T2', ''])[2];
+  check('the T2 line counts the store fields, not the Home rows', t2.startsWith(FIELDS.length + ' toggles, one set everywhere') && !t2.startsWith((FIELDS.length - 1) + ' toggles'), t2.slice(0, 40));
+}
+
 console.log('ran ' + ran + ' cases');
 console.log(fails.length ? fails.length + ' FAIL' : 'ALL GREEN');
 process.exit(fails.length ? 1 : 0);
