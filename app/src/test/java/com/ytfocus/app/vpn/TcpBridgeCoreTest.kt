@@ -98,12 +98,15 @@ class TcpBridgeCoreTest {
         /** One protocol round: waits until an ACK moves the ack number or the window, at most [ms] as a guard against a
             bridge that has gone silent. False means the round changed nothing, which is what the caller counts as a stall. */
         fun awaitProgress(beforeAck: Long, beforeWin: Int, ms: Long = 100): Boolean {
+            /* compared against the same atomic the caller reads its (ack, win) from: against the loose volatiles a round returned "progress" at once whenever they disagreed with the caller's pair, which burned all 400 rounds of a stall in 0 ms while the bridge's first ACK was still in flight */
+            val before = (beforeAck shl 16) or (beforeWin.toLong() and 0xFFFF)
             val end = System.currentTimeMillis() + ms
-            while (System.currentTimeMillis() < end) { if (lastAck != beforeAck || lastWin != beforeWin) return true; Thread.sleep(1) }
-            return lastAck != beforeAck || lastWin != beforeWin
+            while (System.currentTimeMillis() < end) { if (ackWin.get() != before) return true; Thread.sleep(1) }
+            return ackWin.get() != before
         }
-        /** (ack shl 16) | win of the newest ACK packet as ONE atomic: the sender's flow control must read the pair from the same packet. Two volatiles tear under load (a stale-high win with a fresh ack inflates the room by what the bridge queued in between), the client then sends past the advertised window, the bridge drops the extra segments like any stack and dup-acks them, and this client never retransmits: the lost bytes freeze inflight at a full window for ever. */
-        val ackWin = java.util.concurrent.atomic.AtomicLong((-1L shl 16) or 65535L)
+        /** (ack shl 16) | win of the newest ACK packet as ONE atomic: the sender's flow control must read the pair from the same packet. Two volatiles tear under load (a stale-high win with a fresh ack inflates the room by what the bridge queued in between), the client then sends past the advertised window, the bridge drops the extra segments like any stack and dup-acks them, and this client never retransmits: the lost bytes freeze inflight at a full window for ever.
+            Seeded with the connection state right after the handshake (snd.una = the client's snd.nxt, a full window), not with a sentinel: a sentinel of -1 decodes to ack = 0xFFFFFFFF, so the client computes in-flight = snd.nxt + 1 and burns its phantom window one byte per byte. It ran out after exactly 64,533 bytes, before the first ACK of a loaded runner was processed, and the case then failed as a stall that never happened (sent=64533 of 8388608, acks=0, 448 rounds in 0 ms). */
+        val ackWin = java.util.concurrent.atomic.AtomicLong((c.sndNxt shl 16) or 65535L)
         private val t = thread(isDaemon = true) {
             while (true) {
                 val p = wire.q.poll(200, TimeUnit.MILLISECONDS) ?: if (stop) break else continue
@@ -327,7 +330,7 @@ class TcpBridgeCoreTest {
             }
             s.eof.countDown()
         }
-        val c = C(40010, srv.port); c.syn()!!; val rx = c.autoAck(); rx.lastAck = c.sndNxt
+        val c = C(40010, srv.port); c.syn()!!; val rx = c.autoAck()   /* ackWin is seeded with c.sndNxt by autoAck: seeding the loose lastAck did nothing, the loop reads ackWin */
         val blk = pattern(1400, 4); var sent = 0; val t0 = System.nanoTime()
         val seg = 1400
         /* The verdict is protocol state, not the clock: a round either hands a new byte to the bridge or retransmits from
@@ -365,7 +368,7 @@ class TcpBridgeCoreTest {
                     c.data(blk.copyOf(1)); sent += 1
                 }
                 rx.awaitProgress(beforeAck, beforeWin)
-                if (rx.lastWin >= 2 * seg) reopened = true
+                if ((rx.ackWin.get() and 0xFFFFL) >= 2 * seg) reopened = true
             }
             if (sent == sentBefore) stale++ else stale = 0
         }
