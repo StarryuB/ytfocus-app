@@ -3,6 +3,12 @@ package com.ytfocus.app.inject
 /** Finds every `name = {...}` or `name = '<js string literal of JSON>'` in an HTML page and rewrites the JSON with [fn]. */
 object EmbeddedJson {
     private const val UNTERMINATED = -1
+
+    /** Thrown by a rewrite function that was handed text it cannot use (cut off, not JSON, or nested past the walker's limit).
+        The scan then reads that occurrence as "not the assignment" and keeps looking instead of stepping past it: an earlier
+        mention of the name (`ytInitialData = {` in a <title>, a comment or an attribute) whose brace happens to close after the
+        real assignment would otherwise swallow it, and the page would stay unfiltered (MentionBeforeDataTest). */
+    class NotJson : RuntimeException(null, null, false, false)
     private const val MAX_UNTERMINATED = 8
     private fun isIdent(c: Char) = c.isLetterOrDigit() || c == '_' || c == '$'
 
@@ -83,7 +89,7 @@ object EmbeddedJson {
         }
         if (end < 0) return html to UNTERMINATED
         val json = html.substring(j, end + 1)
-        val replaced = fn(json)
+        val replaced = try { fn(json) } catch (e: NotJson) { return null }
         if (replaced == json) return html to end + 1
         /* org.json writes "<" raw; inside a <script> a raw "<!--" plus "<script" swallows the closing tag. Escape it (valid JSON, same value). */
         val safe = replaced.replace("<", "\\u003c")
@@ -104,7 +110,7 @@ object EmbeddedJson {
         if (k >= html.length) return null
         val decoded = JsLiteral.decode(html.substring(q + 1, k)) ?: return null
         if (!decoded.startsWith("{")) return null
-        val out = fn(decoded)
+        val out = try { fn(decoded) } catch (e: NotJson) { return null }
         if (out == decoded) return html to k + 1
         val enc = JsLiteral.encode(out)
         return (html.substring(0, q + 1) + enc + html.substring(k)) to (q + 1 + enc.length + 1)
