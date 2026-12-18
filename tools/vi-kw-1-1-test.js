@@ -26,8 +26,10 @@ async function group(cfg, titles, url) {
 (async () => {
   /* A. the case list */
   const A = [
-    ['cướp', 'CƯỚP', 1], ['cướp', 'cươp', 1], ['Cướp', 'cướp', 1], [NFD('cướp'), 'Cướp', 1], [NFD('cướp'), NFD('CƯỚP'), 1],
-    ['đá bóng', 'ĐÁ BÓNG', 1], ['đá bóng', 'da bong', 1], ['cướp 🔥', 'CƯỚP 🔥', 1], ['🔥', 'Video 🔥 hot', 1],
+    /* re-pinned 2026-12-17 for the owner's rule: an accented keyword matches its own accents only, so "cướp" no longer
+   matches the unaccented "cươp"; the case-only rows keep matching */
+    ['cướp', 'CƯỚP', 1], ['cướp', 'cươp', 0], ['Cướp', 'cướp', 1], [NFD('cướp'), 'Cướp', 1], [NFD('cướp'), NFD('CƯỚP'), 1],
+    ['đá bóng', 'ĐÁ BÓNG', 1], ['đá bóng', 'da bong', 0], ['cướp 🔥', 'CƯỚP 🔥', 1], ['🔥', 'Video 🔥 hot', 1],
     ['đá     bóng', 'Đá bóng', 1], ['  đá bóng  ', 'Đá bóng', 1], ['\u0301', 'Cướp biển', 0], ['\u0301\u0300', 'abc', 0],
     ['cướp', 'Nhạc trẻ remix', 0], ['=cướp', 'Cướp biển', 1], ['=cướp', 'CướpBienTV', 0], ['^đá', 'ĐÁ BÓNG', 1], ['^đá', 'Bóng đá', 0],
     ['phim !hoạt hình', 'Phim hoạt hình', 0], ['phim !hoạt hình', 'Phim hành động', 1], ['đ', 'Đại học', 1],
@@ -51,7 +53,9 @@ async function group(cfg, titles, url) {
   /* C. Show-only: a video stays only when it matches */
   {
     const hs = await group(CFG({ showKeywords: ['cướp'] }), ['CƯỚP', 'Cướp biển', 'cuop', NFD('Cướp'), 'Nhạc trẻ']);
-    [1, 1, 1, 1, 0].forEach((exp, i) => ok(hs[i] === (exp ? 0 : 1), 'C show kw=cướp row ' + i + ' hidden=' + hs[i]));
+    /* row 2 is the unaccented "cuop": the accented show keyword does not match it (rule of 2026-12-17), so that card
+       is hidden like row 4 */
+    [1, 1, 0, 1, 0].forEach((exp, i) => ok(hs[i] === (exp ? 0 : 1), 'C show kw=cướp row ' + i + ' hidden=' + hs[i]));
   }
   /* D. canonical lines: what JsonFilter.packForPage emits (checked against the compiled Kotlin), the page must not re-normalise */
   {

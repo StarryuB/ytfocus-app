@@ -47,10 +47,33 @@ class ImeViFuzzTest {
     }
     private fun cs(s: String): String = when (rnd.nextInt(5)) { 0 -> s.uppercase(); 1 -> s.lowercase(); else -> s }
 
-    /** Independent model of the fold for Vietnamese + ASCII text: NFD, drop marks, d-stroke to d, lower case, spaces collapsed. */
+    /* The reference model. It is independent in HOW it computes the answer (its own fold, its own boundary test), not in
+       WHAT the law is: it follows the owner's rules of 2026-12-17, so when a rule changes the model changes with it and
+       this note says why.
+         spec updated 2026-12-17: an accented keyword (or exclusion) is compared against the exact form, so it matches its
+         own accents only; an unaccented one folds every variant. Tone position is free within oa/oe/uy for all tones
+         (hoa/hoà, khoe/khoẻ, thuy/thuỷ), so the exact form moves that tone to the second vowel. Invisible characters
+         (Unicode category Cf: ZWSP, ZWNJ, BOM, the bidi controls) are stripped before comparison, as both layers do. */
+    private val TONES = "\u0300\u0301\u0303\u0309\u0323"
+    private val CF = Regex("\\p{Cf}")
+    private val SPACES = Regex("[\\s\u00A0\u2000-\u200A\u3000]+")
     private fun ref(s: String): String =
-        nfd(s).replace(Regex("\\p{M}+"), "").replace('đ', 'd').replace('Đ', 'd').lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i').replace(Regex("[\\s\\u00A0\\u2000-\\u200A\\u3000]+"), " ").trim()
-    private fun isAl(c: Char) = c in 'a'..'z' || c in '0'..'9'
+        nfd(CF.replace(s, "")).replace(Regex("\\p{M}+"), "").replace('đ', 'd').replace('Đ', 'd').lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i').replace(SPACES, " ").trim()
+    /** The exact form: accents kept, the tone of oa/oe/uy moved to the second vowel so both spellings agree. */
+    private fun refExact(s: String): String {
+        var d = nfd(CF.replace(s, ""))
+        d = Regex("([oO])([$TONES])([aAeEyY])").replace(d) { m -> m.groupValues[1] + m.groupValues[3] + m.groupValues[2] }
+        d = Regex("([uU])([$TONES])([yY])").replace(d) { m -> m.groupValues[1] + m.groupValues[3] + m.groupValues[2] }
+        return SPACES.replace(nfc(d).lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i'), " ").trim()
+    }
+    /** Does the text carry an accent of its own: a combining mark after a base, or a d-stroke. */
+    private fun accented(s: String) = s.any { it == 'đ' || it == 'Đ' } || Regex("\\p{M}").containsMatchIn(nfd(s))
+    /** A letter, digit or mark in any script: the boundary the matcher uses (not ASCII-only). */
+    private fun isWord(c: Int): Boolean {
+        if (Character.isLetterOrDigit(c)) return true
+        val t = Character.getType(c).toByte()
+        return t == Character.NON_SPACING_MARK || t == Character.ENCLOSING_MARK || t == Character.COMBINING_SPACING_MARK
+    }
     private fun refHit(kw: String, mode: Int, t: String): Boolean {
         if (kw.isEmpty()) return false
         if (mode == 0) return t.contains(kw)
@@ -59,7 +82,7 @@ class ImeViFuzzTest {
         while (true) {
             val at = t.indexOf(kw, from); if (at < 0) return false
             val e = at + kw.length
-            if ((at == 0 || !isAl(t[at - 1])) && (e >= t.length || !isAl(t[e]))) return true
+            if ((at == 0 || !isWord(t.codePointBefore(at))) && (e >= t.length || !isWord(t.codePointAt(e)))) return true
             from = at + 1
         }
     }
@@ -79,8 +102,11 @@ class ImeViFuzzTest {
         val mode = rnd.nextInt(3)
         val ex = if (rnd.nextInt(3) == 0) pick(words) else null
         val line = arrayOf("", "=", "^")[mode] + kwTxt + (if (ex != null) " !" + form(ex) else "")
-        val rt = ref(title.replace("\u200B", "").replace("\u200D", "").replace("\uFEFF", "").replace("\u202E", "").replace("\u2066", ""))
-        val exp = refHit(ref(kwTxt), mode, rt) && !(ex != null && rt.contains(ref(ex)))
+        /* both sides of the comparison take the form the law picks: exact for an accented keyword, folded for an
+           unaccented one (spec of 2026-12-17, see refExact) */
+        val kwAcc = accented(kwTxt)
+        val exp = refHit(if (kwAcc) refExact(kwTxt) else ref(kwTxt), mode, if (kwAcc) refExact(title) else ref(title)) &&
+            !(ex != null && (if (accented(ex)) refExact(title).contains(refExact(ex)) else ref(title).contains(ref(ex))))
         return Row(line, title, exp)
     }
 
@@ -89,7 +115,7 @@ class ImeViFuzzTest {
         for (i in 0 until n) {
             val r = genRow()
             val kw = JsonFilter.Kw(r.kwLine)
-            val got = kw.phrase.isNotEmpty() && kw.matches(JsonFilter.norm(r.title))
+            val got = kw.phrase.isNotEmpty() && kw.matches(r.title)
             if (got != r.expect && bad.size < 10) bad.add("kw=${r.kwLine.map { it.code.toString(16) }} title=${r.title.map { it.code.toString(16) }} expect=${r.expect} got=$got")
         }
         assertEquals("keyword vs model mismatches: $bad", 0, bad.size)
@@ -213,7 +239,7 @@ class ImeViFuzzTest {
         for (i in 0 until n) {
             val r = genRow()
             val kw = JsonFilter.Kw(r.kwLine)
-            val res = if (kw.phrase.isEmpty()) -1 else if (kw.matches(JsonFilter.norm(r.title))) 1 else 0
+            val res = if (kw.phrase.isEmpty()) -1 else if (kw.matches(r.title)) 1 else 0
             if (cnt++ > 0) out.append(','); out.append('[').append(esc(r.kwLine)).append(',').append(esc(r.title)).append(',').append(res).append(']')
         }
         File("build/ime-vi-corpus.json").writeText(out.append("]").toString())
