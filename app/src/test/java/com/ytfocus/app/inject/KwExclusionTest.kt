@@ -5,7 +5,8 @@ import org.junit.Test
 
 class KwExclusionTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
-    private fun m(kw: String, text: String) = JsonFilter.Kw(kw).matches(JsonFilter.norm(text))
+    /* raw text, so the matcher builds both forms like the page does */
+    private fun m(kw: String, text: String) = JsonFilter.Kw(kw).matches(text)
     @Test fun exclusionBlocksMatch() {
         assertTrue(m("=game !nba", "Gameplay and game tips"))
         assertFalse(m("=game !nba", "NBA finals game 7 highlights"))
@@ -13,7 +14,10 @@ class KwExclusionTest {
     @Test fun exclusionIsAccentInsensitive() {
         assertFalse(m("=hoc !vien", "Học viện cảnh sát"))
         assertTrue(m("=hoc !vien", "Học Python"))
-        assertFalse(m("=hoc !viện", "Hoc vien cong nghe"))
+        /* re-pinned 2026-12-17: an accented exclusion keeps its own accents, so "!viện" no longer fires on the
+           unaccented "vien"; the unaccented "!vien" above still does. The negative keeps the accented form honest. */
+        assertTrue(m("=hoc !viện", "Hoc vien cong nghe"))
+        assertFalse("the accented exclusion must still fire on the accented text", m("=hoc !viện", "Học viện cảnh sát"))
     }
     @Test fun multipleExclusions() {
         assertFalse(m("=game !nba !nfl", "NFL game recap"))

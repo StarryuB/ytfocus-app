@@ -143,7 +143,7 @@
    "in": "^Nhạc",
    "out": {
     "mode": "starts",
-    "text": "nhac",
+    "text": "nhạc",
     "excl": []
    }
   },
@@ -228,7 +228,7 @@
    "in": "remix!sĩ",
    "out": {
     "mode": "contains",
-    "text": "remix!si",
+    "text": "remix!sĩ",
     "excl": []
    }
   },

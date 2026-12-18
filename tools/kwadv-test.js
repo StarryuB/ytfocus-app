@@ -1,8 +1,8 @@
 const fs=require('fs');
 const src=fs.readFileSync(process.argv[2]||require('path').join(__dirname,'..','app','src','main','assets','injection.js'),'utf8');
 const a=src.indexOf('function norm(s)'), b=src.indexOf('function anyKw');
-const f=new Function('var CFG={keywords:[]};function arr(x){return Array.isArray(x)?x:[];}'+src.slice(a,b)+'; return {norm,parseKw,kwMatches};')();
-const m=(k,t)=>{const p=f.parseKw(k);return !!p&&f.kwMatches(p,f.norm(t));};
+const f=new Function('var CFG={keywords:[]};function arr(x){return Array.isArray(x)?x:[];}'+src.slice(a,b)+'; return {norm,normExact,parseKw,kwMatches};')();
+const m=(k,t)=>{const p=f.parseKw(k);return !!p&&f.kwMatches(p,f.norm(t),f.normExact(t));};
 const C=[
 ['=game !nba','NBA 2K game highlights',false],
 ['=game !nba','Game of Thrones recap',true],
@@ -15,8 +15,8 @@ const C=[
 ['=game !\uFF1Dnba','Game wnba',true],
 ['!nba','NBA',false],
 ['b\u00f3ng \u0111\u00e1','b\u00f3\u200bng \u0111\u00e1',true],
-['b\u00f3ng \u0111\u00e1','B\u00f3ng \u00d0\u00e1',true],
-['=hoc !viện','Hoc vien cong nghe',false],
+['b\u00f3ng \u0111\u00e1','B\u00f3ng \u00d0\u00e1',false],   /* eth (U+00D0) is not d-stroke: an accented keyword is exact (owner rule 2026-12-17) */
+['=hoc !viện','Hoc vien cong nghe',true],   /* the exclusion carries an accent, the text does not: nothing to exclude */
 ['=game !nba !nfl','game dev diary',true],
 ['=game !nba !nfl','NFL game recap',false],
 ];

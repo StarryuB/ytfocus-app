@@ -8,12 +8,14 @@ const S=JSON.parse(fs.readFileSync(path.join(root,'filters/filters.json'),'utf8'
 const nfc=s=>s.normalize('NFC'),nfd=s=>s.normalize('NFD');
 const R=[];const add=(k,t,e,mode='hide')=>R.push([mode,k,t,e]);
 // 1. Vietnamese forms: NFC/NFD keyword x title, accented/unaccented
-for(const kw of ['lập trình','lap trinh','LẬP TRÌNH'])for(const f of [nfc,nfd])for(const tf of [nfc,nfd])for(const t of ['Học lập trình Python','Hoc lap trinh Python','HỌC LẬP TRÌNH PYTHON'])add(f(kw),tf(t),1);
-for(const f of [nfc,nfd])for(const tf of [nfc,nfd]){add(f('=lập trình'),tf('Lập trình viên đi làm'),1);add(f('=lập trình'),tf('Lập trìnhviên'),0);add(f('=trình'),tf('Trịnh Công Sơn'),1);/* accent-insensitive by design: trinh == trình == Trịnh */add(f('=đi'),tf('Đi chơi'),1);add(f('=đi'),tf('Điều gì xảy ra'),0);add(f('=dien'),tf('Điện thoại mới'),1);}
+/* owner rule 2026-12-17: an accented keyword is exact (it needs the same accents in the title), an unaccented one folds */
+const hasAcc=x=>/\p{M}/u.test(String(x).normalize('NFD'))||/[đĐ]/.test(String(x));
+for(const kw of ['lập trình','lap trinh','LẬP TRÌNH'])for(const f of [nfc,nfd])for(const tf of [nfc,nfd])for(const t of ['Học lập trình Python','Hoc lap trinh Python','HỌC LẬP TRÌNH PYTHON'])add(f(kw),tf(t),hasAcc(kw)?(hasAcc(t)?1:0):1);
+for(const f of [nfc,nfd])for(const tf of [nfc,nfd]){add(f('=lập trình'),tf('Lập trình viên đi làm'),1);add(f('=lập trình'),tf('Lập trìnhviên'),0);add(f('=trình'),tf('Trịnh Công Sơn'),0);/* accented keyword is exact: trình is not Trịnh */add(f('=trình'),tf('Lập trình viên'),1);add(f('=đi'),tf('Đi chơi'),1);add(f('=đi'),tf('Điều gì xảy ra'),0);add(f('=dien'),tf('Điện thoại mới'),1);}
 // d-stroke and decomposed: đ has no decomposition, Đ too
-add('đường','DUONG pho',1);add('duong','Đường phố',1);add('=đường','Con đường','1'==='1'?1:0);
+add('đường','DUONG pho',0);/* accented keyword is exact */add('duong','Đường phố',1);add('=đường','Con đường','1'==='1'?1:0);
 // 2. case: Turkish dotted I, sharp s, Greek final sigma, Kelvin sign, full-width
-add('istanbul','İSTANBUL tour',1);add('İstanbul','istanbul tour',1);add('istanbul','Istanbul tour',1);add('ıstanbul','ISTANBUL',1);/* dotless i folds to i since d7b60208 */
+add('istanbul','İSTANBUL tour',1);add('İstanbul','istanbul tour',0);/* İ carries a mark, so the keyword is exact */add('istanbul','Istanbul tour',1);add('ıstanbul','ISTANBUL',1);/* dotless i folds to i since d7b60208 */
 add('strasse','STRASSE 5',1);add('straße','STRASSE 5',1);add('strasse','Straße 5',1);/* sharp s folds to ss (JsonFilter.norm, injection.js norm; decision: NormCaseFoldTest) */add('straße','Straße 5',1);
 add('σίγμα','ΣΊΓΜΑ',1);add('k','\u212A tutorial',1);add('＝game','x',0);add('python','ＰＹＴＨＯＮ course',1);add('=python','ＰＹＴＨＯＮ course',1);
 // 3. whole word with spaces / punctuation / digits
