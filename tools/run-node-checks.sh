@@ -68,6 +68,10 @@ list_checks() {
   for f in tools/*-test.js tools/oracle-probe-model.js app/src/test/*-test.js; do [ -f "$f" ] && echo "node $f"; done
   # a report script that also asserts: it sat unrun for weeks after the comment strip broke its source slice
   [ -f tests/dom-regression/keyword-syntax-vs-real-titles.mjs ] && echo "node tests/dom-regression/keyword-syntax-vs-real-titles.mjs"
+  # The JS side of the Kotlin-vs-JS fixture. It sat unrun for weeks because it lives in tests/ (the glob above only
+  # covers tools/ and app/src/test/), so the fixture drifted from the matcher in silence until a Kotlin gate caught it
+  # (2026-12-18: "^Nhạc" and "remix!sĩ" still expected the old folded phrase).
+  [ -f tests/dom-regression/kotlin-js-fixtures-test.cjs ] && echo "node tests/dom-regression/kotlin-js-fixtures-test.cjs"
   for f in $EXTRA_GATES; do [ -f "$f" ] || continue; case "$f" in *.py) echo "python3 $f";; *) echo "node $f";; esac; done
   [ -f tools/doc-sim.py ] && echo "python3 tools/doc-sim.py ."
   return 0

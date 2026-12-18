@@ -10,4 +10,6 @@
 # font-scale-measure.js, dialog-state-audit.js), now wired into EXTRA_GATES.
 # 431 on c6d81bb + the accent rule: 428 plus tools/vi-kw-accent-test.js, tools/tone-position-test.js and
 # tools/jsonfilter-accent-parity-test.js (PR #79's behaviour, ported onto the packed-list model).
-431
+# 432 on 2b59ef0 + the accent rule: 431 plus tests/dom-regression/kotlin-js-fixtures-test.cjs, the JS side of
+# the Kotlin-vs-JS fixture, which the suite never ran (it lives in tests/, outside the glob).
+432
