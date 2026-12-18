@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
@@ -35,18 +37,32 @@ class TopicEditFs2Test {
         if (c.name == "topic-editor") TopicEditPage(index = index, back = {}) else TopicsPage(back = {}, edit = {})
     }
 
+    /**
+     * The page has drawn the stored topic. Both pages draw a held frame first, and the store answers on Dispatchers.IO, which Compose
+     * idling does not track: the harness's quiet window can end on that held frame, and the case then walks and draws the page while
+     * the frame that carries the topic replaces it. On 0d0c297 this test was red in one CI run and green in another on the same sha.
+     * The editor's signal is its text boxes (the held frame has none), the list's is the row named after the topic.
+     */
+    private fun awaitLoaded(caseName: String, topicName: String) = rule.waitUntil(com.ytfocus.app.Slow.ms(5_000)) {
+        if (caseName == "topic-editor") rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+        else rule.onAllNodes(hasText(topicName, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    }
+
     @Test
     fun topicEditorAndPopulatedListAtLargeFont() {
         val app = ApplicationProvider.getApplicationContext<Context>()
+        val topicName = "Chủ đề có tên khá dài để thử xuống dòng"
         index = runBlocking {
-            Settings.addTopic(app, Topic("Chủ đề có tên khá dài để thử xuống dòng").copy(
+            Settings.addTopic(app, Topic(topicName).copy(
                 keywords = (1..12).map { "từ khóa $it" }, channels = (1..4).map { "kênh $it" }))
         }
         harness.start()
         val failures = mutableListOf<String>()
         for (name in listOf("topic-editor", "topic-list")) for (scale in listOf(1.0f, 2.0f)) for (night in listOf(false, true)) {
             val c = Case(name, "vi", scale, night)
-            harness.show(c); harness.shot(outDir, c)
+            harness.show(c)
+            awaitLoaded(name, topicName)
+            harness.shot(outDir, c)
             val all = mutableListOf<SemanticsNode>()
             fun walk(n: SemanticsNode) { all += n; n.children.forEach(::walk) }
             val rootH = rule.onRoot().fetchSemanticsNode().size.height
