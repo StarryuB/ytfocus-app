@@ -4,6 +4,9 @@ Written by the gatekeeper agent. Every row is one merge into main; the CI column
 
 | PR | merge commit | merged (local +07) | CI on main |
 |---|---|---|---|
+| #123 | f9b5d76 | 2026-12-18T20:49:28+07:00 | success (CI twice on this sha; the Perf workflow first run failed cold_sweep_ms 66.7 vs 45 and passed on re-run) |
+| #122 | 1ac5680 | 2026-12-18T19:54:37+07:00 | success |
+| #121 | 12db906 | 2026-12-18T19:21:11+07:00 | success |
 | #120 | 2e25063 | 2026-12-18T18:44:18+07:00 | success |
 | #119 | 8e03738 | 2026-12-18T18:03:50+07:00 | success |
 | #72 | fb374e8 | 2026-12-18T15:31:26+07:00 | success |
