@@ -35,7 +35,9 @@ class NormParityFixtureTest {
             val dropped = k.phrase.isEmpty()
             val mode = if (dropped) -1 else when (k.mode) { 0 -> 0; 1 -> 1; else -> 2 }
             val nt = JsonFilter.norm(title)
-            val got = !dropped && k.matches(nt)
+            /* the page hands every text in both forms; matching the folded text alone would make an accented keyword miss
+               on this side and hit on the JS side for scripts whose marks norm() keeps (Thai, Devanagari, Katakana) */
+            val got = !dropped && k.matches(title)
             if (mode != wantMode || got != wantMatch || nt != wantNorm)
                 bad.add("kw=[${show(kw)}] title=[${show(title)}] mode kt=$mode js=$wantMode match kt=$got js=$wantMatch norm kt=[${show(nt)}] js=[${show(wantNorm)}]")
         }

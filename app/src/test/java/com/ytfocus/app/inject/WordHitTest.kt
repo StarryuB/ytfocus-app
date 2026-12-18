@@ -41,12 +41,18 @@ class WordHitTest {
         val r = Random(3); val ab = "abcdefghij klmnop"
         fun rnd(n: Int) = buildString { repeat(n) { append(ab[r.nextInt(ab.length)]) } }
         val kws = List(2000) { JsonFilter.Kw("=" + rnd(200)) }
-        val titles = List(500) { rnd(1000) }
-        val t0 = System.nanoTime()
-        var hits = 0
-        for (t in titles) for (k in kws) if (k.matches(t)) hits++
-        val ms = (System.nanoTime() - t0) / 1_000_000
-        println("exact 2000 kw x 500 titles: $ms ms hits=$hits")
-        assertTrue("took $ms ms (regex version took ~12000 ms)", ms < com.ytfocus.app.Slow.ms(30_000))
+        val hays = List(500) { JsonFilter.Hay.of(rnd(1000)) }
+        fun run(ks: List<JsonFilter.Kw>): Pair<Long, Int> {
+            val t0 = System.nanoTime(); var hits = 0
+            for (h in hays) for (k in ks) if (k.matches(h)) hits++
+            return (System.nanoTime() - t0) / 1_000_000 to hits
+        }
+        run(kws)                                             // warm-up, untimed: let the JIT see the code
+        val (half, _) = run(kws.subList(0, 1000))
+        val (full, hits) = run(kws)
+        val ratio = if (half < 5) 1.0 else full.toDouble() / half    // below 5 ms the clock is too coarse to judge
+        println("exact 2000 kw x 500 titles: $full ms (1000 kw: $half ms, ratio $ratio) hits=$hits")
+        assertTrue("took $full ms, hard cap " + com.ytfocus.app.Slow.ms(30_000) + "ms (this only catches a real hang)", full < com.ytfocus.app.Slow.ms(30_000))
+        assertTrue("2000 kw took $full ms against ${half}ms for 1000 kw, ratio $ratio; linear is about 2 and a per-keyword rebuild about 4, want < 3", ratio < 3.0)
     }
 }

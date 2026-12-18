@@ -214,3 +214,18 @@ Hiding a card the user did not ask to hide costs more than letting one through, 
 pairs, so it is unmeasured rather than safe: nobody should read this as "option 4 works".
 
 Workaround for the user: type both spellings as two keyword lines ("kỹ" and "kĩ").
+
+## Keywords and accents (rule of 2026-12-17)
+
+An accented keyword is exact: `má` matches `MÁ` and `má`, and no other tone (`ma`, `mà`, `mả`, `mã`, `mạ`). `đá`
+does not match `da` or `dá`; `đ` and `d` are different letters. A keyword written without accents keeps the old
+behaviour and matches every accent variant, because that is how the owner types: `cuop` hides `cuop`, `cướp` and
+`CƯỚP`, and `da` hides `đá`. The same rule covers an exclusion and the `=`/`^` modes, and the JSON layer follows it
+too (JsonFilter.Kw on a Hay of both forms), so a card filtered in the page DOM and one filtered in the JSON answer
+agree.
+
+The tone of a diphthong may sit in either place, and both spellings are the same word in Vietnamese: `hòa` / `hoà`,
+`khỏe` / `khoẻ`, `thuỷ` / `thủy` match each other in both directions, because the exact form moves that tone to the
+second vowel. A different tone is still a different word, and a title that writes a look-alike letter (eth `Ð`
+instead of `đ`) does not match an accented keyword. Channel names are always matched folded, so a channel list typed
+without accents keeps working.

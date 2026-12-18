@@ -6,7 +6,7 @@ import org.junit.Test
 /** NFKD folding + Unicode-whitespace collapsing (parity with injection.js norm). */
 class UnicodeFoldingTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
-    private fun m(kw: String, text: String) = JsonFilter.Kw(kw).matches(JsonFilter.norm(text))
+    private fun m(kw: String, text: String) = JsonFilter.Kw(kw).matches(text)
 
     @Test fun nbspAndUnicodeSpacesCollapse() {
         assertEquals("lap trinh", JsonFilter.norm("lập trình"))
@@ -36,7 +36,11 @@ class UnicodeFoldingTest {
 
     @Test fun plainVietnameseUnaffectedByNfkd() {
         assertEquals("nhac tre hay nhat", JsonFilter.norm("Nhạc Trẻ Hay Nhất"))
-        assertTrue(m("=nhạc", "hay nhac hot"))
+        /* Re-pinned for the owner's rule of 2026-12-17: an accented keyword matches its own accents only, so "=nhạc" no
+           longer matches the unaccented "hay nhac hot"; the unaccented keyword still folds every variant, which the
+           next line keeps. */
+        assertFalse(m("=nhạc", "hay nhac hot"))
+        assertTrue(m("=nhac", "hay nhạc hot"))
         assertFalse(m("=nhac", "nhacxxx"))
     }
 }

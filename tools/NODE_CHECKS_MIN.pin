@@ -8,4 +8,6 @@
 # the CI coverage job fails if the shards ran fewer than it.
 # 428 on c30d4ed: 425 plus the three gates that were red and outside the suite (focus-order-table.js,
 # font-scale-measure.js, dialog-state-audit.js), now wired into EXTRA_GATES.
-428
+# 431 on c6d81bb + the accent rule: 428 plus tools/vi-kw-accent-test.js, tools/tone-position-test.js and
+# tools/jsonfilter-accent-parity-test.js (PR #79's behaviour, ported onto the packed-list model).
+431

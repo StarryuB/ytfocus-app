@@ -83,6 +83,53 @@ object JsonFilter {
             .replace(WS_RE, " ").trim()
     }
 
+    /** Bounds mark runs at 16 without folding them: NFKC canonical reordering is quadratic on a long run. */
+    private fun capMarks(t: String): String = MARK_RUN.replace(t) { m ->
+        val b = m.groups[1]?.value ?: return@replace ""
+        val ms = m.groups[2]!!.value
+        if (ms.codePointCount(0, ms.length) > 16) b + ms.substring(0, ms.offsetByCodePoints(0, 16)) else m.value
+    }
+
+    /** Vietnamese writes the tone of a diphthong in either place ("hoà"/"hòa", "khoẻ"/"khỏe", "thuỷ"/"thủy"); both are
+     *  correct spelling, so the exact form puts the tone on the second vowel. The fold form drops the tone anyway. Only
+     *  these three pairs, and only the tone mark: a different tone still misses. Mirrors injection.js tonePos(). */
+    private val TONE_OA = Regex("([oO])([\u0300\u0301\u0309\u0303\u0323])([aAeEyY])")
+    private val TONE_UY = Regex("([uU])([\u0300\u0301\u0309\u0303\u0323])([yY])")
+    private fun tonePos(t: String): String = Normalizer.normalize(
+        TONE_UY.replace(TONE_OA.replace(Normalizer.normalize(t, Normalizer.Form.NFD), "$1$3$2"), "$1$3$2"),
+        Normalizer.Form.NFC)
+
+    /** The exact form: compatibility-folded and composed (NFKC), case-folded, accents KEPT. A keyword that carries an
+     *  accent of its own is compared against this form, so "má" matches "MÁ" and not "ma" (the owner's rule,
+     *  2026-12-17: "khớp đúng dấu"). Mirrors injection.js normExact(). */
+    fun normExact(s: String): String {
+        var t = Normalizer.normalize(tonePos(capMarks(foldUnicodeNew(s).replace(CF_RE, "").replace("\u2122", "").replace("\u2120", ""))), Normalizer.Form.NFKC)
+        t = t.replace(CF_RE, "")
+        t = Normalizer.normalize(t, Normalizer.Form.NFC)
+        return t.lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i')
+            .replace('\u2018', '\'').replace('\u2019', '\'').replace('\u201B', '\'').replace('\u2032', '\'')
+            .replace('\u201C', '"').replace('\u201D', '"').replace('\u201F', '"')
+            .replace(WS_RE, " ").trim()
+    }
+
+    /** Does the text carry an accent of its own: a combining mark after any base, or a d-stroke. */
+    fun accented(s: String): Boolean {
+        val t = Normalizer.normalize(s, Normalizer.Form.NFD)
+        return t.indexOfAny(charArrayOf('\u0111', '\u0110')) >= 0 || Regex("\\p{M}").containsMatchIn(t)
+    }
+
+    /** One page text in the two forms the matcher needs: [fold] has the accents folded away (an unaccented keyword
+     *  matches it), [exact] keeps them (an accented keyword matches it). */
+    class Hay(val fold: String, val exact: String) {
+        val isEmpty: Boolean get() = fold.isEmpty() && exact.isEmpty()
+        companion object {
+            val EMPTY = Hay("", "")
+            fun of(raw: String) = Hay(norm(raw), normExact(raw))
+            /** a text only the folded rules may see (the exact side is not built) */
+            fun folded(t: String) = Hay(t, "")
+        }
+    }
+
     /* exclusion marker: "!" at line start or after whitespace; same set as JS \s (Kotlin \s is ASCII-only) */
     private val EXCL_SPLIT = Regex("(?:^|[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF])!")
     /* scripts written without spaces between words (no word boundary to test): see wordHit */
@@ -111,20 +158,25 @@ object JsonFilter {
         }
     }
 
-    class Kw(raw0: String) {
+    class Kw(raw0: String, /** a channel name: always matched folded, whatever accents it carries */
+              private val foldAll: Boolean = false) {
         val mode: Int // 0 contains, 1 exact words, 2 starts-with
         val phrase: String
+        /** true when the phrase carries an accent of its own: it is then compared against Hay.exact. */
+        val exact: Boolean
         private val wordRe: Regex?
         /** Exclusions: "=game !nba" matches game unless the text also contains nba (contains-match, normalised). */
-        private class Ex(val text: String, val word: Boolean) {
-            fun hits(t: String) = if (word) wordHit(text, t) else t.contains(text)
+        private class Ex(val text: String, val word: Boolean, val exact: Boolean) {
+            fun hits(h: Hay) = if (exact) h.exact.isNotEmpty() && (if (word) wordHit(text, h.exact) else h.exact.contains(text))
+                else if (word) wordHit(text, h.fold) else h.fold.contains(text)
         }
         private val excl: List<Ex>
         init {
             val parts = java.text.Normalizer.normalize(foldUnicodeNew(raw0).replace(LONG_MARKS) { m -> m.value.substring(0, m.value.offsetByCodePoints(0, 16)) }.replace("\u2122", "").replace("\u2120", ""), java.text.Normalizer.Form.NFKC).replace(Regex("\\p{Cf}"), "").trim().split(EXCL_SPLIT)
+            fun form(x: String) = if (!foldAll && accented(x)) normExact(x) else norm(x)
             excl = parts.drop(1).mapNotNull {
                 var x = it.trim(); val w = x.startsWith("="); if (w) x = x.substring(1)
-                val t = norm(x); if (t.isEmpty()) null else Ex(t, w)
+                val t = form(x); if (t.isEmpty()) null else Ex(t, w, !foldAll && accented(x))
             }
             var r = parts[0].trim()
             mode = when {
@@ -132,7 +184,8 @@ object JsonFilter {
                 r.startsWith("^") -> { r = r.substring(1); 2 }
                 else -> 0
             }
-            phrase = norm(r)
+            exact = !foldAll && accented(r)
+            phrase = form(r)
             /* only an empty phrase keeps the regex (it matches any boundary); a real phrase uses wordHit, like injection.js */
             wordRe = if (mode == 1 && phrase.isEmpty())
                 Regex("(^|[^\\p{L}\\p{N}\\p{M}])([^\\p{L}\\p{N}\\p{M}]|$)")
@@ -148,13 +201,19 @@ object JsonFilter {
             for (e in excl) { sb.append(" !"); if (e.word) sb.append('='); sb.append(e.text) }
             return sb.toString()
         }
-        fun matches(normText: String): Boolean {
+        /** true when any part of the rule needs the exact form of a page text. */
+        val needsExact: Boolean get() = exact || excl.any { it.exact }
+        /** A raw text: both forms are built here (the String form is the one tests and KeywordLint use). */
+        fun matches(text: String): Boolean = matches(Hay.of(text))
+        fun matches(h: Hay): Boolean {
+            val hay = if (exact) h.exact else h.fold
+            if (hay.isEmpty()) return false
             val hit = when (mode) {
-                1 -> if (wordRe != null) wordRe.containsMatchIn(normText) else wordHit(phrase, normText)
-                2 -> normText.startsWith(phrase)
-                else -> normText.contains(phrase)
+                1 -> if (wordRe != null) wordRe.containsMatchIn(hay) else wordHit(phrase, hay)
+                2 -> hay.startsWith(phrase)
+                else -> hay.contains(phrase)
             }
-            return hit && excl.none { it.hits(normText) }
+            return hit && excl.none { it.hits(h) }
         }
     }
 
@@ -355,7 +414,7 @@ object JsonFilter {
 
     class Blocker(cfg: Config, exemptShow: Boolean = false, /** the channel a channel page's own videos belong to; see channelPageName */ val pageChannel: String = "") {
         private fun kws(l: List<String>) = l.map { Kw(it) }.filter { it.phrase.isNotEmpty() }
-        private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^')) }.filter { it.phrase.isNotEmpty() }
+        private fun chans(l: List<String>) = l.map { Kw("=" + it.trim().trimStart('=', '^'), true) }.filter { it.phrase.isNotEmpty() }
         val hideKw = kws(cfg.keywords)
         val hideCh = chans(cfg.hideChannels)
         val showKw = if (exemptShow) emptyList() else kws(cfg.showKeywords)
@@ -367,6 +426,8 @@ object JsonFilter {
         val exempt = exemptShow
         /* the whitelist is a rule of its own: with no keywords it must still be asked about every card */
         val active = hideKw.isNotEmpty() || hideCh.isNotEmpty() || showActive || whiteOn
+        /** true when some keyword rule carries an accent of its own: only then is the exact form of a card's text built. */
+        val needsExact = (hideKw + showKw).any { it.needsExact }
         /** In-place edits that are not a whole-element removal (e.g. the Mix hero of a search card): the tree changed, so it must be re-serialised. */
         @JvmField var edited = 0
         /** A card dropped only because its channel is not on the whitelist (counted apart from the keyword hits). */
@@ -377,26 +438,28 @@ object JsonFilter {
         @JvmField var topicHit = false
         /** Container shelf (reelShelfRenderer): hide keywords/channels only. Show judges the items one by one -
             a show-matching Short keeps its shelf (injection.js keeps a card whose title/channel matches show, line "anyOf(showKw, ...)"). */
-        fun blocksContainer(title: String, channel: String): Boolean {
-            if (title.isEmpty() && channel.isEmpty()) return false
-            fun kw(k: Kw) = (title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel))
-            if (hideKw.any { kw(it) } || (channel.isNotEmpty() && hideCh.any { it.matches(channel) })) { kwHit = true; return true }
+        fun blocksContainer(title: String, channel: String) = blocksContainer(Hay.of(title), Hay.of(channel))
+        fun blocksContainer(title: Hay, channel: Hay): Boolean {
+            if (title.isEmpty && channel.isEmpty) return false
+            fun kw(k: Kw) = (!title.isEmpty && k.matches(title)) || (!channel.isEmpty && k.matches(channel))
+            if (hideKw.any { kw(it) } || (!channel.isEmpty && hideCh.any { it.matches(channel) })) { kwHit = true; return true }
             return false
         }
         /** Same rule as cardBlocked in injection.js: a keyword is tried on the title and on the channel separately (a phrase never spans both, ^ means start of the title). */
-        fun blocks(title: String, channel: String): Boolean {
-            if (title.isEmpty() && channel.isEmpty()) return false
-            fun kw(k: Kw) = (title.isNotEmpty() && k.matches(title)) || (channel.isNotEmpty() && k.matches(channel))
+        fun blocks(title: String, channel: String) = blocks(Hay.of(title), Hay.of(channel))
+        fun blocks(title: Hay, channel: Hay): Boolean {
+            if (title.isEmpty && channel.isEmpty) return false
+            fun kw(k: Kw) = (!title.isEmpty && k.matches(title)) || (!channel.isEmpty && k.matches(channel))
             /* both causes can hold for one card (a hide keyword AND falling outside the Show-only topic): the empty-state
                page must then say "both", so the keyword test may not short-circuit the topic test
                (the owner 2026-12-10: a card that hit both showed the keyword wording) */
-            val byKw = hideKw.any { kw(it) } || (channel.isNotEmpty() && hideCh.any { it.matches(channel) })
-            val byTopic = showActive && !(showKw.any { kw(it) } || (channel.isNotEmpty() && showCh.any { it.matches(channel) }))
+            val byKw = hideKw.any { kw(it) } || (!channel.isEmpty && hideCh.any { it.matches(channel) })
+            val byTopic = showActive && !(showKw.any { kw(it) } || (!channel.isEmpty && showCh.any { it.matches(channel) }))
             if (byKw) kwHit = true
             if (byTopic) topicHit = true
             /* the whitelist never guesses: a card whose channel this filter cannot name stays (better a leak than hiding a
                channel the user wanted to watch) */
-            val byWhite = whiteOn && channel.isNotEmpty() && whiteName(channel).let { it.isNotEmpty() && it !in white }
+            val byWhite = whiteOn && !channel.isEmpty && whiteName(channel.fold).let { it.isNotEmpty() && it !in white }
             if (byWhite) whiteHit = true
             return byKw || byTopic || byWhite
         }
@@ -410,7 +473,7 @@ object JsonFilter {
         val arr = org.json.JSONArray()
         for (raw in lines) {
             val line = if (chan) "=" + raw.trim().trimStart('=', '^') else raw
-            val kw = Kw(line)
+            val kw = Kw(line, chan)
             if (kw.phrase.isEmpty()) continue
             arr.put(kw.canonical())
         }
@@ -428,9 +491,11 @@ object JsonFilter {
            Only for the kinds whose channel this filter models: a PODCAST (and MOVIE/ALBUM) lockup has no channel row at all, and
            handing it the page channel hid 3 podcasts on the real 3Blue1Brown answer (JsonLockupKindsTest: with hideChannels
            ["3Blue1Brown"] the 1 Khan playlist and the 3 podcasts must all survive). */
-        var ch = norm(channelTextOf(r))
-        if (ch.isEmpty() && pageChannelApplies(r)) ch = bl.pageChannel
-        return bl.blocks(norm(titleTextOf(r)), ch)
+        val need = bl.needsExact
+        var chRaw = channelTextOf(r)
+        if (norm(chRaw).isEmpty() && pageChannelApplies(r)) chRaw = bl.pageChannel
+        fun hay(raw: String) = Hay(norm(raw), if (need) normExact(raw) else "")
+        return bl.blocks(hay(titleTextOf(r)), hay(chRaw))
     }
 
     /** The channel a channel page's listed videos belong to: its browse response names it in header.pageHeaderRenderer (pageTitle, or
@@ -544,13 +609,13 @@ object JsonFilter {
                 }
                 "compactChannelRenderer", "channelRenderer", "gridChannelRenderer" -> {
                     val r = el.optJSONObject(k) ?: continue
-                    if (bl.active) { val t = norm(textOf(r)); if (bl.blocks(t, t)) return true }
+                    if (bl.active) { val t = textOf(r); if (bl.blocks(t, t)) return true }
                 }
                 /* search box suggestions (youtubei search/get_search_suggestions): a suggestion holding a hide keyword is dropped; Show-only and channel rules do not apply to a query string */
                 "searchSuggestionRenderer" -> {
                     if (bl.hideKw.isNotEmpty()) {
                         val sb = StringBuilder(64); collectText(el.optJSONObject(k)?.opt("suggestion"), sb)
-                        val t = norm(sb.toString())
+                        val t = sb.toString()
                         if (t.isNotEmpty() && bl.hideKw.any { it.matches(t) }) return true
                     }
                 }
@@ -559,7 +624,7 @@ object JsonFilter {
                     val r = el.optJSONObject(k) ?: continue
                     /* reelShelfRenderer is a container: a Show keyword must keep a matching Short AND its shelf
                        (JsonModesTest real-ch-MKBHD: shelf titled "Shorts" held "Tinh nang ..." = show "tinh"); an emptied shelf drops via isEmptiedSection */
-                    if (k == "reelShelfRenderer") { if (bl.blocksContainer(norm(titleTextOf(r)), norm(channelTextOf(r)))) return true }
+                    if (k == "reelShelfRenderer") { if (bl.blocksContainer(titleTextOf(r), channelTextOf(r))) return true }
                     else if (matchesKw(r, bl)) return true
                 }
                 in VIDEO_KEYS -> {

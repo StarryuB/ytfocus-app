@@ -146,6 +146,14 @@
     if (prevPathTitle && t === prevPathTitle) return '';             
     return t;
   }
+  /* The same decision as curTitle(), in the exact form: empty unless some keyword rule carries an accent. */
+  function curTitleX() {
+    if (!exOn) return '';
+    var raw = String(document.title || '').replace(/\s*-\s*YouTube$/, ''), t = normExact(raw);
+    if (!t || t === 'youtube' || t === 'm.youtube.com') return '';
+    if (prevPathTitle && norm(raw) === prevPathTitle) return '';
+    return t;
+  }
   
 
   var preHideT = 0;
@@ -208,24 +216,71 @@
 
 
 
-  function parseKw(line) {
+  /* The exact form: compatibility-folded and composed (NFKC), case-folded, accents KEPT. A keyword that carries an
+     accent of its own is compared against this form, so "má" matches "MÁ" and not "ma" (the owner's rule of
+     2026-12-17: "khớp đúng dấu"). Mirrors JsonFilter.normExact(). */
+  function capMarks(s) {
+    return s.replace(/(\P{M})(\p{M}+)|^\p{M}+/gu, function (m, b, ms) {
+      if (b === undefined) return '';
+      return ms.length > 16 ? b + Array.from(ms).slice(0, 16).join('') : m;
+    });
+  }
+  /* Vietnamese writes the tone of a diphthong in either place: "hoà"/"hòa", "khoẻ"/"khỏe", "thuỷ"/"thủy". Both are
+     correct spelling, so the exact form puts the tone on the second vowel; the folded form drops the tone anyway, so it
+     needs nothing. Only these three pairs, and only the tone mark: a different tone still misses. */
+  var TONE_MARKS = '[\u0300\u0301\u0309\u0303\u0323]';
+  var TONE_OA = new RegExp('([oO])(' + TONE_MARKS + ')([aAeEyY])', 'g');
+  var TONE_UY = new RegExp('([uU])(' + TONE_MARKS + ')([yY])', 'g');
+  function tonePos(t) {
+    return t.normalize('NFD')
+      .replace(TONE_OA, '$1$3$2')
+      .replace(TONE_UY, '$1$3$2')
+      .normalize('NFC');
+  }
+  function normExact(s) {
+    return jtrim(tonePos(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, '')))
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/\u00DF/g, 'ss')
+      .replace(/\u03C2/g, '\u03C3')
+      .replace(/\u0131/g, 'i')
+      .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+      .replace(/[\u201C\u201D\u201F]/g, '"')
+      .replace(/\s+/g, ' '));
+  }
+  /* Does the text carry an accent of its own? A combining mark after any base (NFD), or a d-stroke. That is what makes a
+     keyword exact: the accent is part of what the user asked for. */
+  var D_STROKE = /[\u0111\u0110]/;
+  function accented(s) { var t = String(s || ''); return /\p{M}/u.test(t.normalize('NFD')) || D_STROKE.test(t); }
+  /* The form a line is matched in: the exact one when it carries an accent, the folded one otherwise. foldAll is a
+     channel name, which is always matched folded whatever accents it carries. */
+  function formOf(raw, foldAll) { return !foldAll && accented(raw) ? normExact(raw) : norm(raw); }
+  var EMPTY_FORMS = { f: '', e: '' };
+  /* A page text in the two forms the matcher needs, built from the raw text; the exact side is only built when some
+     keyword rule needs it (exOn), so a keyword list without accents costs what it cost before. */
+  function hayPair(raw) { return { f: norm(raw), e: exOn ? normExact(raw) : '' }; }
+  /* A page text may arrive as its folded string alone (a caller that has no exact form) or as the {f, e} pair. */
+  function asHay(x) { return !x ? null : (typeof x === 'string' ? hayPair(x) : (x.f || x.e ? x : null)); }
+
+  function parseKw(line, foldAll) {
+    foldAll = foldAll === true;   /* a second argument that is not the flag (a map() index) must not fold the line */
     
     var parts = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } ).replace(/[\u2120\u2122]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(/(?:^|\s)!/);
     var excl = parts.slice(1).map(function (x) {
       x = jtrim(x); var w = x.charAt(0) === '='; if (w) x = x.slice(1);
-      var t = norm(x); return t ? { text: t, word: w } : null;
+      var t = formOf(x, foldAll); return t ? { text: t, word: w, ex: !foldAll && accented(x) ? 1 : 0 } : null;
     }).filter(Boolean);
     var raw = jtrim(parts[0]);
     if (!raw) return null;
     var mode = 'contains';
     if (raw.charAt(0) === '=') { mode = 'word'; raw = raw.slice(1); }
     else if (raw.charAt(0) === '^') { mode = 'starts'; raw = raw.slice(1); }
-    var text = norm(raw).trim();
+    var text = formOf(raw, foldAll).trim();
     if (!text) return null;
-    return { mode: mode, text: text, excl: excl };
+    return { mode: mode, text: text, ex: !foldAll && accented(raw) ? 1 : 0, excl: excl };
   }
   function chanLine(x) { return '=' + jtrim(String(x)).replace(/^[=^]+/, ''); }
-  function chanKw(l) { return arr(l).map(function (x) { return parseKw(chanLine(x)); }).filter(Boolean); }
+  function chanKw(l) { return arr(l).map(function (x) { return parseKw(chanLine(x), true); }).filter(Boolean); }
   
 
 
@@ -233,20 +288,21 @@
 
   /* The same rule as parseKw(), segment by segment: trim, strip a leading "=", normalise. Without the trim a line
      written "lofi != lofi girl" kept the space in the exclusion (" lofi girl"), wordHit() never matched it and the
-     exclusion was silently dead on the canonical path while the same line worked on the other one. Canonical lines
-     arrive already normalised, so norm() here is idempotent. */
+     exclusion was silently dead on the canonical path while the same line worked on the other one. A canonical line
+     arrives already in its own form (Kotlin folds an unaccented rule and keeps an accented one), so formOf() here is
+     idempotent; it also classifies a line that was written straight into the config. */
   function canonicalRule(line, mode, txt, exTxt, exStart, exCnt, exWord) {
     var s = String(line), seg = s.split(' !'), head = jtrim(seg[0]), m = 0, j, e, w, start;
     if (head.charAt(0) === '=') { m = 1; head = head.slice(1); }
     else if (head.charAt(0) === '^') { m = 2; head = head.slice(1); }
-    head = norm(head).trim();
+    head = formOf(head).trim();
     if (!head) return;
     mode.push(m); txt.push(head);
     start = exTxt.length;
     for (j = 1; j < seg.length; j++) {
       e = jtrim(seg[j]); w = e.charAt(0) === '='; if (w) e = jtrim(e.slice(1));
       if (!e) continue;
-      exTxt.push(norm(e)); exWord.push(w ? 1 : 0);
+      exTxt.push(formOf(e)); exWord.push(w ? 1 : 0);
     }
     exStart.push(start); exCnt.push(exTxt.length - start);
   }
@@ -254,7 +310,7 @@
     if (packed) {
       var pm = [], pt = [], pe = [], ps = [], pc = [], pw = [];
       for (var q = 0; q < lines.length; q++) canonicalRule(lines[q], pm, pt, pe, ps, pc, pw);
-      return { n: pt.length, txt: pt, mode: Uint8Array.from(pm), exTxt: pe, exStart: Uint32Array.from(ps), exCnt: Uint32Array.from(pc), exWord: Uint8Array.from(pw) };
+      return packedList(pm, pt, pe, ps, pc, pw);
     }
     var a = arr(lines), mode = [], txt = [], exTxt = [], exStart = [], exCnt = [], exWord = [], i, j, k, x;
     for (i = 0; i < a.length; i++) {
@@ -267,7 +323,7 @@
         for (j = 0; j < (pp.length - 2) >> 1; j++) { exTxt.push(String(pp[2 + j * 2] || '')); exWord.push(pp[3 + j * 2] ? 1 : 0); }
         continue;
       }
-      k = parseKw(chan ? chanLine(a[i]) : a[i]);
+      k = parseKw(chan ? chanLine(a[i]) : a[i], chan);
       if (!k) continue;
       mode.push(k.mode === 'word' ? 1 : k.mode === 'starts' ? 2 : 0);
       txt.push(k.text);
@@ -275,15 +331,31 @@
       exCnt.push(k.excl.length);
       for (j = 0; j < k.excl.length; j++) { x = k.excl[j]; exTxt.push(x.text); exWord.push(x.word ? 1 : 0); }
     }
-    return { n: txt.length, txt: txt, mode: Uint8Array.from(mode), exTxt: exTxt, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord) };
+    return packedList(mode, txt, exTxt, exStart, exCnt, exWord);
+  }
+  /* The class of a rule is read off its own text: a text that still carries an accent of its own is matched against the
+     exact form of a page text, every other text against the folded form. Nothing carries the flag beside the text, which
+     is why a canonical line keeps the accents of an accented rule and Kotlin folds all the others. */
+  function packedList(mode, txt, exTxt, exStart, exCnt, exWord) {
+    var ex = new Uint8Array(txt.length), exEx = new Uint8Array(exTxt.length), nex = 0, nxe = 0, i;
+    for (i = 0; i < txt.length; i++) { ex[i] = accented(txt[i]) ? 1 : 0; nex += ex[i]; }
+    for (i = 0; i < exTxt.length; i++) { exEx[i] = accented(exTxt[i]) ? 1 : 0; nxe += exEx[i]; }
+    return { n: txt.length, txt: txt, mode: Uint8Array.from(mode), exTxt: exTxt, exStart: Uint32Array.from(exStart), exCnt: Uint32Array.from(exCnt), exWord: Uint8Array.from(exWord), ex: ex, exEx: exEx, nex: nex, nxe: nxe };
   }
   function rsN(l) { return l.txt ? l.n : l.length; }
   function rsText(l, i) { return l.txt ? l.txt[i] : l[i].text; }
   function rsMode(l, i) { if (l.txt) return l.mode[i]; var m = l[i].mode; return m === 'word' ? 1 : m === 'starts' ? 2 : 0; }
-  function rsExcl(l, i, hay) {
-    if (!l.txt) return exclOk(l[i], hay);
-    var n = l.exCnt[i], s = l.exStart[i], j, t;
-    for (j = 0; j < n; j++) { t = l.exTxt[s + j]; if (l.exWord[s + j] ? wordHit(t, hay) : hay.indexOf(t) !== -1) return false; }
+  function rsExact(l, i) { return l.txt ? l.ex[i] : (l[i].ex ? 1 : 0); }
+  /* hf is the folded page text, he the exact one; a rule's own form picks which one it is looked for in. */
+  function rsExcl(l, i, hf, he) {
+    if (!l.txt) return exclOk(l[i], hf, he);
+    var n = l.exCnt[i], s = l.exStart[i], j, t, hay;
+    for (j = 0; j < n; j++) {
+      hay = l.exEx[s + j] ? he : hf;
+      if (!hay) continue;
+      t = l.exTxt[s + j];
+      if (l.exWord[s + j] ? wordHit(t, hay) : hay.indexOf(t) !== -1) return false;
+    }
     return true;
   }
   
@@ -292,6 +364,9 @@
 
   var kws = packRules(CFG.keywords, false, CFG.kwp === 1);
   var hideCh = packRules(CFG.hideChannels, true, CFG.kwp === 1), showKw = packRules(CFG.showKeywords, false, CFG.kwp === 1), showCh = packRules(CFG.showChannels, true, CFG.kwp === 1);
+  /* true when some keyword rule (or one of its exclusions) carries an accent of its own: only then is the exact form of a
+     page text worth computing. Channel lists are always folded, so they never turn it on. */
+  var exOn = kws.nex > 0 || showKw.nex > 0 || kws.nxe > 0 || showKw.nxe > 0;
   
   CFG.keywords = null; CFG.hideChannels = null; CFG.showKeywords = null; CFG.showChannels = null;
   /* Channel whitelist: one normalisation rule for both sides (NFKC, case, runs of spaces, the " - Topic" and "VEVO"
@@ -306,11 +381,12 @@
   var blockReason = '';
   var topicActive = kws.n > 0 || hideCh.n > 0 || showKw.n > 0 || showCh.n > 0 || whiteOn;
 
-  function kwMatches(kw, hayNorm) {
-    if (!kwBase(kw, hayNorm)) return false;
+  function kwMatches(kw, hf, he) {
+    if (!kwBase(kw, kw.ex ? he : hf)) return false;
     for (var xi = 0; xi < kw.excl.length; xi++) {
-      var ex = kw.excl[xi];
-      if (ex.word ? wordHit(ex.text, hayNorm) : hayNorm.indexOf(ex.text) !== -1) return false;
+      var ex = kw.excl[xi], h = ex.ex ? he : hf;
+      if (!h) continue;
+      if (ex.word ? wordHit(ex.text, h) : h.indexOf(ex.text) !== -1) return false;
     }
     return true;
   }
@@ -348,10 +424,11 @@
 
 
   var ytfStats = { verif: 0 };
-  function exclOk(kw, hay) {
+  function exclOk(kw, hf, he) {
     for (var xi = 0; xi < kw.excl.length; xi++) {
-      var ex = kw.excl[xi];
-      if (ex.word ? wordHit(ex.text, hay) : hay.indexOf(ex.text) !== -1) return false;
+      var ex = kw.excl[xi], h = ex.ex ? he : hf;
+      if (!h) continue;
+      if (ex.word ? wordHit(ex.text, h) : h.indexOf(ex.text) !== -1) return false;
     }
     return true;
   }
@@ -386,12 +463,29 @@
     for (i = 0; i < m; i++) { ord[i] = tmp[i]; skeys[i] = key[tmp[i]]; }
     return { n: n, keys: skeys, ord: ord, single: Int32Array.from(single), memo: new Map() };
   }
-  function anyOf(list, hayNorm) {
-    if (!hayNorm || !rsN(list)) return false;
+  function anyOf(list, hf, he) {
+    if (!list) return false;
+    var n = rsN(list);
+    if (!n || (!hf && !he)) return false;
     var ix = list._ytfIx;
-    if (!ix || ix.n !== rsN(list)) { ix = buildIdx(list); list._ytfIx = ix; }
-    var hit = ix.memo.get(hayNorm);
+    if (!ix || ix.n !== n) { ix = buildIdx(list); list._ytfIx = ix; }
+    /* the memo key carries both forms: two titles that fold alike but differ in accents ("Phim hoạt hình" and
+       "Phim hoat hinh") must not share a verdict */
+    var mk = (hf || '') + '\u0001' + (he || '');
+    var hit = ix.memo.get(mk);
     if (hit !== undefined) return hit;
+    var res = scanForm(list, ix, hf, 0, hf, he) || scanForm(list, ix, he, 1, hf, he);
+    
+    if (mk.length <= 8192) {
+      if (ix.memo.size >= 4096 || (ix.memoChars || 0) + mk.length > 1048576) { ix.memo.clear(); ix.memoChars = 0; }
+      ix.memo.set(mk, res); ix.memoChars = (ix.memoChars || 0) + mk.length;
+    }
+    return res;
+  }
+  /* One form of the page text against the rules of its own class: a folded rule is never looked for in the exact text,
+     and an accented rule never in the folded one. */
+  function scanForm(list, ix, hayNorm, wantEx, hf, he) {
+    if (!hayNorm) return false;
     var res = false, i, k, p, ph, kwMode, st, exMemo = null, ok, lo, hi, mid, want, c;
     var keys = ix.keys, ord = ix.ord, nk = keys.length, single = ix.single, ns = single.length;
     scan: for (i = 0; i < hayNorm.length; i++) {
@@ -399,12 +493,13 @@
       for (k = 0; k < ns; k++) {
         p = single[k]; ph = rsText(list, p);
         if (ph !== hayNorm.charAt(i)) continue;
+        if (rsExact(list, p) !== wantEx) continue;
         kwMode = rsMode(list, p);
         if (kwMode === 2 && i !== 0) continue;
         if (kwMode === 1 && !isWordAt(hayNorm, i, i + 1)) continue;
         ytfStats.verif++;
         ok = exMemo === null ? undefined : exMemo.get(p);
-        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok === undefined) { ok = rsExcl(list, p, hf, he); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
         if (ok) { res = true; break scan; }
       }
       if (i + 1 >= hayNorm.length) continue;
@@ -414,20 +509,16 @@
       for (k = lo; k < nk && keys[k] === want; k++) {
         p = ord[k]; ph = rsText(list, p);
         if (!hayNorm.startsWith(ph, i)) continue;
+        if (rsExact(list, p) !== wantEx) continue;
         kwMode = rsMode(list, p); st = i;
         if (kwMode === 2 && st !== 0) continue;
         if (kwMode === 1 && !isWordAt(hayNorm, st, i + ph.length)) continue;
         ytfStats.verif++;
         
         ok = exMemo === null ? undefined : exMemo.get(p);
-        if (ok === undefined) { ok = rsExcl(list, p, hayNorm); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
+        if (ok === undefined) { ok = rsExcl(list, p, hf, he); if (exMemo === null) exMemo = new Map(); exMemo.set(p, ok); }
         if (ok) { res = true; break scan; }
       }
-    }
-    
-    if (hayNorm.length <= 4096) {
-      if (ix.memo.size >= 4096 || (ix.memoChars || 0) + hayNorm.length > 1048576) { ix.memo.clear(); ix.memoChars = 0; }
-      ix.memo.set(hayNorm, res); ix.memoChars = (ix.memoChars || 0) + hayNorm.length;
     }
     return res;
   }
@@ -449,11 +540,14 @@
     var a = String(s || '').split(/\s+and\s+/i);
     return a.length > 1 ? a : [String(s || '')];
   }
-  function anyOfChan(list, s) {
-    if (anyOf(list, s)) return true;
+  /* A channel box is always folded (see parseKw's foldAll), so the parts are read off the folded name only. */
+  function anyOfChan(list, h) {
+    var s = h && h.f ? h.f : '';
+    if (!s) return false;
+    if (anyOf(list, s, h.e)) return true;
     var ps = chanParts(s);
     if (ps.length < 2) return false;
-    for (var i = 0; i < ps.length; i++) { var p = jtrim(ps[i]); if (p && anyOf(list, p)) return true; }
+    for (var i = 0; i < ps.length; i++) { var p = jtrim(ps[i]); if (p && anyOf(list, p, '')) return true; }
     return false;
   }
   function onWhiteAny(s) {
@@ -463,20 +557,25 @@
   }
   function cardBlocked(title, channel, noShow, whiteCh) {
     blockReason = '';
-    if (!title && !channel) return false;
-    if ((title && anyOf(kws, title)) || (channel && anyOf(kws, channel)) || (channel && anyOfChan(hideCh, channel))) { blockReason = 'kw'; return true; }
+    var th = asHay(title), chh = asHay(channel);
+    if (!th && !chh) return false;
+    if ((th && anyOf(kws, th.f, th.e)) || (chh && anyOf(kws, chh.f, chh.e)) || (chh && anyOfChan(hideCh, chh))) { blockReason = 'kw'; return true; }
     if ((showKw.n || showCh.n) && !noShow && !ownWatch() && !((onChannelPage() && !CFG.showOnChannels) || onLibraryPage())) {
-      if ((title && anyOf(showKw, title)) || (channel && anyOf(showKw, channel)) || (channel && anyOf(showCh, channel))) return false;
+      if ((th && anyOf(showKw, th.f, th.e)) || (chh && anyOf(showKw, chh.f, chh.e)) || (chh && anyOf(showCh, chh.f, chh.e))) return false;
       blockReason = 'kw';
       return true;
     }
     
-    var wch = whiteCh || channel;
+    var wch = whiteCh || (chh ? chh.f : '');
     if (whiteOn && wch) { var wn = whiteName(wch); if (wn && !onWhiteAny(wch)) { blockReason = 'whitelist'; return true; } }
     return false;
   }
-  function anyKw(hayNorm) {
-    if (anyOf(kws, hayNorm)) return true;
+  /* Raw text against the keyword box: both forms built here, for a caller (or a harness) that holds unnormalised text. */
+  function kwRaw(raw) { return anyKw(hayPair(raw)); }
+  function anyKw(hay) {
+    var h = asHay(hay);
+    if (!h) return false;
+    if (anyOf(kws, h.f, h.e)) return true;
     return false;
   }
 
@@ -566,20 +665,21 @@
   
 
   var STATS_CH = /^(?:[\d.,]+\s*(?:[kmb]|tr|nghin|trieu)?\s*)?(?:luot xem|views?)\b|^\d+\s*(?:giay|phut|gio|ngay|tuan|thang|nam|seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s*(?:truoc|ago)\b|^\d+\s*(?:videos?|bai hat|tap|shorts?)\b|^(?:playlist|mix|album|podcast|course|view full playlist|xem toan bo danh sach phat|danh sach phat)$|^\d+(?:[.,]\d+)?\s*[kmb]?(?:\s*(?:watching|viewers?|nguoi xem))?$/i;   
-  function ariaChannel(el) {
+  function ariaForms(el) {
     try {
       var t = el.querySelector(TITLE_SEL);
-      if (!t) return '';
+      if (!t) return EMPTY_FORMS;
       var a = t.getAttribute('aria-label');
       if (!a && t.querySelector) { var ch = t.querySelector('[aria-label]'); a = ch ? ch.getAttribute('aria-label') : ''; }
       var m = a ? ARIA_CHAN.exec(a) : null;
-      return m ? norm(m[1]) : '';
-    } catch (e) { return ''; }
+      return m ? { f: norm(m[1]), e: exOn ? normExact(m[1]) : '' } : EMPTY_FORMS;
+    } catch (e) { return EMPTY_FORMS; }
   }
-  var pageChanName = '', pageChanAt = null, pageChanTry = 0;
+  function ariaChannel(el) { return ariaForms(el).f; }
+  var pageChanName = '', pageChanNameX = '', pageChanAt = null, pageChanTry = 0;
   function pageChannel() {
     if (pageChanAt === location.pathname && pageChanName) return pageChanName;
-    pageChanAt = location.pathname; pageChanName = '';
+    pageChanAt = location.pathname; pageChanName = ''; pageChanNameX = '';
     if (!onChannelPage()) return '';
     try {
       /* The page's own header wins over any channel link that merely comes first in the document: a card or a
@@ -602,14 +702,17 @@
         if (want && cv.toLowerCase() !== want) continue;
         h = c; break;
       }
-      pageChanName = norm(h ? h.textContent : '');
-      if (!pageChanName) { var m = document.querySelector('meta[property="og:title"]'); pageChanName = norm(m ? m.getAttribute('content') : ''); }
+      var raw = h ? (h.textContent || '') : '';
+      pageChanName = norm(raw);
+      if (!pageChanName) { var m = document.querySelector('meta[property="og:title"]'); raw = m ? (m.getAttribute('content') || '') : ''; pageChanName = norm(raw); }
       if (!pageChanName) {
         
-        var t = norm(String(document.title || '').replace(/\s*-\s*YouTube\s*$/, ''));
-        if (t && t !== 'youtube') pageChanName = t;
+        raw = String(document.title || '').replace(/\s*-\s*YouTube\s*$/, '');
+        var t = norm(raw);
+        if (t && t !== 'youtube') pageChanName = t; else raw = '';
       }
-    } catch (e) { pageChanName = ''; }
+      pageChanNameX = exOn && pageChanName ? normExact(raw) : '';
+    } catch (e) { pageChanName = ''; pageChanNameX = ''; }
     
 
 
@@ -619,6 +722,7 @@
     }
     return pageChanName;
   }
+  function pageChanForms() { var f = pageChannel(); return f ? { f: f, e: pageChanNameX } : EMPTY_FORMS; }
 
   /* A group is a priority list: read the most specific selector that has text, not whichever node the DOM put
      first. querySelector on a comma-joined list follows document order, so a card's merged byline container beat
@@ -637,17 +741,31 @@
     for (var i = 0; i < arr.length; i++) { var v = textOf(el, arr[i], useAria); if (v) return v; }
     return '';
   }
-  function textOf(el, sel, useAria) {
+  function textFormsList(el, arr, useAria) {
+    if (!el || !el.querySelector || !arr || !arr.length) return EMPTY_FORMS;
+    var joined = arr.filter(Boolean).join(',');
+    if (!joined) return EMPTY_FORMS;
+    var any = null;
+    try { any = el.querySelector(joined); } catch (e) { any = null; }
+    if (!any) return EMPTY_FORMS;
+    for (var i = 0; i < arr.length; i++) { var v = textForms(el, arr[i], useAria); if (v.f) return v; }
+    return EMPTY_FORMS;
+  }
+  /* The same read as textOf(), in both forms the matcher needs (see hayPair). textOf() stays the folded-only read for
+     every caller that compares or displays a text instead of matching a keyword against it. */
+  function textForms(el, sel, useAria) {
     var t = el.querySelector ? el.querySelector(sel) : null;
-    if (!t) return '';
-    var own = norm(t.textContent || '');
-    if (!useAria || own) return own;
+    if (!t) return EMPTY_FORMS;
+    var raw = t.textContent || '', own = norm(raw);
+    if (!useAria || own) return { f: own, e: exOn ? normExact(raw) : '' };
     
 
     var a = t.getAttribute('aria-label');
     if (!a && t.querySelector) { var ch = t.querySelector('[aria-label]'); a = ch ? ch.getAttribute('aria-label') : ''; }
-    return a ? norm(ariaClean(a)) : '';
+    var c = a ? ariaClean(a) : '';
+    return c ? { f: norm(c), e: exOn ? normExact(c) : '' } : EMPTY_FORMS;
   }
+  function textOf(el, sel, useAria) { return textForms(el, sel, useAria).f; }
   
   var ARIA_BYLINE = /^([\s\S]*)\s+(?:by|c\u1ee7a)\s+[\s\S]*?[\d.,]+\s*[KMB]?\s*(?:views?|l\u01b0\u1ee3t xem)\b[\s\S]*$/i;
   
@@ -658,18 +776,19 @@
   var ARIA_DURATION_TAIL = /(?:\s+\d+\s+(?:hours?|minutes?|seconds?|ti\u1ebfng|gi\u1edd|ph\u00fat|gi\u00e2y)\s*,?)+\s*$/i;
 
   
-  function linkTitle(el) {
+  function linkForms(el) {
     var as = el.querySelectorAll ? el.querySelectorAll('a[href*="/watch?v="],a[href*="/shorts/"]') : [];
     for (var i = 0; i < as.length && i < 6; i++) {
       var a = as[i];
       var v = a.getAttribute('title') || '';
-      if (!v) { v = norm(a.textContent || ''); }
+      if (!v) { v = a.textContent || ''; }
       if (!v) { v = ariaClean(a.getAttribute('aria-label') || ''); }
-      v = norm(v);
-      if (v) return v;
+      var f = norm(v);
+      if (f) return { f: f, e: exOn ? normExact(v) : '' };
     }
-    return '';
+    return EMPTY_FORMS;
   }
+  function linkTitle(el) { return linkForms(el).f; }
 
   var CONT_ALL = CONTAINERS.join(',');
   var SHORTS_TAGS = selList('shortsTags'), SHORTS_LINK = selJoin('shortsLink');   
@@ -856,26 +975,28 @@
       if (lk === 'mix' ? CFG.hideMixes : (lk === 'playlist' && CFG.hidePlaylist && !ownCtx && !onLibraryPage())) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-auto', '1'); el.removeAttribute('data-ytf-kw'); fillDirty = true; syncCell(el); return; }
     }
     if (!topicActive) { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); } return; }
-    var title = textOf(el, TITLE_SEL, true);
-    if (!title) title = textOf(el, 'h3, h4', true);   
-    if (!title) title = linkTitle(el);
+    var tp = textForms(el, TITLE_SEL, true);
+    if (!tp.f) tp = textForms(el, 'h3, h4', true);   
+    if (!tp.f) tp = linkForms(el);
+    var title = tp.f, titleX = tp.e;
     
 
 
     if (!title) return;
-    var channel = textOfList(el, selList('channel'), false);
-    if (!channel && onChannelPage()) channel = ariaChannel(el);   
-    if (channel && STATS_CH.test(channel)) channel = '';
-    if (!channel) channel = pageChannel();
+    var cp = textFormsList(el, selList('channel'), false);
+    if (!cp.f && onChannelPage()) cp = ariaForms(el);   
+    if (cp.f && STATS_CH.test(cp.f)) cp = EMPTY_FORMS;
+    if (!cp.f) cp = pageChanForms();
+    var channel = cp.f, channelX = cp.e;
     
     if (onChannelPage() && !channel) { el._ytfNc = 1; try { el.setAttribute('data-ytf-nochan', '1'); } catch (e) {} } else { el._ytfNc = 0; try { el.removeAttribute('data-ytf-nochan'); } catch (e) {} }
     
 
-    if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) channel = title;
+    if (!channel && title && CHAN_CARD_TAGS.indexOf(el.tagName) !== -1) { channel = title; channelX = titleX; }
     
 
-    if (IS_MUSIC && channel) channel = jtrim(channel.split('\u2022')[0]);
-    if (cardBlocked(title, channel, IS_MUSIC, whiteChannelOf(el, channel))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', blockReason === 'whitelist' ? 'whitelist' : '1'); fillDirty = true; syncCell(el); }
+    if (IS_MUSIC && channel) { channel = jtrim(channel.split('\u2022')[0]); channelX = channelX ? jtrim(channelX.split('\u2022')[0]) : ''; }
+    if (cardBlocked({ f: title, e: titleX }, { f: channel, e: channelX }, IS_MUSIC, whiteChannelOf(el, channel))) { el.classList.add('ytf-keyword-hidden'); el.setAttribute('data-ytf-kw', blockReason === 'whitelist' ? 'whitelist' : '1'); fillDirty = true; syncCell(el); }
     else { if (kwHid) { el.classList.remove('ytf-keyword-hidden'); el.removeAttribute('data-ytf-kw'); fillDirty = true; } syncCell(el); }
   }
 
@@ -1171,7 +1292,7 @@
     if (location.pathname.indexOf('/results') !== 0) return;
     var q = '';
     try { q = new URLSearchParams(location.search).get('search_query') || ''; } catch (e) {}
-    var cands = (q && anyKw(norm(q))) ? searchResultsBoxes() : [];
+    var cands = (q && anyKw(hayPair(q))) ? searchResultsBoxes() : [];
     if (cands.length) {
       var box = null;
       for (var ci = 0; ci < cands.length; ci++) if (!cands[ci].querySelector(CHROME_SEL)) { box = cands[ci]; break; }
@@ -1276,18 +1397,19 @@
     if (!topicActive) { if (blockedShown) clearBlocked(); return false; }
     if (!WATCH_RE.test(location.pathname)) return false; 
     var embed = location.pathname.indexOf('/embed/') === 0;
-    var title = curTitle();
-    var channel = textOf(document.body || document, selJoin('watchChannel'), false);
+    var title = curTitle(), titleX = curTitleX();
+    var cf = textForms(document.body || document, selJoin('watchChannel'), false);
+    var channel = cf.f, channelX = cf.e;
     if (!channel) {
       
       var cb = document.querySelector(selJoin('watchChannelBar'));
-      if (cb) channel = norm((cb.getAttribute('aria-label') || '').replace(/[\d.,]+\s*[KMB]?\s+subscribers?/i, ''));
+      if (cb) { var cbr = (cb.getAttribute('aria-label') || '').replace(/[\d.,]+\s*[KMB]?\s+subscribers?/i, ''); channel = norm(cbr); channelX = exOn ? normExact(cbr) : ''; }
 
     }
     if (!channel) {
       
       var oi = document.querySelector('a.slim-video-owner-icon[aria-label]');
-      if (oi) channel = norm((oi.getAttribute('aria-label') || '').replace(/,\s*\d.*$/, '').replace(/\.\s*go to channel\.?$/i, ''));
+      if (oi) { var oir = (oi.getAttribute('aria-label') || '').replace(/,\s*\d.*$/, '').replace(/\.\s*go to channel\.?$/i, ''); channel = norm(oir); channelX = exOn ? normExact(oir) : ''; }
     }
     
 
@@ -1295,17 +1417,17 @@
     if (embed && (!title || title === 'youtube') && !channel) {
       try {
         var pr = window.ytInitialPlayerResponse && window.ytInitialPlayerResponse.videoDetails;
-        if (pr) { if (pr.title) title = norm(pr.title); if (pr.author) channel = norm(pr.author); }
+        if (pr) { if (pr.title) { title = norm(pr.title); titleX = exOn ? normExact(pr.title) : ''; } if (pr.author) { channel = norm(pr.author); channelX = exOn ? normExact(pr.author) : ''; } }
       } catch (e) {  }
     }
     
 
-    var tl = title.replace(/\s*-\s*youtube\s*$/, '');
+    var tl = title.replace(/\s*-\s*youtube\s*$/, ''), tlX = String(titleX || '').replace(/\s*-\s*youtube\s*$/, '');
     
 
-    var byTitle = !!(title && anyKw(title));
-    var byChannel = !!(channel && anyKw(channel));
-    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked(tl, channel, embed ? true : ownWatch()));
+    var byTitle = !!(title && anyKw({ f: title, e: titleX }));
+    var byChannel = !!(channel && anyKw({ f: channel, e: channelX }));
+    var byTopic = !!(tl && tl !== 'youtube' && channel && cardBlocked({ f: tl, e: tlX }, { f: channel, e: channelX }, embed ? true : ownWatch()));
     if (byTitle || byChannel || byTopic) {
       showUnavailable({ title: tl, channel: channel, byTitle: byTitle, byChannel: byChannel, byTopic: byTopic });
       return true;
@@ -1318,14 +1440,14 @@
 
     if (blockedShown && blockedFor) {
       var ph = isVi() ? 'Video kh\u00f4ng kh\u1ea3 d\u1ee5ng' : 'Video unavailable';
-      var tNow = document.title === ph ? '' : norm(title || '');
-      var cNow = norm(channel || '');
+      var tNow = document.title === ph ? '' : norm(title || ''), tNowX = document.title === ph ? '' : (exOn ? normExact(title || '') : '');
+      var cNow = norm(channel || ''), cNowX = exOn ? normExact(channel || '') : '';
       var keeps = false;
       
 
       if (blockedFor.byTitle) keeps = tNow === '' || tNow === norm(blockedFor.title || '');
       if (!keeps && blockedFor.byChannel) keeps = cNow !== '' && cNow === norm(blockedFor.channel || '');
-      if (!keeps && blockedFor.byTopic) keeps = !!(tl && tl !== 'youtube' && cNow && cardBlocked(tl, cNow, ownWatch()));
+      if (!keeps && blockedFor.byTopic) keeps = !!(tl && tl !== 'youtube' && cNow && cardBlocked({ f: tl, e: tlX }, { f: cNow, e: cNowX }, ownWatch()));
       if (!keeps) clearBlocked();
     }
     return false;
@@ -1348,13 +1470,15 @@
     
 
     if (skipState.gaveUp === location.pathname && !shortsStillBlocked()) resetSkipState();
-    var title = curTitle();
+    var title = curTitle(), titleX = curTitleX();
     
     var st = selList('shortsTitle'); if (!st.length) st = SHORTS_TITLE_DEFAULT;
-    var overlayTitle = textOf(document.body || document, st.join(','), true);
-    if (!overlayTitle) overlayTitle = textOf(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
-    var channel = textOf(document.body || document, selJoin('shortsChannel'), false);
-    if ((title && anyKw(title)) || (overlayTitle && anyKw(overlayTitle)) || (channel && anyKw(channel))) {
+    var of = textForms(document.body || document, st.join(','), true);
+    if (!of.f) of = textForms(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
+    var overlayTitle = of.f;
+    var cf = textForms(document.body || document, selJoin('shortsChannel'), false);
+    var channel = cf.f;
+    if ((title && anyKw({ f: title, e: titleX })) || (overlayTitle && anyKw(of)) || (channel && anyKw(cf))) {
       skipBlockedShort();
       return true;
     }
@@ -1404,15 +1528,19 @@
   }
   
 
+  /* The Shorts player's own channel line, in both forms. Main called this from shortsStillBlocked() without ever
+     defining it (the give-up path threw); PR #79 defines it, and the accent rule needs the pair anyway. */
+  function shortsChannelText() { return textForms(document.body || document, selJoin('shortsChannel'), false); }
   function shortsStillBlocked() {
     if (!kws.n || location.pathname.indexOf('/shorts/') !== 0) return false;
-    var dt = normTitle(document.title);
-    if (dt && dt !== 'youtube' && anyKw(dt)) return true;
+    var dtRaw = String(document.title || '').replace(/\s*-\s*YouTube$/, ''), dt = norm(dtRaw);
+    if (dt && dt !== 'youtube' && anyKw({ f: dt, e: exOn ? normExact(dtRaw) : '' })) return true;
     var t = curTitle();
-    if (t && anyKw(t)) return true;
+    if (t && anyKw({ f: t, e: curTitleX() })) return true;
     var st = selList('shortsTitle'); if (!st.length) st = SHORTS_TITLE_DEFAULT;
-    var o = textOf(document.body || document, st.join(','), true) || textOf(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
-    if (o && anyKw(o)) return true;
+    var o = textForms(document.body || document, st.join(','), true);
+    if (!o.f) o = textForms(document.body || document, SHORTS_TITLE_FALLBACK.join(','), true);
+    if (o.f && anyKw(o)) return true;
     var c = shortsChannelText();
     return !!(c && anyKw(c));
   }
@@ -1654,8 +1782,7 @@
 
 
       if (!tn) continue;
-      var txt = norm(tn.textContent || '');
-      if (anyKw(txt)) cs[i].classList.add('ytf-keyword-hidden');
+      if (anyKw(hayPair(tn.textContent || ''))) cs[i].classList.add('ytf-keyword-hidden');
     }
   }
 
