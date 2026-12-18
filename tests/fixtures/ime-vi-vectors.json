@@ -34,7 +34,7 @@
   {
    "kw": "\u0111\u01b0\u1eddng",
    "title": "DUONG xa",
-   "hit": true
+   "hit": false
   },
   {
    "kw": "duong",
@@ -44,12 +44,12 @@
   {
    "kw": "\u0110",
    "title": "d",
-   "hit": true
+   "hit": false
   },
   {
    "kw": "\u0111a",
    "title": "\u00f0a",
-   "hit": true
+   "hit": false
   },
   {
    "kw": "=\u0111a",
@@ -64,7 +64,7 @@
   {
    "kw": "=\u0111a",
    "title": "\u0110\u00e3 xong",
-   "hit": true
+   "hit": false
   },
   {
    "kw": "=da",
@@ -89,7 +89,7 @@
   {
    "kw": "^vi\u00ea",
    "title": "Vi\u1ec7t Nam",
-   "hit": true
+   "hit": false
   },
   {
    "kw": "^viet",
@@ -119,7 +119,7 @@
   {
    "kw": "caf\u00e9",
    "title": "Cafe",
-   "hit": true
+   "hit": false
   },
   {
    "kw": "cafe",

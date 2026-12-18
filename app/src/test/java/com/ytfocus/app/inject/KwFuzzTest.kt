@@ -23,7 +23,7 @@ class KwFuzzTest {
             val f = line.split('\t')
             val title = unhex(f[0]); val kwLine = unhex(f[1]); val exp = f[2]
             val kw = JsonFilter.Kw(kwLine)
-            val got = if (kw.phrase.isEmpty()) "N" else if (kw.matches(JsonFilter.norm(title))) "1" else "0"
+            val got = if (kw.phrase.isEmpty()) "N" else if (kw.matches(title)) "1" else "0"
             n++
             if (got != exp && bad.size < 20) bad.add("kw=${kwLine.toByteArray().joinToString("") { "%02x".format(it) }} exp=$exp got=$got")
         }
