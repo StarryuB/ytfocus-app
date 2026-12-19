@@ -103,7 +103,10 @@ object JsonFilter {
      *  accent of its own is compared against this form, so "má" matches "MÁ" and not "ma" (the owner's rule,
      *  2026-12-17: "khớp đúng dấu"). Mirrors injection.js normExact(). */
     fun normExact(s: String): String {
-        var t = Normalizer.normalize(tonePos(capMarks(foldUnicodeNew(s).replace(CF_RE, "").replace("\u2122", "").replace("\u2120", ""))), Normalizer.Form.NFKC)
+        /* U+FE0E and U+FE0F choose the presentation of the character before them, they are not part of the letter:
+           an exact form that kept them made "=\u0110\u1ed3ng\u2764" miss a title written "\u0110\u1ed3ng\u2764\uFE0F" (2026-12-19).
+           The folded norm already drops them (they are marks, and it folds marks). Same change in injection.js. */
+        var t = Normalizer.normalize(tonePos(capMarks(foldUnicodeNew(s).replace(CF_RE, "").replace("\u2122", "").replace("\u2120", "").replace("\uFE0E", "").replace("\uFE0F", ""))), Normalizer.Form.NFKC)
         t = t.replace(CF_RE, "")
         t = Normalizer.normalize(t, Normalizer.Form.NFC)
         return t.lowercase().replace("\u00DF", "ss").replace('\u03C2', '\u03C3').replace('\u0131', 'i')
@@ -132,6 +135,9 @@ object JsonFilter {
 
     /* exclusion marker: "!" at line start or after whitespace; same set as JS \s (Kotlin \s is ASCII-only) */
     private val EXCL_SPLIT = Regex("(?:^|[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF])!")
+    /* "a letter or a digit" for the bang rule: the same two Unicode categories as \p{L} and \p{N} in injection.js, so the
+       two layers split a keyword line the same way ("!\u00bd" is an exclusion, "!^" is not). */
+    private val LETTER_OR_DIGIT = Regex("[\\p{L}\\p{N}]")
     /* scripts written without spaces between words (no word boundary to test): see wordHit */
     internal fun isWordCp(cp: Int): Boolean = if (EXTRA_MARK_CPS.contains(cp)) true else when (Character.getType(cp).toByte()) {
         Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER, Character.MODIFIER_LETTER, Character.OTHER_LETTER,
@@ -172,7 +178,21 @@ object JsonFilter {
         }
         private val excl: List<Ex>
         init {
-            val parts = java.text.Normalizer.normalize(foldUnicodeNew(raw0).replace(LONG_MARKS) { m -> m.value.substring(0, m.value.offsetByCodePoints(0, 16)) }.replace("\u2122", "").replace("\u2120", ""), java.text.Normalizer.Form.NFKC).replace(Regex("\\p{Cf}"), "").trim().split(EXCL_SPLIT)
+            val rawParts = java.text.Normalizer.normalize(foldUnicodeNew(raw0).replace(LONG_MARKS) { m -> m.value.substring(0, m.value.offsetByCodePoints(0, 16)) }.replace("\u2122", "").replace("\u2120", "").replace("\uFE0E", "").replace("\uFE0F", ""), java.text.Normalizer.Form.NFKC).replace(Regex("\\p{Cf}"), "").trim().split(EXCL_SPLIT)
+            /* A bang is the exclusion operator only when what follows it holds a letter or a digit. A title's "!!", or a
+               bang followed by punctuation alone, stays part of the phrase; a bang with nothing after it is dropped, as
+               before. Same rule as parseKw in injection.js (2026-12-19), so the two layers answer alike. */
+            val parts = ArrayList<String>(rawParts.size)
+            parts.add(rawParts[0])
+            for (i in 1 until rawParts.size) {
+                val probe = rawParts[i].trim().let { if (it.startsWith("=")) it.substring(1) else it }
+                if (probe.isEmpty()) continue
+                if (LETTER_OR_DIGIT.containsMatchIn(probe)) parts.add(rawParts[i])
+                /* stays part of the PHRASE (the owner's rule), not of whatever came last: appending it to the previous
+                   exclusion made "=a !nba !^" keep the phrase "a" and an exclusion "nba !^", i.e. a keyword that
+                   matched more than the rule says. */
+                else parts[0] = parts[0] + " !" + rawParts[i]
+            }
             fun form(x: String) = if (!foldAll && accented(x)) normExact(x) else norm(x)
             excl = parts.drop(1).mapNotNull {
                 var x = it.trim(); val w = x.startsWith("="); if (w) x = x.substring(1)
