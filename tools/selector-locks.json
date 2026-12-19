@@ -659,8 +659,8 @@
   },
   {
    "src": "css",
-   "sel": "ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button",
-   "full": "html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button"
+   "sel": "ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button:has(a[href*=\"mweb_c3_open_app\"])",
+   "full": "html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button:has(a[href*=\"mweb_c3_open_app\"])"
   },
   {
    "src": "css",

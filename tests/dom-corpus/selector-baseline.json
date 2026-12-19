@@ -652,7 +652,7 @@
   },
   {
    "kind": "css:ytf-hide-header",
-   "sel": "ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button",
+   "sel": "ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button:has(a[href*=\"mweb_c3_open_app\"])",
    "gate": "ytf-hide-header",
    "hits": {
     "watch/watch-watch-46fdfec0.html.gz": 1,

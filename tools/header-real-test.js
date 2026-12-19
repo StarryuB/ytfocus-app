@@ -1,5 +1,6 @@
 // header-real: what the 2 hideHeader selectors really match in the committed captures (jsdom; Kotlin not run).
 // Pins: exactly the rules under html.ytf-hide-header are the 3 mobile ones (logo, page title, Open App button, all inside ytm-mobile-topbar-renderer) and ytd-masthead (whole desktop bar).
+// The Open App rule keys on the anchor inside .mobile-topbar-header-sign-in-button, not on the slot: a phone with no Google account gets its Sign in button in the same slot, and hiding the slot hid the only way to sign in (2026-12-19).
 // Every real mobile page with a top bar has exactly ONE ytm-home-logo match, and no match outside ytm-mobile-topbar-renderer#header-bar; every real desktop page exactly ONE ytd-masthead#masthead inside ytd-app (2026-12-14 capture: YouTube wraps it in div#masthead-container inside div#content, so the parent is not ytd-app itself).
 // No other element in any capture matches: the count is per page, not per element type, so a selector that starts matching something else changes the number and fails.
 const fs=require('fs'),zlib=require('zlib'),path=require('path');const {JSDOM}=require('jsdom');
@@ -7,7 +8,7 @@ const root=path.join(__dirname,'..');
 const css=fs.readFileSync(path.join(root,'app/src/main/assets/injection.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
 const sels=[];for(const m of css.matchAll(/([^{}]+)\{[^}]*\}/g))for(const p of m[1].split(','))if(p.trim().startsWith('html.ytf-hide-header '))sels.push(p.trim().slice('html.ytf-hide-header '.length));
 let bad=0;const ck=(n,ok)=>{if(!ok){bad++;console.log('FAIL',n);}};
-ck('hideHeader rules are exactly the 4 documented ('+sels.join(' ; ')+')',sels.join(',')==='ytm-mobile-topbar-renderer ytm-home-logo,ytm-mobile-topbar-renderer .mobile-topbar-title,ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button,ytd-masthead');
+ck('hideHeader rules are exactly the 4 documented ('+sels.join(' ; ')+')',sels.join(',')==='ytm-mobile-topbar-renderer ytm-home-logo,ytm-mobile-topbar-renderer .mobile-topbar-title,ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button:has(a[href*="mweb_c3_open_app"]),ytd-masthead');
 const ls=d=>fs.readdirSync(path.join(root,d)).filter(f=>/\.html(\.gz)?$/.test(f)).map(f=>d+'/'+f);
 const files=ls('tests/dom-regression/fixtures').concat(ls('tests/dom-regression/fixtures/wire'));
 let mob=0,desk=0,none=[];
