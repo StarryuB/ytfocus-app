@@ -38,7 +38,13 @@ else row('RED', 'B2', 'NavBack.target changed, or "setup" became a Back target (
 /* B3: the wizard shows no back arrow and installs no BackHandler of its own. */
 /* 2026-12-19: the wizard now passes a trailing slot (the step count in the header), so the call is
    PageScaffold(title, trailing = {...}) - still without a back, which is the thing this row guards. */
-const bare = setup.includes('PageScaffold(stringResource(titleRes)){') || setup.includes('PageScaffold(stringResource(titleRes),trailing={');
+/* the wizard's own call: the title first, then named arguments (the header slot and, since the dm1.5 fix, the text
+   that slot draws so PageScaffold can measure it). What this row guards is that no `back` is among them. */
+const _i = setup.indexOf('PageScaffold(stringResource(titleRes)');
+const _tail = _i >= 0 ? setup.slice(_i + 'PageScaffold(stringResource(titleRes)'.length) : '';
+const _end = _tail.indexOf('){');
+const _args = _end >= 0 ? _tail.slice(0, _end) : _tail;
+const bare = _i >= 0 && !/(^|,)back=/.test(_args);
 if (bare && !setup.includes('BackHandler'))
   row('GREEN', 'B3', 'the wizard has no back arrow on any step (PageScaffold is called without a back; it passes only the title and the header trailing slot) and no BackHandler of its own, so Back on step 2 or 3 leaves the app, it does not walk to an earlier step');
 else row('RED', 'B3', 'the wizard gained a back affordance, or lost the bare PageScaffold call');

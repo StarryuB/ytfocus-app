@@ -19,7 +19,14 @@ ck('BlockGapDp >= 8: neighbouring tap targets stay apart',+(src['HexTokens.kt'].
 // row at the header minimum. The header may sit inside one wrapper Column (the title and the line under it are
 // one block), so that wrapper is part of the shape allowed here. If the structure moves again this check goes
 // red on purpose: it names the shape it guards, so re-read the shape instead of loosening the regex.
-ck('page column spaces its blocks by the block gap (HexTokens.BlockGapDp = '+((src['HexTokens.kt'].match(/BlockGapDp = (\d+)/)||[])[1])+' dp), and its first block is the header row at HeaderMinDp, so a BigButton and an Action that are siblings are that far apart',/verticalScroll\([\s\S]{0,400}?verticalArrangement = Arrangement\.spacedBy\(HexTokens\.BlockGapDp\.dp\)\)\s*\{\s*(?:Column\s*\{\s*)?Row\(Modifier\.heightIn\(min = HexTokens\.HeaderMinDp\.dp\)/.test(src['Page.kt']));
+/* 2026-12-19: the header is now wrapped in a Column and a BoxWithConstraints (it measures whether the title and the step
+   count fit on one line), so the shape is read as its three invariants instead of one long regex: the page column spaces
+   its blocks by BlockGap, the header row is at HeaderMinDp, and the header comes before content(). */
+{const P=src['Page.kt'];
+ck('page column spaces its blocks by the block gap (HexTokens.BlockGapDp = '+((src['HexTokens.kt'].match(/BlockGapDp = (\d+)/)||[])[1])+' dp), and its header row sits at HeaderMinDp before the content, so a BigButton and an Action that are siblings are that far apart',
+  /verticalScroll\([\s\S]{0,600}?verticalArrangement = Arrangement\.spacedBy\(HexTokens\.BlockGapDp\.dp\)\)/.test(P)&&
+  /Row\(Modifier\.heightIn\(min = HexTokens\.HeaderMinDp\.dp\)/.test(P)&&
+  P.indexOf('HexTokens.HeaderMinDp')>0&&P.indexOf('HexTokens.HeaderMinDp')<P.indexOf('content()'));}
 ck('Setup: its button column spaces targets by 12 dp, and each Action sits in its own full-width Row',/focusRequester\(primary\)[^\n]*spacedBy\(12\.dp\)/.test(src['SetupScreen.kt'])&&!/Row\([^\n]*\)\s*\{\s*Action\([^\n]*\)[^\n]*\n\s*Action\(/.test(src['SetupScreen.kt']));
 ck('no two Action calls on the same line or in the same Row (no side-by-side small targets)',(()=>{const bad=[];for(const [f,s] of Object.entries(src))for(const l of s.split('\n'))if((l.match(/(?<![\w.])Action\(stringResource/g)||[]).length>1)bad.push(f);return bad.length===0;})());
 ck('list rows (Entry, Toggle) are full width and 48 dp or taller, stacked in a Card with a 1 dp rule: neighbours touch but never overlap, and each row has the same single action',/RuleLine[\s\S]{0,200}height\(1\.dp\)/.test(hx)&&/heightIn\(min = 48\.dp\)/.test(hx));

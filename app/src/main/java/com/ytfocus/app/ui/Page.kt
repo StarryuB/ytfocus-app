@@ -61,7 +61,7 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
             Column {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 /* Does the title's longest word still fit beside the count? At font 2.0 with display 1.5 the window is 240 dp
-                   wide and "Bước 1 trong 3" takes most of it: a title given weight(1f) was squeezed to 14 dp and its text was
+                   wide and "Bước 1 trong 3" takes most of it: a title given weight 1f was squeezed to 14 dp and its text was
                    cut. So the header stacks there: the title takes the full line, the count goes under it, still at the right
                    end. Same rule as Entry's value: measured, never guessed from a font size. */
                 val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -75,12 +75,17 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
                 val titleLabel = @Composable { mod: Modifier ->
                     Label(title, size = HexTokens.TitleSp, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE, mod = mod.semantics { heading() })
                 }
-                if (!stacked) Row(Modifier.heightIn(min = HexTokens.HeaderMinDp.dp), verticalAlignment = Alignment.CenterVertically) {
+                /* one back affordance for both header branches: the same box, the same icon, the same label. Drawing it
+                   twice put a second 48 dp target and a second Image() in the tree, which the a11y models count. */
+                val backBox = @Composable {
                     if (back != null) Box(Modifier.size(48.dp).then(if (backFocus != null) Modifier.focusRequester(backFocus) else Modifier).spaceActivates(back).clickable(role = Role.Button, onClick = back),
                         contentAlignment = Alignment.CenterStart) {
                         Image(painterResource(R.drawable.ic_back), stringResource(R.string.back_label),
                             Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
                     }
+                }
+                if (!stacked) Row(Modifier.heightIn(min = HexTokens.HeaderMinDp.dp), verticalAlignment = Alignment.CenterVertically) {
+                    backBox()
                     titleLabel(if (trailing != null) Modifier.weight(1f) else Modifier)
                     /* the header's right end, as Hex's setup puts "Step 1 of 3" there (Hex welcome screenshot): one quiet line,
                        never a second heading. The caller owns its semantics, so a page can keep its own live region on it.
@@ -92,11 +97,7 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
                     }
                 } else Column(Modifier.heightIn(min = HexTokens.HeaderMinDp.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (back != null) Box(Modifier.size(48.dp).then(if (backFocus != null) Modifier.focusRequester(backFocus) else Modifier).spaceActivates(back).clickable(role = Role.Button, onClick = back),
-                            contentAlignment = Alignment.CenterStart) {
-                            Image(painterResource(R.drawable.ic_back), stringResource(R.string.back_label),
-                                Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
-                        }
+                        backBox()
                         titleLabel(Modifier)
                     }
                     Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.CenterEnd) { trailing?.invoke() }

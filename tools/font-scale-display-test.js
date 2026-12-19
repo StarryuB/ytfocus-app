@@ -13,12 +13,12 @@ ck('nothing overrides density or font scale (no LocalDensity provider, no fontSc
    (TitleSp + LineExtraSp, both in sp), so a two-line step count at font scale 2.0 is centred in the slot and never clipped by
    it. A floor for a box, not a text size: the text itself stays in sp. Every check below runs on the code with that one line
    blanked out, and the floor is asserted on its own: exactly one site, and the value used only as heightIn(min = lineH). */
-const FLOOR=/^\s*val lineH = with\(androidx\.compose\.ui\.platform\.LocalDensity\.current\) \{ \(HexTokens\.TitleSp \+ HexTokens\.LineExtraSp\)\.sp\.toDp\(\) \}$/gm;
+const FLOOR=/^\s*val lineH = with\(\w+\) \{ \(HexTokens\.TitleSp \+ HexTokens\.LineExtraSp\)\.sp\.toDp\(\) \}$/gm;
 const floors=(all.match(FLOOR)||[]).length;
 const all2=all.replace(FLOOR,'');
 ck('the one sp-to-dp conversion is a min-height floor for the header slot (one site, used only in heightIn(min = lineH))',floors===1&&(all.match(/\blineH\b/g)||[]).length===2&&/heightIn\(min = lineH\)/.test(all));
 ck('no sp-to-dp pin: no .toDp() / value.dp on a TextUnit',!/\.sp\.toDp|toDp\(\)/.test(all2.split('.size.width.toDp()').join('')));
-ck('the only toDp() is the pixel width of text the Entry measures (.size.width.toDp(), an Int px size, not a TextUnit): exactly 1',all.split('.size.width.toDp()').length===2&&/m\.measure\(text, TextStyle\([^\n]*fontSize = sp\.sp\)\)\.size\.width\.toDp\(\)/.test(all));
+ck('the only toDp() calls are the pixel width of measured text (.size.width.toDp(), an Int px size, not a TextUnit): Entry value and PageScaffold header, 2',all.split('.size.width.toDp()').length===3&&/(?:m|measurer)\.measure\(text, (?:androidx\.compose\.ui\.text\.)?TextStyle\([^\n]*fontSize = sp\.sp\)\)\.size\.width\.toDp\(\)/.test(all));
 ck('no sp-to-dp pin: no .toDp() / value.dp on a TextUnit',!/\.sp\.toDp\(\)|\.em\.toDp\(\)|TextUnit\.toDp\(\)/.test(all2));
 ck('RowTitle and Action wrap without a cap',/RowTitle[\s\S]{0,400}Int\.MAX_VALUE/.test(atoms)&&/Action\([\s\S]{0,600}lines = Int\.MAX_VALUE/.test(atoms));
 ck('no fixed height / maxHeight / requiredHeight on text containers (height( only on the 1 dp rule; the 4 dp step bars are gone, the count is header text)',[...all.matchAll(/\.(height|requiredHeight|heightIn\(max)\(([^)]*)\)/g)].every(m=>/^(1|4)\.dp$/.test(m[2].trim())));

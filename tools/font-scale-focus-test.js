@@ -22,7 +22,7 @@ const ka=[];let from=kp.indexOf(ko[0]);ka.push(from);for(const k of ko.slice(1))
 ck('Keywords order: title, box, hint inside the box, truncated note, warnings ('+ka.join(',')+')',ka.every(x=>x>0)&&ka.slice(1).every((x,i)=>x>ka[i]));
 // font scale: no fixed height on anything that holds text
 const fixed=[...all.matchAll(/\.(height|size|requiredHeight|requiredSize)\([^)]*\)/g)].map(m=>m[0]);
-/* 6, was 7: the wizard's four 4 dp step bars are gone (the step count is header text now, PageScaffold trailing); nothing took their place */
+/* 6, was 7: the wizard's four 4 dp step bars are gone (the step count is header text now); nothing took their place */
 ck('fixed sizes are only icons, bars and rules ('+fixed.length+': '+fixed.join(' ')+')',fixed.length===6&&fixed.every(x=>/dp(, \d+\.dp)?\)$/.test(x)));
 ck('rows and fields grow: Entry heightIn(min = HexTokens.RowMinDp.dp), text field heightIn(min = 48.dp)',/BoxWithConstraints\(Modifier\.fillMaxWidth\(\)\.then\(mod\)\.then\(click\)\.then\(group\)\.heightIn\(min = HexTokens\.RowMinDp\.dp\)/.test(code('HexAtoms.kt'))&&/heightIn\(min = 48\.dp\)\.padding\(horizontal = 16\.dp\)\.fieldKeys/.test(ed));
 ck('text boxes scroll inside themselves: Topics maxLines 6, Keywords maxLines 12',/maxLines = if \(singleLine\) 1 else 6/.test(ed)&&/maxLines = 12/.test(hp));

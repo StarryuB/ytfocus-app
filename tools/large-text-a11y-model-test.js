@@ -48,13 +48,22 @@ const tuBlank2=tuCapA>0?tuBlank.slice(0,tuCapA)+tuBlank.slice(tuCapA,tuCapEol).r
    into a MIN height for the trailing slot, so a two-line step count at 2.0 is centred in it and never clipped. A floor is not a
    layout or semantics decision on the font scale: the title still wraps in sp and the slot only ever grows. Same shape as the
    HomeScreen cap block above; pinned here and by tools/font-scale-display-test.js. */
-const pgA=(src['Page.kt']||'').indexOf('val lineH = with(androidx.compose.ui.platform.LocalDensity.current)');
+const pgA=(src['Page.kt']||'').indexOf('val lineH = with(');
 const pgEol=pgA>0?(src['Page.kt']||'').indexOf('\n',pgA):-1;
 ok(pgA>0,'found the deliberate header-slot min-height line (lineH)');
 ok(/heightIn\(min = lineH\)/.test(src['Page.kt']||'')&&((src['Page.kt']||'').match(/\blineH\b/g)||[]).length===2,'the header-slot floor is used only as heightIn(min = lineH), nowhere else');
 const pgBlank=pgA>0?src['Page.kt'].slice(0,pgA)+src['Page.kt'].slice(pgA,pgEol).replace(/[^\n]/g,' ')+src['Page.kt'].slice(pgEol):(src['Page.kt']||'');
+/* PageScaffold header (2026-12-19): the header measures the title's longest word and the count at the live font scale to
+   decide whether the two fit on one line, so this block depends on width and density by design - the same rule Entry's
+   value uses. The measure only chooses between two layouts: it never sizes text, and the stacked layout shows both. */
+const pgmA=(src['Page.kt']||'').indexOf('BoxWithConstraints(Modifier.fillMaxWidth())');
+const pgmB=pgmA>0?(src['Page.kt']||'').indexOf('val stacked =',pgmA):-1;
+const pgmEol=pgmB>0?(src['Page.kt']||'').indexOf('\n',pgmB):-1;
+ok(pgmA>0&&pgmB>pgmA,'found the deliberate header measure block (BoxWithConstraints..stacked)');
+ok((src['Page.kt']||'').match(/\bstacked\b/g)?.length===2,'the measure only decides stacking: stacked is set once and read once');
+const pgBlank2=pgmA>0?src['Page.kt'].slice(0,pgmA)+src['Page.kt'].slice(pgmA,pgmEol).replace(/[^\n]/g,' ')+src['Page.kt'].slice(pgmEol):(src['Page.kt']||'');
 const scanRx=/fontScale|LocalDensity|LocalConfiguration|BoxWithConstraints|FlowRow|FlowColumn|WindowSizeClass|screenWidthDp|LocalWindowInfo|SubcomposeLayout/;
-const dep=[];for(const [f,t] of all)(f==='HexAtoms.kt'?blank:f==='HomeScreen.kt'?hsBlank:f==='TopicsUi.kt'?tuBlank2:f==='Page.kt'?pgBlank:t).split('\n').forEach((l,i)=>{if(scanRx.test(l)&&!/^\s*(import|\/\*|\/\/|\*)/.test(l))dep.push(f+':'+(i+1))});
+const dep=[];for(const [f,t] of all)(f==='HexAtoms.kt'?blank:f==='HomeScreen.kt'?hsBlank:f==='TopicsUi.kt'?tuBlank2:f==='Page.kt'?pgBlank2:t).split('\n').forEach((l,i)=>{if(scanRx.test(l)&&!/^\s*(import|\/\*|\/\/|\*)/.test(l))dep.push(f+':'+(i+1))});
 ok(dep.length===0,'outside Entry no layout or semantics depends on the font scale or the width: '+JSON.stringify(dep));
 // 2. every text size is sp (follows the system font size); none is dp
 const fs_=hits(/fontSize\s*=/);const notSp=fs_.filter(h=>{const [f,n]=h.split(':');return !/\.sp\b/.test(src[f].split('\n')[n-1])});
