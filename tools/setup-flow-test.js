@@ -10,7 +10,7 @@ function scan(m){const v=[];const su=m.su;
   if(!/\(!notif && !skippedNotif\) \|\| \(!battery && !skippedBattery\) -> NOTIF\s*!cert && !skippedCert -> CERT\s*!running -> VPN\s*else -> DONE/.test(m.sf)) v.push('stepFor order or skip rules changed (screen 1 holds both permissions, VPN has no skip)');
   if(!/const val STEPS = 3/.test(m.sf)) v.push('STEPS is not 3');
   // 2 what is read on every step: the title is the pane title, the body is one polite live region, the bar is silent decoration
-  if(!/PageScaffold\(stringResource\(titleRes\), (?:trailingText = progressLabel, )?trailing = \{/.test(body)) v.push('the step title is not the page title');
+  if(!/PageScaffold\(stringResource\(titleRes\), trailingText = progressLabel, trailing = \{/.test(body)) v.push('the step title is not the page title');
   const prog=body.slice(body.indexOf('Label(progressLabel'),body.indexOf('/* a new step'));
   if(!prog||/clickable|contentDescription|progressSemantics/.test(prog)||!/semantics \{ stateDescription = progressLabel \}/.test(prog)||!/val progressLabel = stringResource\(R\.string\.setup_step_of/.test(body)) v.push('the step indicator is not one silent, spoken label');
   if(!/Column\(Modifier\.semantics \{ liveRegion = LiveRegionMode\.Polite \}[^\n]*\{\s*Label\(stringResource\(bodyRes\)/.test(body)) v.push('the step body is not one polite live region');
