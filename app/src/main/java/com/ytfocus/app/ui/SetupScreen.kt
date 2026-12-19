@@ -240,7 +240,7 @@ internal fun SetupBody(
         else -> R.string.setup_b5
     }
     val progressLabel = stringResource(R.string.setup_step_of, minOf(step, SetupFlow.STEPS), SetupFlow.STEPS)
-    PageScaffold(stringResource(titleRes), trailing = {
+    PageScaffold(stringResource(titleRes), trailingText = progressLabel, trailing = {
         /* Hex puts the step count at the right end of the header (its welcome screenshot shows Step 1 of 3), one quiet line,
            instead of a progress bar under the title. No line cap: at font scale 2.0 the count needs a second line, and any
            finite cap can cut the words the reader needs most (font-scale-measure allows only an allow-listed cap). The tag

@@ -8,6 +8,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -32,7 +33,10 @@ import com.ytfocus.app.R
    The back target stays 48 dp where Hex uses 44: 48 dp is the Android touch minimum.
    HexPixelParityTest measures these numbers back off the rendered page. */
 @Composable
-fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequester? = null, underTitle: (@Composable ColumnScope.() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequester? = null, underTitle: (@Composable ColumnScope.() -> Unit)? = null,
+                 /* [trailingText] is the same words [trailing] draws, used only to measure: the header needs to know whether the
+                    two fit on one line before it can decide to stack them */
+                 trailingText: String? = null, trailing: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     if (back != null) BackHandler(onBack = back)
     val ink = colorResource(R.color.ink)
     Box(Modifier.fillMaxSize().background(colorResource(R.color.page)).safeDrawingPadding()
@@ -55,24 +59,47 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
             /* the header block: the title row and whatever sits under it (Home's status line) are one block, so no
                block gap falls between them, as in Hex (HexSettings.kt 156-185 wraps both in one Column) */
             Column {
-            Row(Modifier.heightIn(min = HexTokens.HeaderMinDp.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (back != null) Box(Modifier.size(48.dp).then(if (backFocus != null) Modifier.focusRequester(backFocus) else Modifier).spaceActivates(back).clickable(role = Role.Button, onClick = back),
-                    contentAlignment = Alignment.CenterStart) {
-                    Image(painterResource(R.drawable.ic_back), stringResource(R.string.back_label),
-                        Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                /* Does the title's longest word still fit beside the count? At font 2.0 with display 1.5 the window is 240 dp
+                   wide and "Bước 1 trong 3" takes most of it: a title given weight(1f) was squeezed to 14 dp and its text was
+                   cut. So the header stacks there: the title takes the full line, the count goes under it, still at the right
+                   end. Same rule as Entry's value: measured, never guessed from a font size. */
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val dens = androidx.compose.ui.platform.LocalDensity.current
+                fun w(text: String, sp: Int, weight: FontWeight) = with(dens) {
+                    measurer.measure(text, androidx.compose.ui.text.TextStyle(fontFamily = inter, fontWeight = weight, fontSize = sp.sp)).size.width.toDp().value
                 }
-                /* with a trailing line the title takes what is left and wraps there, so the count at the right is never
-                   clipped at a large font or a long title ("Allow notifications" at 26 sp beside "Step 1 of 3") */
-                Label(title, size = HexTokens.TitleSp, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE,
-                    mod = (if (trailing != null) Modifier.weight(1f) else Modifier).semantics { heading() })
-                /* the header's right end, as Hex's setup puts "Step 1 of 3" there (Hex welcome screenshot): one quiet line,
-                   never a second heading. The caller owns its semantics, so a page can keep its own live region on it. */
-                if (trailing != null) {
-                    /* pinned to the first title line, not centred in the row: a step whose title wraps to two lines must not
-                       move the count down (SetupWizardTest measures its y on every step). The floor is one title line in sp,
-                       so it grows with the system font: a two-line count at 2.0 is centred in it, never clipped by it. */
-                    val lineH = with(androidx.compose.ui.platform.LocalDensity.current) { (HexTokens.TitleSp + HexTokens.LineExtraSp).sp.toDp() }
-                    Box(Modifier.align(Alignment.Top).padding(start = 12.dp).heightIn(min = lineH), contentAlignment = Alignment.Center) { trailing() }
+                val longestWord = title.split(' ', '\n').maxOfOrNull { w(it, HexTokens.TitleSp, FontWeight.SemiBold) } ?: 0f
+                val countW = trailingText?.let { w(it, HexTokens.ValueSp, FontWeight.Normal) } ?: 0f
+                val stacked = trailing != null && longestWord + 12f + countW > maxWidth.value
+                val titleLabel = @Composable { mod: Modifier ->
+                    Label(title, size = HexTokens.TitleSp, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE, mod = mod.semantics { heading() })
+                }
+                if (!stacked) Row(Modifier.heightIn(min = HexTokens.HeaderMinDp.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (back != null) Box(Modifier.size(48.dp).then(if (backFocus != null) Modifier.focusRequester(backFocus) else Modifier).spaceActivates(back).clickable(role = Role.Button, onClick = back),
+                        contentAlignment = Alignment.CenterStart) {
+                        Image(painterResource(R.drawable.ic_back), stringResource(R.string.back_label),
+                            Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
+                    }
+                    titleLabel(if (trailing != null) Modifier.weight(1f) else Modifier)
+                    /* the header's right end, as Hex's setup puts "Step 1 of 3" there (Hex welcome screenshot): one quiet line,
+                       never a second heading. The caller owns its semantics, so a page can keep its own live region on it.
+                       Pinned to the first title line, not centred in the row: a step whose title wraps to two lines must not
+                       move the count down (SetupWizardTest measures its y on every step). */
+                    if (trailing != null) {
+                        val lineH = with(dens) { (HexTokens.TitleSp + HexTokens.LineExtraSp).sp.toDp() }
+                        Box(Modifier.align(Alignment.Top).padding(start = 12.dp).heightIn(min = lineH), contentAlignment = Alignment.Center) { trailing() }
+                    }
+                } else Column(Modifier.heightIn(min = HexTokens.HeaderMinDp.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (back != null) Box(Modifier.size(48.dp).then(if (backFocus != null) Modifier.focusRequester(backFocus) else Modifier).spaceActivates(back).clickable(role = Role.Button, onClick = back),
+                            contentAlignment = Alignment.CenterStart) {
+                            Image(painterResource(R.drawable.ic_back), stringResource(R.string.back_label),
+                                Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
+                        }
+                        titleLabel(Modifier)
+                    }
+                    Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.CenterEnd) { trailing?.invoke() }
                 }
             }
             underTitle?.invoke(this)
