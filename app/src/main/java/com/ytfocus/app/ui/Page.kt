@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ytfocus.app.R
 
 /* Page frame after Hex's settings pages (MIT, (c) 2026 Christopher Langton): 520 dp column, 20 dp side
@@ -67,10 +68,11 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
                 /* the header's right end, as Hex's setup puts "Step 1 of 3" there (Hex welcome screenshot): one quiet line,
                    never a second heading. The caller owns its semantics, so a page can keep its own live region on it. */
                 if (trailing != null) {
-                    Spacer(Modifier.width(12.dp))
                     /* pinned to the first title line, not centred in the row: a step whose title wraps to two lines must not
-                       move the count down (SetupWizardTest measures its y on every step) */
-                    Box(Modifier.align(Alignment.Top).height((HexTokens.TitleSp + HexTokens.LineExtraSp).dp), contentAlignment = Alignment.Center) { trailing() }
+                       move the count down (SetupWizardTest measures its y on every step). The floor is one title line in sp,
+                       so it grows with the system font: a two-line count at 2.0 is centred in it, never clipped by it. */
+                    val lineH = with(androidx.compose.ui.platform.LocalDensity.current) { (HexTokens.TitleSp + HexTokens.LineExtraSp).sp.toDp() }
+                    Box(Modifier.align(Alignment.Top).padding(start = 12.dp).heightIn(min = lineH), contentAlignment = Alignment.Center) { trailing() }
                 }
             }
             underTitle?.invoke(this)

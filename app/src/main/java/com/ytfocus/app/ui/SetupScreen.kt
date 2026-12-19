@@ -247,9 +247,10 @@ internal fun SetupBody(
     val progressLabel = stringResource(R.string.setup_step_of, minOf(step, SetupFlow.STEPS), SetupFlow.STEPS)
     PageScaffold(stringResource(titleRes), trailing = {
         /* Hex puts the step count at the right end of the header (its welcome screenshot: "Step 1 of 3"), one quiet line,
-           instead of a progress bar under the title. The tag and the spoken state stay: a screen reader hears the step
-           even where the words are cut off. */
-        Label(progressLabel, size = HexTokens.ValueSp, muted = true, lines = 1,
+           instead of a progress bar under the title. No line cap: at font scale 2.0 the count needs a second line, and any
+           finite cap can cut the words the reader needs most (font-scale-measure allows only an allow-listed cap). The tag
+           and the spoken state stay. */
+        Label(progressLabel, size = HexTokens.ValueSp, muted = true, lines = Int.MAX_VALUE,
             mod = Modifier.testTag("wizard_progress").semantics { stateDescription = progressLabel })
     }) {
         /* a new step: the step text is one polite live region */

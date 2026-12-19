@@ -86,8 +86,8 @@ internal fun chevronGlued(value: String): String = TRAILING_CHEVRON_GAP.replace(
 @Composable
 private fun ChevronGlyph() {
     val shown = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "\u2039" else "\u203A"
-    Spacer(Modifier.width(8.dp))
-    Label(shown, muted = true, size = HexTokens.ChevronSp, lines = 1, mod = Modifier.clearAndSetSemantics { })
+    /* the 8 dp of air is padding, not a width: the row's width stays the page's */
+    Label(shown, muted = true, size = HexTokens.ChevronSp, lines = 1, mod = Modifier.padding(start = 8.dp).clearAndSetSemantics { })
 }
 
 @Composable
