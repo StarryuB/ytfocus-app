@@ -5,7 +5,7 @@ Every string the app shows or speaks, in every language it ships. Generated from
 this file is out of date, so it is never edited by hand.
 
 Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Languages.kt`): `en`, `vi`, `es`.
-231 rows. A plural row is the longest of its quantities, which is the worst case for a column.
+232 rows. A plural row is the longest of its quantities, which is the worst case for a column.
 
 | key | en | vi | es | chars en / vi / es |
 |---|---|---|---|---|

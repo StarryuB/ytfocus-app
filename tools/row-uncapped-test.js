@@ -6,7 +6,7 @@ const fn=(src,sig)=>{const i=src.indexOf(sig);if(i<0)return'';const j=src.indexO
 const atoms=rd('HexAtoms.kt');
 const rt=(atoms.match(/private fun RowScope\.RowTitle\([^)]*\)[\s\S]*?\n\}/)||[''])[0];
 ck('RowTitle found',rt.length>0);
-ck('RowTitle takes only title and note',/RowTitle\(title: String, note: String\?\) \{/.test(rt));
+ck('RowTitle takes title, note and an optional muted flag',/RowTitle\(title: String, note: String\?(, muted: Boolean = false)?\) \{/.test(rt));
 ck('RowTitle title Label is uncapped',/Label\(title,[^\n]*lines = Int\.MAX_VALUE\)/.test(rt));
 ck('RowTitle note Label is uncapped',/Label\(note,[^\n]*lines = Int\.MAX_VALUE\)/.test(rt));
 ck('no finite lines in RowTitle',![...rt.matchAll(/lines = (\d+)/g)].length);
