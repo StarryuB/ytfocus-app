@@ -476,10 +476,11 @@ fun KeywordsPage(back: () -> Unit) {
         if (kwOver) Label(nbspAfterNumbers(stringResource(R.string.kw_truncated, com.ytfocus.app.inject.KeywordText.MAX_LINES, com.ytfocus.app.inject.KeywordText.MAX_LINE_CHARS)), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         /* lint like the topic editor, capped at one line; the over-limit line above already covers length */
         KeywordWarnings(kwText, max = 1, includeOver = false)
-        /* the long syntax note stays folded until the user taps the row (same as the topic editor) */
+        /* the long syntax note stays folded until the user taps the row. One row type, one rule: the fold row shows the same
+           chevron as the topic editor's, and the open/closed state is read from state=, never from the glyph. */
         var helpOpen by rememberSaveable { mutableStateOf(false) }
         Card {
-            Entry(stringResource(R.string.topic_syntax_title), value = if (helpOpen) "\u2212" else "+",
+            Entry(stringResource(R.string.topic_syntax_title), value = "›",
                 state = stringResource(if (helpOpen) R.string.a11y_expanded else R.string.a11y_collapsed), action = { helpOpen = !helpOpen })
         }
         if (helpOpen)
