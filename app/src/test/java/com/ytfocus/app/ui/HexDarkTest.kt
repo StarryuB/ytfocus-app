@@ -29,11 +29,10 @@ class HexDarkTest {
     @Test fun rule() = assertEquals("343940", c("rule"))
     @Test fun modifier() = assertEquals("434952", c("modifier"))
     @Test fun keyIsDarkKnobNotInk() = assertEquals("32363D", c("key"))
-    @Test fun warnKept() = assertEquals("E0A060", c("warn"))
 
     @Test fun aaOnPageAndSheet() {
         val bad = mutableListOf<String>()
-        for (fg in listOf("ink", "quiet", "warn")) for (bg in listOf("page", "sheet")) {
+        for (fg in listOf("ink", "quiet")) for (bg in listOf("page", "sheet")) {
             val r = ratio(c(fg), c(bg)); if (r < 4.5) bad += "$fg/$bg=%.2f".format(r)
         }
         val r = ratio(c("page"), c("ink")); if (r < 4.5) bad += "page/ink=%.2f".format(r)

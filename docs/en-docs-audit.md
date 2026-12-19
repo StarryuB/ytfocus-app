@@ -7,7 +7,7 @@ Read from the code and values/strings.xml, not run (no gradle). Quoted UI string
 - docs/GUIDE.md:24-26: the certificate file is YTFocus-CA-<hash>.pem (CaInstall.fileName), not YTFocus-CA.pem (that is only the fallback when the CA cannot be read).
 - docs/RC_CHECKLIST.md:75: "Deleted: <name>" is "Deleted <name>" (topic_deleted = "Deleted %1$s").
 - docs/device-checks.md: delete-topic lines (two) described a two-tap "Tap again to delete" and a 6 s timer; the code deletes at once and shows Undo for 5 s (TopicsUi.WINDOW_MS). The keywords line quoted "too many lines"; the note is kw_truncated.
-- docs/HEX-DESIGN.md:66: "Open Subscriptions instead of Home" is "Open Subscriptions as Home" (t_redirectHomeToSubs).
+- docs/HEX-DESIGN.md:45: "Open Subscriptions instead of Home" is "Open Subscriptions as Home" (t_redirectHomeToSubs).
 - "Step N of 4" (RC_CHECKLIST.md:73, device-checks.md:273): nothing speaks it; same fix as the Vietnamese checklist sync (identical text, so the two merge). SetupScreen.kt:234 comment corrected.
 
 ## Checked and correct

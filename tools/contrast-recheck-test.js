@@ -1,10 +1,10 @@
-// a11y-contrast-recheck: runs tools/contrast-recheck.py on the real colors.xml (exit 0, 19 required pairs per theme, none low) and on copies with a weakened colour (must exit 1).
+// a11y-contrast-recheck: runs tools/contrast-recheck.py on the real colors.xml (exit 0, 15 required pairs per theme, none low) and on copies with a weakened colour (must exit 1).
 const cp=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
 const root=path.join(__dirname,'..');let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else console.log('ok',n);};
 const run=cwd=>cp.spawnSync('python3',[path.join(root,'tools/contrast-recheck.py'),'--check'],{cwd,encoding:'utf8'});
 const r=run(root);
 ck('real tables: exit 0',r.status===0);
-ck('both themes list 19 required pairs, 0 below',(r.stdout.match(/: 19 required pairs, 0 below their minimum/g)||[]).length===2);
+ck('both themes list 19 required pairs, 0 below',(r.stdout.match(/: 15 required pairs, 0 below their minimum/g)||[]).length===2);
 ck('no LOW line',!/^LOW /m.test(r.stdout));
 ck('every colour the code uses is defined in both themes',!/colour used but not defined/.test(r.stdout)&&/roles whose colour the code does not use: none/.test(r.stdout));
 ck('self-test caught the weak palette',/selftest: weak quiet #9AA0A8 caught in [1-9]/.test(r.stdout));
@@ -13,7 +13,7 @@ const mk=(d,edit)=>{const t=fs.mkdtempSync(path.join(os.tmpdir(),'cr-'));for(con
   const f=path.join(t,'app/src/main/res',d,'colors.xml');fs.writeFileSync(f,edit(fs.readFileSync(f,'utf8')));return t;};
 ck('control copy (no edit): exit 0',run(mk('values',x=>x)).status===0);
 ck('mutation: light quiet #9AA0A8 -> exit 1',run(mk('values',x=>x.replace(/(<color name="quiet">)#[0-9A-Fa-f]{6}/,'$1#9AA0A8'))).status===1);
-ck('mutation: night warn #5A4020 (dark on dark) -> exit 1',run(mk('values-night',x=>x.replace(/(<color name="warn">)#[0-9A-Fa-f]{6}/,'$1#5A4020'))).status===1);
+ck('mutation: night quiet #2A2E35 (dark on dark) -> exit 1',run(mk('values-night',x=>x.replace(/(<color name="quiet">)#[0-9A-Fa-f]{6}/,'$1#2A2E35'))).status===1);
 ck('mutation: light ink #8A8F96 -> exit 1',run(mk('values',x=>x.replace(/(<color name="ink">)#[0-9A-Fa-f]{6}/,'$1#8A8F96'))).status===1);
 ck('mutation: night modifier #8A8F96 (thumb loses its track) -> exit 1',run(mk('values-night',x=>x.replace(/(<color name="modifier">)#[0-9A-Fa-f]{6}/,'$1#8A8F96'))).status===1);
 ck('mutation: colour removed from night -> exit 1',run(mk('values-night',x=>x.replace(/<color name="quiet">[^\n]*\n/,''))).status!==0);

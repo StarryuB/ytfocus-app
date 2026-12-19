@@ -1,69 +1,64 @@
-# Hex design principles (extracted for YTFocus)
+# Hex design principles (as YTFocus applies them)
 
-Source (MIT): github.com/anomalyco/hex, android/app/src/main/java/ly/anoma/hex/HexSettings.kt and res/values/colors.xml, themes.xml (branch dev). Items marked [inferred] are my reading, not a quote.
+Source (MIT): github.com/anomalyco/hex, `android/app/src/main/java/ly/anoma/hex/HexSettings.kt`, `res/values/colors.xml`, `values-night/colors.xml`, and the four published frames in `android/play/screenshots/` (01-keyboard, 02-dictation, 03-settings = Home, 04-welcome = setup). Items marked [inferred] are our reading, not a quote.
 
-## Layout (from code, exact numbers)
-- One column, max width 520 dp, centered. Side margin 20 dp, top 12 dp, bottom 24 dp. Blocks separated by one rhythm: 16 dp. No ad-hoc spacers.
-- Header row min 52 dp: 26 sp SemiBold title (max 2 lines, marked as heading). Sub-pages: 44 dp back target with a 24 dp arrow, no "Back" text.
-- Card: radius 14 dp, flat fill (#F0F2F5) on page (#FAFBFC), no shadow, no border. Rows inside separated by a 1 dp rule inset 16 dp from the left.
-- Row: min 52 dp (56 dp with a switch), 16 dp side padding, 10 dp vertical. Title 16 sp Medium; note 13 sp quiet, max 2 lines. Value at right, quiet, chevron 22 sp.
-- Primary action: one full-width ink bar, 52 dp high, radius 14 dp. Secondary action: text only, min 48 dp, 15 sp Medium.
+**These numbers are the code's, not a plan.** `HexTokens.kt` holds them and `HexPixelParityTest` measures them back off a rendered screen and off Hex's own 03-settings frame (484 measurements, 8 screens × light/dark × en/vi). A change here without a change there is a bug in one of the two.
+
+## Layout (Hex's own values)
+- One column, max width 520 dp, centred. Side margin 20 dp, top 12 dp, bottom 24 dp. Blocks separated by one rhythm: 16 dp. No ad-hoc spacers.
+- Header row min 52 dp: 26 sp SemiBold title. Sub-pages: 48 dp back target with a 24 dp arrow, no "Back" text (Hex uses 44 dp; see the differences below).
+- The header's right end carries one quiet line where a page has a count to show (Hex's setup: "Step 1 of 3", 15 sp quiet). YTFocus's wizard uses it for "Step 1 of 3" / "Bước 1 trong 3".
+- Card: radius 14 dp, flat fill (`sheet`) on `page`, no shadow, no border. Rows inside separated by a 1 dp `rule`, inset 16 dp from the left.
+- Row: min 52 dp (56 dp with a switch), 16 dp side padding, 10 dp vertical. Title 16 sp Medium; note 13 sp quiet; **one** trailing element: value 15 sp quiet, or the chevron 22 sp, or a tick, never two.
+- Primary action: one full-width ink bar, 52 dp high, radius 14 dp, 16 sp SemiBold. Secondary action: text only, min 48 dp, 15 sp Medium.
 - Section caption: 14 sp quiet, 16 dp in, 8 dp above its card.
-- Colour: ink #191C20, quiet #575E68, rule #D9DDE2; one accent only (ink). No colour for meaning other than ink vs quiet.
-- Type: Inter, line height = size + 5 sp.
+- Toggle: track 38 × 23 dp, knob 17 dp, 3 dp padding, radius 50%: `ink`/`page` when on, `modifier`/`key` when off, no outline.
+- Colour: `ink` #191C20, `quiet` #575E68, `rule` #D9DDE2, `page` #FAFBFC, `sheet` #F0F2F5, `modifier` #CED3DA, `key` #FFFFFF; dark mode is Hex's `values-night` unchanged. One accent only (ink). No colour carries meaning beyond ink vs quiet.
+- Type: Inter (variable), line height = size + 5 sp.
 
 ## Content (what shows, order, words)
-- Home is short: name, one status line (14 sp, check icon when ready), one primary button, then 2 to 4 entries. Detail lives one level down (sub-pages), not on Home. [inferred from Page enum in HexSettings.kt: Home, Labs, Keyboard, Feedback, Licences ...]
+- Home is short: name, one status line (14 sp, check icon when ready), one primary button, then an Attention card only when something needs attention, then two cards of entries. Detail lives one level down.
 - Each page has one job. A list longer than a screen is a sub-page, not Home.
-- Status is a short fact ("Ready"), not an instruction paragraph.
+- Status is a short fact ("Filter is on"), not an instruction paragraph.
 - Words: short, plain, action first. No tagline or helper text where the layout can carry the meaning (also the owner's ui-design preference, 18/11).
-- Setup: one step per screen, one action. [inferred; Hex README: "Get started", fixed progress, Retry on failure]
+- A row's trailing glyph comes from Hex's set only: `›` (opens a page), `✓` (chosen / on), `↗` (leaves the app). A value replaces the chevron; the two never share a row.
 
-## Applied to YTFocus
-Home = name, status ("Filter is on/off"), primary button, an Attention card only when something needs attention (see below), then two cards of 3 entries (Hide page elements, Block by keyword, Topics; Certificate, Always-on VPN, Language). Toggles, keywords, certificate, language each on their own page. Wizard: one task per screen, action title, one sentence, one button, 4-bar progress.
-
-## Parity with Hex: same, and deliberate differences
-
-Checked statically against Hex dev (HexSettings.kt, WordsSettings.kt, WordsSheet.kt, MainActivity.kt, values and values-night colors.xml). Files are in `app/src/main/java/com/ytfocus/app/ui/`; the Where column names the file and the function or constant, not a line number (lines drift). Token values live in `HexTokens.kt`.
+## Parity with Hex: same, and the deliberate differences
 
 ### Same as Hex
 | Item | Value | Where |
 |---|---|---|
-| Card and primary button radius | 14 dp | HexAtoms.kt Card, BigButton (HexTokens.CardRadiusDp) |
-| Primary button | min 52 dp, 16 sp SemiBold, line height size+5 | HexAtoms.kt (ButtonMinDp, ButtonSp) |
+| Page rhythm | 20 / 12 / 24 dp sides, top, bottom; 16 dp between blocks | Page.kt (HexTokens.PageMarginDp, PageTopDp, PageBottomDp, BlockGapDp) |
+| Header row / page title | min 52 dp / 26 sp SemiBold | Page.kt (HeaderMinDp, TitleSp) |
+| Row | min 52 dp, 56 dp with a switch, 16 dp sides, 10 dp vertical, title 16 sp Medium | HexAtoms.kt (RowMinDp, ToggleMinDp, RowPadDp, RowTitleSp) |
+| Card / primary button radius | 14 dp | HexAtoms.kt Card, BigButton |
+| Rule | 1 dp, inset 16 dp from the left | HexAtoms.kt RuleLine |
+| Note / value / chevron / caption | 13 / 15 / 22 / 14 sp | HexAtoms.kt (NoteSp, ValueSp, ChevronSp, CaptionSp) |
+| Toggle | 38 × 23 dp, knob 17, padding 3, no outline | HexAtoms.kt Toggle |
 | Line height | size + 5 sp | HexAtoms.kt Label (LineExtraSp) |
-| Section caption | 14 sp, 16 dp in, 8 dp above card | Page.kt (CaptionSp) |
-| Row note | 13 sp quiet | HexAtoms.kt (NoteSp) |
-| Row value / chevron | 15 sp / 22 sp | HexAtoms.kt (ValueSp, ChevronSp) |
-| Home status line | 14 sp, min 26 dp | HomeScreen.kt (StatusSp) |
-| Text input | 16 sp, line height 21, vertical padding 14 dp | HomeScreen.kt; TopicsUi.kt (InputSp, FieldPadDp) |
-| Toggle size | 38 x 23 dp, knob 17, padding 3 | HexAtoms.kt |
+| Primary button | min 52 dp, 16 sp SemiBold | HexAtoms.kt BigButton (ButtonMinDp, ButtonSp) |
+| Text input | 16 sp, line height 21, 14 dp vertical padding | HomeScreen.kt, TopicsUi.kt (InputSp, FieldPadDp) |
+| Home status line | 14 sp quiet, min 26 dp, check icon 16 dp | HomeScreen.kt (StatusSp) |
+| Status row (Home) | a normal Entry (48 dp min, 16 dp side, value then chevron) with "N more", last row of the Attention card, shown only when more than 2 notes are active | HomeScreen.kt Attention card (`pick.more`) |
+| Home notes (Attention card) | quiet 13 sp lines, no action: one card under the button, at most 2 rows, tier 1 (stops the filter) before tier 2 (may degrade it); the card is not composed when empty. Evidence notes keep 13 sp quiet text, 8 dp vertical padding | HomeAttention.kt, HomeScreen.kt AttentionRow |
+| Certificate page expiry line | "Expires {date}" or "Expiry unknown", 13 sp quiet, one block in the 12 dp page rhythm | CertScreen.kt |
+| Blocks page redirect note | one 13 sp note on the "Open Subscriptions as Home" row (4 lines max); the ignored row is only dimmed | HomeScreen.kt BlocksPage |
 | Column | max 520 dp | Page.kt |
-| Back arrow icon | 24 dp | Page.kt |
-| Colours | every light and dark token equals Hex (page, sheet, ink, quiet, rule, modifier, key) | res/values/colors.xml, res/values-night/colors.xml |
-| Empty and status text | plain muted Label, no line cap | HomeScreen.kt (BodySp) |
+| Palette | every light and dark token equals Hex | res/values/colors.xml, values-night/colors.xml |
 
 ### Different on purpose
 | Item | Hex | YTFocus | Where | Why |
 |---|---|---|---|---|
-| Side margin | 20 dp | 16 dp | Page.kt | the owner asked for compact (Dec 4, "bu qua" at 8:06 PM). Group B kept compact. |
-| Top / bottom margin | 12 / 24 dp | 8 / 16 dp | Page.kt | Same. |
-| Gap between blocks | 16 dp | 12 dp | Page.kt | Same. |
-| Header row | min 52 dp | min 48 dp | Page.kt | Same. |
-| Page title | 26 sp | 22 sp | Page.kt | Same. |
-| Row height | min 52 dp, 56 dp with a switch, 10 dp vertical | min 48 dp, 8 dp vertical | HexAtoms.kt | Same. 48 dp is also the Android touch target minimum. |
-| Default Label size | 16 sp | 15 sp | HexAtoms.kt | Same. Notes, captions, inputs and buttons use Hex sizes. |
-| Back target | 44 dp | 48 dp | Page.kt | Touch target minimum. |
-| Toggle off state | knob in key colour, no outline | knob in quiet colour plus a 1.5 dp quiet outline | HexAtoms.kt | The Hex off track (modifier) is 1.34:1 on sheet in light and 1.73:1 in dark, under the 3:1 needed for a control. The quiet outline is 5.84:1 and 7.48:1. Locked by A11yNightContrastTest. |
-| Warning colour | none | warn (#9A4A12 light, #E0A060 dark) for keyword typing warnings | TopicsUi.kt | The warning must differ from quiet text. Contrast 5.57 to 8.30 on both backgrounds. |
-| Setup paragraph | Detail, 16 sp, no line cap | 15 sp, no line cap | SetupScreen.kt (BodySp) | Compact default. The old 13 sp with 3 lines clipped text at a large system font. |
-| Setup layout | Heading 34 sp, 24 dp margin, step rows in a card, 64 dp top row | PageScaffold title, four progress bars, one BigButton per step | SetupScreen.kt | One action per screen, same compact page as the rest of the app. |
-| Title and entry lines | 1 to 2 lines | title up to 2 to 4 lines | HexAtoms.kt RowTitle (no line cap) | Large system fonts wrap instead of truncating. |
-| Home | logo and status row | no logo | HomeScreen.kt | Compact. |
-| Status row (Home) | no equivalent | a normal Entry (48 dp min, 16 dp side, chevron) with "N more", last row of the Attention card, shown only when more than 2 notes are active | HomeScreen.kt Attention card (`pick.more`) | Same row atom as every other entry. The Status page itself opens from it; it lists every note. |
-| Home notes (Attention card) | quiet 13 sp lines, no action | one card under the button, at most 2 rows, tier 1 (stops the filter) before tier 2 (may degrade it); the card is not composed when empty. Cert, Always-on and system limits are tappable rows; evidence notes (NO_PAGES, CANARY, PRIVATE_DNS, NOTIF_OFF) keep 13 sp quiet text, 8 dp vertical padding | HomeAttention.kt, HomeScreen.kt AttentionRow | Home keeps only what needs attention (the owner dislikes helper text). Plain facts (tier 3) live on Status. |
-| Certificate page expiry line | no equivalent | "Expires {date}" or "Expiry unknown", 13 sp quiet, one block in the 12 dp page rhythm | CertScreen.kt | Shows the date instead of a day count. No extra spacing. |
-| Blocks page redirect note | no equivalent | one 13 sp note on the "Open Subscriptions as Home" row (4 lines max); the ignored row is only dimmed | HomeScreen.kt BlocksPage | One note instead of one per ignored row. |
+| Back target | 44 dp | 48 dp | Page.kt | 48 dp is the Android touch minimum. |
+| Title and row labels | Hex: 1 to 2 lines, then an ellipsis; ours: title up to 2 to 4 lines (a typed topic name caps at 2, everything else wraps) | no line cap | Page.kt, HexAtoms.kt RowTitle | At font scale 2.0 a capped line truncates the label instead of wrapping it. |
+| Home header | hex mark 27 dp + 10 dp before the title | no mark | HomeScreen.kt | YTFocus is not Hex; it does not carry Hex's logo. The owner kept this on 19/12. |
+| Warning text | no such colour | `quiet` (same as every other note) | TopicsUi.kt | Keyword-lint lines read as notes; a second colour would break the one-accent rule. The old `warn` token is gone from use. |
 
-### Contrast (computed, WCAG)
-All text pairs pass 4.5:1 in both palettes: ink/page 16.50 light, 17.20 dark; quiet/page 6.32, 8.84; quiet/sheet 5.84, 7.48; warn/sheet 5.57, 7.02. Rule lines and the card edge (sheet on page, 1.08 light, 1.18 dark) are decorative and match Hex.
+### Rows that carry a value
+Hex has an opinion wherever it has a screen, so the rule follows Hex page by page:
+
+- **Home**: every row that opens a page keeps the chevron, with the value 8 dp before it ("21 ›"). Hex's Home is the same: a row that opens something always shows the chevron, because its rows carry no value.
+- **Sub-pages** (Topics, Language, Certificate): a row that shows a value shows it alone, the way Hex's "Style → Polished" and "Language → ✓" rows do. `Entry`'s `trailingChevron` is what adds the Home shape; the default stays value-only.
+
+### Inline expanders keep a static `›`
+A row that opens its text in place ("Keyword syntax" on the keyword page) keeps the same chevron open and closed: the only visual feedback is the content appearing, and open/closed is carried by `state=` for TalkBack (`a11y_expanded` / `a11y_collapsed`), never by the glyph. This was decided on 19/12 after measuring the row: it is 52.2 dp and does not move between states. Do not "fix" it into a rotating chevron: that adds a second state to keep in sync with `state=` and breaks the one-trailing-element rule.

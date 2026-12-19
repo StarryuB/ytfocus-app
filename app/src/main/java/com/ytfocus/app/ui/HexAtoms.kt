@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -81,9 +82,20 @@ private val TRAILING_CHEVRON_GAP = Regex("\\s+(?=[\\u203a\\u2039]$)")
 /** The chevron never wraps to a line of its own: the gap before a trailing one (or its RTL mirror) is non-breaking. */
 internal fun chevronGlued(value: String): String = TRAILING_CHEVRON_GAP.replace(value, "\u00A0")
 
+/** The chevron a page-opening row keeps after its value: 8 dp of air, 22 sp, quiet, never spoken. */
+@Composable
+private fun ChevronGlyph() {
+    val shown = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "\u2039" else "\u203A"
+    /* the 8 dp of air is padding, not a width: the row's width stays the page's */
+    Label(shown, muted = true, size = HexTokens.ChevronSp, lines = 1, mod = Modifier.padding(start = 8.dp).clearAndSetSemantics { })
+}
+
 @Composable
 fun Entry(title: String, note: String? = null, value: String = "›", action: (() -> Unit)? = null,
           state: String? = null,
+          /* a page-opening row that also carries a value: the value, an 8 dp gap, then the chevron (Hex Home keeps a chevron on
+             every row that opens a page; Hex sub-pages show the value alone). Decoration for TalkBack: the value is spoken. */
+          trailingChevron: Boolean = false,
           /* a caller may cap the title (a typed topic name can be hundreds of glyphs); the default wraps uncapped (the font 2.0 no-ellipsis rule) */
           titleLines: Int = Int.MAX_VALUE,
           /* Role.RadioButton for a row that picks one of several; mod carries a focus requester */
@@ -122,6 +134,7 @@ fun Entry(title: String, note: String? = null, value: String = "›", action: ((
             Label(title, weight = FontWeight.Medium, lines = titleLines)
             if (note != null) Label(note, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
             valueLabel()
+            if (trailingChevron) ChevronGlyph()
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             /* title and note wrap without a cap so a large system font wraps the label instead of truncating it */
             if (titleLines == Int.MAX_VALUE) RowTitle(title, note)
@@ -131,6 +144,7 @@ fun Entry(title: String, note: String? = null, value: String = "›", action: ((
                 if (note != null) Label(note, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
             }
             if ((action != null || state != null) && value.isNotEmpty()) valueLabel()
+            if (trailingChevron) ChevronGlyph()
         }
     }
 }

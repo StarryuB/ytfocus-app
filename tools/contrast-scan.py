@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """WCAG 2.x contrast of every colour pair the app draws. Reads app/src/main/res/values{,-night}/colors.xml (run from the repo root).
-Text pairs need 4.5:1 (3:1 for large text, 18 sp or 14 sp bold); non-text parts (switch, progress, focus ring) need 3:1.
+Text pairs need 4.5:1 (3:1 for large text, 18 sp or 14 sp bold); non-text parts (switch, focus ring) need 3:1.
 Usage: python3 tools/contrast-scan.py [--check]   (--check exits 1 when a required pair is below its minimum)"""
 import re,sys
 def load(d):
@@ -18,14 +18,10 @@ PAIRS=[
  ("text ink on sheet","ink","sheet",4.5,"card rows"),
  ("note quiet on page","quiet","page",4.5,"Label muted on the page"),
  ("note quiet on sheet","quiet","sheet",4.5,"notes in cards"),
- ("text warn on page","warn","page",4.5,"TopicsUi 249, 257 (13 sp)"),
- ("text warn on sheet","warn","sheet",4.5,"TopicsUi 249, 257 if drawn in a card"),
  ("button text page on ink","page","ink",4.5,"BigButton label"),
  ("switch on-track ink on sheet","ink","sheet",3.0,"Toggle track, non-text"),
  ("switch off-track outline quiet on sheet","quiet","sheet",3.0,"Toggle outline, non-text"),
  ("switch off-track fill modifier on sheet","modifier","sheet",1.0,"decorative fill (the outline carries the state)"),
- ("progress ink on page","ink","page",3.0,"wizard bars, non-text"),
- ("progress rule on page","rule","page",1.0,"unfilled bars, decorative"),
  ("hairline rule on sheet","rule","sheet",1.0,"decorative separator"),
  ("focus ring ink on page","ink","page",3.0,"keyboard focus"),
  ("focus ring ink on sheet","ink","sheet",3.0,"keyboard focus"),

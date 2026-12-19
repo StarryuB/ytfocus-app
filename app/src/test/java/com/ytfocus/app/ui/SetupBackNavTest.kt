@@ -40,7 +40,7 @@ class SetupBackNavTest {
     }
 
     @Test fun theWizardHasNoBackAffordance() {
-        assertTrue(setup.contains("PageScaffold(stringResource(titleRes)){"))
+        assertTrue(setup.contains("PageScaffold(stringResource(titleRes),trailingText=progressLabel,trailing={"))
         assertFalse(setup.contains("BackHandler"))
     }
 

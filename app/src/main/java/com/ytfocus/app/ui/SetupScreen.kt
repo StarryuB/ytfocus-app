@@ -23,11 +23,6 @@ import android.os.PowerManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.colorResource
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -244,15 +239,16 @@ internal fun SetupBody(
         SetupFlow.VPN -> R.string.setup_b3
         else -> R.string.setup_b5
     }
-    PageScaffold(stringResource(titleRes)) {
-        // progress: four 4 dp bars, ink up to the current step. Sits right under the title so it
-        // stays at the same place on every step (it used to follow the content and jump 330 px).
-        val progressSpoken = stringResource(R.string.setup_step_of, minOf(step, SetupFlow.STEPS), SetupFlow.STEPS)
-        Row(Modifier.fillMaxWidth().testTag("wizard_progress").semantics(mergeDescendants = true) { stateDescription = progressSpoken }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (n in 1..SetupFlow.STEPS) Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp))
-                .background(colorResource(if (n <= step) R.color.ink else R.color.rule)))
-        }
-        /* a new step: the step text is one polite live region; the progress bar speaks the step progress aloud */
+    val progressLabel = stringResource(R.string.setup_step_of, minOf(step, SetupFlow.STEPS), SetupFlow.STEPS)
+    PageScaffold(stringResource(titleRes), trailingText = progressLabel, trailing = {
+        /* Hex puts the step count at the right end of the header (its welcome screenshot shows Step 1 of 3), one quiet line,
+           instead of a progress bar under the title. No line cap: at font scale 2.0 the count needs a second line, and any
+           finite cap can cut the words the reader needs most (font-scale-measure allows only an allow-listed cap). The tag
+           and the spoken state stay. */
+        Label(progressLabel, size = HexTokens.ValueSp, muted = true, lines = Int.MAX_VALUE,
+            mod = Modifier.testTag("wizard_progress").semantics { stateDescription = progressLabel })
+    }) {
+        /* a new step: the step text is one polite live region */
         Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Label(stringResource(bodyRes), size = HexTokens.BodySp, muted = true, lines = Int.MAX_VALUE)
         }

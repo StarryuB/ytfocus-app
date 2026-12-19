@@ -18,7 +18,8 @@ class HomeSetupTextCapsGuardTest {
     private fun caps(f: String) = Regex("(?<![A-Za-z])lines=(\\d+)").findAll(ui(f)).map { "lines=" + it.groupValues[1] }.toList()
 
     @Test fun onlyTheEntryValueAndTheHomeMarkHaveAFiniteCap() {
-        assertEquals(listOf("lines=2"), caps("HexAtoms.kt"))
+        /* two sites since the header chevron: ChevronGlyph (lines = 1, decoration, clearAndSetSemantics) and the Entry value (lines = 2) */
+        assertEquals(listOf("lines=1", "lines=2"), caps("HexAtoms.kt"))
         assertEquals(listOf("lines=1"), caps("HomeScreen.kt"))
         for (f in listOf("SetupScreen.kt", "CertScreen.kt", "SettingsScreen.kt", "TopicsUi.kt", "Page.kt")) assertEquals(f, emptyList<String>(), caps(f))
         assertTrue(ui("HexAtoms.kt").contains("elseModifier.widthIn(max=140.dp)"))

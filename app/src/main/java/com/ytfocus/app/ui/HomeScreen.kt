@@ -307,24 +307,24 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             }
             if (pick.more > 0) {
                 RuleLine()
-                Entry(stringResource(R.string.status_title), value = pluralStringResource(R.plurals.status_n_more, pick.more, pick.more) + "  ›", action = openStatus)
+                Entry(stringResource(R.string.status_title), value = pluralStringResource(R.plurals.status_n_more, pick.more, pick.more), action = openStatus, trailingChevron = true)
             }
         }
 
         Card {
             val on = enabledToggleCount(config)
-            Entry(stringResource(R.string.section_blocks), value = Numbers.count(langTag, on) + "  ›", action = { LastOpened.key = "blocks"; openBlocks() }, mod = rowFocus("blocks"))
+            Entry(stringResource(R.string.section_blocks), value = Numbers.count(langTag, on), action = { LastOpened.key = "blocks"; openBlocks() }, trailingChevron = true, mod = rowFocus("blocks"))
             RuleLine()
-            Entry(stringResource(R.string.keywords_title), value = Numbers.count(langTag, rawKw.size) + "  ›", action = { LastOpened.key = "keywords"; openKeywords() }, mod = rowFocus("keywords"))
+            Entry(stringResource(R.string.keywords_title), value = Numbers.count(langTag, rawKw.size), action = { LastOpened.key = "keywords"; openKeywords() }, trailingChevron = true, mod = rowFocus("keywords"))
             RuleLine()
-            Entry(stringResource(R.string.whitelist_title), value = "${rawWhite.size}  ›", action = { LastOpened.key = "whitelist"; openWhitelist() }, mod = rowFocus("whitelist"))
+            Entry(stringResource(R.string.whitelist_title), value = "${rawWhite.size}", action = { LastOpened.key = "whitelist"; openWhitelist() }, trailingChevron = true, mod = rowFocus("whitelist"))
             RuleLine()
             val onlyTopics = topics.count { it.enabled && it.show }
-            Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) + "  ›" else Numbers.count(langTag, topics.count { it.enabled }) + "  ›", action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
+            Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) else Numbers.count(langTag, topics.count { it.enabled }), action = { LastOpened.key = "topics"; openTopics() }, trailingChevron = true, mod = rowFocus("topics"))
             RuleLine()
             /* how many installed browsers the filter covers: the picker's own count, so a row that says "2" opens a page with 2 switches on */
             /* the count comes from HomeReads: a PackageManager read never runs on Main (HomeColdStartTest) */
-            Entry(stringResource(R.string.browsers_title), value = Numbers.count(langTag, browserCount) + "  ›", action = { LastOpened.key = "browsers"; openBrowsers() }, mod = rowFocus("browsers"))
+            Entry(stringResource(R.string.browsers_title), value = Numbers.count(langTag, browserCount), action = { LastOpened.key = "browsers"; openBrowsers() }, trailingChevron = true, mod = rowFocus("browsers"))
         }
         Card {
             /* the value is words, not a glyph: a "…" told the user nothing about whether the certificate is installed,
@@ -337,19 +337,19 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             /* hidden while the attention card shows it: the same fact twice on one screen is the one thing Hex never does */
             if (!certInCard) {
                 Entry(stringResource(R.string.setup_cert),
-                    value = stringResource(certStateRes) + "  ›",
+                    value = stringResource(certStateRes),
                     state = stringResource(certStateRes),
-                    action = { LastOpened.key = "cert"; openCert() }, mod = rowFocus("cert"))
+                    action = { LastOpened.key = "cert"; openCert() }, trailingChevron = true, mod = rowFocus("cert"))
                 RuleLine()
             }
             if (!lockdownInCard) {
                 Entry(stringResource(R.string.always_on_title),
-                    value = stringResource(if (alwaysOn.enabled) R.string.always_on_on else R.string.always_on_off) + "  ›",
-                    action = { openVpnSettings { ctx.startActivity(Intent(it)) } })
+                    value = stringResource(if (alwaysOn.enabled) R.string.always_on_on else R.string.always_on_off),
+                    action = { openVpnSettings { ctx.startActivity(Intent(it)) } }, trailingChevron = true)
                 RuleLine()
             }
             val langName = stringResource(Languages.labelRes(langTag))
-            Entry(stringResource(R.string.language), value = "$langName  ›", action = { LastOpened.key = "settings"; openSettings() }, mod = rowFocus("settings"))
+            Entry(stringResource(R.string.language), value = "$langName", action = { LastOpened.key = "settings"; openSettings() }, trailingChevron = true, mod = rowFocus("settings"))
         }
     }
 }
@@ -476,10 +476,11 @@ fun KeywordsPage(back: () -> Unit) {
         if (kwOver) Label(nbspAfterNumbers(stringResource(R.string.kw_truncated, com.ytfocus.app.inject.KeywordText.MAX_LINES, com.ytfocus.app.inject.KeywordText.MAX_LINE_CHARS)), size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE, mod = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite })
         /* lint like the topic editor, capped at one line; the over-limit line above already covers length */
         KeywordWarnings(kwText, max = 1, includeOver = false)
-        /* the long syntax note stays folded until the user taps the row (same as the topic editor) */
+        /* the long syntax note stays folded until the user taps the row. One row type, one rule: the fold row shows the same
+           chevron as the topic editor's, and the open/closed state is read from state=, never from the glyph. */
         var helpOpen by rememberSaveable { mutableStateOf(false) }
         Card {
-            Entry(stringResource(R.string.topic_syntax_title), value = if (helpOpen) "\u2212" else "+",
+            Entry(stringResource(R.string.topic_syntax_title), value = "›",
                 state = stringResource(if (helpOpen) R.string.a11y_expanded else R.string.a11y_collapsed), action = { helpOpen = !helpOpen })
         }
         if (helpOpen)
@@ -621,7 +622,7 @@ private fun AttentionRow(a: Attn, caDays: Int, ev: InjectEvidence.Snapshot, dns:
         Attn.CERT_UNTRUSTED -> Entry(stringResource(R.string.setup_cert), note = stringResource(R.string.attn_cert_untrusted), action = openCert)
         Attn.CERT_EXPIRING -> Entry(stringResource(R.string.setup_cert), note = if (caExpired(caDays)) stringResource(R.string.attn_cert_expired) else nbspAfterNumber(pluralStringResource(R.plurals.attn_cert_expiring, maxOf(caDays, 0), maxOf(caDays, 0))), action = openCert)
         Attn.LOCKDOWN_OFF -> Entry(stringResource(R.string.always_on_title), note = stringResource(R.string.attn_lockdown),
-            action = { openVpnSettings { ctx.startActivity(Intent(it)) } })
+            action = { openVpnSettings { ctx.startActivity(Intent(it)) } }, trailingChevron = true)
         Attn.BATTERY_LIMIT, Attn.DATA_SAVER -> {
             val battery = a == Attn.BATTERY_LIMIT
             Entry(stringResource(R.string.bg_title), note = stringResource(if (battery) R.string.attn_battery else R.string.attn_data_saver),

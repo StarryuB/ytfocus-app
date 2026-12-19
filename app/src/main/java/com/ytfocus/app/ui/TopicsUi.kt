@@ -97,7 +97,7 @@ fun TopicsPage(back: () -> Unit, edit: (Int) -> Unit) {
                             nbspAfterNumber(res.getQuantityString(R.plurals.topic_n_channels, t.channels.size, t.channels.size)))),
                     /* a typed name can be hundreds of glyphs (ZWJ emoji): 2 lines here, the full name on the edit page */
                     titleLines = 2,
-                    value = if (t.enabled) "›" else stringResource(R.string.topic_off) + "  ›",
+                    value = if (t.enabled) "›" else stringResource(R.string.topic_off),
                     action = { open(i) }, mod = if (i == target) Modifier.focusRequester(rowFocus) else Modifier)
             }
         }
@@ -110,7 +110,7 @@ fun TopicsPage(back: () -> Unit, edit: (Int) -> Unit) {
                     val name = presetNames.getValue(p.id)
                     val have = topics.any { it.preset == p.id }
                     Entry(if (p.show) stringResource(R.string.preset_only_show, name) else name, stringResource(if (p.show) R.string.topic_mode_show else R.string.topic_mode_hide),
-                        value = if (have) "✓" else "+",
+                        value = if (have) "✓" else "›",
                         state = stringResource(if (have) R.string.preset_state_added else R.string.preset_state_add),
                         /* the preset tap can fail the same two ways the Add row can (the stored list is unreadable, or the
                            write is refused) and addPreset answers nothing, so the page reads the outcome back: the same one
@@ -123,7 +123,7 @@ fun TopicsPage(back: () -> Unit, edit: (Int) -> Unit) {
             }
         }
         if (!full) Card {
-            Entry(stringResource(R.string.topics_add), value = "+", action = {
+            Entry(stringResource(R.string.topics_add), value = "›", action = {
                 scope.launch { val i = Settings.addTopic(ctx, Topic(newName)); if (i >= 0) { addFailed = false; open(i) } else addFailed = true }
             }, mod = if (expired >= 0 && topics.isEmpty()) Modifier.focusRequester(addFocus) else Modifier)
         }
@@ -271,7 +271,7 @@ fun TopicEditPage(index: Int, back: () -> Unit, saveFailedNow: Boolean = false) 
         /* the long syntax note stays folded until the user taps the row */
         var syntaxOpen by rememberSaveable(index) { mutableStateOf(false) }
         Card {
-            Entry(stringResource(R.string.topic_syntax_title), value = if (syntaxOpen) "\u2212" else "+",
+            Entry(stringResource(R.string.topic_syntax_title), value = "›",
                 state = stringResource(if (syntaxOpen) R.string.a11y_expanded else R.string.a11y_collapsed),
                 action = { syntaxOpen = !syntaxOpen })
         }
@@ -398,7 +398,7 @@ internal fun KeywordWarnings(text: String, max: Int = 3, includeOver: Boolean = 
     Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
         if (includeOver && over)
             BasicText(nbspAfterNumbers(stringResource(R.string.kw_truncated, com.ytfocus.app.inject.KeywordText.MAX_LINES, com.ytfocus.app.inject.KeywordText.MAX_LINE_CHARS)), Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                style = TextStyle(fontFamily = inter, fontSize = HexTokens.NoteSp.sp, lineHeight = (HexTokens.NoteSp + HexTokens.LineExtraSp).sp, color = colorResource(R.color.warn)))
+                style = TextStyle(fontFamily = inter, fontSize = HexTokens.NoteSp.sp, lineHeight = (HexTokens.NoteSp + HexTokens.LineExtraSp).sp, color = colorResource(R.color.quiet)))
         issues.forEach { (line, issue) ->
             val res = when (issue) {
                 KeywordLint.Issue.GLUED_BANG -> R.string.kw_warn_glued_bang
@@ -407,7 +407,7 @@ internal fun KeywordWarnings(text: String, max: Int = 3, includeOver: Boolean = 
                 KeywordLint.Issue.NO_EFFECT -> R.string.kw_warn_no_effect
             }
             BasicText(stringResource(res, line), Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                style = TextStyle(fontFamily = inter, fontSize = HexTokens.NoteSp.sp, lineHeight = (HexTokens.NoteSp + HexTokens.LineExtraSp).sp, color = colorResource(R.color.warn)))
+                style = TextStyle(fontFamily = inter, fontSize = HexTokens.NoteSp.sp, lineHeight = (HexTokens.NoteSp + HexTokens.LineExtraSp).sp, color = colorResource(R.color.quiet)))
         }
     }
 }

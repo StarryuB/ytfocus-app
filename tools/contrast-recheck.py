@@ -20,12 +20,12 @@ def ratio(a, b):
 def blend(fg, bg, a):
     return sum(round(((fg >> s & 255) * a + (bg >> s & 255) * (1 - a))) << s for s in (16, 8, 0))
 # Roles, each backed by a use in ui/*.kt (the usage scan below fails if a colour here is not used there).
-TEXT_FG = ["ink", "quiet", "warn"]            # Label (ink or quiet), keyword warnings (warn)
+TEXT_FG = ["ink", "quiet"]                    # Label (ink or quiet); the keyword-lint lines read as notes in quiet, so there is no warn text role
 SURFACES = ["page", "sheet"]                  # page background, Card background
 TEXT_ON_FILL = [("page", "ink")]              # BigButton label, switch thumb on the on-track
 UI_PARTS = [("ink", "page"), ("ink", "sheet"), ("quiet", "page"), ("quiet", "sheet"),   # focus ring, back arrow, check icon, switch on-track and off outline
             ("quiet", "modifier"), ("page", "ink")]                                      # off thumb on its track, on thumb on its track
-DECORATIVE = [("rule", "page", "hairline and unfilled step bar; Step N of M text carries the step"), ("rule", "sheet", "hairline between rows"),
+DECORATIVE = [("rule", "page", "hairline; the wizard's step bars are gone, the step count is header text"), ("rule", "sheet", "hairline between rows"),
               ("modifier", "sheet", "off-track fill; the quiet outline and thumb carry the state"),
               ("key", "modifier", "off thumb on the off track; the thumb's position and the quiet outline carry the state")]
 def evaluate(pal, name):
@@ -60,7 +60,7 @@ for d, pal in pals.items():
     for n in unused:
         k = pal[n]
         astext = ", ".join(f"on {b} {ratio(k, pal[b]):.2f}" for b in ("page", "sheet", "ink"))
-        assurf = ", ".join(f"under {f} {ratio(pal[f], k):.2f}" for f in ("ink", "quiet", "warn"))
+        assurf = ", ".join(f"under {f} {ratio(pal[f], k):.2f}" for f in ("ink", "quiet"))
         print(f"note {d}: unused {n} #{k:06x} if reused: as text {astext}; as surface {assurf}")
 need = set(TEXT_FG + SURFACES + [x for p in TEXT_ON_FILL for x in p] + [x for p in UI_PARTS for x in p])
 print("roles whose colour the code does not use:", sorted(need - used) or "none")

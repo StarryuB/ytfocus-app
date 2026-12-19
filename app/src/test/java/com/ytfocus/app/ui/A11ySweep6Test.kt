@@ -21,7 +21,7 @@ class A11ySweep6Test {
         var lowest = 99.0; var where = ""
         val bad = ArrayList<String>()
         for (d in listOf("values", "values-night")) { val c = colors(d)
-            for (fg in listOf("ink", "quiet", "warn")) for (bg in listOf("page", "sheet", "key")) {
+            for (fg in listOf("ink", "quiet")) for (bg in listOf("page", "sheet", "key")) {
                 val r = ratio(c.getValue(fg), c.getValue(bg)); if (r < lowest) { lowest = r; where = "$d text $fg on $bg" }
                 if (r < 4.5) bad += "$d text $fg on $bg = ${"%.2f".format(r)}" }
             /* icons: the check (quiet) and the back arrow (ink) on page and card */

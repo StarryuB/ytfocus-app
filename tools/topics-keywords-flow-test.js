@@ -40,7 +40,7 @@ function scan(m){const v=[];const tu=m.tu,hs=m.hs;
   if(!/Entry\(stringResource\(R\.string\.topic_deleted, Topics\.displayName\(u\.topic\.name, newName\)\), value = stringResource\(R\.string\.topic_undo\)/.test(list)) v.push('the Undo row reads "Deleted <name>, Undo"');
   // 6 folded syntax row on both pages: same row, state words, text only when open
   for(const [n,s,flag] of [['Topic editor',ed,'syntaxOpen'],['Keywords page',hs.slice(hs.indexOf('var helpOpen')-100,hs.indexOf('var helpOpen')+900),'helpOpen']]){
-    if(!new RegExp('Entry\\(stringResource\\(R\\.string\\.topic_syntax_title\\), value = if \\('+flag+'\\) "\\\\u2212" else "\\+",\\s*state = stringResource\\(if \\('+flag+'\\) R\\.string\\.a11y_expanded else R\\.string\\.a11y_collapsed\\)').test(s)) v.push(n+': syntax row lost its expanded/collapsed state');
+    if(!new RegExp('Entry\\(stringResource\\(R\\.string\\.topic_syntax_title\\), value = (?:if \\('+flag+'\\) "\\\\u2212" else "\\+"|"\\u203a"),\\s*state = stringResource\\(if \\('+flag+'\\) R\\.string\\.a11y_expanded else R\\.string\\.a11y_collapsed\\)').test(s)) v.push(n+': syntax row lost its expanded/collapsed state');
     if(!new RegExp('action = \\{ '+flag+' = !'+flag+' \\}').test(s)) v.push(n+': syntax row no longer toggles');}
   if(!/if \(syntaxOpen\)\s*Label\(stringResource\(R\.string\.topic_syntax_hint\)/.test(ed)) v.push('syntax text is not drawn only when open');
   // 7 no raw literal text or description in the topic screens; every string used exists in EN and VI with the same number of %-arguments

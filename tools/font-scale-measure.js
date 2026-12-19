@@ -13,7 +13,7 @@ const tok=fs.readFileSync(path.join(dir,'HexTokens.kt'),'utf8');const g=n=>+tok.
    so a pin on the literal 48 stopped reading the code and called a min-only row a failure. */
 const dpOf=e=>{const m=/^HexTokens\.(\w+)\.dp$/.exec(String(e).trim());if(m)return g(m[1]);const l=/^(\d+(?:\.\d+)?)\.dp$/.exec(String(e).trim());return l?+l[1]:null;};
 const rows=[];
-for(const f of files){if(f==='HexAtoms.kt'&&false)continue;for(const c of calls(src[f],'Label')){const txt=c.text;const l=lineOf(src[f],c.at);const m=txt.match(/lines = (Int\.MAX_VALUE|\d+)/);rows.push({f,l,lines:m?m[1]:'(default 1)',small:txt.slice(6,60).replace(/\s+/g,' ')});}}
+for(const f of files){if(f==='HexAtoms.kt'&&false)continue;for(const c of calls(src[f],'Label')){const txt=c.text;const l=lineOf(src[f],c.at);const m=txt.match(/lines = (Int\.MAX_VALUE|\d+)/);rows.push({f,l,lines:m?m[1]:'(default 1)',small:txt.slice(6,60).replace(/\s+/g,' '),full:txt.replace(/\s+/g,' ').slice(0,240)});}}
 const decl=rows.filter(r=>r.f==='HexAtoms.kt'&&/^text: String, size/.test(r.small));
 const uses=rows.filter(r=>!/^text: String, size/.test(r.small));
 const noLines=uses.filter(r=>r.lines==='(default 1)');
@@ -27,7 +27,7 @@ for(const r of [...finite,...noLines])console.log('  '+r.f+':'+r.l+'  lines='+r.
 // the Entry title through titleLines (the reviewed exception: the topics list caps a typed name at 2 lines so the chevron
 // never strands, the full name stays on the edit page, every other caller takes the Int.MAX_VALUE default; pinned by row-uncapped-test)
 const allowCap=r=>(r.f==='HomeScreen.kt'&&/^"!"/.test(r.small))||(r.f==='HexAtoms.kt'&&/^(value|shown), muted/.test(r.small))||
- (r.f==='HexAtoms.kt'&&/^title, weight = FontWeight\.Medium, lines = titleLines\)/.test(r.small));
+ (r.f==='HexAtoms.kt'&&/^Label\(title, weight = FontWeight\.Medium, (muted = titleMuted, )?lines = titleLines\)/.test(r.full||''));
 for(const r of [...finite,...noLines].filter(r=>!allowCap(r)))bad('a Label can be cut at large font: '+r.f+':'+r.l+' lines='+r.lines);
 // fixed sizes
 const fixed=[];

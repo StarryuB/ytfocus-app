@@ -9,7 +9,9 @@ const ar=home.slice(home.indexOf('private fun AttentionRow'),home.indexOf('/** O
 const sc=page.slice(page.indexOf('fun PageScaffold('),page.indexOf('/** Muted 14 sp caption'));
 /* backFocus is the third parameter and it defaults to null, so the pages that do not pass it are unchanged. The
    page may carry more parameters after it (the title slot the Home status line uses), and content stays last. */
-const psig=(sc.split('\n').find(l=>/fun PageScaffold\(/.test(l))||'');
+/* 2026-12-19: the signature spans three lines (a comment sits between the parameters), so join from `fun PageScaffold(`
+   to the line that closes the parameter list. */
+const _pl=sc.split('\n');const _pi=_pl.findIndex(l=>/fun PageScaffold\(/.test(l));const psig=_pi<0?'':_pl.slice(_pi,_pl.findIndex((l,i)=>i>=_pi&&/content: @Composable ColumnScope\.\(\) -> Unit\) \{/.test(l))+1).join('\n');
 ck('PageScaffold takes an optional backFocus (default null, so the 19 other pages are unchanged)',/fun PageScaffold\(title: String, back: \(\(\) -> Unit\)\? = null, backFocus: (androidx\.compose\.ui\.focus\.)?FocusRequester\? = null,/.test(psig)&&/content: @Composable ColumnScope\.\(\) -> Unit\)\s*\{\s*$/.test(psig));
 ck('the Back box takes the requester before it becomes clickable (a requester only reaches a focus target after it in the chain)',/Box\(Modifier\.size\(48\.dp\)\.then\(if \(backFocus != null\) Modifier\.focusRequester\(backFocus\) else Modifier\)\.spaceActivates\(back\)\.clickable\(role = Role\.Button, onClick = back\)/.test(sc));
 ck('Back stays a 48 dp button with a role and a described icon',/size\(48\.dp\)[\s\S]{0,200}clickable\(role = Role\.Button, onClick = back\)[\s\S]{0,200}stringResource\(R\.string\.back_label\)/.test(sc));
