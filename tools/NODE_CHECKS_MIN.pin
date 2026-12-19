@@ -15,3 +15,6 @@
 # 433 on 2e25063: 432 plus tools/generated-inputs-check.py, wired into EXTRA_GATES now that every case it can run on
 # this tree is green (24 cases: 22 identical, 2 cannot-run for the corpus capture dirs, 0 failing).
 433
+# 434 on 2026-12-19: 433 plus tests/dom-regression/keyword-box-edge-inputs.mjs, registered after its slice markers
+# died silently when injection.js renamed the normalization region.
+434

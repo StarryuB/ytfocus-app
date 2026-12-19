@@ -5,7 +5,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = fs.readFileSync(path.join(root, 'app/src/main/assets/injection.js'), 'utf8');
 const ix = s => { const i = src.indexOf(s); if (i < 0) { console.error('FAIL slice', s); process.exit(2); } return i; };
-const a = ix('/* ---------- text normalization'), b = ix('  var kws = arr(CFG.keywords)'), c0 = ix('  function kwMatches('), c1 = ix('  /* Many keywords: one Aho-Corasick');
+const a = ix('  function norm(s) {'), b = ix('  var kws = packRules(CFG.keywords'), c0 = ix('  function kwMatches('), c1 = ix('  var ytfStats = ');
 const J = new Function('CFG', 'arr', src.slice(a, b) + src.slice(c0, c1) + 'return { norm: norm, parseKw: parseKw, kwMatches: kwMatches };')({}, x => x);
 // ---- KeywordText.kt (simulated) ----
 const SPLIT = /\r\n|[\n\r\u000B\u000C\u0085\u2028\u2029]/;
