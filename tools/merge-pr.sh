@@ -113,7 +113,7 @@ git -C "$MERGE_WT" log -1 --format='%s' "$MERGE_SHA" | grep -q "Merge pull reque
 echo "merge-pr: merged #$PR as $MERGE_SHA"
 
 # ---- 6. the merge-log row, written here so it cannot be forgotten ------------------------------------------
-WHEN=$(date +%Y-%m-%dT%H:%M:%S%:z)
+WHEN=$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%dT%H:%M:%S%:z)   # the merge log is local +07, and the dev box is UTC
 printf '| #%s | %s | %s | pending | %s (#%s) |\n' \
   "$PR" "$(git -C "$MERGE_WT" rev-parse --short "$MERGE_SHA")" "$WHEN" "$TITLE" "$PR" >> "$MERGE_LOG"
 echo "merge-pr: merge-log row written to $MERGE_LOG (status pending until CI on main is green)"
