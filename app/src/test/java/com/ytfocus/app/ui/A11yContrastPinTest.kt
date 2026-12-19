@@ -38,6 +38,10 @@ class A11yContrastPinTest {
 
     @Test fun textColoursAreOnlyTheCheckedOnes() {
         val allowed = setOf("ink", "quiet", "page")
+        /* both palettes carry the same eight roles (warn left on 2026-12-19): the palette-keys pin lived inside the deleted
+           warn test, so it is kept here instead of being lost with it. */
+        for (dir in listOf("values", "values-night"))
+            assertEquals("$dir palette keys", setOf("page", "sheet", "ink", "quiet", "rule", "modifier", "key", "ic_launcher_background"), colors(dir).keys)
         val used = mutableSetOf<String>()
         for (f in ui.listFiles { it.extension == "kt" }!!) for (l in f.readLines()) {
             if (l.trimStart().startsWith("import") || l.trimStart().startsWith("/*") || l.trimStart().startsWith("*")) continue
