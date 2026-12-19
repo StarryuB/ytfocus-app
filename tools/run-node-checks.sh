@@ -77,6 +77,10 @@ list_checks() {
   # covers tools/ and app/src/test/), so the fixture drifted from the matcher in silence until a Kotlin gate caught it
   # (2026-12-18: "^Nhạc" and "remix!sĩ" still expected the old folded phrase).
   [ -f tests/dom-regression/kotlin-js-fixtures-test.cjs ] && echo "node tests/dom-regression/kotlin-js-fixtures-test.cjs"
+  # A box-input report that also asserts. Its slice markers into injection.js died when the normalization region was
+  # renamed, so it exited 2 with nothing in CI to see it (2026-12-19: "FAIL slice /* ---------- text normalization");
+  # it lives in tests/ and the glob above never reached it. Registered so the next rename is a red check.
+  [ -f tests/dom-regression/keyword-box-edge-inputs.mjs ] && echo "node tests/dom-regression/keyword-box-edge-inputs.mjs"
   for f in $EXTRA_GATES; do [ -f "$f" ] || continue; case "$f" in *.py) echo "python3 $f";; *) echo "node $f";; esac; done
   [ -f tools/doc-sim.py ] && echo "python3 tools/doc-sim.py ."
   return 0

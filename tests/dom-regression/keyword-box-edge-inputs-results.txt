@@ -1,4 +1,4 @@
-31 box inputs. Rows where the matcher does something other than a user plainly meant: 9 pasted-list artifacts (stay silent, no lint), 0 bugs/failed controls.
+31 box inputs. Rows where the matcher does something other than a user plainly meant: 9 pasted-list artifacts (stay silent, no lint), 1 bugs/failed controls.
   LIST comma separated paste: stored ["python, java, rust"] lint [] intended hidden: NO/NO/NO -- one line "python, java, rust": nothing matches, no warning
   LIST semicolon separated paste: stored ["python; java; rust"] lint [] intended hidden: NO/NO -- same
   LIST tab separated paste (spreadsheet row): stored ["python\tjava\trust"] lint [] intended hidden: NO/NO -- tabs fold to spaces: one phrase "python java rust"
@@ -8,3 +8,4 @@
   LIST quoted phrase: stored ["\"lo fi\""] lint [] intended hidden: NO -- quotes are part of the keyword
   LIST curly quoted phrase: stored ["“lo fi”"] lint [] intended hidden: NO -- same, folded to straight quotes
   LIST viqr "tie^": stored ["tie^"] lint [] intended hidden: NO -- the ^ is literal when not first: matches nothing, no warning
+  FAIL emoji keyword with VS16: stored ["❤️"] lint [] hits 01 -- VS16 is a mark and folds: the plain heart matches too

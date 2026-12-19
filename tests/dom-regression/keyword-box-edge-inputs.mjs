@@ -5,8 +5,8 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = fs.readFileSync(path.join(root, 'app/src/main/assets/injection.js'), 'utf8');
 const ix = s => { const i = src.indexOf(s); if (i < 0) { console.error('FAIL slice', s); process.exit(2); } return i; };
-const a = ix('/* ---------- text normalization'), b = ix('  var kws = arr(CFG.keywords)'), c0 = ix('  function kwMatches('), c1 = ix('  /* Many keywords: one Aho-Corasick');
-const J = new Function('CFG', 'arr', src.slice(a, b) + src.slice(c0, c1) + 'return { norm: norm, parseKw: parseKw, kwMatches: kwMatches };')({}, x => x);
+const a = ix('  function norm(s) {'), b = ix('  var kws = packRules(CFG.keywords'), c0 = ix('  function kwMatches('), c1 = ix('  var ytfStats = ');
+const J = new Function('CFG', 'arr', src.slice(a, b) + src.slice(c0, c1) + 'return { norm: norm, normExact: normExact, parseKw: parseKw, kwMatches: kwMatches };')({}, x => x);
 // ---- KeywordText.kt (simulated) ----
 const SPLIT = /\r\n|[\n\r\u000B\u000C\u0085\u2028\u2029]/;
 const pad = c => /[\s\u00A0\u2007\u202F\u200B\uFEFF\u2060\p{Cc}\p{Cf}]/u.test(c);
@@ -20,7 +20,7 @@ const dedupe = l => { const seen = new Set(); return l.filter(x => { const k = d
 const WS = '\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF';
 const lint = line => { const s = line.normalize('NFKC').replace(/\p{Cf}/gu, '').trim(); if (!s) return []; const parts = s.split(new RegExp(`(?:^|[${WS}])!`)); const head = parts[0].trim(); const out = [];
   if (new RegExp(`[^${WS}]![^${WS}]`).test(s)) out.push('GLUED_BANG'); if (!head && parts.slice(1).some(p => p.trim().replace(/^=/, '').trim())) out.push('EXCLUSION_ONLY'); if (/^[=^][=^]/.test(head)) out.push('DOUBLE_MARKER'); return out; };
-const run = (box, titles) => { const st = dedupe(lines(box)); const ks = st.map(J.parseKw).filter(Boolean); return { st, lint: st.flatMap(lint), over: false, hits: titles.map(t => ks.some(k => J.kwMatches(k, J.norm(t)))) }; };
+const run = (box, titles) => { const st = dedupe(lines(box)); const ks = st.map(J.parseKw).filter(Boolean); return { st, lint: st.flatMap(lint), over: false, hits: titles.map(t => ks.some(k => J.kwMatches(k, J.norm(t), J.normExact(t)))) }; };
 // [name, box text, [titles that the user means to be hidden], [titles that must stay], kind, note]   kind: BUG = certain wrong, LIST = a pasted list artifact (proposal), OK
 const N = (s, f) => s.normalize(f);
 const T = [
@@ -37,7 +37,7 @@ const T = [
  ['blank lines and padding', '\n\n  python  \n\t\n   \n java\u00A0\n', ['Python tutorial', 'Java basics'], [], 'OK', ''],
  ['U+2028 / VT / FF as separators', 'python\u2028java\u000Brust\u000Cgo', ['Python tutorial', 'Java basics', 'Rust intro'], [], 'OK', ''],
  ['same keyword in 3 cases + NFD', 'Tiếng Anh\nTIẾNG ANH\n' + N('tiếng anh', 'NFD'), ['Học tiếng Anh'], [], 'OK', 'dedupe keeps one'],
- ['telex half typed "tiê"', 'tiê', ['Học tiếng Anh', 'Tiên nữ'], [], 'OK', 'accent folds: "tie" matches tiếng and tiên (documented)'],
+ ['telex half typed "tiê"', 'tiê', ['Tiên nữ'], ['Học tiếng Anh'], 'OK', 'the 2026-12-17 accent rule: ê is not ế, so "tiê" matches "Tiên" and not "tiếng"; only the unaccented "tie" folds both'],
  ['viqr "tie^"', 'tie^', ['Học tiếng Anh'], [], 'LIST', 'the ^ is literal when not first: matches nothing, no warning'],
  ['viqr "^tie" (start marker)', '^tie', ['Tiếng Anh cho người mới'], ['Học tiếng Anh'], 'OK', '^ at the start means "starts with"'],
  ['only markers', '=\n!\n^\n==\n!=\n=!', [], ['Anything at all', 'Học tiếng Anh'], 'OK', 'no line hides anything'],
@@ -52,7 +52,7 @@ const T = [
  ['exclusion only', '!snake', [], ['Python snake'], 'OK', 'lint EXCLUSION_ONLY'],
  ['dedupe keeps "=x" and "x" apart', '=go\ngo', ['Go tutorial'], [], 'OK', ''],
  ['NFD Vietnamese keyword pasted from a PDF', N('phản ứng cư dân mạng', 'NFD'), ['Phản ứng cư dân mạng'], [], 'OK', ''],
- ['keyword with a trailing combining mark only', 'python\u0301', ['Python tutorial'], [], 'OK', 'mark folds'],
+ ['keyword with a trailing combining mark only', 'python\u0301', [], ['Python tutorial'], 'OK', 'the accent rule keeps the mark: "pythoń" is not "python", so a stray combining mark makes the keyword match nothing'],
  ['keyword that is only a combining mark', '\u0302', [], ['Anything'], 'OK', 'drops to empty in the matcher'],
  ['emoji keyword with VS16', '❤️', ['I ❤ you', 'I ❤️ you'], [], 'OK', 'VS16 is a mark and folds: the plain heart matches too'],
 ];
