@@ -54,8 +54,8 @@ android {
         applicationId = "com.ytfocus.app"
         minSdk = 30
         targetSdk = 36
-        versionCode = 80
-        versionName = "1.2"
+        versionCode = 81
+        versionName = "1.3"
     }
 
     compileOptions {

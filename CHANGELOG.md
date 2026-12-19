@@ -2,6 +2,43 @@
 
 Only items checked by a test or on the rig are under "Verified". Everything else is listed under "Not verified".
 
+## 1.3 (versionCode 81)
+
+- Release 1.3 on 2026-12-19, from 72 commits between v1.2 and the merge of the release branch. Generated from the commit log: nothing in this section is a verification claim.
+
+### Behaviour changes
+- `showOnChannels` is on by default: a Show-only topic now filters channel pages too, for anyone who has never touched that switch (`e9e432c`, #130)
+- Home says when there is no rule yet: with no keyword, no topic and no kept channel, one row says so and opens Block by keyword, and it leaves the moment a rule exists (`2eee693`, #138)
+- The setup wizard is three screens and the step count lives in the header as "Step 1 of 3" instead of three progress bars; the count stacks under the title when the two do not fit (`68d7319`, `8f7a7d4`, `ee9bc36`, #134)
+
+### Fixes
+- the keyword box composes NFC before it measures, so a pasted line that arrives decomposed is not cut for the wrong length (`a2b3725`)
+- hideHeader keeps the Sign in button: the rule hides only the Open App button, so a phone with no Google account keeps its way in (`2f1f8ed`, #129)
+- a blocked Short is hidden in the player container too, not only on the Shorts page (`2f1f8ed`, #129)
+- a keyword that blocks nothing says so in one line instead of sitting there silently (`9431a1c`, #132)
+- an emoji keyword matches its variants, and a bang before punctuation is read as part of the phrase (`9431a1c`, #132)
+- the channel name is read after the last "by" in a video aria-label, and co-authors are counted (`f15281a`, #106)
+- an earlier mention of `ytInitialData` no longer swallows the real assignment (`fb374e8`, #72)
+
+### New
+- accented keywords: an accented keyword matches only its own accents, an unaccented one matches both spellings (`8e03738`, #119)
+
+### Tests
+- the keyword box has no known failures left: the VS16 row stopped failing when #132 began dropping U+FE0E/U+FE0F in the exact form, and the report is regenerated (`1a57985`, #143)
+- the bundled filter list cannot change without a version bump: `filters/filters.json` is pinned per version by the sha256 of its content with `version` and `updated` removed (`c494184`, #137)
+- the proxy lock gate now also catches the guarded access being deleted, not only an access escaping the lock (`55f3023`, #140)
+- the dead-selector count is pinned exactly at 72 and the deleted count at 6, instead of a floor of 66 (`5fae4d3`, #141)
+- the emu-measure workflow builds the app, drives real Chrome on an Android emulator and records what the filter does on m.youtube.com; dispatch only (`28b011e`, #135)
+- the emulator probe counts the cards the mobile page really renders, so its report no longer reads 0/0 (`b58945e`, #139)
+
+### Docs
+- the merge log lives in the repo and is current through #142 (`12db906`, #121; `b9aeb58`, #142; `5f2bdc6`, #144)
+- the accent rule is stated one-way in the four places that still said two-way (`d644b9a`, #128)
+- A11Y.md drops the warn ratios, and the Home/sub-page chevron rule is written down (`b01e47e`, `5b43d03`, #134)
+
+### Build
+- the release workflow's two-build proof, and the signing certificate continuity gate, run on every release (`016306a`)
+
 ## 1.2 (versionCode 80)
 
 - Release 1.2 on 2026-12-17, from 132 commits between v1.1 and ab75ecc. Generated from the commit log: nothing in this section is a verification claim.
