@@ -13,7 +13,7 @@ YTFocus is an Android app that filters youtube.com inside your browser. Videos w
 
 ## What it does
 
-- **Block by keyword**: a video disappears when its title or channel name matches a line you wrote. Case and accents are ignored; `=word` matches the whole word and `^text` the start of a title.
+- **Block by keyword**: a video disappears when its title or channel name matches a line you wrote. Case is ignored. An accented keyword matches its own accents only (`má` does not match `ma`), and the two spellings of one word with the tone on either vowel still match (`hoà` = `hòa`); a keyword without accents matches every accent variant. `=word` matches the whole word and `^text` the start of a title.
 - **Only these channels**: a channel whitelist. When it is on, a video stays only if its channel is on the list; everything else is hidden. It runs beside the other rules, never instead of them, so a keyword still hides a whitelisted channel. Names are compared ignoring case and runs of spaces, with the suffixes a channel carries on YouTube dropped (` - Topic`, `VEVO`), so `Blender`, `blender` and `Blender - Topic` are the same channel. A card whose channel cannot be read is left alone: a leak is better than hiding a channel you wanted.
 - **Hide page elements**: one switch per part of YouTube, from Shorts and the home feed through comments, live chat, end screens, mixes and merch. A switch applies as you flip it.
 - **Topics**: a list of keywords and channels with a mode. *Hide* removes matching videos; *Show only* keeps them and hides the rest. Presets for programming, study, games and drama, and you can add your own.
