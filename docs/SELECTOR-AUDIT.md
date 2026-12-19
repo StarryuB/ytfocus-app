@@ -225,9 +225,13 @@ Captures: chan-featured-asmr.html, chan-featured-french.html, channel-shorts.htm
 | css | `shorts-page` | LIVE | shorts.html.gz:1 |  |
 | css | `ytm-shorts-player` | DEAD (no match in captures) |  |  |
 | css | `#player-shorts-container` | LIVE | channel-shorts.html.gz:1, channel-videos-real.html.gz:1, channel-videos.html.gz:1 |  |
+| css | `#player-container-id` | LIVE | channel-shorts.html.gz:1, channel-videos-real.html.gz:1, channel-videos.html.gz:1 |  |
+| css | `player-component` | LIVE | shorts.html.gz:1 |  |
 | css | `shorts-page` | LIVE | shorts.html.gz:1 |  |
 | css | `ytm-shorts-player` | DEAD (no match in captures) |  |  |
 | css | `#player-shorts-container` | LIVE | channel-shorts.html.gz:1, channel-videos-real.html.gz:1, channel-videos.html.gz:1 |  |
+| css | `#player-container-id` | LIVE | channel-shorts.html.gz:1, channel-videos-real.html.gz:1, channel-videos.html.gz:1 |  |
+| css | `player-component` | LIVE | shorts.html.gz:1 |  |
 | css | `yt-compactify-video-action-bar-view-model` | LIVE | embed-m.html.gz:1, kw6-watch-vi-toan.html.gz:1, watch-mobile-comments.html.gz:1 | data: compactifyVideoActionBarViewModel x1 in real ytInitialData (anonymous, rig IP) |
 | css | `ytm-watch ytm-slim-video-action-bar-renderer` | LIVE | watch-playlist-hydrated.html.gz:1, watch-mix-dom.html:1, watch-rel-dom.html:1 | data: slimVideoActionBarRenderer x1 in real ytInitialData (anonymous, rig IP) |
 | css | `ytm-slim-video-action-bar-renderer` | LIVE | watch-kotlin-live.html:1, watch-playlist-hydrated.html.gz:1, watch-mix-dom.html:1 | data: slimVideoActionBarRenderer x1 in real ytInitialData (anonymous, rig IP) |

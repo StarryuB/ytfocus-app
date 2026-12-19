@@ -754,6 +754,16 @@
   },
   {
    "src": "css",
+   "sel": "#player-container-id",
+   "full": "html.ytf-skipping #player-container-id"
+  },
+  {
+   "src": "css",
+   "sel": "player-component",
+   "full": "html.ytf-skipping player-component"
+  },
+  {
+   "src": "css",
    "sel": "shorts-page",
    "full": "html.ytf-skipping shorts-page"
   },
@@ -761,6 +771,16 @@
    "src": "css",
    "sel": "#player-shorts-container",
    "full": "html.ytf-skipping #player-shorts-container"
+  },
+  {
+   "src": "css",
+   "sel": "#player-container-id",
+   "full": "html.ytf-skipping #player-container-id"
+  },
+  {
+   "src": "css",
+   "sel": "player-component",
+   "full": "html.ytf-skipping player-component"
   },
   {
    "src": "css",
