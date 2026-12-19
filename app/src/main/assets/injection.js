@@ -157,10 +157,20 @@
   
 
   var preHideT = 0;
+  /* Shorts proven blocked in this page session, by video id only (no title, no channel, nothing about the
+     video's content). The reel keeps a blocked item, and YouTube's SPA can come back to it without ever
+     rendering its title again: measured 2026-12-19, an up-swipe from the next Short returned to the blocked
+     URL with h1 empty for the rest of the session, so the title match that caught it the first time was not
+     available on the way back and the 2.5 s pre-hide expired onto a visible blocked Short. The id survives
+     that, so a known id is hidden with no timer and skipped without waiting for a title. */
+  var blockedShortIds = {};
+  function shortsIdOf(p) { var m = String(p || location.pathname).match(/^\/shorts\/([\w-]{6,})/); return m ? m[1] : ''; }
+  function knownBlockedShort() { var id = shortsIdOf(); return !!(id && Object.prototype.hasOwnProperty.call(blockedShortIds, id)); }
   function preHideShorts() {
     
-    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && (kws ? kws.n : (CFG.keywords ? CFG.keywords.length : 0)) > 0;
+    var on = location.pathname.indexOf('/shorts/') === 0 && !CFG.hideShorts && ((kws ? kws.n : (CFG.keywords ? CFG.keywords.length : 0)) > 0 || knownBlockedShort());
     if (!on) { root.classList.remove('ytf-shorts-check'); return; }
+    if (knownBlockedShort()) root.classList.add('ytf-skipping');   /* known blocked: hidden with no timer */
     if (root.classList.contains('ytf-shorts-check')) return;
     root.classList.add('ytf-shorts-check');
     clearTimeout(preHideT); preHideT = setTimeout(function () { root.classList.remove('ytf-shorts-check'); }, 2500);
@@ -1470,6 +1480,8 @@
     
 
     if (skipState.gaveUp === location.pathname && !shortsStillBlocked()) resetSkipState();
+    /* A known blocked id needs no title: on the way back there may never be one. */
+    if (knownBlockedShort()) { skipBlockedShort(); return true; }
     var title = curTitle(), titleX = curTitleX();
     
     var st = selList('shortsTitle'); if (!st.length) st = SHORTS_TITLE_DEFAULT;
@@ -1479,6 +1491,7 @@
     var cf = textForms(document.body || document, selJoin('shortsChannel'), false);
     var channel = cf.f;
     if ((title && anyKw({ f: title, e: titleX })) || (overlayTitle && anyKw(of)) || (channel && anyKw(cf))) {
+      var bid = shortsIdOf(); if (bid) blockedShortIds[bid] = 1;
       skipBlockedShort();
       return true;
     }
@@ -1533,6 +1546,7 @@
   function shortsChannelText() { return textForms(document.body || document, selJoin('shortsChannel'), false); }
   function shortsStillBlocked() {
     if (!kws.n || location.pathname.indexOf('/shorts/') !== 0) return false;
+    if (knownBlockedShort()) return true;
     var dtRaw = String(document.title || '').replace(/\s*-\s*YouTube$/, ''), dt = norm(dtRaw);
     if (dt && dt !== 'youtube' && anyKw({ f: dt, e: exOn ? normExact(dtRaw) : '' })) return true;
     var t = curTitle();

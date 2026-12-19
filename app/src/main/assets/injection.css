@@ -198,7 +198,9 @@ html.ytf-hide-explore[data-ytf-page="explore"] ytd-browse { display: none !impor
 
 /* blocked Short being skipped: invisible until the next allowed Short shows */
 html.ytf-skipping shorts-page, html.ytf-skipping ytm-shorts-player, html.ytf-skipping #player-shorts-container,
-html.ytf-shorts-check shorts-page, html.ytf-shorts-check ytm-shorts-player, html.ytf-shorts-check #player-shorts-container { visibility: hidden !important; }
+html.ytf-skipping #player-container-id, html.ytf-skipping player-component,
+html.ytf-shorts-check shorts-page, html.ytf-shorts-check ytm-shorts-player, html.ytf-shorts-check #player-shorts-container,
+html.ytf-shorts-check #player-container-id, html.ytf-shorts-check player-component { visibility: hidden !important; }
 
 /* ---- Unhook: Video Buttons Bar / Channel / Description / Comment photos / shelves that are not results ---- */
 html.ytf-hide-actionbar yt-compactify-video-action-bar-view-model,
