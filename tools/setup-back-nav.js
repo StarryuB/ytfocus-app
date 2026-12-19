@@ -36,8 +36,11 @@ if (navOk) row('GREEN', 'B2', 'page Back targets: Topic editor -> Topics, Cert -
 else row('RED', 'B2', 'NavBack.target changed, or "setup" became a Back target (Back from Home could land in a finished wizard)');
 
 /* B3: the wizard shows no back arrow and installs no BackHandler of its own. */
-if (setup.includes('PageScaffold(stringResource(titleRes)){') && !setup.includes('BackHandler'))
-  row('GREEN', 'B3', 'the wizard has no back arrow on any step (PageScaffold is called without a back) and no BackHandler of its own, so Back on step 2 or 3 leaves the app, it does not walk to an earlier step');
+/* 2026-12-19: the wizard now passes a trailing slot (the step count in the header), so the call is
+   PageScaffold(title, trailing = {...}) - still without a back, which is the thing this row guards. */
+const bare = setup.includes('PageScaffold(stringResource(titleRes)){') || setup.includes('PageScaffold(stringResource(titleRes),trailing={');
+if (bare && !setup.includes('BackHandler'))
+  row('GREEN', 'B3', 'the wizard has no back arrow on any step (PageScaffold is called without a back; it passes only the title and the header trailing slot) and no BackHandler of its own, so Back on step 2 or 3 leaves the app, it does not walk to an earlier step');
 else row('RED', 'B3', 'the wizard gained a back affordance, or lost the bare PageScaffold call');
 
 /* B4: there is no step stack: the step is derived from system state each recomposition. */
