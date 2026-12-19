@@ -36,7 +36,7 @@ class A11ySweep3Test {
         assertEquals(13, HexTokens.NoteSp)
         val bad = ArrayList<String>()
         for (d in listOf("values", "values-night")) { val c = colors(d)
-            for (fg in listOf("quiet", "warn", "ink")) for (bg in listOf("page", "sheet", "key")) {
+            for (fg in listOf("quiet", "ink")) for (bg in listOf("page", "sheet", "key")) {
                 val r = ratio(c.getValue(fg), c.getValue(bg)); println("NOTE-CONTRAST $d $fg on $bg = ${"%.2f".format(r)}")
                 if (r < 4.5) bad += "$d $fg on $bg = ${"%.2f".format(r)}" } }
         assertTrue("below 4.5: $bad", bad.isEmpty())

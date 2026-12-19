@@ -4,26 +4,11 @@ import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** WCAG 1.4.1 (static): a state colour (warn, quiet) never stands alone. Every R.color.warn use styles a string resource, and a Home/Status state value always carries text. */
+/** WCAG 1.4.1 (static): a state colour (quiet) never stands alone, and a Home/Status state value always carries text. The warn role left the palette on 2026-12-19, and its own scan with it. */
 class HexNotColorOnlyTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private val ui = File("src/main/java/com/ytfocus/app/ui")
 
-    @Test fun warnColourOnlyStylesText() {
-        val bad = mutableListOf<String>(); var seen = 0
-        ui.listFiles { f -> f.name.endsWith(".kt") }!!.forEach { f ->
-            val l = f.readLines()
-            l.forEachIndexed { i, line ->
-                if (line.contains("R.color.warn")) {
-                    seen++
-                    val ctx = l.subList(maxOf(0, i - 3), i + 1).joinToString("\n")
-                    if (!ctx.contains("stringResource(")) bad += "${f.name}:${i + 1}"
-                }
-            }
-        }
-        assertTrue("no R.color.warn line found (scan broken)", seen > 0)
-        assertTrue("warn colour without a string beside it: $bad", bad.isEmpty())
-    }
 
     @Test fun certRowStateHasText() {
         /* was: the value was a glyph (… / ✓ / !). It is words now, because a glyph does not say whether the

@@ -39,6 +39,10 @@ Source (MIT): github.com/anomalyco/hex, `android/app/src/main/java/ly/anoma/hex/
 | Primary button | min 52 dp, 16 sp SemiBold | HexAtoms.kt BigButton (ButtonMinDp, ButtonSp) |
 | Text input | 16 sp, line height 21, 14 dp vertical padding | HomeScreen.kt, TopicsUi.kt (InputSp, FieldPadDp) |
 | Home status line | 14 sp quiet, min 26 dp, check icon 16 dp | HomeScreen.kt (StatusSp) |
+| Status row (Home) | a normal Entry (48 dp min, 16 dp side, value then chevron) with "N more", last row of the Attention card, shown only when more than 2 notes are active | HomeScreen.kt Attention card (`pick.more`) |
+| Home notes (Attention card) | quiet 13 sp lines, no action: one card under the button, at most 2 rows, tier 1 (stops the filter) before tier 2 (may degrade it); the card is not composed when empty. Evidence notes keep 13 sp quiet text, 8 dp vertical padding | HomeAttention.kt, HomeScreen.kt AttentionRow |
+| Certificate page expiry line | "Expires {date}" or "Expiry unknown", 13 sp quiet, one block in the 12 dp page rhythm | CertScreen.kt |
+| Blocks page redirect note | one 13 sp note on the "Open Subscriptions as Home" row (4 lines max); the ignored row is only dimmed | HomeScreen.kt BlocksPage |
 | Column | max 520 dp | Page.kt |
 | Palette | every light and dark token equals Hex | res/values/colors.xml, values-night/colors.xml |
 

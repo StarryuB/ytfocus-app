@@ -28,7 +28,7 @@ class A11yAuditTest {
     @Test fun textColorsMeetAA() {
         val c = colors()
         val bad = mutableListOf<String>()
-        for (fg in listOf("ink", "quiet", "warn")) for (bg in listOf("page", "sheet")) {
+        for (fg in listOf("ink", "quiet")) for (bg in listOf("page", "sheet")) {
             val r = ratio(c.getValue(fg), c.getValue(bg))
             println("CONTRAST $fg on $bg = ${"%.2f".format(r)}")
             if (r < 4.5) bad += "$fg on $bg = ${"%.2f".format(r)}"

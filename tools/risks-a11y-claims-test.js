@@ -20,7 +20,7 @@ chk('A11Y: text fields maxLines 6 (topic), 12 (keywords)',/if \(singleLine\) 1 e
 chk('A11Y: saved text capped at 50000 chars',n('ui/SavedText.kt',/SAVED_TEXT_MAX_CHARS = ([\d_]+)/)===50000&&a11y.includes('Above 50000 chars nothing is saved'));
 const sites=(rd(J+'ui/HexAtoms.kt').match(/\.(clickable|toggleable)\(/g)||[]).length+(rd(J+'ui/HomeScreen.kt').match(/\.(clickable|toggleable)\(/g)||[]).length+(rd(J+'ui/Page.kt').match(/\.(clickable|toggleable)\(/g)||[]).length;
 chk('A11Y: 6 clickable/toggleable sites',sites===6&&a11y.includes('(6 sites)'),'found '+sites);
-chk('A11Y: values and values-night have 9 colors each',['values','values-night'].every(d=>(rd('app/src/main/res/'+d+'/colors.xml').match(/<color name/g)||[]).length===9)&&a11y.includes('same 9 names'));
+chk('A11Y: values and values-night have 8 colors each',['values','values-night'].every(d=>(rd('app/src/main/res/'+d+'/colors.xml').match(/<color name/g)||[]).length===8)&&a11y.includes('same 8 names'));
 chk('A11Y: Undo 5 s windows',/WINDOW_MS = 5_?000/.test(rd(J+'ui/TopicsUi.kt'))&&a11y.includes('two 5 s Undo windows'));
 chk('ALTERNATIVES: 400 ms backstop in the page script',/setTimeout\(flushDirty, 400\)/.test(rd('app/src/main/assets/injection.js'))&&rd('docs/ALTERNATIVES.md').includes('400 ms backstop'));
 const man=rd('app/src/main/AndroidManifest.xml'),pk=['com.android.chrome','com.chrome.beta','com.chrome.dev','com.chrome.canary','org.cromite.cromite','com.brave.browser','com.microsoft.emmx','com.vivaldi.browser','com.sec.android.app.sbrowser','com.opera.browser','org.mozilla.firefox','org.mozilla.firefox_beta','org.mozilla.fenix'];

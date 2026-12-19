@@ -23,7 +23,7 @@ class A11ySweep15Test {
     @Test fun textColoursUsedAreOnlyTheCheckedOnes() {
         val used = all().flatMap { (n, s) -> Regex("""color = colorResource\((?:if \(\w+\) )?R\.color\.(\w+)(?: else R\.color\.(\w+))?""").findAll(s).flatMap { m -> m.groupValues.drop(1).filter { it.isNotEmpty() }.map { n to it } } }
         assertTrue("some text colours found", used.isNotEmpty())
-        val bad = used.filter { it.second !in setOf("ink", "quiet", "warn", "page") }
+        val bad = used.filter { it.second !in setOf("ink", "quiet", "page") }
         assertTrue("text drawn in a colour no contrast test covers: $bad", bad.isEmpty())
         val bg = all().flatMap { (n, s) -> Regex("""\.background\(colorResource\((?:if \(\w+\) )?R\.color\.(\w+)(?: else R\.color\.(\w+))?""").findAll(s).flatMap { m -> m.groupValues.drop(1).filter { it.isNotEmpty() } } }.toSet()
         /* key is the off-switch thumb: Hex draws it in key (#FFFFFF day, #32363D night) on the modifier track
@@ -40,7 +40,7 @@ class A11ySweep15Test {
         val bad = mutableListOf<String>(); var min = 99.0
         for (d in listOf("values", "values-night")) {
             val c = colors(d)
-            for (fg in listOf("ink", "quiet", "warn")) for (b in listOf("page", "sheet")) { val r = ratio(c.getValue(fg), c.getValue(b)); min = minOf(min, r); if (r < 4.5) bad += "$d $fg/$b ${"%.2f".format(r)}" }
+            for (fg in listOf("ink", "quiet")) for (b in listOf("page", "sheet")) { val r = ratio(c.getValue(fg), c.getValue(b)); min = minOf(min, r); if (r < 4.5) bad += "$d $fg/$b ${"%.2f".format(r)}" }
             val r = ratio(c.getValue("page"), c.getValue("ink")); min = minOf(min, r); if (r < 4.5) bad += "$d page/ink ${"%.2f".format(r)}"
         }
         println("CONTRAST-SWEEP15 lowest text ratio ${"%.2f".format(min)}")

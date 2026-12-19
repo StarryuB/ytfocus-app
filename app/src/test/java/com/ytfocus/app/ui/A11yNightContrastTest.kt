@@ -28,7 +28,7 @@ class A11yNightContrastTest {
         val bad = mutableListOf<String>()
         for (dir in listOf("values", "values-night")) {
             val c = colors(dir)
-            for (fg in listOf("ink", "quiet", "warn")) for (bg in listOf("page", "sheet")) {
+            for (fg in listOf("ink", "quiet")) for (bg in listOf("page", "sheet")) {
                 val r = ratio(c.getValue(fg), c.getValue(bg))
                 println("CONTRAST-THEME $dir $fg on $bg = ${"%.2f".format(r)}")
                 if (r < 4.5) bad += "$dir $fg on $bg = ${"%.2f".format(r)}"

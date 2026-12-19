@@ -37,7 +37,7 @@ class A11yContrastPinTest {
     }
 
     @Test fun textColoursAreOnlyTheCheckedOnes() {
-        val allowed = setOf("ink", "quiet", "warn", "page")
+        val allowed = setOf("ink", "quiet", "page")
         val used = mutableSetOf<String>()
         for (f in ui.listFiles { it.extension == "kt" }!!) for (l in f.readLines()) {
             if (l.trimStart().startsWith("import") || l.trimStart().startsWith("/*") || l.trimStart().startsWith("*")) continue
@@ -47,11 +47,4 @@ class A11yContrastPinTest {
         assertTrue("text drawn in an unchecked colour: ${used - allowed}", (used - allowed).isEmpty())
     }
 
-    @Test fun warnOnPageAndSheetKeepsFiveToOne() {
-        for (dir in listOf("values", "values-night")) {
-            val c = colors(dir)
-            for (bg in listOf("page", "sheet")) assertTrue("$dir warn on $bg", ratio(c.getValue("warn"), c.getValue(bg)) >= 5.0)
-        }
-        assertEquals(setOf("page", "sheet", "ink", "warn", "quiet", "rule", "modifier", "key"), colors("values").keys.intersect(setOf("page", "sheet", "ink", "warn", "quiet", "rule", "modifier", "key")))
-    }
 }
