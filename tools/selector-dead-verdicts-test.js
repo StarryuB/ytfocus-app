@@ -16,10 +16,13 @@ ck('the audit has DEAD rows', deadRows.length>0, deadRows.length);
    ytd-guide-section-renderer, #guide-section-title, ytd-ticket-shelf-renderer, .ytp-ce-bottom-left-quad,
    .ytp-ce-bottom-right-quad and the two ytd-guide-entry-renderer:has(...) entries. That is the direction the audit is
    supposed to move (a selector that matches a real capture is not dead); every one of them keeps its verdict below. */
-ck('at least 66 DEAD selectors', deadRows.length>=66, deadRows.length);
+/* exact pin, not a floor: 72 on 2026-12-19, counted by this gate on main 1ff9851. A floor here would let a
+   regenerated audit drop DEAD rows (a selector quietly becoming "unmeasured") without the gate noticing. */
+ck('exactly 72 DEAD selectors', deadRows.length===72, deadRows.length);
 ck('every DEAD selector has a verdict', deadRows.every(s=>V[s]), deadRows.filter(s=>!V[s]).join(' , '));
 const del=Object.entries(V).filter(([s,d])=>d.verdict.indexOf('(a)')===0).map(([s])=>s);
-ck('at least 6 selectors are deleted as removed by YouTube', del.length>=6, del.length);
+/* exact pin too: 6 on 2026-12-19 */
+ck('exactly 6 selectors are deleted as removed by YouTube', del.length===6, del.length);
 ck('none of the deleted selectors is still in filters.json', del.every(s=>!FL.css.includes(s)&&!Object.values(FL.selectors).filter(Array.isArray).some(a=>a.includes(s))), del.filter(s=>FL.css.includes(s)).join(' , '));
 ck('every kept verdict says (b) or (c)', Object.values(V).filter(d=>d.verdict.indexOf('(a)')!==0).every(d=>/^\(b\)|^\(c\)/.test(d.verdict)));
 ck('every kept verdict carries a reason', Object.entries(V).filter(([s,d])=>d.verdict.indexOf('(a)')!==0).every(([s,d])=>d.reason&&d.reason.length>30));
