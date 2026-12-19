@@ -2,6 +2,14 @@
 
 This is the last planned build. It closes the accent rule for keywords, keeps the way back into a Google account on the mobile header, stops a blocked Short from turning into a blank page, and says when a keyword line cannot block anything. If you are on 1.2, install this over it: it is signed with the same certificate, so Android accepts the update and your settings, keywords and certificate stay.
 
+## What changes behaviour
+
+Three things behave differently from 1.2. Each one is a decision, not a bug fix:
+
+- **A Show-only topic now filters channel pages too.** `showOnChannels` defaults to on. Only a fresh install, or someone who has never touched that switch, gets the new default; anyone who has set it keeps their own value.
+- **A `!` before punctuation is part of the phrase.** `=a !nba !^` keeps `a` as the phrase and `nba` as the exclusion instead of swallowing the whole tail, and the box now warns when a line cannot block anything. Emoji variant selectors are ignored when comparing, so `=Đồng❤` matches `Đồng❤️`.
+- **Home rows end in a "›" again**, and the setup wizard shows "Step 1 of 3" in its header instead of three progress bars. A new Home row appears while there is no keyword, no topic and no channel list, and disappears once there is one.
+
 ## New
 
 - **The keyword box says when a line blocks nothing.** A line that cannot hide anything now gets a warning under the box: a `!` that ended up inside a phrase, or a line with nothing left after its markers (`=`, `^`, `!` on their own). The note about a line that only has exclusions no longer claims the line is dropped, because with the bang rule below it usually is not.
