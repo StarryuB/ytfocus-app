@@ -92,7 +92,7 @@ ck('rows inside a clipped Card keep the '+rowPad+' dp row padding (Entry, Toggle
 ck('BigButton (rounded clip) centres its text with 8 dp vertical padding inside >= 52 dp',/clip\(RoundedCornerShape[\s\S]{0,400}heightIn\(min = HexTokens\.ButtonMinDp\.dp\)\.padding\(horizontal = 16\.dp, vertical = 8\.dp\)[\s\S]{0,60}contentAlignment = Alignment\.Center/.test(hx)&&+(tk.match(/ButtonMinDp = (\d+)/)||[])[1]>=52);
 const clips=Object.entries(src).flatMap(([f,s])=>s.split('\n').map((l,n)=>[f,n+1,l]).filter(x=>/\.clip\(|clipToBounds|drawWithContent/.test(x[2])));
 const clipKey=JSON.stringify(clips.map(c=>c[0]).sort());
-ck('only 3 clip sites in ui/ (Card column and BigButton in HexAtoms, the 4 dp step bar in SetupScreen): none on text, none new ('+clips.map(c=>c[0]).join(', ')+')',clipKey===JSON.stringify(['HexAtoms.kt','HexAtoms.kt','SetupScreen.kt'])&&!clips.some(c=>/BasicText|Label\(/.test(c[2])));
+ck('only 2 clip sites in ui/ (Card column and BigButton in HexAtoms; the 4 dp step bar is gone): none on text, none new ('+clips.map(c=>c[0]).join(', ')+')',clipKey===JSON.stringify(['HexAtoms.kt','HexAtoms.kt'])&&!clips.some(c=>/BasicText|Label\(/.test(c[2])));
 ck('no Label or text box sets maxHeight or a fixed height (nothing cuts a mark at the line box)',!/Label\([^\n]*(maxHeight|\.height\()|BasicText\([^\n]*(maxHeight|\.height\()/.test(all));
 const ft=(tk.match(/FieldPadDp = (\d+)/)||[])[1];
 ck('text boxes pad their text '+ft+' dp (>= 8) all round',+ft>=8);

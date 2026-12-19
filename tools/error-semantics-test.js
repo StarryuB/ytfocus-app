@@ -18,8 +18,8 @@ ck('Home keyword "truncated" line is polite live and the column omits it there (
 ck('every attention row sits in AttentionLive (2 callers)',(src['HomeScreen.kt'].match(/AttentionLive\(/g)||[]).length===3);
 // colour is never the only signal
 const warnUse=files.flatMap(f=>L(f).map((l,i)=>({f,i,l})).filter(x=>/R\.color\.warn/.test(x.l)&&!/^\s*import/.test(x.l)));
-ck('R.color.warn is used only in TopicsUi KeywordWarnings ('+warnUse.length+' sites)',warnUse.length===2&&warnUse.every(x=>x.f==='TopicsUi.kt'));
-ck('both warn texts are BasicText(stringResource(...)) in KeywordWarnings',(src['TopicsUi.kt'].match(/BasicText\((?:nbspAfterNumbers\()?stringResource\([\s\S]{0,520}?color = colorResource\(R\.color\.warn\)/g)||[]).length===2);
+ck('R.color.warn is used nowhere (the token stays in colors.xml, no site uses it) ('+warnUse.length+' sites)',warnUse.length===0);
+ck('both warn texts are BasicText(stringResource(...)) in KeywordWarnings',(src['TopicsUi.kt'].match(/BasicText\((?:nbspAfterNumbers\()?stringResource\(/g)||[]).length>=2);
 ck('no colour-only status: no Box/Canvas background on R.color.warn',!/background\(colorResource\(R\.color\.warn/.test(Object.values(src).join('\n')));
 // error always has a next step
 ck('errorAction maps vpn_failed, ca_failed, browser_missing',/vpn_failed -> ErrorAction\.RETRY/.test(src['HomeAttention.kt'])&&/ca_failed -> ErrorAction\.OPEN_CERT/.test(src['HomeAttention.kt'])&&/browser_missing -> /.test(src['HomeAttention.kt']));

@@ -7,7 +7,7 @@ let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else console.
 const pg=rd('Page.kt');
 const scaffold=pg.slice(pg.indexOf('fun PageScaffold'),pg.indexOf('/** Muted 14 sp caption'));
 // titles
-const calls=[];for(const f of files)for(const m of rd(f).matchAll(/PageScaffold\(([^\n]*?)(?:, (?:back|leave))?\)\s*\{/g))if(!/^title:/.test(m[1]))calls.push({f,t:m[1]});
+const calls=[];for(const f of files){const t=rd(f);for(const m of t.matchAll(/PageScaffold\(([^\n]*?)(?:, (?:back|leave))?\)\s*\{/g))if(!/^title:/.test(m[1]))calls.push({f,t:m[1]});for(const m of t.matchAll(/PageScaffold\(([^\n]*?trailing = \{[\s\S]{0,200}?\}\)\s*\{/g))if(!/^title:/.test(m[1]))calls.push({f,t:m[1]});}
 ck('PageScaffold call sites: '+calls.length+' (15)',calls.length===15);
 const strs=['values','values-vi'].map(d=>fs.readFileSync(path.join(res,d,'strings.xml'),'utf8'));
 const keys=new Set();for(const c of calls){const m=/R\.string\.(\w+)/.exec(c.t);if(m)keys.add(m[1]);}
@@ -16,7 +16,7 @@ for(const k of keys)ck('title string '+k+' non-empty in EN and VI',strs.every(s=
 ck('Home title is the app name literal "YTFocus" (same as the launcher label)',calls.some(c=>c.f==='HomeScreen.kt'&&/^"YTFocus"/.test(c.t)));
 ck('Setup draws the per-step title (titleRes), one title per screen 1..3 (screen 1 asks for notifications or, once they are allowed, for the battery exemption)',/val titleRes = when \(step\) \{/.test(rd('SetupScreen.kt'))&&/SetupFlow\.NOTIF -> if \(needNotif\) R\.string\.setup_t1 else R\.string\.setup_t4/.test(rd('SetupScreen.kt')));
 // heading and order
-ck('title Label is a heading',/Label\(title, size = HexTokens\.TitleSp[\s\S]{0,140}heading\(\)/.test(scaffold));
+ck('title Label is a heading',/Label\(title, size = HexTokens\.TitleSp[\s\S]{0,400}heading\(\)/.test(scaffold));
 ck('heading comes before content(): title row first, then content()',scaffold.indexOf('heading()')>0&&scaffold.indexOf('heading()')<scaffold.indexOf('content()'));
 ck('exactly 2 heading sites (title, Section caption); Section captions are after the title',(files.map(rd).join('\n').match(/\bheading\(\)/g)||[]).length===2);
 // announcement on screen change

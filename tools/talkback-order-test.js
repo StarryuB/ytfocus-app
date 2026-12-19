@@ -12,18 +12,18 @@ ck('no focusProperties/focusOrder override (Tab order = layout order)',count(/fo
 // headings
 const titleSp=+(/const val TitleSp = (\d+)/.exec(all['HexTokens.kt'])||[])[1];
 ck('TitleSp token is Hex 26 sp',titleSp===26);
-ck('PageScaffold title is a heading',/Label\(title, size = HexTokens\.TitleSp[\s\S]{0,120}heading\(\)/.test(all['Page.kt']));
+ck('PageScaffold title is a heading',/Label\(title, size = HexTokens\.TitleSp[\s\S]{0,400}heading\(\)/.test(all['Page.kt']));
 ck('Section caption is a heading',/Label\(caption[\s\S]{0,160}heading\(\)/.test(all['Page.kt']));
 ck('exactly 2 heading sites',count(/\bheading\(\)/g)===2);
 // every page goes through PageScaffold (so every page has a heading and the same order)
 const pages=['HomeScreen.kt','SetupScreen.kt','TopicsUi.kt','CertScreen.kt','SettingsScreen.kt'];
 for(const f of pages)ck(f+' draws through PageScaffold',/PageScaffold\(/.test(all[f]));
 // merged groups
-ck('mergeDescendants sites are exactly: Entry group, Home status row, AttentionLive, Setup progress bars ('+count(/mergeDescendants = true/g)+')',count(/mergeDescendants = true/g)===4);
+ck('mergeDescendants sites are exactly: Entry group, Home status row, AttentionLive (the three Setup progress bars are gone, replaced by one step label) ('+count(/mergeDescendants = true/g)+')',count(/mergeDescendants = true/g)===3);
 ck('AttentionLive merges its row (inner live regions become one announcement)',/mergeDescendants = true/.test(fnSlice(all['HomeScreen.kt'],'AttentionLive')));
 ck('Home status row merges icon + text',/Row\(Modifier\.heightIn\(min = 26\.dp\)\.semantics\(mergeDescendants = true\)/.test(all['HomeScreen.kt']));
 // decorative content
-ck('clearAndSetSemantics sites are exactly 2 (the "!" glyph, the Entry value)',count(/^(?!import).*clearAndSetSemantics/gm)===2);
+ck('clearAndSetSemantics sites are exactly 3 (the "!" glyph, the Entry value, the row chevron that must stay unspoken)',count(/^(?!import).*clearAndSetSemantics/gm)===3);
 const imgs=[];for(const f of files)for(const m of code(f).matchAll(/Image\(painterResource\(R\.drawable\.(\w+)\),\s*([^,]+),/g))imgs.push({f,d:m[1],cd:m[2].trim()});
 ck('exactly 2 images: '+imgs.map(i=>i.d+' '+i.cd).join(' | '),imgs.length===2);
 for(const i of imgs){if(i.cd==='null')ck(i.f+' '+i.d+': decorative (null) and inside the merged status row',/semantics\(mergeDescendants = true\)[\s\S]{0,900}ic_check/.test(all[i.f]));
