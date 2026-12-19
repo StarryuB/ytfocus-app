@@ -33,8 +33,8 @@ data class Config(
     val disableAutoplay: Boolean = true,
     val disableAnnotations: Boolean = true,
     val filterComments: Boolean = false,
-    /** false (default): Show-only topics are not applied on channel pages (/@x, /channel/, /c/, /user/). */
-    val showOnChannels: Boolean = false,
+    /** true (default): Show-only topics apply on channel pages too (/@x, /channel/, /c/, /user/); off exempts them (the owner's call, 2026-12-05). */
+    val showOnChannels: Boolean = true,
     val keywords: List<String> = emptyList(),
     /** Only videos from the channels in [whitelist] stay; runs beside the hide rules, never instead of them. */
     val whitelistOn: Boolean = false,

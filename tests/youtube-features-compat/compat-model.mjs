@@ -78,7 +78,7 @@ ok('hideShorts redirects /shorts/ID to /watch?v=ID', /location\.replace\('\/watc
 ok('channel Shorts tab redirects to /videos', /location\.replace\(c\[1\] \+ '\/videos'\)/.test(js));
 ok('hideChat CSS targets the watch-page frame, not a popout document root', css.includes('ytd-live-chat-frame') && !css.includes('yt-live-chat-app'));
 ok('mobile (ytm-) chat hiding exists alongside desktop', css.includes('ytm-live-chat-renderer'));
-ok('Show-only topics are skipped on channel pages by default', js.includes('onChannelPage() && !CFG.showOnChannels'));
+ok('Show-only topics are skipped on channel pages only while showOnChannels is off', js.includes('onChannelPage() && !CFG.showOnChannels'));
 ok('own-list watch (PL/LL/WL) is exempt from Show-only', js.includes('list=(PL|LL|WL)'));
 
 /* ---------- network-layer facts for cast ---------- */

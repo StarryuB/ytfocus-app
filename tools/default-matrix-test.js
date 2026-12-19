@@ -32,7 +32,7 @@ function mk2(body,cfg,url){const dom=new JSDOM('<body>'+body+'</body>',{url:'htt
  dom.window.eval(src.replace('__YTF_SELECTORS__',sel).replace('__YTF_CONFIG__',JSON.stringify(cfg)));return dom}
 let bad=0,n=0;const t=(name,v)=>{n++;console.log((v?'PASS ':'FAIL ')+name);if(!v)bad++};
 (async()=>{
- t('scan: 21 toggles default on ('+ON.length+')',ON.length===21);
+ t('scan: 22 toggles default on ('+ON.length+')',ON.length===22);
  const covered=[];
  for(const field of ON){
   if(FLAGS[field]){const cls=FLAGS[field];const rules=ruleSelectors(cls);let built=null;for(const r of rules){built=build(r);if(built)break}
@@ -50,5 +50,19 @@ let bad=0,n=0;const t=(name,v)=>{n++;console.log((v?'PASS ':'FAIL ')+name);if(!v
   const on=mk2(body,DEF,'/'),off=mk2(body,Object.assign({},DEF,{hideMoreFromYouTube:false}),'/');await wait(400);
   const hid=d=>d.window.document.getElementById('g').style.display==='none'||d.window.getComputedStyle(d.window.document.getElementById('g')).display==='none';
   t('hideMoreFromYouTube: default config hides the guide section (JS, desktop DOM)',hid(on));t('hideMoreFromYouTube: only this toggle off, shown',!hid(off));covered.push('hideMoreFromYouTube')}
+ {const zlib=require('zlib');
+  const chHtml=zlib.gunzipSync(fs.readFileSync(path.join(root,'tests/dom-regression/fixtures/channel-videos.html.gz'))).toString();
+  const CARDS='ytd-rich-item-renderer, ytd-grid-video-renderer, ytm-rich-item-renderer, ytd-video-renderer, ytm-video-with-context-renderer';
+  const chRun=async cfg=>{const dom=new JSDOM(chHtml,{url:'https://www.youtube.com/@BlenderOfficial/videos',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:new VirtualConsole()});
+   dom.window.eval(src.replace('__YTF_SELECTORS__',sel).replace('__YTF_CONFIG__',JSON.stringify(cfg)));
+   dom.window.dispatchEvent(new dom.window.Event('yt-page-data-updated'));
+   dom.window.document.body.appendChild(dom.window.document.createElement('div'));
+   await wait(1500);
+   const cards=[...dom.window.document.querySelectorAll(CARDS)];
+   return {n:cards.length,hidden:cards.filter(c=>c.classList.contains('ytf-keyword-hidden')).length}};
+  const showOnly=Object.assign({},DEF,{showKeywords:['zzzzznotathing']});
+  const chOn=await chRun(showOnly),chOff=await chRun(Object.assign({},showOnly,{showOnChannels:false}));
+  t('showOnChannels: default config hides the channel page ('+chOn.hidden+'/'+chOn.n+')',chOn.n>0&&chOn.hidden===chOn.n);
+  t('showOnChannels: only this toggle off, the channel page is untouched ('+chOff.hidden+'/'+chOff.n+')',chOff.n>0&&chOff.hidden===0);covered.push('showOnChannels')}
  const missing=ON.filter(f=>!covered.includes(f));t('every default-on toggle is covered ('+covered.length+'/'+ON.length+'); missing: '+missing.join(','),missing.length===0);
  console.log(bad?`FAIL default-matrix ${bad}/${n}`:`PASS default-matrix ${n}`);process.exit(bad?1:0);})();

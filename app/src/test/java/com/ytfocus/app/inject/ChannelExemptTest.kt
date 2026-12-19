@@ -34,9 +34,9 @@ class ChannelExemptTest {
         val out = JsonFilter.process(json, exemptShow = true)
         assertTrue(out.contains("Kotlin")); assertFalse(out.contains("Cooking"))
     }
-    @Test fun toggleDefaultsOffAndRoundTrips() {
-        assertFalse(Config().showOnChannels)
-        assertTrue(Config.valueOf(Config.with(Config(), "showOnChannels", true), "showOnChannels"))
-        assertTrue(Config().toJson().contains("\"showOnChannels\":false"))
+    @Test fun toggleDefaultsOnAndRoundTrips() {
+        assertTrue("a channel page is filtered in Show-only mode by default (the owner, 2026-12-05)", Config().showOnChannels)
+        assertFalse(Config.valueOf(Config.with(Config(), "showOnChannels", false), "showOnChannels"))
+        assertTrue(Config().toJson().contains("\"showOnChannels\":true"))
     }
 }

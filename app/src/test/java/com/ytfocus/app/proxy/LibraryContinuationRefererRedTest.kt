@@ -59,7 +59,10 @@ class LibraryContinuationRefererRedTest {
         assertFalse(answer("https://m.youtube.com/watch?v=abc&list=RDabc").contains("Cooking pho"))
     }
     @Test fun channelRefererIsExemptWhileShowOnChannelsIsOff() {
-        assertTrue(answer("https://m.youtube.com/@GoogleDevelopers/videos").contains("Cooking pho"))
+        // the default is showOnChannels = true since 1.3, so this test sets the flag it is about instead of
+        // leaning on the default: the exemption it guards only exists while the switch is off.
+        assertTrue(answer("https://m.youtube.com/@GoogleDevelopers/videos",
+            cfg = Config(showKeywords = listOf("kotlin"), showOnChannels = false)).contains("Cooking pho"))
     }
     @Test fun historyBrowseIdBodyIsExemptWithoutReferer() {
         assertTrue(answer(null, """{"browseId":"FEhistory"}""").contains("Cooking pho"))
