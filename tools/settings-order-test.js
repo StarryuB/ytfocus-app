@@ -16,7 +16,7 @@ const a=home.search(/PageScaffold\("YTFocus"/),b=home.indexOf('\nfun BlocksPage'
 const body=home.slice(a,b);
 ck('Home body read: '+body.length+' chars (0 means the slice read nothing, not that no rows are there)',body.length>2000);
 const homeRows=[...body.matchAll(/^\s*Entry\(stringResource\(R\.string\.(\w+)\)/gm)].map(m=>m[1]);
-const want=['status_title','section_blocks','keywords_title','whitelist_title','topics_title','browsers_title','setup_cert','always_on_title','language'];
+const want=['home_hint_no_rules','status_title','section_blocks','keywords_title','whitelist_title','topics_title','browsers_title','setup_cert','always_on_title','language'];
 ck('Home rows in code order: '+homeRows.join(', '),JSON.stringify(homeRows)===JSON.stringify(want));
 // 2. Language page rows in code order
 const langRows=[...sett.matchAll(/Entry\(stringResource\(R\.string\.(\w+)\)/g)].map(m=>m[1]).filter(k=>k!=='filters_reset_done');

@@ -42,9 +42,5 @@
 {
 "entry": "data/Settings.kt:rawWhitelistFlow",
 "why": "the DataStore<Preferences> and Context overloads (data/Settings.kt:184, :308) need a live DataStore; the repo's settings tests drive the JS port tools/settings-store-model.js instead. Needs a fake-DataStore seam at data/Settings.kt:184."
-},
-{
-"entry": "data/Settings.kt:setWhitelist",
-"why": "same seam as rawWhitelistFlow: the DataStore and Context overloads (data/Settings.kt:241, :325) need a live DataStore, and the write path is only covered through the JS port tools/settings-store-model.js."
 }
 ]

@@ -112,6 +112,10 @@ class HexPixelParityTest {
         report.appendLine()
         report.appendLine("Every capture is 1080x1920 px at 420 dpi, the frame's own geometry.")
         report.appendLine()
+        /* Hex's frame is a configured app (its Home has four rows and no first-run hint). One keyword keeps YTFocus's Home
+           in that same configured state, so the comparison measures Hex's page and not the first-run row, which Hex has
+           no equivalent for; HomeHintTest covers that row in all four combinations. */
+        kotlinx.coroutines.runBlocking { com.ytfocus.app.data.Settings.setKeywords(androidx.test.core.app.ApplicationProvider.getApplicationContext(), "skibidi") }
         harness.start()
 
         /* Type is measured on a probe that draws the reference frame's own words with our tokens, not on the

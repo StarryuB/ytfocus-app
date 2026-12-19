@@ -92,7 +92,7 @@ ok(/\.then\(click\)\.then\(group\)/.test(bline),'Entry: click and mergeDescendan
 const colB=entryBody.slice(stk,entryBody.indexOf('} else Row('));const rowB=entryBody.slice(entryBody.indexOf('} else Row('));
 const o=(t,x)=>t.indexOf(x);
 ok(o(colB,'Label(title')>=0&&o(colB,'Label(title')<o(colB,'Label(note')&&o(colB,'Label(note')<o(colB,'valueLabel()'),'Entry stacked: spoken order title, note, value');
-ok(o(rowB,'RowTitle(title, note)')>=0&&o(rowB,'RowTitle(title, note)')<o(rowB,'valueLabel()'),'Entry not stacked: RowTitle (title, note) before the value, as before');
+ok(o(rowB,'RowTitle(title, note')>=0&&o(rowB,'RowTitle(title, note')<o(rowB,'valueLabel()'),'Entry not stacked: RowTitle (title, note) before the value, as before');
 ok((entryBody.match(/valueLabel\(\)/g)||[]).length===2,'valueLabel() is called once per layout (one value node, never both)');
 const vl=entryBody.slice(entryBody.indexOf('val valueLabel'),entryBody.indexOf('if (stacked) Column('));
 ok(/clearAndSetSemantics\s*\{[^}]*text\s*=\s*AnnotatedString\(spoken\)/.test(vl)&&/lines = 2/.test(vl),'Entry: the single value Label (both layouts) keeps clearAndSetSemantics with the full spoken text');
@@ -101,7 +101,7 @@ ok(/val stacked = hasValue && entryStacks\(/.test(entryBody),'Entry: a row with 
 ok(!/semantics\s*\{[^}]*(contentDescription|stateDescription|traversalIndex|isTraversalGroup)/.test(colB),'Entry stacked: the column adds no semantics of its own (no extra description or order)');
 const ef=HA.match(/internal fun entryStacks\([^)]*\)[^\n]*\n[^\n]*/)||[''];
 ok(/valueDp > 0f && maxWordDp \+ gapDp \+ valueDp > availDp/.test(ef[0]),'entryStacks is a pure width rule: it takes numbers only, no text or semantics');
-ok(tb.indexOf('RowTitle(title, note)')>0&&tb.indexOf('RowTitle(title, note)')<tb.indexOf('Box(Modifier.size(38.dp'),'Toggle: title and note come before the switch drawing');
+ok(tb.indexOf('RowTitle(title, note')>0&&tb.indexOf('RowTitle(title, note')<tb.indexOf('Box(Modifier.size(38.dp'),'Toggle: title and note come before the switch drawing');
 ok(/\.clickable\(role = role/.test(eb)&&/semantics\(mergeDescendants = true\)/.test(eb),'Entry: clickable (merges children) for an action, mergeDescendants for a state-only row: one TalkBack stop per row');
 ok(/\.toggleable\(on, enabled = enabled, role = Role\.Switch/.test(tb),'Toggle: toggleable Role.Switch merges title, note and state into one stop');
 ok(/if \(label != null\) contentDescription = label/.test(tb),'Toggle: an explicit label replaces the merged title and note');

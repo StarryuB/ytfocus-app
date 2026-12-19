@@ -23,6 +23,7 @@
     <string name="reset_filters">Restablecer la lista de filtros</string>
     <string name="browser_missing">No está instalado Chrome (estable, Beta, Dev, Canary) ni Cromite. El filtro no se inició.</string>
     <string name="ca_failed">No se pudo leer el certificado. El filtro no se inició.</string>
+    <string name="home_hint_no_rules">Aún no hay palabras clave. Añade algunas para bloquear vídeos.</string>
     <string name="home_notifications_off">Las notificaciones están desactivadas. No sabrás si el filtro se detiene.</string>
     <string name="vpn_failed">No se pudo iniciar la VPN en este dispositivo</string>
     <string name="t_hideShorts">Ocultar Shorts</string>

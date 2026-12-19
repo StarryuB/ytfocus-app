@@ -119,8 +119,8 @@ Scenario: a school, work or hotel network gives the phone a proxy. The browser t
 
 Frequency (estimate): uncommon at home, regular at some workplaces. A few percent of sessions.
 
-What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:635 (Attn.PROXY)`).
-What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:635 (Attn.PROXY)`).
+What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:645 (Attn.PROXY)`).
+What the app does: it detects the proxy and Home says YouTube is not filtered, with the status line reading "on, nothing filtered yet" instead of "on" (`HomeStatusLine.kt:3 (Wi-Fi proxy)`, note `HomeScreen.kt:645 (Attn.PROXY)`).
 
 How the user recovers: change to another network, or turn off the proxy in the Wi-Fi settings. The app cannot change it.
 

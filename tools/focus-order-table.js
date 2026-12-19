@@ -139,13 +139,13 @@ if(homeAt<0)throw new Error('marker not found: the Home page scaffold call PageS
 const homeArgs=args(home,homeAt+'PageScaffold'.length);
 const homeSrc=between(home,home.slice(homeAt,homeAt+'PageScaffold("YTFocus"'.length),'\n}\n');
 const hs=targets(homeSrc);
-const cnd={'BigButton:':'' ,'Action:retry_action':'the start error is vpn_denied or vpn_failed','Action:cert_reinstall':'the start error is ca_failed','Action:always_on_title':'the start error is browser_missing and lockdownOff is true','Action:browser_get':'the start error is browser_missing and lockdownOff is false','Entry:status_title':'more than 2 items are active (pick.more > 0)'};
+const cnd={'BigButton:':'' ,'Action:retry_action':'the start error is vpn_denied or vpn_failed','Action:cert_reinstall':'the start error is ca_failed','Action:always_on_title':'the start error is browser_missing and lockdownOff is true','Action:browser_get':'the start error is browser_missing and lockdownOff is false','Entry:status_title':'more than 2 items are active (pick.more > 0)','Entry:home_hint_no_rules':'first run: no keyword, no topic and no kept channel'};
 const homeT=[];
 for(const t of hs){const k=t.kind+':'+t.label;let c=cnd[k];if(t.kind==='BigButton')c='';
   if(t.kind==='Entry'&&t.label==='status_title'){homeT.push({kind:'Entry',label:'attention_row_1_and_2',cond:'one of the first 2 active items is a tappable kind (see Status page row list)',gate:''});}
   homeT.push({...t,cond:c!==undefined?c:t.cond});}
 const homeLabels=hs.map(t=>t.kind+':'+t.label);
-const homeExp=['BigButton:start_filter','Action:retry_action','Action:cert_reinstall','Action:always_on_title','Action:browser_get','Entry:status_title','Entry:section_blocks','Entry:keywords_title','Entry:whitelist_title','Entry:topics_title','Entry:browsers_title','Entry:setup_cert','Entry:always_on_title','Entry:language'];
+const homeExp=['BigButton:start_filter','Action:retry_action','Action:cert_reinstall','Action:always_on_title','Action:browser_get','Entry:home_hint_no_rules','Entry:status_title','Entry:section_blocks','Entry:keywords_title','Entry:whitelist_title','Entry:topics_title','Entry:browsers_title','Entry:setup_cert','Entry:always_on_title','Entry:language'];
 const homeGot=homeLabels.map(s=>s.replace(/:(start_filter|stop_filter|stop_in_vpn_settings)$/,':start_filter'));
 ck('Home source order = '+homeExp.join(' > ')+(JSON.stringify(homeGot)===JSON.stringify(homeExp)?'':' | source order: '+homeGot.join(' > ')),JSON.stringify(homeGot)===JSON.stringify(homeExp));
 ck('Home has no back box (root screen: PageScaffold("YTFocus") is called with no back and no backFocus argument) got '+homeArgs,!/\bback\b|\bbackFocus\b/.test(homeArgs));

@@ -32,6 +32,7 @@
     <string name="reset_filters">Reset filter list</string>
     <string name="browser_missing">No browser YTFocus can filter is installed, or none of them is turned on. The filter did not start.</string>
     <string name="ca_failed">The certificate could not be read. The filter did not start.</string>
+    <string name="home_hint_no_rules">No keywords yet. Add some to block videos.</string>
     <string name="home_notifications_off">Notifications are off. You won\'t know if the filter stops.</string>
     <string name="vpn_failed">Could not start the VPN on this device</string>
     <string name="t_hideShorts">Hide Shorts</string>

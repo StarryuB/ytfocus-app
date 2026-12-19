@@ -5,7 +5,7 @@ Every string the app shows or speaks, in every language it ships. Generated from
 this file is out of date, so it is never edited by hand.
 
 Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Languages.kt`): `en`, `vi`, `es`.
-231 rows. A plural row is the longest of its quantities, which is the worst case for a column.
+232 rows. A plural row is the longest of its quantities, which is the worst case for a column.
 
 | key | en | vi | es | chars en / vi / es |
 |---|---|---|---|---|
@@ -93,6 +93,7 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | home_cert_expiring | The certificate expires in %1$d days. Then a new one is made and you need to install it again. | Chứng chỉ hết hạn sau %1$d ngày. Khi đó YTFocus tạo chứng chỉ mới và bạn cần cài lại. | El certificado caduca en %1$d días. Después se crea uno nuevo y tendrás que instalarlo otra vez. | 94 / 85 / 96 |
 | home_cert_missing | Certificate missing. YouTube will not load. Tap to install. | Thiếu chứng chỉ. YouTube sẽ không tải được. Chạm để cài. | Falta el certificado. YouTube no cargará. Toca para instalarlo. | 59 / 56 / 63 |
 | home_cert_paused | Filter paused for YouTube: the browser does not trust the certificate. Tap to install again. | Bộ lọc tạm dừng cho YouTube: trình duyệt chưa tin chứng chỉ. Chạm để cài lại. | Filtro en pausa: el navegador no confía en el certificado. Toca para instalarlo otra vez. | 92 / 77 / 89 |
+| home_hint_no_rules | No keywords yet. Add some to block videos. | Chưa có từ khóa nào. Thêm để chặn video. | Aún no hay palabras clave. Añade algunas para bloquear vídeos. | 42 / 40 / 62 |
 | home_no_pages_warn | No YouTube page filtered yet. If pages look unfiltered, check the certificate is installed (Certificate page). | Chưa lọc trang YouTube nào. Nếu trang chưa được lọc, hãy kiểm tra xem chứng chỉ đã cài chưa (trang Chứng chỉ). | Aún no se filtró ninguna página de YouTube. Si no ves el filtro, revisa el certificado en la página Certificado. | 110 / 110 / 112 |
 | home_notifications_off | Notifications are off. You won't know if the filter stops. | Thông báo đang tắt. Bạn sẽ không biết nếu bộ lọc dừng. | Las notificaciones están desactivadas. No sabrás si el filtro se detiene. | 58 / 54 / 73 |
 | home_pages_filtered | Filtered %1$d pages since start. Last one %2$s. | Đã lọc %1$d trang từ lúc bật. Trang gần nhất: %2$s. | Se filtraron %1$d páginas desde el inicio. La última, %2$s. | 47 / 51 / 59 |

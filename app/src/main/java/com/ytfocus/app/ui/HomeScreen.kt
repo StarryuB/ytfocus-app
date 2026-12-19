@@ -291,6 +291,15 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             catch (_: Exception) { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=com.android.chrome"))) } catch (_: Exception) {} }
         }
 
+        /* First run with no rule at all: nothing the app does can block a video, and until now nothing on Home said so.
+           One row, the same shape as every other page-opening row, that opens the page where a rule is made. It leaves
+           the moment a keyword, a topic or a kept channel exists. */
+        val noRules = rawKw.none { it.isNotBlank() } && topics.isEmpty() && rawWhite.none { it.isNotBlank() }
+        if (noRules) Card {
+            Entry(stringResource(R.string.home_hint_no_rules), titleMuted = true,
+                action = { LastOpened.key = "keywords"; openKeywords() })
+        }
+
         /* Attention card: at most 2 rows, tier 1 before tier 2; the card is not composed when empty (no empty slot in the page rhythm) */
         val bg = com.ytfocus.app.vpn.BackgroundLimits.pick(bgRestricted, restrictBackgroundStatus, isRunning, armed)
         val pick = pickAttention(attentionSet(caState, lockdownOff, notices, bg, isRunning && proxyHits > 0, isRunning && echHits > 0, filtersBad), certExpired = caExpired(caDays))

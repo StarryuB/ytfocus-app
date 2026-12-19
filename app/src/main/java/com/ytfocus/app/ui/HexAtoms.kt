@@ -66,9 +66,9 @@ fun RuleLine() {
 
 @Composable
 /** Title and note wrap without a cap: at font scale 2.0 nothing ends in an ellipsis. */
-private fun RowScope.RowTitle(title: String, note: String?) {
+private fun RowScope.RowTitle(title: String, note: String?, muted: Boolean = false) {
     Column(Modifier.weight(1f)) {
-        Label(title, weight = FontWeight.Medium, lines = Int.MAX_VALUE)
+        Label(title, weight = FontWeight.Medium, muted = muted, lines = Int.MAX_VALUE)
         if (note != null) Label(note, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
     }
 }
@@ -99,7 +99,10 @@ fun Entry(title: String, note: String? = null, value: String = "›", action: ((
           /* a caller may cap the title (a typed topic name can be hundreds of glyphs); the default wraps uncapped (the font 2.0 no-ellipsis rule) */
           titleLines: Int = Int.MAX_VALUE,
           /* Role.RadioButton for a row that picks one of several; mod carries a focus requester */
-          role: Role = Role.Button, mod: Modifier = Modifier) {
+          role: Role = Role.Button, mod: Modifier = Modifier,
+          /* a row that is a sentence rather than a label (Home's first-run hint) sets its title in the quiet colour, the
+             same weight as every other note on the page */
+          titleMuted: Boolean = false) {
     /* TalkBack reads the count/state ("19", "Off", "English") but not the glyphs (›, ✓, +, !) */
     /* the chevron is a right-pointing glyph in the text: in an RTL layout it is drawn turned (the spoken text still comes from value) */
     val shown = chevronGlued(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) value.replace('\u203a', '\u2039') else value)
@@ -137,10 +140,10 @@ fun Entry(title: String, note: String? = null, value: String = "›", action: ((
             if (trailingChevron) ChevronGlyph()
         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             /* title and note wrap without a cap so a large system font wraps the label instead of truncating it */
-            if (titleLines == Int.MAX_VALUE) RowTitle(title, note)
+            if (titleLines == Int.MAX_VALUE) RowTitle(title, note, titleMuted)
             /* a caller that caps the title (a typed topic name) gets the same block with the cap; the note still wraps */
             else Column(Modifier.weight(1f)) {
-                Label(title, weight = FontWeight.Medium, lines = titleLines)
+                Label(title, weight = FontWeight.Medium, muted = titleMuted, lines = titleLines)
                 if (note != null) Label(note, size = HexTokens.NoteSp, muted = true, lines = Int.MAX_VALUE)
             }
             if ((action != null || state != null) && value.isNotEmpty()) valueLabel()
