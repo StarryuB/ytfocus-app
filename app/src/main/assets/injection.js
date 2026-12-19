@@ -1509,6 +1509,30 @@
 
   var skipState = { path: '', t: 0, gaveUp: '', waitPath: '', waitT: 0, sigT: 0, navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
   var SKIP_WAIT_BTN = 1500;
+  /* A give-up on a Short that is KNOWN blocked is not final: the reel's Next button arrives late on a slow
+     render, and the only alternative to waiting is showing content the app exists to hide. So the wait goes on,
+     hidden, for a bounded number of tries (a count, never an endless timer); after SKIP_RETRY_MAX the screen
+     stays hidden until the viewer moves, which docs/KNOWN_LIMITS.md records. */
+  var SKIP_RETRY_MS = 1000, SKIP_RETRY_MAX = 10;
+  var skipRetry = { path: '', n: 0, timer: 0 };
+  function clearSkipRetry() {
+    if (skipRetry.timer) clearTimeout(skipRetry.timer);
+    skipRetry.path = ''; skipRetry.n = 0; skipRetry.timer = 0;
+  }
+  function scheduleSkipRetry(p) {
+    if (skipRetry.path !== p) { clearSkipRetry(); skipRetry.path = p; }
+    if (skipRetry.n >= SKIP_RETRY_MAX) return false;
+    if (skipRetry.timer) return true;
+    skipRetry.timer = setTimeout(function () {
+      skipRetry.timer = 0;
+      if (location.pathname !== p) { clearSkipRetry(); return; }
+      skipRetry.n++;
+      skipState = { path: '', t: 0, gaveUp: '', waitPath: '', waitT: 0, sigT: 0, navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
+      root.classList.add('ytf-skipping');
+      try { checkShortsPage(); } catch (e) {  }
+    }, SKIP_RETRY_MS);
+    return true;
+  }
   
 
 
@@ -1519,6 +1543,7 @@
 
   function resetSkipState() {
     if (skipState.waitTimer) clearTimeout(skipState.waitTimer);
+    clearSkipRetry();
     skipState = { path: '', t: 0, gaveUp: '', waitPath: '', waitT: 0, sigT: 0, navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
     root.classList.remove('ytf-skipping');
   }
@@ -1534,6 +1559,7 @@
       if (skipState.waitTimer) clearTimeout(skipState.waitTimer);
       skipState = { path: '', t: 0, gaveUp: p, waitPath: '', waitT: 0, sigT: 0, navInFlight: false, mediaStalled: false, waitTimer: 0, escalated: 0 };
       root.classList.add('ytf-skipping');
+      if (knownBlockedShort()) scheduleSkipRetry(p);
       return;
     }
     resetSkipState();

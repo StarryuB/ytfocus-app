@@ -229,3 +229,20 @@ The tone of a diphthong may sit in either place, and both spellings are the same
 second vowel. A different tone is still a different word, and a title that writes a look-alike letter (eth `Ð`
 instead of `đ`) does not match an accented keyword. Channel names are always matched folded, so a channel list typed
 without accents keeps working.
+
+## A blocked Short with no way forward stays hidden (measured 2026-12-19)
+
+A Short whose id is already known to be blocked is hidden with no timer and skipped without waiting for its title
+(the reel's SPA return renders no title). When the skip cannot move on (the reel's Next button is missing and the
+swipe escalation does not move either), the app does not give up for good: it tries again once a second, at most
+`SKIP_RETRY_MAX` (10) times, and keeps the Short hidden the whole time. The count is a count, never an endless timer.
+
+Measured in real Chrome against live m.youtube.com/shorts with the Next button's aria-label held back so the app could
+not find it: the retry ran 10 times, once every ~2.5 s (fire 1 at 4.7 s, fire 10 at 27.2 s), the video element was
+`visibility: hidden` in every sample (588/588), and nothing was shown. With the button restored during the third round
+(9.69 s) the skip fired **159 ms** later.
+
+After the 10th retry the screen stays hidden until the viewer swipes on. That is deliberate: showing a blocked Short is
+the one thing the app exists to prevent, so a blank screen is the lesser failure. It has never been observed on a real
+device, because every measured reel had a Next button; if it happens, the cause is a reel with nothing after the
+blocked item, and the fix is a decision for the owner, not a silent change here.
