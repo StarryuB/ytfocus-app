@@ -4,7 +4,7 @@
 //  2. row Default == the Config default; row Class == the FLAGS class in injection.js, or "-" when the toggle is not a FLAGS entry.
 //  3. a "not a class flag (read from CFG in JS)" row: injection.js really reads CFG.<name>. A "JS function" row: same.
 //  4. a "-" row has some reader (CFG in JS, or a Kotlin runtime read); a row with a class names a FLAGS entry that has a CSS rule.
-//  5. docs/GUIDE.md "N toggles, M on by default" == Config (30 / 21).
+//  5. docs/GUIDE.md "N toggles, M on by default" == Config (30 / 22).
 //  6. Paths column == where the toggle acts: CSS (FLAGS class), JS (CFG.<name> read in injection.js), JSON (read by JsonFilter.kt, Http1.kt, PageInjector.kt or the needsJsonFilter gate).
 //  7. a status that says "jsdom tests naming the class: A, B" lists exactly the test files (tools/ and tests/, *test*.js|mjs, not this file) whose text contains the class; "none found by grep" means that set is empty.
 //  8. every status cell makes a claim in one of the known evidence forms (REAL, SYNTH, pre-existing ... not re-audited, not a class flag, jsdom ..., Titles checked, not verified): no empty status.
@@ -59,5 +59,5 @@ const m1=rd('docs/GUIDE.md').match(/(\d+) toggles, (\d+) on by default/);
 ck('README.md states "N toggles, M on by default"',!!m1);
 ck('README.md '+(m1&&m1.slice(1,3))+' == Config '+TF.length+'/'+on,!!m1&&+m1[1]===TF.length&&+m1[2]===on);
 ck('README.md '+(m1&&m1.slice(1,3))+' == Config '+TF.length+'/'+on,!!m1&&+m1[1]===TF.length&&+m1[2]===on);
-ck('Config default-on count is 21 and toggles 30 (pinned; change README and this test together)',TF.length===30&&on===21);
+ck('Config default-on count is 22 and toggles 30 (pinned; change README and this test together)',TF.length===30&&on===22);
 console.log(fail?fail+' FAILED':'ALL GREEN ('+rows.length+' rows, '+TF.length+' toggles, '+on+' on by default)');process.exit(fail?1:0);

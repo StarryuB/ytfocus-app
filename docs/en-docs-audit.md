@@ -11,7 +11,7 @@ Read from the code and values/strings.xml, not run (no gradle). Quoted UI string
 - "Step N of 4" (RC_CHECKLIST.md:73, device-checks.md:273): nothing speaks it; same fix as the Vietnamese checklist sync (identical text, so the two merge). SetupScreen.kt:234 comment corrected.
 
 ## Checked and correct
-30 toggles / 21 default-on / 5 section names; MAX_TUNNELS 128, MITM 64, handler threads 256, DNS 8 workers + queue 32 + 5 s, HTML 6 MiB / JSON 4 MiB, memory factors 8 / 12, chunked 16 MiB, UDP flows 64, topics 100, lines 2000 x 200, compiled 20,000 / 256 KiB, JSON walk depth 200, watchdog 60 s / 5 min / back-off 1,2,4,8,10 min, boot restart 20 s, task-removed 5 s, filter list 24 h, stale 14 d, alert channel names, permissions, allowBackup, the OS-picked proxy port, AGP 8.11.1, compileSdk 36, minSdk 30 (Android 11), filters.json version 13, versionCode 49 / 1.39, every timeout in docs/TIMEOUTS.md, thread table and ceiling 980 in docs/THREADS.md.
+30 toggles / 22 default-on / 5 section names; MAX_TUNNELS 128, MITM 64, handler threads 256, DNS 8 workers + queue 32 + 5 s, HTML 6 MiB / JSON 4 MiB, memory factors 8 / 12, chunked 16 MiB, UDP flows 64, topics 100, lines 2000 x 200, compiled 20,000 / 256 KiB, JSON walk depth 200, watchdog 60 s / 5 min / back-off 1,2,4,8,10 min, boot restart 20 s, task-removed 5 s, filter list 24 h, stale 14 d, alert channel names, permissions, allowBackup, the OS-picked proxy port, AGP 8.11.1, compileSdk 36, minSdk 30 (Android 11), filters.json version 13, versionCode 49 / 1.39, every timeout in docs/TIMEOUTS.md, thread table and ceiling 980 in docs/THREADS.md.
 
 ## Not checked
 - Gradle 8.14.3 (no wrapper in the repo, cannot read the version from it).

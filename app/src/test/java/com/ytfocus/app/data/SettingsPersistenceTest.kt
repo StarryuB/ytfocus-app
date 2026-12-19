@@ -93,7 +93,7 @@ class SettingsPersistenceTest {
         val b = open()
         val c = SettingsStore.configFlow(b).first()
         assertFalse(c.hideShorts); assertTrue(c.hideHome)
-        assertFalse("new key defaults to its Config default", c.showOnChannels)
+        assertTrue("new key defaults to its Config default", c.showOnChannels)
         assertEquals(listOf("foo", "bar"), c.keywords)
         assertEquals(listOf("x"), c.showKeywords)
         assertEquals("", SettingsStore.topicsFlow(b).first()[0].preset)

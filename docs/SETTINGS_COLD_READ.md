@@ -4,7 +4,7 @@
 
 ## What the defaults are
 
-`Config()`: 21 toggles on (the 19 hide toggles from Home to Subscriptions, plus `disableAutoplay` and `disableAnnotations`), 8 toggles off (`hideInaptShelves`, `hideActionBar`, `hideChannelBar`, `hideDescription`, `hideCommentAvatars`, `redirectHomeToSubs`, `filterComments`, `showOnChannels`), and no keywords, hidden channels, show-only keywords or show-only channels.
+`Config()`: 22 toggles on (the 19 hide toggles from Home to Subscriptions, plus `disableAutoplay`, `disableAnnotations` and `showOnChannels`), 7 toggles off (`hideInaptShelves`, `hideActionBar`, `hideChannelBar`, `hideDescription`, `hideCommentAvatars`, `redirectHomeToSubs`, `filterComments`), and no keywords, hidden channels, show-only keywords or show-only channels.
 
 ## What a page served in the window shows
 

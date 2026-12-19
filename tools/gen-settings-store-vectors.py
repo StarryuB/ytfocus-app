@@ -5,8 +5,8 @@ A value of the wrong type under a key (string 'true' for a boolean, an int for a
 topicBool: org.json coercion of show/enabled in stored topics JSON as ANDROID does it (Boolean, or the string 'true'/'false' in any case; numbers, null and other strings give the default);
 the JVM org.json of the test classpath may differ, which is what that test is for. Kotlin: SettingsStoreVectorsTest. JS: tools/settings-store-vectors-test.js (every CFG.<name> that injection.js reads is a stored key)."""
 import json
-TRUE = "hideHome hideSidebar hideRecommended hideChat hidePlaylist hideFundraiser hideEndscreen hideEndcards hideShorts hideComments hideMixes hideMerch hideVideoInfo hideHeader hideNotifications hideInapt hideExplore hideMoreFromYouTube hideSubscriptions disableAutoplay disableAnnotations".split()
-FALSE = "hideInaptShelves hideActionBar hideChannelBar hideDescription hideCommentAvatars redirectHomeToSubs filterComments showOnChannels whitelistOn".split()   # whitelistOn: stored since the Channels page landed; the spec had missed it
+TRUE = "hideHome hideSidebar hideRecommended hideChat hidePlaylist hideFundraiser hideEndscreen hideEndcards hideShorts hideComments hideMixes hideMerch hideVideoInfo hideHeader hideNotifications hideInapt hideExplore hideMoreFromYouTube hideSubscriptions disableAutoplay disableAnnotations showOnChannels".split()
+FALSE = "hideInaptShelves hideActionBar hideChannelBar hideDescription hideCommentAvatars redirectHomeToSubs filterComments whitelistOn".split()   # whitelistOn: stored since the Channels page landed; the spec had missed it
 toggles = {k: True for k in TRUE}; toggles.update({k: False for k in FALSE})
 S = []
 def sc(name, prefs=(), writes=(), toggles_exp=None, keywords=None, hideChannels=None, showKeywords=None, showChannels=None):
@@ -21,7 +21,7 @@ sc("all toggles flipped", [B(k, not d) for k, d in toggles.items()], toggles_exp
 sc("wrong type: string 'false' under a default-true toggle", [Sx("hideHome", "false")])
 sc("wrong type: string 'true' under a default-false toggle", [Sx("filterComments", "true")])
 sc("wrong type: int 0 under a default-true toggle", [dict(key="hideShorts", type="int", value=0)])
-sc("wrong type: long 1 under a default-false toggle", [dict(key="showOnChannels", type="long", value=1)])
+sc("wrong type: long 1 under a default-false toggle", [dict(key="hideDescription", type="long", value=1)])
 sc("wrong type: double and string set", [dict(key="hideChat", type="double", value=0.0), dict(key="hideMixes", type="stringset", value=["a"])])
 sc("wrong type next to right ones: only the bad one falls back", [Sx("hideHome", "false"), B("hideSidebar", False)], toggles_exp={"hideSidebar": False})
 sc("keywords stored as a boolean read as none", [B("keywords", True)])

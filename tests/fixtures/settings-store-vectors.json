@@ -22,6 +22,7 @@
 "hideSubscriptions": true,
 "disableAutoplay": true,
 "disableAnnotations": true,
+"showOnChannels": true,
 "hideInaptShelves": false,
 "hideActionBar": false,
 "hideChannelBar": false,
@@ -29,7 +30,6 @@
 "hideCommentAvatars": false,
 "redirectHomeToSubs": false,
 "filterComments": false,
-"showOnChannels": false,
 "whitelistOn": false
 },
 "scenarios": [
@@ -758,6 +758,40 @@
 "showChannels": []
 },
 {
+"name": "only showOnChannels flipped to False",
+"prefs": [
+{
+"key": "showOnChannels",
+"type": "bool",
+"value": false
+}
+],
+"writes": [],
+"toggles": {
+"showOnChannels": false
+},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
+"name": "showOnChannels stored equal to its default",
+"prefs": [
+{
+"key": "showOnChannels",
+"type": "bool",
+"value": true
+}
+],
+"writes": [],
+"toggles": {},
+"keywords": [],
+"hideChannels": [],
+"showKeywords": [],
+"showChannels": []
+},
+{
 "name": "only hideInaptShelves flipped to True",
 "prefs": [
 {
@@ -996,40 +1030,6 @@
 "showChannels": []
 },
 {
-"name": "only showOnChannels flipped to True",
-"prefs": [
-{
-"key": "showOnChannels",
-"type": "bool",
-"value": true
-}
-],
-"writes": [],
-"toggles": {
-"showOnChannels": true
-},
-"keywords": [],
-"hideChannels": [],
-"showKeywords": [],
-"showChannels": []
-},
-{
-"name": "showOnChannels stored equal to its default",
-"prefs": [
-{
-"key": "showOnChannels",
-"type": "bool",
-"value": false
-}
-],
-"writes": [],
-"toggles": {},
-"keywords": [],
-"hideChannels": [],
-"showKeywords": [],
-"showChannels": []
-},
-{
 "name": "only whitelistOn flipped to True",
 "prefs": [
 {
@@ -1172,6 +1172,11 @@
 "value": false
 },
 {
+"key": "showOnChannels",
+"type": "bool",
+"value": false
+},
+{
 "key": "hideInaptShelves",
 "type": "bool",
 "value": true
@@ -1207,11 +1212,6 @@
 "value": true
 },
 {
-"key": "showOnChannels",
-"type": "bool",
-"value": true
-},
-{
 "key": "whitelistOn",
 "type": "bool",
 "value": true
@@ -1240,6 +1240,7 @@
 "hideSubscriptions": false,
 "disableAutoplay": false,
 "disableAnnotations": false,
+"showOnChannels": false,
 "hideInaptShelves": true,
 "hideActionBar": true,
 "hideChannelBar": true,
@@ -1247,7 +1248,6 @@
 "hideCommentAvatars": true,
 "redirectHomeToSubs": true,
 "filterComments": true,
-"showOnChannels": true,
 "whitelistOn": true
 },
 "keywords": [],
@@ -1307,7 +1307,7 @@
 "name": "wrong type: long 1 under a default-false toggle",
 "prefs": [
 {
-"key": "showOnChannels",
+"key": "hideDescription",
 "type": "long",
 "value": 1
 }

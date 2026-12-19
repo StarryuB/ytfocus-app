@@ -86,10 +86,10 @@ class PersistSafeTest {
     private val defaultOn = setOf(
         "hideHome", "hideSidebar", "hideRecommended", "hideChat", "hidePlaylist", "hideFundraiser", "hideEndscreen", "hideEndcards",
         "hideShorts", "hideComments", "hideMixes", "hideMerch", "hideVideoInfo", "hideHeader", "hideNotifications", "hideInapt",
-        "hideExplore", "hideMoreFromYouTube", "hideSubscriptions", "disableAutoplay", "disableAnnotations"
+        "hideExplore", "hideMoreFromYouTube", "hideSubscriptions", "disableAutoplay", "disableAnnotations", "showOnChannels"
     )
     private val defaultOff = setOf(
-        "hideInaptShelves", "hideActionBar", "hideChannelBar", "hideDescription", "hideCommentAvatars", "redirectHomeToSubs", "filterComments", "showOnChannels", "whitelistOn"
+        "hideInaptShelves", "hideActionBar", "hideChannelBar", "hideDescription", "hideCommentAvatars", "redirectHomeToSubs", "filterComments", "whitelistOn"
     )
 
     @Test fun defaultConfigSnapshot() {
