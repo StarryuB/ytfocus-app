@@ -21,8 +21,8 @@ ck('Toggle: toggleable(on, role = Role.Switch) so the system speaks Switch and O
 ck('every other tap target is Role.Button (BigButton, Action, Back, notification row)',(all.match(/clickable\(role = Role\.Button/g)||[]).length===4);
 // value reading: name, value, then role
 ck('Entry value is read as text: clearAndSetSemantics with the spoken text, glyphs (› ✓ + − !) filtered out',/val spoken = state \?: value\.filter \{ it\.isLetterOrDigit\(\) \|\| it == ' ' \}\.trim\(\)/.test(ha)&&/clearAndSetSemantics \{ if \(spoken\.isNotEmpty\(\)\) text = AnnotatedString\(spoken\) \}/.test(ha));
-ck('the value Label comes after the title in the Row (title, value, then the role the system adds)',ha.indexOf('RowTitle(title, note)')>0&&ha.indexOf('RowTitle(title, note)')<ha.indexOf('valueLabel()',ha.indexOf('RowTitle(title, note)')));
-ck('the value label comes after the title in both Entry branches (title, value, then the role the system adds); the valueLabel lambda is only defined earlier, called later',/Label\(title, weight = FontWeight\.Medium[\s\S]*?valueLabel\(\)/.test(ha)&&/\} else Row\(Modifier\.fillMaxWidth\(\)[\s\S]*?RowTitle\(title, note\)[\s\S]*?valueLabel\(\)/.test(ha));
+ck('the value Label comes after the title in the Row (title, value, then the role the system adds)',ha.indexOf('RowTitle(title, note')>0&&ha.indexOf('RowTitle(title, note')<ha.indexOf('valueLabel()',ha.indexOf('RowTitle(title, note')));
+ck('the value label comes after the title in both Entry branches (title, value, then the role the system adds); the valueLabel lambda is only defined earlier, called later',/Label\(title, weight = FontWeight\.Medium[\s\S]*?valueLabel\(\)/.test(ha)&&/\} else Row\(Modifier\.fillMaxWidth\(\)[\s\S]*?RowTitle\(title, note[,)][\s\S]*?valueLabel\(\)/.test(ha));
 // Toggle states
 ck('disabled Toggle speaks its reason as stateDescription; enabled Toggle leaves the system On/Off',/if \(!enabled && disabledReason != null\) stateDescription = disabledReason/.test(ha));
 // strings

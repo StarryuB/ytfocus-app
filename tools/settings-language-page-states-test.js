@@ -17,7 +17,7 @@ ok(/heightIn\(min = HexTokens\.RowMinDp\.dp\)\.padding\(horizontal = 16\.dp, ver
 ok(/stringResource\(R\.string\.back_label\)/.test(page),'Back image has a content description');
 ok((set.match(/role = Role\.RadioButton/g)||[]).length===1&&/Languages\.all\.forEachIndexed/.test(set),'one radio row in the source, built once per entry in Languages.all ('+langTags.length+' on screen)');
 // text never ends in an ellipsis at font 2.0: row title wraps without a cap
-ok(/Label\(title, weight = FontWeight\.Medium, lines = Int\.MAX_VALUE\)/.test(atoms),'row title wraps without a cap');
+ok(/Label\(title, weight = FontWeight\.Medium(?:, muted = \w+)?, lines = Int\.MAX_VALUE\)/.test(atoms),'row title wraps without a cap');
 // focus order = visual order: Back, Undo card (when open), English, Tiếng Việt, Reset; Undo and Reset own requesters
 const i=s=>set.indexOf(s);
 ok(i('filters_reset_done')<i('topics_title')&&i('topics_title')<i('Languages.all')&&i('Languages.all')<i('reset_filters'),'source order Undo, Topics, the language rows from Languages.all, Reset matches the focus order');
