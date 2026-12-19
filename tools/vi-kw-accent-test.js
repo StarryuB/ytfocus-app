@@ -44,6 +44,28 @@ add('mixed title', 'cướp 🔥', 'CƯỚP 🔥', 1); add('mixed title', 'cư�
 /* 8. a channel list stays folded whatever accents it carries */
 const CH = [['Nhạc Thiếu Nhi', 'nhac thieu nhi', 1], ['Nhạc Thiếu Nhi', 'Nhạc Thiếu Nhi', 1], ['Nhạc Thiếu Nhi', 'Nhạc Thiếu Nhi 2', 1], ['Nhạc Thiếu Nhi', 'Nhạc Thiếu', 0]];
 
+/* 9. U+FE0E / U+FE0F are presentation, not part of the letter: an exact keyword drops them on both sides, so a
+   keyword typed without the selector matches a title that carries it, and the other way round. */
+add('variation selector', '=Đồng❤', 'Đồng❤️', 1);
+add('variation selector', '=Đồng❤️', 'Đồng❤', 1);
+add('variation selector', '=Đồng❤︎', 'Đồng❤️', 1);
+add('variation selector', '=Đồng❤', 'Đồng', 0);
+add('variation selector', '=Đồng❤️', 'Đồng hoa', 0);
+add('variation selector', 'Đồng❤', 'Đồng❤️ mọi người', 1);
+/* 10. "!" is the exclusion operator only when what follows it holds a letter or a digit. A bang with punctuation
+   alone after it stays part of the PHRASE (a keyword that IS a title still matches that title); a bang with nothing
+   after it is dropped, as before. */
+add('bang rule', '=a !nba !^', 'a song', 0); add('bang rule', '=a !nba', 'a song', 1);
+add('bang rule', '=a !nba', 'a song nba', 0); add('bang rule', 'phim !!', 'Phim hay', 0);
+add('bang rule', 'The Vlog That You Guys Waited For !!', 'The Vlog That You Guys Waited For !!', 1);
+add('bang rule', '=a !nba !', 'a song', 1);
+add('bang rule', 'phim !½', 'Phim hay', 1); add('bang rule', 'phim !½', 'Phim ½ tập', 0);
+add('bang rule', 'phim !①', 'Phim hay', 1); add('bang rule', 'phim !①', 'Phim ① tập', 0);
+/* 11. i and y are different letters: an accented keyword needs its own letter. The rule is on main already; the rows
+   are here so a later change cannot loosen it. */
+add('i and y', '=kỹ', 'kỹ năng', 1); add('i and y', '=kỹ', 'kĩ năng', 0);
+add('i and y', '=kĩ', 'kỹ năng', 0); add('i and y', 'kỹ', 'kĩ năng', 0);
+add('i and y', 'ky', 'kỹ năng', 1); add('i and y', 'ki', 'kĩ năng', 1);
 (async () => {
   const ok = (c, m) => { rows++; if (!c) { fails++; console.log('FAIL ' + m); } };
   /* one page per keyword, every title its own card */
