@@ -32,6 +32,7 @@
     <string name="reset_filters">Đặt lại danh sách lọc</string>
     <string name="browser_missing">Chưa cài trình duyệt nào YTFocus lọc được, hoặc đã tắt hết. Bộ lọc chưa bật.</string>
     <string name="ca_failed">Không đọc được chứng chỉ. Bộ lọc chưa bật.</string>
+    <string name="home_hint_no_rules">Chưa có từ khóa nào. Thêm để chặn video.</string>
     <string name="home_notifications_off">Thông báo đang tắt. Bạn sẽ không biết nếu bộ lọc dừng.</string>
     <string name="vpn_failed">Không khởi động được VPN trên máy này</string>
     <string name="t_hideShorts">Ẩn Shorts</string>

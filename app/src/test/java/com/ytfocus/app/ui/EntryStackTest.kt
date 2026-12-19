@@ -29,7 +29,7 @@ class EntryStackTest {
         assertTrue(entry.contains("rememberTextMeasurer()"))
         assertTrue(entry.contains("entryStacks("))
         assertTrue("the stacked branch is driven by the measure", entry.contains("valstacked=hasValue&&entryStacks("))
-        assertTrue("the row is still there for the normal case", entry.contains("Row(Modifier.fillMaxWidth()") && entry.contains("RowTitle(title,note)"))
+        assertTrue("the row is still there for the normal case", entry.contains("Row(Modifier.fillMaxWidth()") && entry.contains("RowTitle(title,note,titleMuted)"))
         assertTrue("the stacked case is a Column", entry.contains("Column("))
     }
 
