@@ -31,7 +31,7 @@ import com.ytfocus.app.R
    The back target stays 48 dp where Hex uses 44: 48 dp is the Android touch minimum.
    HexPixelParityTest measures these numbers back off the rendered page. */
 @Composable
-fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequester? = null, underTitle: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequester? = null, underTitle: (@Composable ColumnScope.() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     if (back != null) BackHandler(onBack = back)
     val ink = colorResource(R.color.ink)
     Box(Modifier.fillMaxSize().background(colorResource(R.color.page)).safeDrawingPadding()
@@ -62,6 +62,9 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
                 }
                 Label(title, size = HexTokens.TitleSp, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE,
                     mod = Modifier.semantics { heading() })
+                /* the header's right end, as Hex's setup puts "Step 1 of 3" there (Hex welcome screenshot): one quiet line,
+                   never a second heading. The caller owns its semantics, so a page can keep its own live region on it. */
+                if (trailing != null) { Spacer(Modifier.weight(1f)); trailing() }
             }
             underTitle?.invoke(this)
             }

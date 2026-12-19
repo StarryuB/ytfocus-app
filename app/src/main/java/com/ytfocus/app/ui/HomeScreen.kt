@@ -307,24 +307,24 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             }
             if (pick.more > 0) {
                 RuleLine()
-                Entry(stringResource(R.string.status_title), value = pluralStringResource(R.plurals.status_n_more, pick.more, pick.more) + "  ›", action = openStatus)
+                Entry(stringResource(R.string.status_title), value = pluralStringResource(R.plurals.status_n_more, pick.more, pick.more), action = openStatus)
             }
         }
 
         Card {
             val on = enabledToggleCount(config)
-            Entry(stringResource(R.string.section_blocks), value = Numbers.count(langTag, on) + "  ›", action = { LastOpened.key = "blocks"; openBlocks() }, mod = rowFocus("blocks"))
+            Entry(stringResource(R.string.section_blocks), value = Numbers.count(langTag, on), action = { LastOpened.key = "blocks"; openBlocks() }, mod = rowFocus("blocks"))
             RuleLine()
-            Entry(stringResource(R.string.keywords_title), value = Numbers.count(langTag, rawKw.size) + "  ›", action = { LastOpened.key = "keywords"; openKeywords() }, mod = rowFocus("keywords"))
+            Entry(stringResource(R.string.keywords_title), value = Numbers.count(langTag, rawKw.size), action = { LastOpened.key = "keywords"; openKeywords() }, mod = rowFocus("keywords"))
             RuleLine()
-            Entry(stringResource(R.string.whitelist_title), value = "${rawWhite.size}  ›", action = { LastOpened.key = "whitelist"; openWhitelist() }, mod = rowFocus("whitelist"))
+            Entry(stringResource(R.string.whitelist_title), value = "${rawWhite.size}", action = { LastOpened.key = "whitelist"; openWhitelist() }, mod = rowFocus("whitelist"))
             RuleLine()
             val onlyTopics = topics.count { it.enabled && it.show }
-            Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) + "  ›" else Numbers.count(langTag, topics.count { it.enabled }) + "  ›", action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
+            Entry(stringResource(R.string.topics_title), value = if (onlyTopics > 0) stringResource(R.string.topics_only, onlyTopics) else Numbers.count(langTag, topics.count { it.enabled }), action = { LastOpened.key = "topics"; openTopics() }, mod = rowFocus("topics"))
             RuleLine()
             /* how many installed browsers the filter covers: the picker's own count, so a row that says "2" opens a page with 2 switches on */
             /* the count comes from HomeReads: a PackageManager read never runs on Main (HomeColdStartTest) */
-            Entry(stringResource(R.string.browsers_title), value = Numbers.count(langTag, browserCount) + "  ›", action = { LastOpened.key = "browsers"; openBrowsers() }, mod = rowFocus("browsers"))
+            Entry(stringResource(R.string.browsers_title), value = Numbers.count(langTag, browserCount), action = { LastOpened.key = "browsers"; openBrowsers() }, mod = rowFocus("browsers"))
         }
         Card {
             /* the value is words, not a glyph: a "…" told the user nothing about whether the certificate is installed,
@@ -337,19 +337,19 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
             /* hidden while the attention card shows it: the same fact twice on one screen is the one thing Hex never does */
             if (!certInCard) {
                 Entry(stringResource(R.string.setup_cert),
-                    value = stringResource(certStateRes) + "  ›",
+                    value = stringResource(certStateRes),
                     state = stringResource(certStateRes),
                     action = { LastOpened.key = "cert"; openCert() }, mod = rowFocus("cert"))
                 RuleLine()
             }
             if (!lockdownInCard) {
                 Entry(stringResource(R.string.always_on_title),
-                    value = stringResource(if (alwaysOn.enabled) R.string.always_on_on else R.string.always_on_off) + "  ›",
+                    value = stringResource(if (alwaysOn.enabled) R.string.always_on_on else R.string.always_on_off),
                     action = { openVpnSettings { ctx.startActivity(Intent(it)) } })
                 RuleLine()
             }
             val langName = stringResource(Languages.labelRes(langTag))
-            Entry(stringResource(R.string.language), value = "$langName  ›", action = { LastOpened.key = "settings"; openSettings() }, mod = rowFocus("settings"))
+            Entry(stringResource(R.string.language), value = "$langName", action = { LastOpened.key = "settings"; openSettings() }, mod = rowFocus("settings"))
         }
     }
 }

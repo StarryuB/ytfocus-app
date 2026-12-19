@@ -244,15 +244,15 @@ internal fun SetupBody(
         SetupFlow.VPN -> R.string.setup_b3
         else -> R.string.setup_b5
     }
-    PageScaffold(stringResource(titleRes)) {
-        // progress: four 4 dp bars, ink up to the current step. Sits right under the title so it
-        // stays at the same place on every step (it used to follow the content and jump 330 px).
-        val progressSpoken = stringResource(R.string.setup_step_of, minOf(step, SetupFlow.STEPS), SetupFlow.STEPS)
-        Row(Modifier.fillMaxWidth().testTag("wizard_progress").semantics(mergeDescendants = true) { stateDescription = progressSpoken }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (n in 1..SetupFlow.STEPS) Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp))
-                .background(colorResource(if (n <= step) R.color.ink else R.color.rule)))
-        }
-        /* a new step: the step text is one polite live region; the progress bar speaks the step progress aloud */
+    val progressLabel = stringResource(R.string.setup_step_of, minOf(step, SetupFlow.STEPS), SetupFlow.STEPS)
+    PageScaffold(stringResource(titleRes), trailing = {
+        /* Hex puts the step count at the right end of the header (its welcome screenshot: "Step 1 of 3"), one quiet line,
+           instead of a progress bar under the title. The tag and the spoken state stay: a screen reader hears the step
+           even where the words are cut off. */
+        Label(progressLabel, size = HexTokens.ValueSp, muted = true, lines = 1,
+            mod = Modifier.testTag("wizard_progress").semantics { stateDescription = progressLabel })
+    }) {
+        /* a new step: the step text is one polite live region */
         Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Label(stringResource(bodyRes), size = HexTokens.BodySp, muted = true, lines = Int.MAX_VALUE)
         }
