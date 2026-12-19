@@ -28,7 +28,45 @@ function everyPublicSynchronized(src, fields) {
   lines.forEach((l, i) => { const m = re.exec(l); if (m && fields.some(f => l.includes(f)) && !m[1] && m[2] !== 'private ') bad.push(l.trim()); });
   return bad;
 }
+/* The other direction, and the one this gate was blind to: the access has to still BE there, and still inside the
+   lock. A check that only looks for accesses OUTSIDE synchronized(this) goes quiet the moment the access is
+   deleted - removing idle.clear() from shutdown() left this file green while the idle map grew forever. */
+function clearedInsideLock(src) {
+  const lines = src.split('\n'); let depth = 0; const stack = []; const hits = [];
+  lines.forEach((l, i) => {
+    const isClear = /\bidle\.clear\(\)/.test(l);
+    if (isClear) hits.push({ line: i + 1, inSync: stack.length > 0 || /synchronized\(this\)\s*\{/.test(l) });
+    for (const ch of l) { if (ch === '{') { depth++; if (/synchronized\(this\)/.test(l) && !stack.length) stack.push(depth); } else if (ch === '}') { if (stack.length && stack[stack.length - 1] === depth) stack.pop(); depth--; } }
+  });
+  return hits;
+}
+const shutdownBody = pool.slice(pool.indexOf('fun shutdown()'), pool.indexOf('fun idleCount()'));
 T('OriginPool idle and warming are only touched under synchronized(this)', () => assert.deepStrictEqual(unlockedPoolAccess(pool), []));
+T('OriginPool.shutdown clears the idle map exactly once, inside synchronized(this)', () => {
+  const hits = clearedInsideLock(shutdownBody);
+  assert.strictEqual(hits.length, 1, 'shutdown() clears the idle map ' + hits.length + ' time(s); it must clear it once');
+  assert.ok(hits[0].inSync, 'the clear in shutdown() (body line ' + hits[0].line + ') is outside synchronized(this)');
+});
+T('every idle.clear() in OriginPool sits inside synchronized(this)', () => {
+  const hits = clearedInsideLock(pool);
+  assert.ok(hits.length >= 2, 'the pool clears the idle map in the reset path and in shutdown(); found ' + hits.length);
+  assert.deepStrictEqual(hits.filter(h => !h.inSync), [], 'an idle.clear() is outside the lock');
+});
+/* the two mutation cases below run on a fixed snippet, not on the live file: a self-test that reads the real source
+   turns into "the fixture removed nothing" the moment the source is the thing being broken. */
+const syncFixture = 'fun shutdown() {\n    val gone = synchronized(this) {\n        idle.clear()\n    }\n}\n';
+T('the shutdown clear check can fail: deleting idle.clear() goes red', () => {
+  const without = syncFixture.replace(/\n\s*idle\.clear\(\)/, '');
+  assert.notStrictEqual(without, syncFixture, 'the fixture removed nothing');
+  assert.strictEqual(clearedInsideLock(without).length, 0);
+});
+T('the shutdown clear check can fail: unwrapping the lock around it goes red', () => {
+  const unwrapped = syncFixture.replace('synchronized(this) {', 'run {');
+  assert.notStrictEqual(unwrapped, syncFixture, 'the fixture unwrapped nothing');
+  const hits = clearedInsideLock(unwrapped);
+  assert.strictEqual(hits.length, 1);
+  assert.strictEqual(hits[0].inSync, false);
+});
 T('the lock check can fail', () => assert.strictEqual(unlockedPoolAccess('fun a() {\n  idle.clear()\n}').length, 1));
 T('Certs lock is the contexts map itself', () => assert.ok(/private val lock: Any = contexts/.test(certs) && /synchronized\(contexts\) \{ contexts\.clear\(\) \}/.test(certs)));
 T('MitmFailPolicy methods are all @Synchronized', () => { const s = strip(rd(APP + 'proxy/MitmFailPolicy.kt')); const fns = s.match(/^\s*(@Synchronized )?fun \w+/gm) || []; assert.ok(fns.length >= 5); for (const f of fns) assert.ok(/@Synchronized/.test(f), f); });
