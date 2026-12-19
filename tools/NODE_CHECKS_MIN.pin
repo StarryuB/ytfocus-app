@@ -17,4 +17,6 @@
 433
 # 434 on 2026-12-19: 433 plus tests/dom-regression/keyword-box-edge-inputs.mjs, registered after its slice markers
 # died silently when injection.js renamed the normalization region.
-434
+435
+# 435 on 2026-12-19 (gate/filters-content-pin): 434 plus tools/filters-content-pin-test.js, which pins the sha256 of
+# filters/filters.json with version and updated removed, so a content edit without a version bump goes red.

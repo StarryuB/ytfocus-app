@@ -1,0 +1,10 @@
+{
+ "note": "content_sha256 = sha256 of filters/filters.json parsed, with version and updated removed, keys sorted, no whitespace, array order kept. One row per shipped version; append a row with node tools/filters-content-pin-test.js --pin in the commit that raises version. tools/filters-content-pin-test.js is the gate.",
+ "pins": [
+  {
+   "version": 19,
+   "content_sha256": "be101a6981171f327c3f00de32262fb233fbd7d4d6ce9392729665199ef4917b",
+   "date": "2026-12-19"
+  }
+ ]
+}
