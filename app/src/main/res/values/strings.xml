@@ -108,7 +108,7 @@
     <string name="topic_mode_hide">Hide</string>
     <string name="topic_keywords">Keywords</string>
     <string name="topic_channels">Channels</string>
-    <string name="topic_syntax_hint">Prefix = for a whole word, ^ for starts with. Add a space then !word to skip titles containing that text, or a space then !=word to skip only the whole word, e.g. =game !nba. Matching ignores case and accents, so !mua also skips \"mưa\". Hidden zero-width characters are removed from titles, so a phrase with a space will not match a title where that space is a zero-width character.</string>
+    <string name="topic_syntax_hint">Prefix = for a whole word, ^ for starts with. Add a space then !word to skip titles containing that text, or a space then !=word to skip only the whole word, e.g. =game !nba. Case is ignored; an accented keyword matches its own accents only (má does not match ma), the two spellings of one word with the tone on either vowel still match (hoà = hòa), and a keyword without accents matches every accent variant, so !mua also skips \"mưa\". Hidden zero-width characters are removed from titles, so a phrase with a space will not match a title where that space is a zero-width character.</string>
     <string name="topic_save_failed">Could not save your changes to this topic.</string>
     <string name="topic_hint">Show only keeps videos matching any topic.</string>
     <string name="topic_syntax_title">Keyword syntax</string>

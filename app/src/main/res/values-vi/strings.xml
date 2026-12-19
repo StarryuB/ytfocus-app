@@ -108,7 +108,7 @@
     <string name="topic_mode_hide">Ẩn</string>
     <string name="topic_keywords">Từ khóa</string>
     <string name="topic_channels">Kênh</string>
-    <string name="topic_syntax_hint">Đặt = trước để khớp nguyên từ, ^ để khớp đầu tiêu đề hoặc tên kênh. Thêm một dấu cách rồi !từ để bỏ qua tiêu đề chứa đoạn chữ đó, hoặc dấu cách rồi !=từ để chỉ bỏ qua khi là nguyên từ, ví dụ =game !nba. Khớp không phân biệt hoa thường và dấu, nên !mua cũng bỏ qua “mưa”. Ký tự ẩn có độ rộng bằng 0 bị xóa khỏi tiêu đề, nên cụm có dấu cách sẽ không khớp nếu tiêu đề dùng ký tự ẩn thay dấu cách.</string>
+    <string name="topic_syntax_hint">Đặt = trước để khớp nguyên từ, ^ để khớp đầu tiêu đề hoặc tên kênh. Thêm một dấu cách rồi !từ để bỏ qua tiêu đề chứa đoạn chữ đó, hoặc dấu cách rồi !=từ để chỉ bỏ qua khi là nguyên từ, ví dụ =game !nba. Không phân biệt hoa thường; từ khóa có dấu chỉ khớp đúng dấu của nó (má không khớp ma), còn hai cách đặt dấu thanh trên nguyên âm đôi vẫn khớp nhau (hoà = hòa), và từ khóa không dấu khớp mọi biến thể dấu (`!mua` bỏ qua cả “mưa”). Ký tự ẩn có độ rộng bằng 0 bị xóa khỏi tiêu đề, nên cụm có dấu cách sẽ không khớp nếu tiêu đề dùng ký tự ẩn thay dấu cách.</string>
     <string name="topic_save_failed">Không lưu được thay đổi của chủ đề này.</string>
     <string name="topic_hint">Chỉ hiện giữ lại video khớp với bất kỳ chủ đề nào.</string>
     <string name="topic_syntax_title">Cú pháp từ khóa</string>
