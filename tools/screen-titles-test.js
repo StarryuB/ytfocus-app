@@ -7,8 +7,11 @@ let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else console.
 const pg=rd('Page.kt');
 const scaffold=pg.slice(pg.indexOf('fun PageScaffold'),pg.indexOf('/** Muted 14 sp caption'));
 // titles
-const calls=[];for(const f of files)for(const m of rd(f).matchAll(/PageScaffold\(([\s\S]{0,300}?)\)\s*\{/g))if(!/^title:/.test(m[1]))calls.push({f,t:m[1]});
+// titles: read each call's argument list to its own closing paren, so a lambda argument (or its comment) cannot hide a screen
+const argList=(s,i)=>{let d=1,j=i,q=null;while(j<s.length&&d>0){const c=s[j];if(q){if(c==='\\'){j+=2;continue;}if(c===q)q=null;j++;continue;}if(c==='"'||c==="'"){q=c;j++;continue;}if(c==='/'&&s[j+1]==='/'){const k=s.indexOf('\n',j);j=k<0?s.length:k+1;continue;}if(c==='(')d++;else if(c===')'){d--;if(d===0)return {t:s.slice(i,j),end:j};}j++;}return null;};
+const calls=[];for(const f of files){const s=rd(f);const re=/PageScaffold\(/g;let m;while((m=re.exec(s))){if(/fun\s+$/.test(s.slice(Math.max(0,m.index-8),m.index)))continue;const a=argList(s,m.index+m[0].length);if(!a)continue;calls.push({f,t:a.t});re.lastIndex=a.end;}}
 ck('PageScaffold call sites: '+calls.length+' (15)',calls.length===15);
+ck('every PageScaffold call passes a title as its first argument (a screen cannot drop its heading)',calls.every(c=>/^\s*(stringResource\(|")/.test(c.t)));
 const strs=['values','values-vi'].map(d=>fs.readFileSync(path.join(res,d,'strings.xml'),'utf8'));
 const keys=new Set();for(const c of calls){const m=/R\.string\.(\w+)/.exec(c.t);if(m)keys.add(m[1]);}
 for(const k of ['setup_t1','setup_t2','setup_t3','setup_t4','setup_t5'])keys.add(k);

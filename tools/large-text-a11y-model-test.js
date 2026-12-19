@@ -44,8 +44,17 @@ const tuCapB=tuCapA>0?(src['TopicsUi.kt']||'').indexOf('val boxCapOn = boxNatura
 const tuCapEol=tuCapB>0?(src['TopicsUi.kt']||'').indexOf('\n',tuCapB):-1;
 ok(tuCapA>0&&tuCapB>tuCapA,'found the deliberate Field cap block (boxDensity..boxCapOn)');
 const tuBlank2=tuCapA>0?tuBlank.slice(0,tuCapA)+tuBlank.slice(tuCapA,tuCapEol).replace(/[^\n]/g,' ')+tuBlank.slice(tuCapEol):tuBlank;
+/* PageScaffold header slot (2026-12-19): LocalDensity is read once to turn one title line (TitleSp + LineExtraSp, both in sp)
+   into a MIN height for the trailing slot, so a two-line step count at 2.0 is centred in it and never clipped. A floor is not a
+   layout or semantics decision on the font scale: the title still wraps in sp and the slot only ever grows. Same shape as the
+   HomeScreen cap block above; pinned here and by tools/font-scale-display-test.js. */
+const pgA=(src['Page.kt']||'').indexOf('val lineH = with(androidx.compose.ui.platform.LocalDensity.current)');
+const pgEol=pgA>0?(src['Page.kt']||'').indexOf('\n',pgA):-1;
+ok(pgA>0,'found the deliberate header-slot min-height line (lineH)');
+ok(/heightIn\(min = lineH\)/.test(src['Page.kt']||'')&&((src['Page.kt']||'').match(/\blineH\b/g)||[]).length===2,'the header-slot floor is used only as heightIn(min = lineH), nowhere else');
+const pgBlank=pgA>0?src['Page.kt'].slice(0,pgA)+src['Page.kt'].slice(pgA,pgEol).replace(/[^\n]/g,' ')+src['Page.kt'].slice(pgEol):(src['Page.kt']||'');
 const scanRx=/fontScale|LocalDensity|LocalConfiguration|BoxWithConstraints|FlowRow|FlowColumn|WindowSizeClass|screenWidthDp|LocalWindowInfo|SubcomposeLayout/;
-const dep=[];for(const [f,t] of all)(f==='HexAtoms.kt'?blank:f==='HomeScreen.kt'?hsBlank:f==='TopicsUi.kt'?tuBlank2:t).split('\n').forEach((l,i)=>{if(scanRx.test(l)&&!/^\s*(import|\/\*|\/\/|\*)/.test(l))dep.push(f+':'+(i+1))});
+const dep=[];for(const [f,t] of all)(f==='HexAtoms.kt'?blank:f==='HomeScreen.kt'?hsBlank:f==='TopicsUi.kt'?tuBlank2:f==='Page.kt'?pgBlank:t).split('\n').forEach((l,i)=>{if(scanRx.test(l)&&!/^\s*(import|\/\*|\/\/|\*)/.test(l))dep.push(f+':'+(i+1))});
 ok(dep.length===0,'outside Entry no layout or semantics depends on the font scale or the width: '+JSON.stringify(dep));
 // 2. every text size is sp (follows the system font size); none is dp
 const fs_=hits(/fontSize\s*=/);const notSp=fs_.filter(h=>{const [f,n]=h.split(':');return !/\.sp\b/.test(src[f].split('\n')[n-1])});
@@ -53,7 +62,8 @@ ok(fs_.length>=6&&notSp.length===0,fs_.length+' fontSize sites, all in sp, not s
 ok(hits(/TextUnit\(|\.dp\.value|fontSize\s*=.*\.dp/).length===0,'no text size is converted from dp');
 // 3. text caps: only these sites cap lines; each one keeps the full text for TalkBack
 const lines=hits(/\blines\s*=\s*\d/).map(h=>h.split(':')[0]).sort();
-ok(JSON.stringify(lines)===JSON.stringify(['HexAtoms.kt','HomeScreen.kt']),'finite lines = N only in Entry value (HexAtoms) and the Home "!" mark (HomeScreen): '+JSON.stringify(lines));
+/* 3 now: the second HexAtoms site is the header-slot chevron (ChevronGlyph, lines = 1, clearAndSetSemantics: decoration, no text is lost to TalkBack) */
+ok(JSON.stringify(lines)===JSON.stringify(['HexAtoms.kt','HexAtoms.kt','HomeScreen.kt']),'finite lines = N only in Entry value and the chevron (HexAtoms), the Home "!" mark (HomeScreen): '+JSON.stringify(lines));
 const maxl=hits(/\bmaxLines\s*=/).map(h=>h.split(':')[0]).sort();
 ok(JSON.stringify(maxl)===JSON.stringify(['HexAtoms.kt','HomeScreen.kt','HomeScreen.kt','TopicsUi.kt']),'maxLines only in Label (HexAtoms), the Keywords box and the channel whitelist box (HomeScreen), the topic Field (TopicsUi): '+JSON.stringify(maxl));
 const ent=src['HexAtoms.kt'].split('\n').find(l=>/Label\(shown, muted = true, lines = 2/.test(l))||'';
@@ -91,7 +101,8 @@ ok(!/Modifier\.size\(38\.dp, 23\.dp\)[^\n]*(contentDescription|text\s*=)/.test(t
 // 5. fixed dp sizes: none holds text (they are lines, the switch drawing, icons, the 48 dp back target, the step bar)
 const RXF=/\.(size|height|width)\(\s*\d+(\.\d+)?\.dp(\s*,\s*\d+(\.\d+)?\.dp)?\s*\)/g;
 const byFile={},fx=[];for(const [f,t] of all){t.split('\n').forEach((l,i)=>{if(/^\s*(import|\/\*|\/\/|\*)/.test(l))return;const m=l.match(RXF);if(m){byFile[f]=(byFile[f]||0)+m.length;fx.push(f+':'+(i+1))}})}
-ok(JSON.stringify(byFile)===JSON.stringify({'HexAtoms.kt':3,'HomeScreen.kt':3,'Page.kt':2,'SetupScreen.kt':1}),'fixed dp size sites by file: '+JSON.stringify(byFile));
+/* SetupScreen's 1 was the 4 dp step bar: gone, the step count is header text now (PageScaffold trailing). Nothing replaced it. */
+ok(JSON.stringify(byFile)===JSON.stringify({'HexAtoms.kt':3,'HomeScreen.kt':3,'Page.kt':2}),'fixed dp size sites by file: '+JSON.stringify(byFile));
 const holdsText=fx.filter(h=>{const [f,n]=h.split(':');return /Label\(|BasicText\(|Text\(/.test(src[f].split('\n')[n-1])});
 ok(holdsText.length===0,'no fixed dp size sits on a line that draws text: '+JSON.stringify(holdsText));
 console.log(fail?fail+' FAILED':'ALL OK');process.exit(fail?1:0);

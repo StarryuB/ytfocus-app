@@ -2,9 +2,9 @@
 
 Measured with `python3 tools/contrast-scan.py` (WCAG 2.x relative luminance) on `values/colors.xml` and `values-night/colors.xml`. The check `tools/contrast-scan-test.js` runs it with `--check` and fails if a pair below drops under its minimum.
 
-Minimums: text 4.5:1 (3:1 only for large text, none is used), parts of controls (switch track and outline, progress bars, focus ring) 3:1. Decorative fills and separators have no minimum.
+Minimums: text 4.5:1 (3:1 only for large text, none is used), parts of controls (switch track and outline, focus ring) 3:1. Decorative fills and separators have no minimum.
 
-Text is only drawn in `ink`, `quiet`, `warn`, and `page` (on the `ink` button). The pairs the code uses:
+Text is only drawn in `ink`, `quiet`, and `page` (on the `ink` button). The keyword-lint lines read as notes in `quiet`, like every other note, so there is no warn colour. The pairs the code uses:
 
 | Pair | Light | Night | Minimum |
 | --- | --- | --- | --- |
@@ -12,12 +12,9 @@ Text is only drawn in `ink`, `quiet`, `warn`, and `page` (on the `ink` button). 
 | ink on sheet | 15.24 | 14.55 | 4.5 |
 | quiet (notes) on page | 6.32 | 8.84 | 4.5 |
 | quiet (notes) on sheet | 5.84 | 7.48 | 4.5 |
-| warn on page | 6.03 | 8.30 | 4.5 |
-| warn on sheet | 5.57 | 7.02 | 4.5 |
 | page on ink (button label) | 16.50 | 17.20 | 4.5 |
 | switch track ink on sheet | 15.24 | 14.55 | 3 |
 | switch off outline quiet on sheet | 5.84 | 7.48 | 3 |
-| progress filled ink on page | 16.50 | 17.20 | 3 |
 | focus ring ink on page / sheet | 16.50 / 15.24 | 17.20 / 14.55 | 3 |
 
 No pair is below its minimum, so no colour was changed.
@@ -37,9 +34,9 @@ Pressed and focused pass their minimums, so no colour was changed. The quiet not
 
 Not required to meet a minimum, and low on purpose:
 - Switch off fill `modifier` on sheet (1.34 light, 1.73 night): the outline (5.84 / 7.48) shows the state.
-- Unfilled progress bars `rule` on page (1.32 / 1.60) and separators `rule` on sheet (1.22 / 1.35): the filled bars (ink) and the text carry the meaning.
+- Separators `rule` on sheet (1.22 / 1.35) and the hairline `rule` on page (1.32 / 1.60): decorative; the text carries the meaning. The wizard's step bars are gone (the step count is header text now), so no bar is measured here.
 - A disabled switch is drawn at half opacity. WCAG exempts inactive components. Measured on sheet: ink 3.22 light / 4.67 night, quiet 2.13 / 2.94.
 
 Not measured by this script: the launcher and notification icons (system drawn), text over images or video (the app draws none), and colours the system adds (status bar, dialogs, Android settings pages).
 
-Unused colours: `key` and `ic_launcher_background` are defined but drawn nowhere. If `key` is ever reused, its would-be ratios are pinned in the same check: as a surface it passes with ink, quiet and warn text in both themes (light 17.10 / 6.55 / 6.25, night 11.21 / 5.76 / 5.41); as text on page or sheet it is invisible (1.04-1.53), so that use is never allowed.
+Unused colours: `key` and `ic_launcher_background` are defined but drawn nowhere. If `key` is ever reused, its would-be ratios are pinned in the same check: as a surface it passes with ink and quiet text in both themes (light 17.10 / 6.55, night 11.21 / 5.76); as text on page or sheet it is invisible (1.04-1.53), so that use is never allowed.

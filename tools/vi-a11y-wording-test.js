@@ -53,8 +53,8 @@ T('every Entry whose value can be glyph-only still speaks: the cert row has a 3-
   assert.strictEqual((src['TopicsUi.kt'].match(/state = stringResource\(if \(have\) R\.string\.preset_state_added else R\.string\.preset_state_add\)/g) || []).length, 1, 'preset rows lost state=');
   assert.strictEqual((src['TopicsUi.kt'].match(/role = Role\.RadioButton/g) || []).length, 2, 'the topic mode radios changed');
   assert.strictEqual((src['SettingsScreen.kt'].match(/role = Role\.RadioButton/g) || []).length, 1, 'the language picker is one row per Languages.all entry, not one row per language in the source');
-  const folds = all.match(/value = if \(\w+\) "\\u2212" else "\+",\s*state = stringResource\(if \(\w+\) R\.string\.a11y_expanded else R\.string\.a11y_collapsed\)/g) || [];
-  assert.strictEqual(folds.length, 2, 'the two syntax fold rows (Home help, topic editor) must pair the minus glyph with a spoken expanded/collapsed state: ' + folds.length);
+  const folds = all.match(/value = (?:if \(\w+\) "\\u2212" else "\+"|"\u203a"),\s*state = stringResource\(if \(\w+\) R\.string\.a11y_expanded else R\.string\.a11y_collapsed\)/g) || [];
+  assert.strictEqual(folds.length, 2, 'the two fold rows (Home help, topic editor) must each carry a spoken expanded/collapsed state, whatever glyph the row shows: ' + folds.length);
 });
 T('the three cert-state strings exist in EN and VI, differ, and are distinct words (TalkBack never says a bare glyph on the cert row)', () => {
   for (const k of ['cert_state_checking', 'cert_state_ok', 'cert_state_attention']) {
