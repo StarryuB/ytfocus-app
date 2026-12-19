@@ -15,8 +15,11 @@ const trimPad=s=>{const x=cp(s);let i=0,j=x.length;while(i<j&&isPad(x[i]))i++;wh
 const SPLIT=/\r\n|[\n\r\u000B\u000C\u0085\u2028\u2029]/;
 const joins=c=>{const p=c.codePointAt(0);return /^[\p{Mn}\p{Me}\p{Mc}]$/u.test(c)||p===0x200D||(p>=0xFE00&&p<=0xFE0F)||(p>=0x1F3FB&&p<=0x1F3FF)||(p>=0xE0020&&p<=0xE007F)};
 function cut(l,max=200){const x=cp(l);if(x.length<=max)return l;let e=max;while(e>0&&e<x.length&&(joins(x[e])||x[e-1]==='\u200D'))e--;return x.slice(0,e===0?max:e).join('')}
-const lines=s=>s.split(SPLIT).map(trimPad).filter(Boolean).slice(0,2000).map(l=>trimPad(cut(l))).filter(Boolean);
-const line=(s,max=200)=>trimPad(cut(trimPad(s),max));
+/* KeywordText composes NFC at every entry that measures or stores text (2026-12-19): the port does too, or a
+   decomposed PDF paste is cut differently here than in the app. */
+const nfc=s=>s.normalize('NFC');
+const lines=s=>nfc(s).split(SPLIT).map(trimPad).filter(Boolean).slice(0,2000).map(l=>trimPad(cut(l))).filter(Boolean);
+const line=(s,max=200)=>trimPad(cut(trimPad(nfc(s)),max));
 const dkey=l=>l.normalize('NFKC').toLowerCase().replace(/\u00DF/g,'ss').replace(/\u03C2/g,'\u03C3').replace(/\u0131/g,'i').replace(/[\u2018\u2019\u201B\u2032]/g,"'").replace(/\s+/g,' ');
 const dedupe=l=>{const s=new Set();return l.filter(x=>{const k=dkey(x);if(s.has(k))return false;s.add(k);return true})};
 const cleanName=s=>trimPad(s.replace(/[\r\n\t\u000B\u000C\u0085\u2028\u2029\u00A0\u2007\u202F]+/g,' ').replace(/ {2,}/g,' '));
