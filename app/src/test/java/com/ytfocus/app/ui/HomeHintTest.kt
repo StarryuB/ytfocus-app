@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.ytfocus.app.R
 import com.ytfocus.app.data.Settings
+import com.ytfocus.app.data.Topic
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -101,6 +102,16 @@ class HomeHintTest {
         setRules(whitelist = "Nau an ngon Tv")
         harness.show(Case("home", "en", 1.0f, false))
         assertTrue("hint must go once a channel is kept", hintNode(sentence("en")) == null)
+    }
+
+    /* A topic with no keyword and no channel of its own is still a rule, so Home must stop saying there is none. The
+       condition reads three flows (rawKw, topics, rawWhite); before this case the gate covered only two of them, so
+       dropping topics from the condition left the suite green. */
+    @Test fun aTopicAloneAlsoRemovesTheHint() {
+        harness.start()
+        runBlocking { Settings.addTopic(app, Topic("Mine")) }
+        harness.show(Case("home", "en", 1.0f, false))
+        assertTrue("hint must go once a topic exists", hintNode(sentence("en")) == null)
     }
 
     @Test fun tappingTheHintOpensTheKeywordsPage() {
