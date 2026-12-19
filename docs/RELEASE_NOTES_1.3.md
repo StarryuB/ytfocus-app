@@ -18,7 +18,7 @@ Three things behave differently from 1.2. Each one is a decision, not a bug fix:
 
 ## Fixes
 
-- **An accented keyword matches its own accents, one way.** `má` no longer matches `ma`, the two spellings of one word with the tone mark on either vowel still match each other, and a keyword written without accents still matches every accented form, so `!mua` skips "mưa". README, `docs/GUIDE.md` and the in-app syntax hint said the rule worked both ways; all four places now say what the matcher does.
+- **An accented keyword matches its own accents, one way.** `má` no longer matches `ma`, the two spellings of one word with the tone mark on either vowel still match each other, and a keyword written without accents still matches every accented form, so `!mua` skips `mưa`. README, `docs/GUIDE.md` and the in-app syntax hint said the rule worked both ways; all four places now say what the matcher does.
 - **A bang is an exclusion only before a letter or a digit.** `=a !nba !^` now keeps `a` as the phrase and `nba` as the exclusion, instead of turning the whole tail into the phrase. A bang followed by punctuation is part of the phrase.
 - **Emoji variant selectors are ignored when comparing.** `=Đồng❤` matches `Đồng❤️` and the other way round, in both the page script and the app's own matcher.
 - **A keyword pasted from a PDF is no longer cut.** The box measured its 200-character limit on raw characters, so Vietnamese text pasted in decomposed form counted twice per accented letter and lost visible characters; the same string is 153 characters composed and 209 decomposed. The box now composes the text before it measures or stores it.

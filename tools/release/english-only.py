@@ -10,7 +10,13 @@ public: the release notes that become the release body, and any file passed on t
   python3 tools/release/english-only.py --public        # also README, CHANGELOG and docs/*.md
                                                         # (for the repo-wide sweep, not the release gate)
 
-Exit 1 if a line carries Vietnamese characters, printing file:line so the line can be fixed.
+A backtick code span is a literal value, not prose: the release notes may quote the keyword a user
+types, and a Vietnamese keyword in backticks is exactly the example a Vietnamese reader needs to
+understand a rule about accents or emoji. Vietnamese OUTSIDE a code span is prose and still fails.
+The rule is the same everywhere this runs, including --public.
+
+Exit 1 if a line carries Vietnamese characters outside a code span, printing file:line so the line
+can be fixed.
 """
 import argparse
 import glob
@@ -21,6 +27,9 @@ import sys
 # Vietnamese letters: the Latin Extended Additional block (precomposed tone marks), the vowels that
 # only Vietnamese uses (ă â đ ê ô ơ ư and their capitals) and combining marks. Plain accents that
 # other languages share (é, ñ, ü) are not flagged.
+# inline code spans: a value quoted verbatim, not prose (see the docstring)
+CODE = re.compile(r"`[^`]*`")
+
 VI = re.compile(
     "[\u1ea0-\u1ef9\u0102\u0103\u00c2\u00e2\u0110\u0111\u00ca\u00ea\u00d4\u00f4\u01a0\u01a1\u01af\u01b0\u0300-\u0323]"
 )
@@ -57,7 +66,7 @@ def scan(paths):
     for p in paths:
         with open(p, encoding="utf-8") as fh:
             for i, line in enumerate(fh, 1):
-                m = VI.search(line)
+                m = VI.search(CODE.sub("", line))
                 if m:
                     bad += 1
                     print("%s:%d: %s" % (os.path.relpath(p), i, line.strip()[:160]))
@@ -77,7 +86,7 @@ def main():
         return 1
     bad = scan(paths)
     if bad:
-        print("ENGLISH-ONLY FAILED: %d line(s) with Vietnamese in %d file(s)" % (bad, len(paths)))
+        print("ENGLISH-ONLY FAILED: %d line(s) with Vietnamese outside a code span, in %d file(s)" % (bad, len(paths)))
         return 1
     print("ENGLISH-ONLY OK: %d file(s), no Vietnamese characters" % len(paths))
     return 0

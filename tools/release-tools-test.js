@@ -121,6 +121,16 @@ try {
     '# YTFocus 1.49 release notes (DRAFT)\n\n- Bộ lọc đã sửa xong.\n');
   r = sh('python3', [eng], root);
   ok(r.status !== 0 && /RELEASE_NOTES_1\.49\.md:3/.test(r.stdout), 'english-only.py names the line when Vietnamese reaches the notes');
+  /* a backtick code span is a literal value, not prose: a quoted Vietnamese keyword is allowed there, and the same
+     characters outside a code span still fail. Both halves are asserted so the exemption cannot widen by accident. */
+  fs.writeFileSync(path.join(root, 'docs', 'RELEASE_NOTES_1.49.md'),
+    '# YTFocus 1.49 release notes (DRAFT)\n\n- An accented keyword matches only its own accents: `mưa` no longer matches `mua`.\n');
+  r = sh('python3', [eng], root);
+  ok(r.status === 0 && /ENGLISH-ONLY OK/.test(r.stdout), 'english-only.py allows Vietnamese inside a code span');
+  fs.writeFileSync(path.join(root, 'docs', 'RELEASE_NOTES_1.49.md'),
+    '# YTFocus 1.49 release notes (DRAFT)\n\n- An accented keyword matches only its own accents: mưa no longer matches mua.\n');
+  r = sh('python3', [eng], root);
+  ok(r.status !== 0 && /RELEASE_NOTES_1\.49\.md:3/.test(r.stdout), 'english-only.py still fails the same words outside a code span');
   r = sh('python3', [pkg, '--apk', path.join(root, 'app', 'build.gradle.kts'), '--version', '1.49', '--version-code', '59',
     '--commit', 'deadbeef', '--notes', path.join(root, 'docs', 'RELEASE_NOTES_1.49.md'), '--out-dir', path.join(root, 'dist')], root);
   ok(r.status !== 0 && /not English-only/.test(r.stdout + r.stderr), 'package.py refuses to build a release from Vietnamese notes');
