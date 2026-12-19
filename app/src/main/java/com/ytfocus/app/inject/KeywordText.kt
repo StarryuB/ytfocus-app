@@ -27,15 +27,20 @@ object KeywordText {
         return l.substring(0, if (e == 0) hard else e)
     }
     internal fun trimPad(s: String): String = s.trim(::pad)
+    /* Every entry point composes first. A PDF or a web page hands the box NFD text, and the 200-code-point cap counts code
+       points, so the same visible line was cut (and called over the limit) only because it arrived decomposed: "Tiếng Việt"
+       x14 is 153 code points in NFC and 209 in NFD (2026-12-19). NFC leaves the matcher's answer alone - parseKw and
+       normExact compose and norm folds marks, measured on both layers - it only makes the box measure what the user sees. */
+    private fun nfc(s: String): String = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC)
     private val NAME_BREAKS = Regex("[\\r\\n\\t\\u000B\\u000C\\u0085\\u2028\\u2029\\u00A0\\u2007\\u202F]+")
     /** One stored line (a keyword, channel or name): trimmed like [lines], cut at a cluster boundary to [max] code points. Topics read and write text through this, so the box and the stored topic agree. */
-    fun line(s: String, max: Int = MAX_LINE_CHARS): String = cut(s.trim(::pad), max).trim(::pad)
+    fun line(s: String, max: Int = MAX_LINE_CHARS): String = cut(nfc(s).trim(::pad), max).trim(::pad)
     /** One box never holds more than one compiled list can carry (Topics.MAX_COMPILED_CHARS, each line counted as length + 3): a larger box was saved whole and its tail silently ignored by the filter. Cut at save, and [overLimit] says so. */
     const val MAX_BOX_CHARS = 256 * 1024
     private fun budget(l: List<String>): List<String> { var used = 0L; var n = 0; for (x in l) { used += x.length + 3; if (used > MAX_BOX_CHARS) break; n++ }; return if (n == l.size) l else l.subList(0, n) }
-    fun lines(s: String): List<String> = s.split(SPLIT).map { it.trim(::pad) }.filter { it.isNotEmpty() }.take(MAX_LINES).map { cut(it).trim(::pad) }.filter { it.isNotEmpty() }.let(::budget)
+    fun lines(s: String): List<String> = nfc(s).split(SPLIT).map { it.trim(::pad) }.filter { it.isNotEmpty() }.take(MAX_LINES).map { cut(it).trim(::pad) }.filter { it.isNotEmpty() }.let(::budget)
     /** True when [lines] would drop or cut something: the UI says so. */
-    fun overLimit(s: String): Boolean { val all = s.split(SPLIT).map { it.trim(::pad) }.filter { it.isNotEmpty() }; return all.size > MAX_LINES || all.any { cut(it) != it } || budget(all.map { cut(it) }).size < all.size /* MAX_BOX_CHARS */ }
+    fun overLimit(s: String): Boolean { val all = nfc(s).split(SPLIT).map { it.trim(::pad) }.filter { it.isNotEmpty() }; return all.size > MAX_LINES || all.any { cut(it) != it } || budget(all.map { cut(it) }).size < all.size /* MAX_BOX_CHARS */ }
     /** Text to store: the non-empty lines within the limits. */
     fun clamp(s: String): String = lines(s).joinToString("\n")
     /** Same split, empty lines kept, for the line numbers KeywordLint shows. */

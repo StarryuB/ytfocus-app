@@ -17,7 +17,7 @@ ck('lintText numbers lines from 1 and counts blank lines (rawLines)',L.includes(
    compile, and the note says so), so the body pin carries the budget term and the constant. strip() drops the trailing comment in the
    Kotlin source, so the pin does not depend on it. KeywordLimitTest covers the budget ("200-character lines cost 203 each, so the size
    cap gives 1291 lines, not 2000"). */
-ck('limits: 2000 lines, 200 code points, 256 KB box budget; overLimit = more than 2000 non-empty lines, any line that cut() changes, or a box the budget cuts',K.includes('constvalMAX_LINES=2000')&&K.includes('constvalMAX_LINE_CHARS=200')&&K.includes('constvalMAX_BOX_CHARS=256*1024')&&K.includes('funoverLimit(s:String):Boolean{valall=s.split(SPLIT).map{it.trim(::pad)}.filter{it.isNotEmpty()};returnall.size>MAX_LINES||all.any{cut(it)!=it}||budget(all.map{cut(it)}).size<all.size}'));
+ck('limits: 2000 lines, 200 code points, 256 KB box budget; overLimit composes NFC first (a PDF paste of the same visible line is not over the limit just because it arrived decomposed), then more than 2000 non-empty lines, any line that cut() changes, or a box the budget cuts',K.includes('constvalMAX_LINES=2000')&&K.includes('constvalMAX_LINE_CHARS=200')&&K.includes('constvalMAX_BOX_CHARS=256*1024')&&K.includes('funoverLimit(s:String):Boolean{valall=nfc(s).split(SPLIT).map{it.trim(::pad)}.filter{it.isNotEmpty()};returnall.size>MAX_LINES||all.any{cut(it)!=it}||budget(all.map{cut(it)}).size<all.size}'));
 ck('KeywordWarnings: lint issues capped by max (keywords 3, channels 0), the over-limit note is shown for both boxes (includeOver default true)',T.includes('issues=remember(text){KeywordLint.lintText(text).take(max)}')&&T.includes('KeywordWarnings(kw)')&&T.includes('KeywordWarnings(ch,max=0)')&&T.includes('includeOver:Boolean=true')&&T.includes('if(includeOver&&over)'));
 ck('warnings are plain text in one polite live region, not tappable (no clickable in KeywordWarnings)',!/clickable|spaceActivates/.test(seg(tui,'internal fun KeywordWarnings','internal fun nbspAfterNumber(')));
 // the Done action also drops the saved focus slot (lane/topic-done-slot-fix): a rotation after Done must not take the cursor back
@@ -60,7 +60,8 @@ function cut(l,max=MAX_LINE_CHARS){
   while(e>0&&e<l.length&&(joins(l.codePointAt(e))||l.codePointAt(prevIdx(l,e))===0x200D))e=prevIdx(l,e);
   return l.slice(0,e===0?hard:e);}
 function boxBudget(l){let used=0,n=0;for(const x of l){used+=x.length+3;if(used>MAX_BOX_CHARS)break;n++;}return l.slice(0,n);}
-const over=t=>{const all=rawLines(t).map(padTrim).filter(Boolean);return all.length>MAX_LINES||all.some(x=>cut(x)!==x)||boxBudget(all.map(x=>cut(x))).length<all.length;};
+const nfc=s=>s.normalize('NFC');
+const over=t=>{const all=rawLines(nfc(t)).map(padTrim).filter(Boolean);return all.length>MAX_LINES||all.some(x=>cut(x)!==x)||boxBudget(all.map(x=>cut(x))).length<all.length;};
 const samples=[
  ['empty box',''],
  ['one plain keyword','minecraft'],
@@ -80,12 +81,14 @@ const samples=[
  ['2000 lines of 200 characters (406,000, over the 262,144 box budget)',Array(2000).fill('a'.repeat(200)).join('\n')],
  ['1291 lines of 200 characters (262,073, just under the box budget)',Array(1291).fill('a'.repeat(200)).join('\n')],
  ['1292 lines of 200 characters (262,276, just over the box budget)',Array(1292).fill('a'.repeat(200)).join('\n')],
+ ['long line, 153 code points, composed','Ti\u1ebfng Vi\u1ec7t '.repeat(14).trim()],
+ ['the same line pasted decomposed (209 code points, 153 visible)','Ti\u1ebfng Vi\u1ec7t '.repeat(14).trim().normalize('NFD')],
  ['2000 lines of 100 characters (206,000, at the line cap and under the budget)',Array(2000).fill('a'.repeat(100)).join('\n')],
 ];
 const exp={'empty box':[[],false],'one plain keyword':[[],false],'exclusion only':[[[1,'EXCLUSION_ONLY']],false],'exclusion with =':[[[1,'EXCLUSION_ONLY']],false],'glued bang':[[[1,'GLUED_BANG']],false],'trailing bang (not flagged)':[[],false],'marker only':[[[1,'NO_EFFECT']],false],'bang absorbed into the phrase':[[[1,'NO_EFFECT']],false],'title ending !! (not flagged)':[[],false],'double marker':[[[1,'DOUBLE_MARKER']],false],'four problem lines (cap 3)':[[[1,'GLUED_BANG'],[2,'EXCLUSION_ONLY'],[3,'DOUBLE_MARKER'],[4,'GLUED_BANG']],false],'blank lines before a problem (line numbers count blanks)':[[[3,'EXCLUSION_ONLY']],false],'line of 201 characters':[[],true],'2001 lines':[[],true],'multi-line list, no problem':[[],false],
  '2000 lines of 200 characters (406,000, over the 262,144 box budget)':[[],true],
  '1291 lines of 200 characters (262,073, just under the box budget)':[[],false],
- '1292 lines of 200 characters (262,276, just over the box budget)':[[],true],
+ '1292 lines of 200 characters (262,276, just over the box budget)':[[],true],'long line, 153 code points, composed':[[],false],'the same line pasted decomposed (209 code points, 153 visible)':[[],false],
  '2000 lines of 100 characters (206,000, at the line cap and under the budget)':[[],false]};
 {const cluster='a'.repeat(199)+'e\u0301';
  ck('cut() drops the whole cluster at the boundary: 199 a + e + U+0301 is 201 code points, so the cut is 199 a, not 199 a + e',cp(cluster)===201&&cut(cluster)==='a'.repeat(199)&&cut('a'.repeat(200)+'e\u0301')==='a'.repeat(200));}

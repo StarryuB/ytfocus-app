@@ -1,6 +1,7 @@
 package com.ytfocus.app.inject
 
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -15,6 +16,14 @@ class KeywordBoxVectorsTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     private val fx = JSONObject(File("../tests/fixtures/keyword-box-vectors.json").readText())
     private fun cps(s: String) = s.codePointCount(0, s.length)
+
+    /* 2026-12-19: text entering the box is composed to NFC before it is measured or stored, so a paste that arrives
+       decomposed is measured, cut and stored as the composed spelling. One assertion per set, so a later change cannot
+       quietly go back to keeping NFD. */
+    @Test fun decomposedTextIsStoredComposed() {
+        assertEquals(listOf("Vi\u1ec7t"), KeywordText.lines("Vie\u0323\u0302t"))
+        assertEquals("Vi\u1ec7t", KeywordText.clamp("Vie\u0323\u0302t"))
+    }
 
     @Test fun linesAndOverLimitMatchTheSpec() {
         val a = fx.getJSONArray("lines"); val bad = ArrayList<String>()

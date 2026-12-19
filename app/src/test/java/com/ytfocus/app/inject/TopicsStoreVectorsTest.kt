@@ -2,6 +2,7 @@ package com.ytfocus.app.inject
 
 import org.json.JSONArray
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -40,6 +41,16 @@ class TopicsStoreVectorsTest {
             }
         }
         return cur
+    }
+
+    /* 2026-12-19: a keyword or a channel read from the store comes back composed - Topics.parse (and mergeText on an
+       edit) pass every one of them through KeywordText.line, which composes NFC - so an NFD paste round-trips as NFC.
+       A topic NAME is not composed: it keeps the spelling it was stored with (cleanName). The "NFD" scenario above
+       pins both halves. */
+    @Test fun storedKeywordsComeBackComposed() {
+        val nfd = java.text.Normalizer.normalize("vi\u1ec7t", java.text.Normalizer.Form.NFD)
+        assertEquals("vi\u1ec7t", KeywordText.line(nfd))
+        assertEquals(nfd, KeywordText.cleanName(nfd))
     }
 
     @Test fun storeOperationsMatchTheSharedScenarios() {

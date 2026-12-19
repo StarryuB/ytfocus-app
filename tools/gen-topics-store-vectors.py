@@ -84,7 +84,10 @@ sc("addPreset name clash (any case) gets a number", stored(T("gaming", id="g")),
 sc("addPreset clash twice: 2 then 3", stored(T("Gaming", id="g"), T("Gaming 2", id="g2")), [dict(op="addPreset", name="Gaming", preset=P)], [E("Gaming", id="g"), E("Gaming 2", id="g2"), E("Gaming 3", ["minecraft", "roblox"], preset="gaming")])
 sc("addPreset with a blank name uses the preset id", None, [dict(op="addPreset", name=" \u200b ", preset=P)], [E("gaming", ["minecraft", "roblox"], preset="gaming")])
 # round trip + compile
-sc("round trip keeps quotes, backslashes, emoji, NFD", stored(T('Q"uote\\', ['say "hi"', "back\\slash", "\U0001F3AE", "vie\u0323\u0302t"], ["@a"], id="r")), [], [E('Q"uote\\', ['say "hi"', "back\\slash", "\U0001F3AE", "vie\u0323\u0302t"], ["@a"], id="r")])
+# The stored keyword below arrives decomposed and is read back composed: Topics.parse (and mergeText on an edit)
+# pass every keyword and channel through KeywordText.line, which composes NFC (2026-12-19). A topic NAME is not
+# composed (cleanName), so it keeps the spelling it was stored with - that is why only the keyword changes here.
+sc("round trip keeps quotes, backslashes, emoji, NFD", stored(T('Q"uote\\', ['say "hi"', "back\\slash", "\U0001F3AE", "vie\u0323\u0302t"], ["@a"], id="r")), [], [E('Q"uote\\', ['say "hi"', "back\\slash", "\U0001F3AE", "vi\u1ec7t"], ["@a"], id="r")])
 sc("a no-op edit twice is stable", base3, [dict(op="replaceById", id="1", set=dict()), dict(op="replaceById", id="1", set=dict())], [E("A", id="1"), E("B", id="2"), E("C", id="3")])
 cs = stored(T("H", ["game"], ["Spam"], id="1"), T("S", ["python"], ["TED"], show=True, id="2"), T("Off", ["cats"], enabled=False, id="3"), T("OffS", ["rust"], show=True, enabled=False, id="4"))
 sc("compile folds enabled topics only, base first, hide and show split", cs, [], expect_count=4, base=["base"],

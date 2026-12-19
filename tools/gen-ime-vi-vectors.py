@@ -11,7 +11,7 @@ M=[ # kw, title, hit
 ("Vie\u0323\u0302t","vi\u1ec7t",True),
 ]
 L=[("Vi\u1ec7t Nam\n\u00a0 \nNam\u200b\r\n\u0110\u1ea1i h\u1ecdc\u2028x",["Vi\u1ec7t Nam","Nam","\u0110\u1ea1i h\u1ecdc","x"]),
- ("Vie\u0323\u0302t",["Vie\u0323\u0302t"]),("\ufeffvi\u1ec7t",["vi\u1ec7t"]),("  ti\u1ebfng  \n\n\n  vi\u1ec7t\t",["ti\u1ebfng","vi\u1ec7t"]),("\u200b\n\u00a0\n",[])]
+ ("Vie\u0323\u0302t",["Vi\u1ec7t"]),("\ufeffvi\u1ec7t",["vi\u1ec7t"]),("  ti\u1ebfng  \n\n\n  vi\u1ec7t\t",["ti\u1ebfng","vi\u1ec7t"]),("\u200b\n\u00a0\n",[])]
 D=[(["Vi\u1ec7t","Vie\u0323\u0302t"],1),(["h\u00f2a","ho\u00e0"],2),(["\u0110\u1ea1i","\u0111\u1ea1i"],1),(["ti\u1ebfng","tieng"],2),(["Vi\u1ec7t","VI\u1ec6T","vi\u1ec7t"],1),(["don't","don\u2019t"],1)]
 out={"provenance":"tools/gen-ime-vi-vectors.py: hand-written spec vectors for Vietnamese keyword input. match: JS tools/ime-vi-vectors-test.js (injection.js parseKw/kwMatches/norm) and Kotlin ImeViVectorsTest (JsonFilter on a one-card page). lines and dedupe: Kotlin only (KeywordText), JS has no keyword box. Tone placement hoa-with-grave vs hoa-grave-on-a is one word to the filter (accents fold) but two lines to dedupe (accent-distinct policy).",
  "match":[{"kw":a,"title":b,"hit":c} for a,b,c in M],"lines":[{"raw":a,"lines":b} for a,b in L],"dedupe":[{"lines":a,"kept":b} for a,b in D]}

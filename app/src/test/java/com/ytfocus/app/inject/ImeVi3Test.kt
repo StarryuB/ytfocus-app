@@ -21,17 +21,21 @@ class ImeVi3Test {
     }
 
     /** A 200-code-point cut in decomposed text must not leave a bare base letter whose tone and shape marks were cut off. */
+    /* 2026-12-19: text entering the box is composed to NFC before it is measured, so a letter plus its marks is ONE code
+       point here: 199 a + e + U+0302 + U+0301 is 205 code points and 203 composed, so the composed letter fits at 200. */
     @Test fun cutNeverSplitsALetterFromItsMarks() {
         val line = "a".repeat(199) + nfd("\u1ebf") + "xyz"          // 199 + e + U+0302 + U+0301 + xyz
         val out = KeywordText.lines(line).single()
-        assertEquals("a".repeat(199), out)
+        assertEquals("a".repeat(199) + "\u1ebf", out)
         assertTrue(KeywordText.overLimit(line))
-        val fits = "a".repeat(197) + nfd("\u1ebf")                   // exactly 200 code points: kept whole
-        assertEquals(fits, KeywordText.lines(fits).single())
+        val fits = "a".repeat(197) + nfd("\u1ebf")                   // 198 code points composed: kept whole
+        assertEquals("a".repeat(197) + "\u1ebf", KeywordText.lines(fits).single())
         assertFalse(KeywordText.overLimit(fits))
-        /* the stored-topic reader cuts the same way */
+        /* a cluster NFC cannot compose still gets the cluster rule: a + U+0301 + U+0323 stays two code points */
+        assertEquals("a".repeat(199), KeywordText.lines("a".repeat(199) + "a\u0301\u0323").single())
+        /* the stored-topic reader composes and cuts the same way */
         val j = Topics.toJson(listOf(Topic("n", keywords = listOf(line))))
-        assertEquals(listOf("a".repeat(199)), Topics.fromJson(j).single().keywords)
+        assertEquals(listOf("a".repeat(199) + "\u1ebf"), Topics.fromJson(j).single().keywords)
     }
 
     /** The name box is one line: a pasted line break, a Telex trailing space, NBSP or doubled spaces must not be stored. */
