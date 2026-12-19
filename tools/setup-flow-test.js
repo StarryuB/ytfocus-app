@@ -10,9 +10,9 @@ function scan(m){const v=[];const su=m.su;
   if(!/\(!notif && !skippedNotif\) \|\| \(!battery && !skippedBattery\) -> NOTIF\s*!cert && !skippedCert -> CERT\s*!running -> VPN\s*else -> DONE/.test(m.sf)) v.push('stepFor order or skip rules changed (screen 1 holds both permissions, VPN has no skip)');
   if(!/const val STEPS = 3/.test(m.sf)) v.push('STEPS is not 3');
   // 2 what is read on every step: the title is the pane title, the body is one polite live region, the bar is silent decoration
-  if(!/PageScaffold\(stringResource\(titleRes\)\)/.test(body)) v.push('the step title is not the page title');
-  const prog=body.slice(body.indexOf('Row(Modifier.fillMaxWidth().testTag("wizard_progress")'),body.indexOf('/* a new step'));
-  if(!prog||/clickable|contentDescription|progressSemantics/.test(prog)||!/semantics\(mergeDescendants = true\) \{ stateDescription = progressSpoken \}/.test(prog)||!/val progressSpoken = stringResource\(R\.string\.setup_step_of, minOf\(step, SetupFlow\.STEPS\), SetupFlow\.STEPS\)/.test(body)) v.push('the progress bar must speak Step N of 3 (stateDescription, merged) and stay untouchable');
+  if(!/PageScaffold\(stringResource\(titleRes\), trailing = \{/.test(body)) v.push('the step title is not the page title');
+  const prog=body.slice(body.indexOf('Label(progressLabel'),body.indexOf('/* a new step'));
+  if(!prog||/clickable|contentDescription|progressSemantics/.test(prog)||!/semantics \{ stateDescription = progressLabel \}/.test(prog)||!/val progressLabel = stringResource\(R\.string\.setup_step_of/.test(body)) v.push('the step indicator is not one silent, spoken label');
   if(!/Column\(Modifier\.semantics \{ liveRegion = LiveRegionMode\.Polite \}[^\n]*\{\s*Label\(stringResource\(bodyRes\)/.test(body)) v.push('the step body is not one polite live region');
   if(!/val titleRes = when \(step\) \{\s*SetupFlow\.NOTIF -> if \(needNotif\) R\.string\.setup_t1 else R\.string\.setup_t4/.test(body)||!/val bodyRes = when \(step\) \{\s*SetupFlow\.NOTIF -> if \(needNotif\) R\.string\.setup_b1 else R\.string\.setup_b4/.test(body)) v.push('step title or body mapping changed');
   // 3 buttons per step, in order; Not now on 1, 2 and 4 only; nothing is disabled so nothing needs a reason
@@ -61,8 +61,8 @@ const clone=()=>JSON.parse(JSON.stringify(real));
 const mut=(name,fn)=>{const m=clone();fn(m);const r=scan(m);ck('mutation: '+name+' -> '+(r[0]||'NOT CAUGHT').slice(0,70),r.length>0);};
 const sub=(f,o,n)=>m=>{if(!m[f].includes(o))throw new Error('anchor missing: '+o);m[f]=m[f].replace(o,n);};
 mut('VPN step gets a skip',sub('sf','!running -> VPN','!running && !skippedNotif -> VPN'));
-mut('title no longer the page title',sub('su','PageScaffold(stringResource(titleRes))','PageScaffold("Setup")'));
-mut('progress bar gets a click',sub('su','Row(Modifier.fillMaxWidth().testTag("wizard_progress")','Row(Modifier.fillMaxWidth().clickable { }.testTag("wizard_progress")'));
+mut('title no longer the page title',sub('su','PageScaffold(stringResource(titleRes), trailing = {','PageScaffold("Setup", trailing = {'));
+mut('step indicator gets a click',sub('su','mod = Modifier.testTag("wizard_progress")','mod = Modifier.clickable { }.testTag("wizard_progress")'));
 mut('body no longer live',sub('su','Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {\n            Label(stringResource(bodyRes)','Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {\n            Label(stringResource(bodyRes)'));
 mut('Not now before the main button on step 1',sub('su','if (needNotif) BigButton(stringResource(R.string.setup_allow)) { onAllow() }\n                else BigButton(stringResource(R.string.setup_allow_unrestricted)) { onBattery() }','Action(stringResource(R.string.setup_skip)) { onSkip() }\n                if (needNotif) BigButton(stringResource(R.string.setup_allow)) { onAllow() }\n                else BigButton(stringResource(R.string.setup_allow_unrestricted)) { onBattery() }'));
 mut('VPN settings before Try again',sub('su','Action(stringResource(R.string.vpn_try_again)) { onVpn() }','Action(stringResource(R.string.setup_vpn_settings)) { onVpnSettings() }; Action(stringResource(R.string.vpn_try_again)) { onVpn() }'));
@@ -77,5 +77,5 @@ mut('VI string removed',m=>{m.vi=m.vi.replace(/<string name="setup_t3">[^<]*<\/s
 mut('EN string empty',m=>{m.en=m.en.replace(/(<string name="setup_b2">)[^<]*(<\/string>)/,'$1$2');});
 mut('CA steps lose the file name (VI)',m=>{m.vi=m.vi.replace(/(<string name="setup_cert_steps">[^<]*?)%1\$s/,'$1');});
 mut('literal English label',sub('su','BigButton(stringResource(R.string.setup_finish))','BigButton("Done")'));
-mut('progress bar loses its spoken step',sub('su','semantics(mergeDescendants = true) { stateDescription = progressSpoken }','semantics(mergeDescendants = true) { }'));
+mut('step indicator loses its spoken step',sub('su','semantics { stateDescription = progressLabel }','semantics { }'));
 console.log(fail?fail+' FAILED':'ALL GREEN ('+okc+' ok)');process.exit(fail?1:0);
