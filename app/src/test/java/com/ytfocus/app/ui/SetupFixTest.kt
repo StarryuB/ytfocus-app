@@ -49,10 +49,15 @@ class SetupFixTest {
         assertTrue("screen 1 asks for notifications when they are missing", step1.contains("if(needNotif)BigButton(stringResource(R.string.setup_allow)){onAllow()}"))
         assertTrue("and for the battery exemption when they are not", step1.contains("elseBigButton(stringResource(R.string.setup_allow_unrestricted)){onBattery()}"))
     }
-    @Test fun noStepNOfFourLine() {
-        /* the step counter is spoken only (a11y, 40e29c34), never shown as a line: one use, the progress bar's stateDescription; the resource must exist for stringResource and takes the step and the total */
-        val setup = flat(ui + "SetupScreen.kt"); assertEquals(1, Regex("setup_step_of").findAll(setup).count()); assertTrue(setup.contains("valprogressSpoken=stringResource(R.string.setup_step_of,"))
-        assertTrue(setup.contains("stateDescription=progressSpoken"))
+    @Test fun stepCountIsOneLineInTheHeader() {
+        /* The counter sits at the right end of the header, as Hex's own setup does (owner, 19/12: three 4 dp bars out,
+           "Step 1 of 3" in), and it is still spoken: one use of the resource, one label, its own stateDescription.
+           It is never a second block under the title. */
+        val setup = flat(ui + "SetupScreen.kt"); assertEquals(1, Regex("setup_step_of").findAll(setup).count())
+        assertTrue(setup.contains("valprogressLabel=stringResource(R.string.setup_step_of,"))
+        assertTrue(setup.contains("trailing={"))
+        assertTrue(setup.contains("stateDescription=progressLabel"))
+        assertFalse(setup.contains("R.color.rule)))"))
     }
     /* The body Label wraps (lines = Int.MAX_VALUE) so a step can say what to choose; it stays short enough for two lines in the 288 dp column. */
     @Test fun wizardBodiesAreShortAndWrapFreely() {

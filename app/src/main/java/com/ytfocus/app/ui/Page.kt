@@ -60,11 +60,18 @@ fun PageScaffold(title: String, back: (() -> Unit)? = null, backFocus: FocusRequ
                     Image(painterResource(R.drawable.ic_back), stringResource(R.string.back_label),
                         Modifier.size(24.dp), colorFilter = ColorFilter.tint(ink))
                 }
+                /* with a trailing line the title takes what is left and wraps there, so the count at the right is never
+                   clipped at a large font or a long title ("Allow notifications" at 26 sp beside "Step 1 of 3") */
                 Label(title, size = HexTokens.TitleSp, weight = FontWeight.SemiBold, lines = Int.MAX_VALUE,
-                    mod = Modifier.semantics { heading() })
+                    mod = (if (trailing != null) Modifier.weight(1f) else Modifier).semantics { heading() })
                 /* the header's right end, as Hex's setup puts "Step 1 of 3" there (Hex welcome screenshot): one quiet line,
                    never a second heading. The caller owns its semantics, so a page can keep its own live region on it. */
-                if (trailing != null) { Spacer(Modifier.weight(1f)); trailing() }
+                if (trailing != null) {
+                    Spacer(Modifier.width(12.dp))
+                    /* pinned to the first title line, not centred in the row: a step whose title wraps to two lines must not
+                       move the count down (SetupWizardTest measures its y on every step) */
+                    Box(Modifier.align(Alignment.Top).height((HexTokens.TitleSp + HexTokens.LineExtraSp).dp), contentAlignment = Alignment.Center) { trailing() }
+                }
             }
             underTitle?.invoke(this)
             }
