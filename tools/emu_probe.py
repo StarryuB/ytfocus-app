@@ -18,9 +18,15 @@ JS = r"""
     return r.height > 4 && r.width > 4 && s.display !== 'none' &&
            s.visibility !== 'hidden' && parseFloat(s.opacity || '1') > 0.05;
   };
-  var sels = ['ytm-rich-item-renderer', 'ytm-video-card-renderer',
-              'ytm-compact-video-renderer', 'ytm-video-with-context-renderer',
+  /* the four below were measured on a real m.youtube.com page by the emulator lane: these are the cards the
+     mobile page actually renders. The ytm-rich-item / ytm-video-card / ytd-* names read 0 on every real capture,
+     so a count over them alone says "the page has no cards" when it has nine. */
+  var sels = ['ytm-video-with-context-renderer', 'ytm-compact-video-renderer',
+              'ytm-shorts-lockup-view-model', 'grid-shelf-view-model',
+              'ytm-rich-item-renderer', 'ytm-video-card-renderer',
               'ytd-rich-item-renderer', 'ytd-video-renderer'];
+  /* a Shorts entry point is an anchor, not a custom element */
+  var shortsLinks = Array.prototype.slice.call(document.querySelectorAll('a[href^="/shorts/"]'));
   var counts = {};
   var titles = [];
   sels.forEach(function (s) {
@@ -28,7 +34,8 @@ JS = r"""
     var v = all.filter(vis);
     counts[s] = {dom: all.length, visible: v.length};
   });
-  Array.prototype.slice.call(document.querySelectorAll('ytm-rich-item-renderer,ytm-video-card-renderer'))
+  counts['a[href^="/shorts/"]'] = {dom: shortsLinks.length, visible: shortsLinks.filter(vis).length};
+  Array.prototype.slice.call(document.querySelectorAll('ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-rich-item-renderer,ytm-video-card-renderer,grid-shelf-view-model'))
     .filter(vis).forEach(function (e) {
       var t = e.querySelector('#video-title,.media-item-headline,h3,a[href*="/watch"]');
       if (t) {
