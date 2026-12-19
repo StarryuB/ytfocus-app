@@ -7,7 +7,7 @@ let fail=0;const ck=(n,ok)=>{if(!ok){fail++;console.log('FAIL',n);}else console.
 const pg=rd('Page.kt');
 const scaffold=pg.slice(pg.indexOf('fun PageScaffold'),pg.indexOf('/** Muted 14 sp caption'));
 // titles
-const calls=[];for(const f of files){const t=rd(f);for(const m of t.matchAll(/PageScaffold\(([^\n]*?)(?:, (?:back|leave))?\)\s*\{/g))if(!/^title:/.test(m[1]))calls.push({f,t:m[1]});for(const m of t.matchAll(/PageScaffold\(([^\n]*?trailing = \{[\s\S]{0,200}?\}\)\s*\{/g))if(!/^title:/.test(m[1]))calls.push({f,t:m[1]});}
+const calls=[];for(const f of files)for(const m of rd(f).matchAll(/PageScaffold\(([\s\S]{0,300}?)\)\s*\{/g))if(!/^title:/.test(m[1]))calls.push({f,t:m[1]});
 ck('PageScaffold call sites: '+calls.length+' (15)',calls.length===15);
 const strs=['values','values-vi'].map(d=>fs.readFileSync(path.join(res,d,'strings.xml'),'utf8'));
 const keys=new Set();for(const c of calls){const m=/R\.string\.(\w+)/.exec(c.t);if(m)keys.add(m[1]);}

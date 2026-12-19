@@ -43,7 +43,7 @@ T('the only capped Labels are the "!" glyph (lines=1) and the Entry value (lines
     else if (c.lines === 2) assert.ok(/widthIn\(max = 140\.dp\)[)]*\.clearAndSetSemantics/.test(c.args) && /spoken/.test(c.args), 'lines=2 only for the Entry value with spoken text, found ' + c.at);
     else assert.fail('unexpected cap lines=' + c.lines + ' at ' + c.at);
   }
-  assert.ok(capped.length === 2, 'exactly 2 capped call sites, found ' + capped.length);
+  assert.ok(capped.length === 3, 'exactly 3 capped call sites (the ! glyph, the Entry value, the row chevron), found ' + capped.length);
 });
 T('maxLines caps live only on text input fields (they scroll internally)', () => {
   const caps = [];
