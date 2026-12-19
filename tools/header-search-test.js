@@ -11,7 +11,7 @@ const hidden=e=>{for(let x=e;x;x=x.parentElement)for(const s of hh){try{if(x.mat
 let bad=0;const ck=(n,ok)=>{if(!ok){bad++;console.log('FAIL',n);}};
 const PAGES=['home','m-search','search','watch','watch-playlist-hydrated','channel','channel-shorts','channel-videos','channel-videos-real','shorts','subscriptions'];
 const KEEP=['yt-searchbox','button.topbar-button-search-button','button.ytSearchboxComponentSearchButton','div.search-bar'];
-const GO=['ytm-home-logo','.mobile-topbar-title','.mobile-topbar-header-sign-in-button'];
+const GO=['ytm-home-logo','.mobile-topbar-title','.mobile-topbar-header-sign-in-button:has(a[href*="mweb_c3_open_app"])'];
 let nKeep=0,nGo=0;
 for(const p of PAGES){
   const d=new JSDOM(zlib.gunzipSync(fs.readFileSync(path.join(root,'tests/dom-regression/fixtures',p+'.html.gz'))).toString()).window.document;
@@ -24,4 +24,15 @@ for(const p of PAGES){
  const e=d.querySelector('ytm-search-bar-entry-point-view-model');ck('home: the outside search entry point exists',!!e);
  ck('home: it sits inside ytm-rich-section-renderer, which hideHome hides (so it is no second path)',!!e&&!!e.closest('ytm-rich-section-renderer'));
  ck('hideHome has a rule for ytm-rich-section-renderer on the home page',/html\.ytf-hide-home\[data-ytf-page="home"\] ytm-browse ytm-rich-section-renderer/.test(fs.readFileSync(path.join(root,'app/src/main/assets/injection.css'),'utf8')));}
+/* SYNTH, not a capture: the slot's class name is the sign-in slot, and no committed capture carries the Sign in
+   variant (all 107 real slot elements in the captures hold the Open App anchor). On a phone with no Google account the
+   same slot carries the Sign in button, and hiding the slot hid the only way to sign in (2026-12-19). This page pins
+   both halves: the Sign in button stays, the Open App button still goes. */
+{const html='<html><body><ytm-mobile-topbar-renderer><div class="mobile-topbar-header-sign-in-button"><a href="https://accounts.google.com/ServiceLogin?continue=x">Sign in</a></div><div class="mobile-topbar-header-sign-in-button"><a href="/watch?v=abc&amp;feature=mweb_c3_open_app_1">Open App</a></div></ytm-mobile-topbar-renderer></body></html>';
+ const d=new JSDOM(html).window.document;
+ const si=d.querySelector('.mobile-topbar-header-sign-in-button a[href*="ServiceLogin"]');
+ const oa=d.querySelector('.mobile-topbar-header-sign-in-button a[href*="mweb_c3_open_app"]');
+ ck('synthetic: the page has one Sign in button and one Open App button',!!si&&!!oa);
+ ck('synthetic: the Sign in button stays visible with hideHeader on',!!si&&!hidden(si));
+ ck('synthetic: the Open App button is still hidden with hideHeader on',!!oa&&hidden(oa));}
 console.log(bad?bad+' FAILED':'ALL GREEN (11 mobile pages: '+nKeep+' search elements stay, '+nGo+' logo/title/Open App elements are hidden)');process.exit(bad?1:0);

@@ -95,7 +95,7 @@ tags per group:
 | ytf-hide-mixes | ytd-radio-renderer, ytd-compact-radio-renderer, ytm-radio-renderer, ytm-compact-radio-renderer, ytm/ytd-playlist-panel-renderer |
 | ytf-hide-merch | ytd-merch-shelf-renderer, ytd-ticket-shelf-renderer, ytd-ticket-event-renderer, ytd-offer-module-renderer, ytm-merch-shelf-renderer, `[target-id^="shopping_panel"]`, #offer-module |
 | ytf-hide-videoinfo | ytd-video-primary-info-renderer, ytd-watch-metadata, ytd-structured-description-content-renderer, ytm-slim-video-metadata-section-renderer, `[target-id="engagement-panel-structured-description"]`, #info-contents |
-| ytf-hide-header | ytm-mobile-topbar-renderer (+ .mobile-topbar-title, .mobile-topbar-header-sign-in-button), ytm-home-logo, ytd-masthead |
+| ytf-hide-header | ytm-mobile-topbar-renderer (+ .mobile-topbar-title, .mobile-topbar-header-sign-in-button:has(a[href*="mweb_c3_open_app"])), ytm-home-logo, ytd-masthead |
 | ytf-hide-notifications | ytd-notification-topbar-button-renderer, ytm-notification-topbar-button-renderer |
 | ytf-hide-inapt | ytd-ad-slot-renderer, ytd-in-feed-ad-layout-renderer, ytm-ad-slot-renderer, ytm-in-feed-ad-layout-renderer, ytm-promoted-sparkles-web-renderer, ytm/ytd-search-pyv-renderer, ytm-companion-slot, ytd-ads-engagement-panel-content-renderer, `[target-id="engagement-panel-ads"]` |
 | ytf-hide-explore | ytd-browse[page-subtype="explore"/"trending"], ytd-guide-entry-renderer:has(a[title="Explore"/"Trending"]), ytd-mini-guide-entry-renderer |

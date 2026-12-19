@@ -130,10 +130,11 @@ html.ytf-hide-videoinfo ytd-structured-description-content-renderer,
 html.ytf-hide-videoinfo ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-structured-description"] { display: none !important; }
 
 /* ---- Top Header + Notifications ---- */
-/* hideHeader on mobile: the bar stays so the search box and the search button stay (real captures: every search element is inside ytm-mobile-topbar-renderer); logo, page title and the Open App button go. Desktop still hides the whole masthead. */
+/* hideHeader on mobile: the bar stays so the search box and the search button stay (real captures: every search element is inside ytm-mobile-topbar-renderer); logo, page title and the Open App button go. Desktop still hides the whole masthead.
+   The Open App button is the anchor YouTube puts inside .mobile-topbar-header-sign-in-button, and a phone with no Google account gets its Sign in button in that same slot, so the rule keys on the Open App anchor and leaves the slot itself alone: hiding the slot hid the only way to sign in (107 slot elements in real pages across the committed captures, 97 corpus pages and 10 header fixtures, every one of them an Open App anchor with feature=mweb_c3_open_app; no capture carries the Sign in variant, so the slot's class name alone does not identify the button). */
 html.ytf-hide-header ytm-mobile-topbar-renderer ytm-home-logo,
 html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-title,
-html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button,
+html.ytf-hide-header ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button:has(a[href*="mweb_c3_open_app"]),
 html.ytf-hide-header ytd-masthead { display: none !important; }
 html.ytf-hide-notifications ytd-notification-topbar-button-renderer,
 html.ytf-hide-notifications ytm-notification-topbar-button-renderer { display: none !important; }
@@ -197,7 +198,9 @@ html.ytf-hide-explore[data-ytf-page="explore"] ytd-browse { display: none !impor
 
 /* blocked Short being skipped: invisible until the next allowed Short shows */
 html.ytf-skipping shorts-page, html.ytf-skipping ytm-shorts-player, html.ytf-skipping #player-shorts-container,
-html.ytf-shorts-check shorts-page, html.ytf-shorts-check ytm-shorts-player, html.ytf-shorts-check #player-shorts-container { visibility: hidden !important; }
+html.ytf-skipping #player-container-id, html.ytf-skipping player-component,
+html.ytf-shorts-check shorts-page, html.ytf-shorts-check ytm-shorts-player, html.ytf-shorts-check #player-shorts-container,
+html.ytf-shorts-check #player-container-id, html.ytf-shorts-check player-component { visibility: hidden !important; }
 
 /* ---- Unhook: Video Buttons Bar / Channel / Description / Comment photos / shelves that are not results ---- */
 html.ytf-hide-actionbar yt-compactify-video-action-bar-view-model,
