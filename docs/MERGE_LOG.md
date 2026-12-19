@@ -4,6 +4,11 @@ Written by the gatekeeper agent. Every row is one merge into main; the CI column
 
 | PR | merge commit | merged (local +07) | CI on main |
 |---|---|---|---|
+| #142 | 21872cc | 2026-12-19T18:08:17+07:00 | success (the merge log catches up on #127 through #137) |
+| #141 | f7c75f3 | 2026-12-19T17:59:41+07:00 | success (dead-selector count pinned exactly: 72 and 6, not a floor) |
+| #140 | 831b780 | 2026-12-19T17:50:26+07:00 | success (the proxy lock gate catches the access being deleted; 11 -> 15 checks) |
+| #139 | cb5a60c | 2026-12-19T17:41:58+07:00 | success (emu probe counts the cards the mobile page renders; the 0/0 column was the probe) |
+| #138 | 58c1e38 | 2026-12-19T18:16:57+07:00 | success (Home first-run row; 8 gates followed it, a11y 64/64) |
 | #137 | 1ff9851 | 2026-12-19T17:17:20+07:00 | success |
 | #136 | 5173737 | 2026-12-19T17:04:31+07:00 | success |
 | #135 | f166ca4 | 2026-12-19T16:49:58+07:00 | success (the emu-measure workflow, dispatch only; the two probes registered in gates-not-run) |
