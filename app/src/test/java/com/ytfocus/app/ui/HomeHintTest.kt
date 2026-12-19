@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.ytfocus.app.R
 import com.ytfocus.app.data.Settings
-import com.ytfocus.app.data.Topic
+import com.ytfocus.app.inject.Topic
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
