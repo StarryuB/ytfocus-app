@@ -50,7 +50,7 @@ Source (MIT): github.com/anomalyco/hex, `android/app/src/main/java/ly/anoma/hex/
 | Item | Hex | YTFocus | Where | Why |
 |---|---|---|---|---|
 | Back target | 44 dp | 48 dp | Page.kt | 48 dp is the Android touch minimum. |
-| Title and row labels | 1 to 2 lines, then an ellipsis | no line cap | Page.kt, HexAtoms.kt RowTitle | At font scale 2.0 a capped line truncates the label instead of wrapping it. |
+| Title and row labels | Hex: 1 to 2 lines, then an ellipsis; ours: title up to 2 to 4 lines (a typed topic name caps at 2, everything else wraps) | no line cap | Page.kt, HexAtoms.kt RowTitle | At font scale 2.0 a capped line truncates the label instead of wrapping it. |
 | Home header | hex mark 27 dp + 10 dp before the title | no mark | HomeScreen.kt | YTFocus is not Hex; it does not carry Hex's logo. The owner kept this on 19/12. |
 | Warning text | no such colour | `quiet` (same as every other note) | TopicsUi.kt | Keyword-lint lines read as notes; a second colour would break the one-accent rule. The old `warn` token is gone from use. |
 

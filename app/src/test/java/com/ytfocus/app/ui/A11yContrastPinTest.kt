@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pins found by the contrast review (values computed from the hex in colors.xml): text is only ever drawn in ink, quiet, warn or page
+ * Pins found by the contrast review (values computed from the hex in colors.xml): text is only ever drawn in ink, quiet or page
  * (page on the ink button); the keyboard focus ring (Theme.kt passes ink) is a non-text indicator and needs 3:1 against page and sheet in both themes.
  * Measured: ring 16.50/15.24 light, 17.20/14.55 dark; every text pair on page and sheet at least 5.57. Disabled switch (alpha 0.5) is exempt
  * (inactive component) and documented: ink 3.22/4.67, quiet 2.13/2.94 on sheet.

@@ -23,11 +23,6 @@ import android.os.PowerManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.colorResource
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -246,7 +241,7 @@ internal fun SetupBody(
     }
     val progressLabel = stringResource(R.string.setup_step_of, minOf(step, SetupFlow.STEPS), SetupFlow.STEPS)
     PageScaffold(stringResource(titleRes), trailing = {
-        /* Hex puts the step count at the right end of the header (its welcome screenshot: "Step 1 of 3"), one quiet line,
+        /* Hex puts the step count at the right end of the header (its welcome screenshot shows Step 1 of 3), one quiet line,
            instead of a progress bar under the title. No line cap: at font scale 2.0 the count needs a second line, and any
            finite cap can cut the words the reader needs most (font-scale-measure allows only an allow-listed cap). The tag
            and the spoken state stay. */
