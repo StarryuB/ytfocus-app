@@ -4,7 +4,7 @@
  "list": {
   "file": "filters/filters.json",
   "version": 17,
-  "sha256": "fb2359b71cb1baf57b85ca8be2517ee39c939782a4e61a9b8c7c10613c0fb9eb"
+  "sha256": "6849846f409fa9c249b22ec32517121fdb9ad61c117c9435aac7bfe9084a9a3f"
  },
  "corpus": {
   "cards": "tools/fixtures/results-cards.json",
