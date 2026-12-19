@@ -174,3 +174,4 @@ tools/watchmeta-sweep.js | sweep: prints what it found, never exits non-zero
 tools/worst-case-bench.js | bench: prints measurements, exits non-zero only on a bad argument
 tools/emu_probe.py | runs inside .github/workflows/emu-measure.yml only: it reads the live page over the devtools socket of a real Chrome on an Android emulator, which no node gate can provide
 tools/emu_toggle.py | same: it parses a uiautomator dump from the emulator to decide whether a switch row needs a tap, so it only runs in the emu-measure workflow
+tools/merge-pr.sh | gatekeeper tool, not a gate: it merges one PR (checks, merge-tree, doc-line-refs, gh pr merge, merge-log row). Running it inside the suite would merge from a test; --dry-run is the only mode a test could use, and the tool help documents it.
