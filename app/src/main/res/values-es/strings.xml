@@ -131,7 +131,8 @@
     <string name="always_on_off">Desactivada</string>
     <string name="bg_title">Límites de fondo</string>
     <string name="kw_warn_glued_bang">Línea %1$d: pon un espacio antes de \"!\" para crear una exclusión, por ejemplo remix !=palabra. Tal como está escrito, \"!\" es texto normal.</string>
-    <string name="kw_warn_exclusion_only">Línea %1$d: solo hay una exclusión, sin palabra clave delante, así que esta línea se ignora. Escribe primero la palabra clave, por ejemplo remix !=palabra.</string>
+    <string name="kw_warn_exclusion_only">Línea %1$d: solo hay una exclusión, sin palabra clave delante. Esta línea no bloquea nada. Escribe primero la palabra clave, por ejemplo remix !=palabra.</string>
+    <string name="kw_warn_no_effect">Línea %1$d: esta línea no bloquea nada. \"!\" solo es una exclusión si le sigue una letra o un número y hay una palabra clave delante; si no, la línea es solo una frase que no coincide con nada.</string>
     <string name="kw_warn_double_marker">Línea %1$d: no se pueden combinar = y ^. Usa solo uno de ellos al principio de la línea.</string>
     <string name="notif_channel_running">YTFocus en marcha</string>
     <string name="notif_channel_alerts">Alertas de YTFocus</string>
