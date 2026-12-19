@@ -51,4 +51,10 @@ Source (MIT): github.com/anomalyco/hex, `android/app/src/main/java/ly/anoma/hex/
 | Warning text | no such colour | `quiet` (same as every other note) | TopicsUi.kt | Keyword-lint lines read as notes; a second colour would break the one-accent rule. The old `warn` token is gone from use. |
 
 ### Rows that carry a value
-Every row that shows a value shows it alone (no chevron after it): the counts on Home, "Installed", "Off", the language name, "N more", "Add" on the Topics presets. The affordance is the card grouping, the 48 dp touch target and the ripple on tap, the same way Hex's own "Style → Polished" and "Language → ✓" rows work. `Entry` still puts the chevron on rows with nothing else to say.
+Hex has an opinion wherever it has a screen, so the rule follows Hex page by page:
+
+- **Home**: every row that opens a page keeps the chevron, with the value 8 dp before it ("21 ›"). Hex's Home is the same: a row that opens something always shows the chevron, because its rows carry no value.
+- **Sub-pages** (Topics, Language, Certificate): a row that shows a value shows it alone, the way Hex's "Style → Polished" and "Language → ✓" rows do. `Entry`'s `trailingChevron` is what adds the Home shape; the default stays value-only.
+
+### Inline expanders keep a static `›`
+A row that opens its text in place ("Keyword syntax" on the keyword page) keeps the same chevron open and closed: the only visual feedback is the content appearing, and open/closed is carried by `state=` for TalkBack (`a11y_expanded` / `a11y_collapsed`), never by the glyph. This was decided on 19/12 after measuring the row: it is 52.2 dp and does not move between states. Do not "fix" it into a rotating chevron: that adds a second state to keep in sync with `state=` and breaks the one-trailing-element rule.
