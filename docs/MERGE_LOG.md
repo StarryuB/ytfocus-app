@@ -4,6 +4,17 @@ Written by the gatekeeper agent. Every row is one merge into main; the CI column
 
 | PR | merge commit | merged (local +07) | CI on main |
 |---|---|---|---|
+| #137 | 1ff9851 | 2026-12-19T17:17:20+07:00 | success |
+| #136 | 5173737 | 2026-12-19T17:04:31+07:00 | success |
+| #135 | f166ca4 | 2026-12-19T16:49:58+07:00 | success (the emu-measure workflow, dispatch only; the two probes registered in gates-not-run) |
+| #134 | 6ab2a04 | 2026-12-19T16:33:14+07:00 | success (17/17 jobs; a11y 12/12) |
+| #133 | f5f4438 | 2026-12-19T14:46:30+07:00 | success |
+| #132 | 9431a1c | 2026-12-19T12:49:56+07:00 | success (behaviour change: a bang before punctuation is a phrase, VS16 dropped in the exact form) |
+| #131 | 0740c3e | 2026-12-19T12:08:36+07:00 | success (pin 433 -> 434) |
+| #130 | e9e432c | 2026-12-19T11:57:29+07:00 | success |
+| #129 | 2f1f8ed | 2026-12-19T11:39:55+07:00 | success (the merged CSS: hideHeader keeps the Sign in button, shorts remember blocked ids) |
+| #128 | d644b9a | 2026-12-19T11:20:51+07:00 | success |
+| #127 | 16b7b80 | 2026-12-19T02:41:35+07:00 | success (this doc had no row for it when it merged) |
 | #126 | fc33933 | 2026-12-19T01:11:42+07:00 | success (carries #74, rebased; one doc line ref re-anchored) |
 | #125 | 450a0ae | 2026-12-19T00:30:17+07:00 | success (CI green twice on this sha; fixes the held-frame race behind the #74 red) |
 | #123 | f9b5d76 | 2026-12-18T20:49:28+07:00 | success (CI twice on this sha; the Perf workflow first run failed cold_sweep_ms 66.7 vs 45 and passed on re-run) |
