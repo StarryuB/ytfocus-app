@@ -294,7 +294,7 @@ fun HomeScreen(openBlocks: () -> Unit, openKeywords: () -> Unit, openTopics: () 
         /* First run with no rule at all: nothing the app does can block a video, and until now nothing on Home said so.
            One row, the same shape as every other page-opening row, that opens the page where a rule is made. It leaves
            the moment a keyword, a topic or a kept channel exists. */
-        val noRules = rawKw.none { it.isNotBlank() } && topics.isEmpty() && rawWhite.none { it.isNotBlank() }
+        val noRules = rawKw.none { it.isNotBlank() } && rawWhite.none { it.isNotBlank() }
         if (noRules) Card {
             Entry(stringResource(R.string.home_hint_no_rules), titleMuted = true,
                 action = { LastOpened.key = "keywords"; openKeywords() })
