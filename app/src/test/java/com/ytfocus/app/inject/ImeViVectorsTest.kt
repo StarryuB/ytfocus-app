@@ -18,6 +18,12 @@ class ImeViVectorsTest {
     @After fun reset() { FilterConfig.update(Config()) }
     private fun strs(a: JSONArray) = (0 until a.length()).map { a.getString(it) }
 
+    /* 2026-12-19: a Vietnamese paste that arrives decomposed leaves the box composed (KeywordText composes NFC at its
+       entry points), so the stored keyword is the composed spelling. */
+    @Test fun pastedDecomposedTextIsStoredComposed() {
+        assertEquals(listOf("Vi\u1ec7t"), KeywordText.lines("Vie\u0323\u0302t"))
+    }
+
     @Test fun keywordMatchesTheSharedVectors() {
         val a = fx.getJSONArray("match"); val bad = ArrayList<String>()
         for (i in 0 until a.length()) {

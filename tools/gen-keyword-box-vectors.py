@@ -20,7 +20,9 @@ L(A(200), [A(200)], False); L(A(201), [A(200)], True); L(A(200) + "\u200b", [A(2
 L(A(200) + "\U0001F600", [A(200)], True); L(A(199) + "\U0001F600", [A(199) + "\U0001F600"], False)
 L(A(199) + "\U0001F600b", [A(199) + "\U0001F600"], True)
 L(A(198) + FAM, [A(198)], True); L(A(195) + FAM, [A(195) + FAM], False)
-L(A(199) + "e\u0301", [A(199)], True); L(A(198) + "e\u0301", [A(198) + "e\u0301"], False)
+# 2026-12-19: text entering the box is composed to NFC before it is measured, so an "e" plus U+0301 is one code point
+# here: 199 a + e + U+0301 is 201 code points and 200 composed (fits whole), 198 a + e + U+0301 is 200 and 199.
+L(A(199) + "e\u0301", [A(199) + "\u00e9"], False); L(A(198) + "e\u0301", [A(198) + "\u00e9"], False)
 L(A(199) + "\u00e9x", [A(199) + "\u00e9"], True)
 L("\u0301" * 201, ["\u0301" * 200], True)
 L(A(199) + "\u2764\ufe0f", [A(199)], True)
@@ -29,7 +31,8 @@ L("\n".join(["k%d" % i for i in range(2000)]), ["k%d" % i for i in range(2000)],
 L("\n".join(["k%d" % i for i in range(2001)]), ["k%d" % i for i in range(2000)], True)
 L("\n".join(["k%d\n" % i for i in range(2000)]) + "\n\n", ["k%d" % i for i in range(2000)], False)
 L("\n".join(["k%d" % i for i in range(1999)]) + "\n \n\u200b\nlast\nextra", ["k%d" % i for i in range(1999)] + ["last", "extra"][:1], True)
-L("Vi\u1ec7t\nVie\u0323\u0302t", ["Vi\u1ec7t", "Vie\u0323\u0302t"], False)
+# the same word pasted decomposed is stored composed, so both lines are the composed spelling (dedupe is a separate step)
+L("Vi\u1ec7t\nVie\u0323\u0302t", ["Vi\u1ec7t", "Vi\u1ec7t"], False)
 big = [dict(rep="a", n=1_000_000, sep="", count=1, first_len=200, over=True),
        dict(rep="\U0001F600", n=300_000, sep="", count=1, first_len=200, over=True),
        dict(rep="x", n=100_000, sep="\n", count=2000, first_len=1, over=True),
