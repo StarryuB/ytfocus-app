@@ -144,7 +144,8 @@
     <string name="always_on_off">Off</string>
     <string name="bg_title">Background limits</string>
     <string name="kw_warn_glued_bang">Line %1$d: put a space before \"!\" to make an exclusion, e.g. remix !=word. As typed, \"!\" is plain text.</string>
-    <string name="kw_warn_exclusion_only">Line %1$d: only an exclusion, no keyword before it, so this line is ignored. Write the keyword first, e.g. remix !=word.</string>
+    <string name="kw_warn_exclusion_only">Line %1$d: only an exclusion, no keyword before it. This line blocks nothing. Write the keyword first, e.g. remix !=word.</string>
+    <string name="kw_warn_no_effect">Line %1$d: this line blocks nothing. \"!\" is an exclusion only when a letter or a digit follows it and a keyword comes before it; otherwise the line is just a phrase that matches nothing.</string>
     <string name="kw_warn_double_marker">Line %1$d: = and ^ cannot be combined. Use just one of them at the start of the line.</string>
     <string name="notif_channel_running">YTFocus running</string>
     <string name="notif_channel_alerts">YTFocus alerts</string>

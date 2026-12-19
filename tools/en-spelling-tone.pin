@@ -36,6 +36,7 @@ STRAIGHT_QUOTE cert_admin_hint
 STRAIGHT_QUOTE cert_cromite_hint
 STRAIGHT_QUOTE cert_install_failed
 STRAIGHT_QUOTE kw_warn_glued_bang
+STRAIGHT_QUOTE kw_warn_no_effect
 STRAIGHT_QUOTE setup_cert_steps
 STRAIGHT_QUOTE setup_cert_steps_14
 STRAIGHT_QUOTE status_doh_hint

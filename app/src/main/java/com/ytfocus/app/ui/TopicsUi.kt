@@ -404,6 +404,7 @@ internal fun KeywordWarnings(text: String, max: Int = 3, includeOver: Boolean = 
                 KeywordLint.Issue.GLUED_BANG -> R.string.kw_warn_glued_bang
                 KeywordLint.Issue.EXCLUSION_ONLY -> R.string.kw_warn_exclusion_only
                 KeywordLint.Issue.DOUBLE_MARKER -> R.string.kw_warn_double_marker
+                KeywordLint.Issue.NO_EFFECT -> R.string.kw_warn_no_effect
             }
             BasicText(stringResource(res, line), Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 style = TextStyle(fontFamily = inter, fontSize = HexTokens.NoteSp.sp, lineHeight = (HexTokens.NoteSp + HexTokens.LineExtraSp).sp, color = colorResource(R.color.warn)))

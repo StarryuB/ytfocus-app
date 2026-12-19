@@ -11,7 +11,7 @@ const seg=(s,a,b)=>{const i=s.indexOf(a);if(i<0)throw new Error('marker not foun
 const lint=rd('inject/KeywordLint.kt'),ktx=rd('inject/KeywordText.kt'),tui=rd('ui/TopicsUi.kt'),T=fl(tui),L=fl(lint),K=fl(ktx);
 // pins
 ck('lint regexes as ported: SPLIT (^|ws)!, GLUED non-ws ! non-ws, DOUBLE ^[=^][=^]',L.includes('SPLIT=Regex("(?:^|[$WS])!")')&&L.includes('GLUED=Regex("[^$WS]![^$WS]")')&&L.includes('DOUBLE=Regex("^[=^][=^]")'));
-ck('lint(): NFKC, drop format chars, trim; glued -> GLUED_BANG; empty head with a non-blank exclusion -> EXCLUSION_ONLY; double marker in the head -> DOUBLE_MARKER',L.includes('Normalizer.normalize(line,Normalizer.Form.NFKC).replace(Regex("\\\\p{Cf}"),"").trim()')&&L.includes('if(GLUED.containsMatchIn(s))out+=Issue.GLUED_BANG')&&L.includes('if(head.isEmpty()&&parts.drop(1).any{it.trim().removePrefix("=").isNotBlank()})out+=Issue.EXCLUSION_ONLY')&&L.includes('if(DOUBLE.containsMatchIn(head))out+=Issue.DOUBLE_MARKER'));
+ck('lint(): NFKC, drop format chars, trim; glued -> GLUED_BANG; empty head with a non-blank exclusion -> EXCLUSION_ONLY; double marker in the head -> DOUBLE_MARKER; a bang that stayed in the phrase with something other than a bang after it, or an empty phrase, -> NO_EFFECT',L.includes('Normalizer.normalize(line,Normalizer.Form.NFKC).replace(Regex("\\\\p{Cf}"),"").trim()')&&L.includes('if(GLUED.containsMatchIn(s))out+=Issue.GLUED_BANG')&&L.includes('valexclOnly=head.isEmpty()&&parts.drop(1).any{it.trim().removePrefix("=").isNotBlank()}')&&L.includes('if(exclOnly)out+=Issue.EXCLUSION_ONLY')&&L.includes('if(DOUBLE.containsMatchIn(head))out+=Issue.DOUBLE_MARKER')&&L.includes('if(!exclOnly&&(bangInPhrase||nothingLeft))out+=Issue.NO_EFFECT'));
 ck('lintText numbers lines from 1 and counts blank lines (rawLines)',L.includes('KeywordText.rawLines(text).flatMapIndexed{i,l->lint(l).map{(i+1)toit}}'));
 /* the pin follows the source: 169b8d6a added the MAX_BOX_CHARS compile budget to overLimit (a box is cut to what the filter can
    compile, and the note says so), so the body pin carries the budget term and the constant. strip() drops the trailing comment in the
@@ -30,8 +30,15 @@ console.log('editor Tab order from the focus table:',ed.join(' > '));
 // ported lint
 const WS='\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF';
 const SPLIT=new RegExp('(?:^|['+WS+'])!'),GLUED=new RegExp('[^'+WS+']![^'+WS+']'),DOUBLE=/^[=^][=^]/;
+const LOD=/[\p{L}\p{N}]/u;
+/* the phrase JsonFilter.Kw would build: a leading = or ^ off the head, then every bang that stayed in the text */
+function phraseOf(s){const parts=s.split(SPLIT);let p=parts[0].trim().replace(/^[=^]/,'');
+ for(let i=1;i<parts.length;i++){const t=parts[i].trim().replace(/^=/,'');if(t==='')continue;if(!LOD.test(t))p=p+' !'+parts[i];}
+ return p.trim();}
 function lintLine(line){const s=line.normalize('NFKC').replace(/\p{Cf}/gu,'').trim();if(!s)return[];const parts=s.split(SPLIT);const head=parts[0].trim();const o=[];
- if(GLUED.test(s))o.push('GLUED_BANG');if(head===''&&parts.slice(1).some(p=>p.trim().replace(/^=/,'').trim()!==''))o.push('EXCLUSION_ONLY');if(DOUBLE.test(head))o.push('DOUBLE_MARKER');return o;}
+ if(GLUED.test(s))o.push('GLUED_BANG');const exclOnly=head===''&&parts.slice(1).some(p=>p.trim().replace(/^=/,'').trim()!=='');if(exclOnly)o.push('EXCLUSION_ONLY');if(DOUBLE.test(head))o.push('DOUBLE_MARKER');
+ const bangInPhrase=parts.slice(1).some(p=>{const t=p.trim().replace(/^=/,'');return t!==''&&!LOD.test(t)&&[...t].some(c=>c!=='!');});
+ if(!exclOnly&&(bangInPhrase||phraseOf(s)===''))o.push('NO_EFFECT');return o;}
 const rawLines=t=>t.split(/\r\n|[\n\r\u000B\u000C\u0085\u2028\u2029]/);
 const lintText=t=>rawLines(t).flatMap((l,i)=>lintLine(l).map(x=>[i+1,x]));
 const cp=s=>[...s].length;
@@ -61,6 +68,9 @@ const samples=[
  ['exclusion with =','!=sĩ'],
  ['glued bang','remix!sĩ'],
  ['trailing bang (not flagged)','wow!'],
+ ['marker only','='],
+ ['bang absorbed into the phrase','=a !nba !^'],
+ ['title ending !! (not flagged)','phim !!'],
  ['double marker','^^x'],
  ['four problem lines (cap 3)','a!b\n!c\n^^d\ne!f'],
  ['blank lines before a problem (line numbers count blanks)','x\n\n!y'],
@@ -72,7 +82,7 @@ const samples=[
  ['1292 lines of 200 characters (262,276, just over the box budget)',Array(1292).fill('a'.repeat(200)).join('\n')],
  ['2000 lines of 100 characters (206,000, at the line cap and under the budget)',Array(2000).fill('a'.repeat(100)).join('\n')],
 ];
-const exp={'empty box':[[],false],'one plain keyword':[[],false],'exclusion only':[[[1,'EXCLUSION_ONLY']],false],'exclusion with =':[[[1,'EXCLUSION_ONLY']],false],'glued bang':[[[1,'GLUED_BANG']],false],'trailing bang (not flagged)':[[],false],'double marker':[[[1,'DOUBLE_MARKER']],false],'four problem lines (cap 3)':[[[1,'GLUED_BANG'],[2,'EXCLUSION_ONLY'],[3,'DOUBLE_MARKER'],[4,'GLUED_BANG']],false],'blank lines before a problem (line numbers count blanks)':[[[3,'EXCLUSION_ONLY']],false],'line of 201 characters':[[],true],'2001 lines':[[],true],'multi-line list, no problem':[[],false],
+const exp={'empty box':[[],false],'one plain keyword':[[],false],'exclusion only':[[[1,'EXCLUSION_ONLY']],false],'exclusion with =':[[[1,'EXCLUSION_ONLY']],false],'glued bang':[[[1,'GLUED_BANG']],false],'trailing bang (not flagged)':[[],false],'marker only':[[[1,'NO_EFFECT']],false],'bang absorbed into the phrase':[[[1,'NO_EFFECT']],false],'title ending !! (not flagged)':[[],false],'double marker':[[[1,'DOUBLE_MARKER']],false],'four problem lines (cap 3)':[[[1,'GLUED_BANG'],[2,'EXCLUSION_ONLY'],[3,'DOUBLE_MARKER'],[4,'GLUED_BANG']],false],'blank lines before a problem (line numbers count blanks)':[[[3,'EXCLUSION_ONLY']],false],'line of 201 characters':[[],true],'2001 lines':[[],true],'multi-line list, no problem':[[],false],
  '2000 lines of 200 characters (406,000, over the 262,144 box budget)':[[],true],
  '1291 lines of 200 characters (262,073, just under the box budget)':[[],false],
  '1292 lines of 200 characters (262,276, just over the box budget)':[[],true],

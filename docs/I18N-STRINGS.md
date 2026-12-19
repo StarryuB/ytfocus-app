@@ -5,7 +5,7 @@ Every string the app shows or speaks, in every language it ships. Generated from
 this file is out of date, so it is never edited by hand.
 
 Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Languages.kt`): `en`, `vi`, `es`.
-230 rows. A plural row is the longest of its quantities, which is the worst case for a column.
+231 rows. A plural row is the longest of its quantities, which is the worst case for a column.
 
 | key | en | vi | es | chars en / vi / es |
 |---|---|---|---|---|
@@ -103,8 +103,9 @@ Languages come from `Languages.all` (`app/src/main/java/com/ytfocus/app/Language
 | keywords_title | Block by keyword | Chặn theo từ khóa | Bloquear por palabra clave | 16 / 17 / 26 |
 | kw_truncated | Only the first %1$d lines or 256 KiB are kept, %2$d characters each. The rest is cut when saved. | Chỉ giữ %1$d dòng đầu, tối đa 256 KiB, mỗi dòng %2$d ký tự. Phần còn lại bị cắt khi lưu. | Solo se guardan las primeras %1$d líneas o 256 KiB, de %2$d caracteres cada una. El resto se corta al guardar. | 96 / 88 / 110 |
 | kw_warn_double_marker | Line %1$d: = and ^ cannot be combined. Use just one of them at the start of the line. | Dòng %1$d: không dùng chung = và ^. Chỉ đặt một trong hai ở đầu dòng. | Línea %1$d: no se pueden combinar = y ^. Usa solo uno de ellos al principio de la línea. | 85 / 69 / 88 |
-| kw_warn_exclusion_only | Line %1$d: only an exclusion, no keyword before it, so this line is ignored. Write the keyword first, e.g. remix !=word. | Dòng %1$d: chỉ có loại trừ, không có từ khóa phía trước nên dòng này bị bỏ qua. Hãy viết từ khóa trước, ví dụ remix !=từ. | Línea %1$d: solo hay una exclusión, sin palabra clave delante, así que esta línea se ignora. Escribe primero la palabra clave, por ejemplo remix !=palabra. | 120 / 121 / 155 |
+| kw_warn_exclusion_only | Line %1$d: only an exclusion, no keyword before it. This line blocks nothing. Write the keyword first, e.g. remix !=word. | Dòng %1$d: chỉ có loại trừ, không có từ khóa phía trước. Dòng này không chặn được gì. Hãy viết từ khóa trước, ví dụ remix !=từ. | Línea %1$d: solo hay una exclusión, sin palabra clave delante. Esta línea no bloquea nada. Escribe primero la palabra clave, por ejemplo remix !=palabra. | 121 / 127 / 153 |
 | kw_warn_glued_bang | Line %1$d: put a space before "!" to make an exclusion, e.g. remix !=word. As typed, "!" is plain text. | Dòng %1$d: cần dấu cách trước “!” để tạo loại trừ, ví dụ remix !=từ. Viết liền thì “!” chỉ là ký tự bình thường. | Línea %1$d: pon un espacio antes de "!" para crear una exclusión, por ejemplo remix !=palabra. Tal como está escrito, "!" es texto normal. | 103 / 112 / 138 |
+| kw_warn_no_effect | Line %1$d: this line blocks nothing. "!" is an exclusion only when a letter or a digit follows it and a keyword comes before it; otherwise the line is just a phrase that matches nothing. | Dòng %1$d: dòng này không chặn được gì. “!” chỉ là loại trừ khi sau nó có chữ hoặc số và trước nó có từ khóa; nếu không, cả dòng chỉ còn một cụm từ không khớp gì. | Línea %1$d: esta línea no bloquea nada. "!" solo es una exclusión si le sigue una letra o un número y hay una palabra clave delante; si no, la línea es solo una frase que no coincide con nada. | 186 / 162 / 192 |
 | language | Language | Ngôn ngữ | Idioma | 8 / 8 / 6 |
 | language_en | English | English | English | 7 / 7 / 7 |
 | language_es | Español | Español | Español | 7 / 7 / 7 |

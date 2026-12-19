@@ -317,6 +317,35 @@
      ]
     ]
    }
+  },
+  {
+   "in": "=\u0110\u1ed3ng\u2764\ufe0f",
+   "out": {
+    "mode": "word",
+    "text": "\u0111\u1ed3ng\u2764",
+    "excl": []
+   }
+  },
+  {
+   "in": "=a !nba !^",
+   "out": {
+    "mode": "word",
+    "text": "a !^",
+    "excl": [
+     [
+      "nba",
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "in": "phim !!",
+   "out": {
+    "mode": "contains",
+    "text": "phim !!",
+    "excl": []
+   }
   }
  ],
  "lines": [

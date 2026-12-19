@@ -144,7 +144,8 @@
     <string name="always_on_off">Đang tắt</string>
     <string name="bg_title">Giới hạn chạy nền</string>
     <string name="kw_warn_glued_bang">Dòng %1$d: cần dấu cách trước “!” để tạo loại trừ, ví dụ remix !=từ. Viết liền thì “!” chỉ là ký tự bình thường.</string>
-    <string name="kw_warn_exclusion_only">Dòng %1$d: chỉ có loại trừ, không có từ khóa phía trước nên dòng này bị bỏ qua. Hãy viết từ khóa trước, ví dụ remix !=từ.</string>
+    <string name="kw_warn_exclusion_only">Dòng %1$d: chỉ có loại trừ, không có từ khóa phía trước. Dòng này không chặn được gì. Hãy viết từ khóa trước, ví dụ remix !=từ.</string>
+    <string name="kw_warn_no_effect">Dòng %1$d: dòng này không chặn được gì. “!” chỉ là loại trừ khi sau nó có chữ hoặc số và trước nó có từ khóa; nếu không, cả dòng chỉ còn một cụm từ không khớp gì.</string>
     <string name="kw_warn_double_marker">Dòng %1$d: không dùng chung = và ^. Chỉ đặt một trong hai ở đầu dòng.</string>
     <string name="notif_channel_running">YTFocus đang chạy</string>
     <string name="notif_channel_alerts">Cảnh báo YTFocus</string>

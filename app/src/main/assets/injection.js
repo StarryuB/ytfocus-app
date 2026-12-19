@@ -248,7 +248,10 @@
       .normalize('NFC');
   }
   function normExact(s) {
-    return jtrim(tonePos(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, '')))
+    /* U+FE0E and U+FE0F choose the presentation of the character before them, they are not part of the letter: an
+       exact form that kept them made "=Đồng❤" miss a title written "Đồng❤️" (2026-12-19). The folded
+       norm already drops them (they are marks, and it folds marks). Same change in JsonFilter.normExact. */
+    return jtrim(tonePos(capMarks(String(s || '').replace(/\p{Cf}+/gu, '').replace(/[\u2120\u2122]/g, '').replace(/[\uFE0E\uFE0F]/g, '')))
       .normalize('NFKC')
       .toLowerCase()
       .replace(/\u00DF/g, 'ss')
@@ -275,7 +278,25 @@
   function parseKw(line, foldAll) {
     foldAll = foldAll === true;   /* a second argument that is not the flag (a map() index) must not fold the line */
     
-    var parts = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } ).replace(/[\u2120\u2122]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, '')).split(/(?:^|\s)!/);
+    var kwLine = jtrim(String(line || '').replace(/\p{M}{17,}/gu, function (m) { return Array.from(m).slice(0, 16).join(''); } ).replace(/[\u2120\u2122]/g, '').replace(/[\uFE0E\uFE0F]/g, '').normalize('NFKC').replace(/\p{Cf}/gu, ''));
+    var parts = kwLine.split(/(?:^|\s)!/);
+    /* "!" is the exclusion operator only when what follows it holds a letter or a digit. A title's "!!", or a bang with
+       punctuation alone after it, stays part of the keyword's text: as an exclusion it excluded the very card the
+       keyword matched, so a keyword that IS a real title hid nothing at all. A bang with nothing after it is dropped,
+       as it always was. */
+    if (parts.length > 1) {
+      var kept = [parts[0]];
+      for (var pi = 1; pi < parts.length; pi++) {
+        var pv = jtrim(parts[pi]); if (pv.charAt(0) === '=') pv = pv.slice(1);
+        if (!pv) continue;
+        if (/[\p{L}\p{N}]/u.test(pv)) kept.push(parts[pi]);
+        /* stays part of the PHRASE (the owner's rule), not of whatever came last: appending it to the previous
+           exclusion made "=a !nba !^" keep the phrase "a" and an exclusion "nba !^", i.e. a keyword that matched
+           more than the rule says. Same change in JsonFilter.kt. */
+        else kept[0] = kept[0] + ' !' + parts[pi];
+      }
+      parts = kept;
+    }
     var excl = parts.slice(1).map(function (x) {
       x = jtrim(x); var w = x.charAt(0) === '='; if (w) x = x.slice(1);
       var t = formOf(x, foldAll); return t ? { text: t, word: w, ex: !foldAll && accented(x) ? 1 : 0 } : null;
