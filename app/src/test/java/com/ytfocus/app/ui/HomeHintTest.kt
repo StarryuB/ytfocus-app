@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.ytfocus.app.R
 import com.ytfocus.app.data.Settings
@@ -35,6 +34,7 @@ import org.robolectric.annotation.GraphicsMode
 class HomeHintTest {
     @get:org.junit.Rule val testTimeout = com.ytfocus.app.TestTimeoutRule()
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    @get:org.junit.Rule val processState = com.ytfocus.app.ProcessStateRule()
 
     private var opened = 0
     private val harness = ScreenHarness(rule) { c ->
