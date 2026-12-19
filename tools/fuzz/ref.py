@@ -34,7 +34,7 @@ TONES='\u0300\u0301\u0303\u0309\u0323'   # grave, acute, tilde, hook above, dot 
 def norm_exact(s):
     """Accents kept (spec of 2026-12-17). The tone of a diphthong is moved to the second vowel, so the two legitimate
     spellings of one word agree: hoà = hòa, khoẻ = khỏe, thuỷ = thủy. A different tone is still a different word."""
-    t=U.normalize('NFKC',s.replace('\u2122','').replace('\u2120',''))
+    t=U.normalize('NFKC',s.replace('\u2122','').replace('\u2120','').replace('\uFE0E','').replace('\uFE0F',''))
     t=''.join(c for c in t if cat(c)!='Cf')
     d=_drop_leading_marks(U.normalize('NFD',t))
     d=re.sub('([oO])(['+TONES+'])([aAeEyY])',lambda m:m.group(1)+m.group(3)+m.group(2),d)
@@ -78,7 +78,10 @@ def word_in(needle,hay):
         i=hay.find(needle,i+1)
     return False
 def parse(line):
-    line=line.replace('\u2122','').replace('\u2120','') # same strip as JsonFilter.Kw and injection.js parseKw
+    # U+FE0E / U+FE0F choose how the character before them is drawn, they are not part of the letter: dropped here before
+    # the split, exactly where parseKw (injection.js) and JsonFilter.Kw drop them (rule of 2026-12-19, #132). They are
+    # marks, so norm() already folded them; the exact form keeps marks, which is why norm_exact drops them below.
+    line=line.replace('\u2122','').replace('\u2120','').replace('\uFE0E','').replace('\uFE0F','') # same strip as JsonFilter.Kw and injection.js parseKw
     t=U.normalize('NFKC',line)
     t=''.join(c for c in t if cat(c)!='Cf')
     t=strip_ws(t)
@@ -88,6 +91,18 @@ def parse(line):
     for i in cuts:
         parts.append(t[last:i]); last=i+1
     parts.append(t[last:])
+    # Bang rule of 2026-12-19: "!" at the start of the line or after whitespace is the exclusion operator only when what
+    # follows it holds a letter or a digit (\p{L} or \p{N}). A bang followed by punctuation alone stays part of the PHRASE,
+    # not of the exclusion before it, and a bang with nothing after it is dropped. Same rule as parseKw in
+    # app/src/main/assets/injection.js and JsonFilter.Kw.
+    kept=[parts[0]]
+    for x in parts[1:]:
+        p=strip_ws(x)
+        if p.startswith('='): p=p[1:]
+        if not p: continue
+        if any(cat(c)[0] in 'LN' for c in p): kept.append(x)
+        else: kept[0]=kept[0]+' !'+x
+    parts=kept
     raw=strip_ws(parts[0]); ex=[]
     for x in parts[1:]:
         x=strip_ws(x); w=x.startswith('=')
