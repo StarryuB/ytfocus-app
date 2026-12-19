@@ -6,7 +6,7 @@ This is the last planned build. It closes the accent rule for keywords, keeps th
 
 Three things behave differently from 1.2. Each one is a decision, not a bug fix:
 
-- **A Show-only topic now filters channel pages too.** `showOnChannels` defaults to on. Only a fresh install, or someone who has never touched that switch, gets the new default; anyone who has set it keeps their own value.
+- **A Show-only topic now filters channel pages too.** `showOnChannels` defaults to on, so if you never touched that switch a Show-only topic now also filters channel pages by the topic's channel list: before this build only the home feed and search were filtered, and channel pages were left alone. Anyone who has set the switch keeps their own value; only a fresh install, or someone who never touched it, gets the new default.
 - **A `!` before punctuation is part of the phrase.** `=a !nba !^` keeps `a` as the phrase and `nba` as the exclusion instead of swallowing the whole tail, and the box now warns when a line cannot block anything. Emoji variant selectors are ignored when comparing, so `=Đồng❤` matches `Đồng❤️`.
 - **Home rows end in a "›" again**, and the setup wizard shows "Step 1 of 3" in its header instead of three progress bars. A new Home row appears while there is no keyword, no topic and no channel list, and disappears once there is one.
 
