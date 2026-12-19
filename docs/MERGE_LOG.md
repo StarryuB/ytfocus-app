@@ -4,6 +4,11 @@ Written by the gatekeeper agent. Every row is one merge into main; the CI column
 
 | PR | merge commit | merged (local +07) | CI on main |
 |---|---|---|---|
+| #147 | ec42008 | 2026-12-19T20:11:54+07:00 | success (release-english: a code span is a value, not prose) |
+| #146 | a00291a | 2026-12-19T20:22:13+07:00 | success (a topic alone must remove the Home hint; proved red on a throwaway PR) |
+| #145 | fc6f8b6 | 2026-12-19T19:04:13+07:00 | success (release 1.3: versionCode 81, the changelog section) |
+| #144 | 59370b0 | 2026-12-19T18:40:53+07:00 | success (the merge log picks up #138 through #142) |
+| #143 | b0cc1fb | 2026-12-19T18:29:59+07:00 | success (the keyword box has no known failures left) |
 | #142 | 21872cc | 2026-12-19T18:08:17+07:00 | success (the merge log catches up on #127 through #137) |
 | #141 | f7c75f3 | 2026-12-19T17:59:41+07:00 | success (dead-selector count pinned exactly: 72 and 6, not a floor) |
 | #140 | 831b780 | 2026-12-19T17:50:26+07:00 | success (the proxy lock gate catches the access being deleted; 11 -> 15 checks) |
