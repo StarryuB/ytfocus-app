@@ -26,8 +26,8 @@ TEXT_ON_FILL = [("page", "ink")]              # BigButton label, switch thumb on
 UI_PARTS = [("ink", "page"), ("ink", "sheet"), ("quiet", "page"), ("quiet", "sheet"),   # focus ring, back arrow, check icon, switch on-track and off outline
             ("quiet", "modifier"), ("page", "ink")]                                      # off thumb on its track, on thumb on its track
 DECORATIVE = [("rule", "page", "hairline; the wizard's step bars are gone, the step count is header text"), ("rule", "sheet", "hairline between rows"),
-              ("modifier", "sheet", "off-track fill; the quiet outline and thumb carry the state"),
-              ("key", "modifier", "off thumb on the off track; the thumb's position and the quiet outline carry the state")]
+              ("modifier", "sheet", "off-track fill; the knob's colour and position and the toggle's own semantics carry the state"),
+              ("key", "modifier", "off thumb on the off track; the knob's position and the toggle's semantics carry the state")]
 def evaluate(pal, name):
     bad, rows = [], []
     for fg in TEXT_FG:

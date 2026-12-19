@@ -55,7 +55,9 @@ class DocClaimsTest {
         assertTrue(src("vpn/YtIpSet.kt").contains("ttlFloorMs: Long = 24 * 3_600_000L") && notes.contains("for 24 hours per address"))
         assertTrue(src("vpn/YtVpnService.kt").contains("listOf(\"8.8.8.8\", \"1.1.1.1\")") && notes.contains("8.8.8.8, then 1.1.1.1"))
         val v = Regex(""""version"\s*:\s*(\d+)""").find(file("filters/filters.json"))!!.groupValues[1]
-        assertTrue(notes.contains("bundled filter list in this build is version $v"))
+        /* 2026-12-19: docs/RELEASE_NOTES_1.0.md names what 1.0 shipped (17), and doc-sim pins that
+           (Claims.filtersVersionInReleaseNotes); the claim about the build we are making lives in GUIDE.md. */
+        assertTrue("GUIDE.md names the bundled filters version $v", file("docs/GUIDE.md").contains("filters.json version $v"))
         assertTrue(src("ui/SetupFlow.kt").contains("STEPS = 3") && check.contains("3 steps"))
         // no code speaks "Step N of 4": the docs must not claim it is spoken
         for ((n, t) in listOf("checklist" to check, "device-checks" to file("docs/device-checks.md"))) assertTrue("$n claims a spoken Step N of 4", !t.contains("spoken as \"Step N of 4\""))
