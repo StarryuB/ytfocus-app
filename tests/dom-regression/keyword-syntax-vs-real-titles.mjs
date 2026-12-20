@@ -5,9 +5,12 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = fs.readFileSync(path.join(root, 'app/src/main/assets/injection.js'), 'utf8');
 const ix = s => { const i = src.indexOf(s); if (i < 0) { console.error('FAIL slice', s); process.exit(2); } return i; };
 const a = ix('  function norm(s)'), b = ix('  var kws = packRules('), c0 = ix('  function kwMatches('), c1 = ix('  var CONTAINERS = selList(');
-const body = src.slice(a, b) + src.slice(c0, c1) + 'return { norm: norm, parseKw: parseKw, kwMatches: kwMatches };';
+const body = src.slice(a, b) + src.slice(c0, c1) + 'return { norm: norm, normExact: normExact, parseKw: parseKw, kwMatches: kwMatches };';
 const M = new Function('CFG', 'arr', body)({}, x => x);
-const hit = (line, hay) => { const k = M.parseKw(line); return !!k && M.kwMatches(k, M.norm(hay)); };
+// kwMatches takes BOTH forms of the page text: (kw, folded, exact). Handing it only the folded string made every
+// keyword that carries an accent miss, because a rule with an accent is compared against the exact form: three cases
+// read as matcher bugs when the matcher was right (2026-12-20).
+const hit = (line, hay) => { const k = M.parseKw(line); return !!k && M.kwMatches(k, M.norm(hay), M.normExact(hay)); };
 // [keyword line, title, user expects a match?, kind, why]. kind BUG = a plainly wrong answer, TRAP = surprising but follows the documented rule, OK = control.
 const N = (s, f) => s.normalize(f);
 const T = [
@@ -44,12 +47,12 @@ const T = [
  ['=4k', '4Kids TV', 0, 'OK', ''],
  ['phan ung', 'Phản ứng hóa học', 1, 'OK', 'accent-insensitive'],
  ['=phan ung', N('Phản ứng hóa học', 'NFD'), 1, 'OK', 'title in NFD'],
- [N('phản ứng', 'NFD'), 'Phản ứng hóa học', 1, 'OK', 'keyword in NFD'],
+ [N('phản ứng', 'NFD'), 'Phản ứng hóa học', 1, 'BUG', 'keyword in NFD must match the composed title (parseKw composes, so the rule is the same as the NFC spelling)'],
  ['=phan', 'Phấn hoa và phân bón', 1, 'TRAP', 'accents fold: phấn, phân, phần, phản collide (decided in main: kept)'],
  ['=ung', 'Ứng dụng và ưng ý', 1, 'TRAP', 'same collision'],
  ['dong', 'Đông Nam Á, đồng tiền, dòng sông', 1, 'TRAP', 'đ folds to d and tones fold: Đông/đồng/dòng all match'],
- ['đ', 'Dai hoc', 1, 'TRAP', 'a keyword with đ matches d'],
- ['Đen', 'den vau', 1, 'OK', ''],
+ ['đ', 'Dai hoc', 0, 'TRAP', 'owner rule 2026-12-17 (khớp đúng dấu): a keyword that carries đ is compared exactly, so it does not match a plain d (pinned by tools/vi-kw-accent-test.js and tools/eq-matrix-test.js)'],
+ ['Đen', 'den vau', 0, 'TRAP', 'same rule: đ in the keyword needs đ in the title; the unaccented keyword den does match đen'],
  ['istanbul', 'İstanbul rehberi', 1, 'OK', 'dotted capital I'],
  ['istanbul', 'ISTANBUL rehberi', 1, 'OK', ''],
  ['ısparta', 'ISPARTA rehberi', 1, 'BUG', 'Turkish dotless ı: toLowerCase("I") is "i", the keyword keeps ı, so the same word in capitals does not match'],
@@ -80,7 +83,7 @@ const T = [
  ['=lol', 'lolllll', 0, 'OK', ''],
  ['=music', 'MUSIC', 1, 'OK', ''],
  ['=mv', '[MV] Song', 1, 'OK', ''],
- ['=tiếng anh', 'Học tiếng Anh', 1, 'OK', ''],
+ ['=tiếng anh', 'Học tiếng Anh', 1, 'BUG', 'whole-word mode on an accented keyword: the exact form has the accents the title has'],
  ['=anh', 'Học tiếng Anh', 1, 'TRAP', 'anh (English) = anh (older brother) = ảnh (photo): accents fold'],
  ['=c', 'Việt Nam 🇻🇳 C', 1, 'OK', 'emoji next to a word'],
  ['=ｃ', 'C++', 1, 'OK', 'full width keyword'],
