@@ -8,6 +8,7 @@ PKG=com.ytfocus.app
 BROWSER=com.android.chrome
 HOME_URL='https://m.youtube.com/'
 SEARCH_URL='https://m.youtube.com/results?search_query=music'
+COOK_URL='https://m.youtube.com/results?search_query=cooking'
 SHORTS_URL='https://m.youtube.com/shorts/'
 exec > >(tee "$OUT/log.txt") 2>&1
 step(){ echo; echo "=== $* ==="; }
@@ -300,74 +301,28 @@ else
   say "NO CA FILE: Chrome will not trust the proxy"
 fi
 
-step "3. off-1: filter off, Chrome cleared, m.youtube.com"
+step "3. filter OFF: real Chrome on results?search_query=cooking"
 filter_toggle off || say "no 'Turn filter off' button"
-chrome_open off-home "$HOME_URL" clear
+chrome_open off-cooking "$COOK_URL" clear
 
-step "4. on-1: filter ON, default settings (hideHome on, hideHeader on) — Q1"
+step "4. filter ON, default settings: the same URL in real Chrome"
 filter_toggle on
 if filter_state; then
-  chrome_open on-home "$HOME_URL" clear 12
+  chrome_open on-cooking "$COOK_URL" clear
 else
-  say "FILTER DID NOT COME UP: on-1 not measured"
+  say "FILTER DID NOT COME UP: on-cooking not measured"
 fi
 
-step "4b. hideHome off, so the header renders — Q2 (Sign in) screenshot and live CSS rules"
-block_toggle "Hide home feed" off || say "could not flip the hideHome toggle"
-chrome_open on-home-header "$HOME_URL" keep 12
-
-step "5. search page with no keyword — the before count for Q3"
-chrome_open on-search "$SEARCH_URL" keep
-
-step "6. add the keyword official and count again — Q3"
-type_keyword "official" || say "could not type the keyword"
-chrome_open on-search-kw "$SEARCH_URL" keep
-
-step "7. shorts: hideShorts off, read the first Short, block a word from its own title — Q4"
-block_toggle "Hide Shorts" off || say "could not flip the hideShorts toggle"
-chrome_open on-shorts-1 "$SHORTS_URL" keep 10
-X=$(short_id on-shorts-1)
-XT=$(short_title on-shorts-1)
-say "short id=[$X] title=[$XT]"
-if [ -n "$X" ]; then
-  WORD=$(python3 - "$XT" <<'PY2'
-import re,sys
-t=sys.argv[1] if len(sys.argv)>1 else ''
-stop={'official','video','shorts','youtube','music','lyrics','with','this','that','from','your','have','when','they','what','been','were','will','just','more','than','then','some','very'}
-words=[w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'-]{4,}", t)]
-words=[w for w in words if w not in stop]
-print(max(words,key=len) if words else 'comedy')
-PY2
-)
-  say "keyword from the Short's title: [$WORD]"
-  type_keyword "$WORD" || say "could not type the second keyword"
-  chrome_open on-shorts-blocked "https://m.youtube.com/shorts/$X" keep 12
-  Y=$(short_id on-shorts-blocked)
-  YT=$(short_title on-shorts-blocked)
-  say "after opening the blocked Short: id=[$Y] title=[$YT] (blocked id was [$X])"
-else
-  say "no Short id on /shorts/ (wall or no reel): Q4 not measured"
-fi
-
-step "8. filter OFF — do the search cards come back (Q3) and does the Short stop being skipped (Q4)"
+step "5. filter OFF again: the same URL"
 filter_toggle off || say "no 'Turn filter off' button"
-chrome_open off-search-kw "$SEARCH_URL" keep
-if [ -n "${X:-}" ]; then
-  chrome_open off-shorts "https://m.youtube.com/shorts/$X" keep 10
-  Z=$(short_id off-shorts)
-  ZT=$(short_title off-shorts)
-  say "with the filter off the same Short shows: id=[$Z] title=[$ZT]"
-fi
+chrome_open off-cooking-2 "$COOK_URL" keep
 
-step "9. logs"
+step "6. logs"
 adb shell 'logcat -d | grep -i ytfocus | tail -200' > "$OUT/logcat-ytfocus.txt" || true
-adb shell 'logcat -d | grep -i dns' > "$OUT/dns-log.txt" || true
-say "dns log lines: $(wc -l < "$OUT/dns-log.txt")"
 adb shell "find /data/data/$PKG/files -maxdepth 3 -type f 2>/dev/null | head -30" > "$OUT/app-files.txt" || true
 say "app files: $(tr '\n' ' ' < "$OUT/app-files.txt")"
 adb shell 'logcat -d | grep -iE "filter|filters" | tail -60' > "$OUT/filter-log.txt" || true
 say "filter log lines: $(wc -l < "$OUT/filter-log.txt")"
-grep -iE "version|cdn|download|embed|bundled|v19|v17" "$OUT/filter-log.txt" | tail -12 || true
 
 step "done"
 ls -la "$OUT"

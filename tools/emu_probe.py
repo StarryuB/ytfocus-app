@@ -18,15 +18,9 @@ JS = r"""
     return r.height > 4 && r.width > 4 && s.display !== 'none' &&
            s.visibility !== 'hidden' && parseFloat(s.opacity || '1') > 0.05;
   };
-  /* the four below were measured on a real m.youtube.com page by the emulator lane: these are the cards the
-     mobile page actually renders. The ytm-rich-item / ytm-video-card / ytd-* names read 0 on every real capture,
-     so a count over them alone says "the page has no cards" when it has nine. */
-  var sels = ['ytm-video-with-context-renderer', 'ytm-compact-video-renderer',
-              'ytm-shorts-lockup-view-model', 'grid-shelf-view-model',
-              'ytm-rich-item-renderer', 'ytm-video-card-renderer',
+  var sels = ['ytm-rich-item-renderer', 'ytm-video-card-renderer',
+              'ytm-compact-video-renderer', 'ytm-video-with-context-renderer',
               'ytd-rich-item-renderer', 'ytd-video-renderer'];
-  /* a Shorts entry point is an anchor, not a custom element */
-  var shortsLinks = Array.prototype.slice.call(document.querySelectorAll('a[href^="/shorts/"]'));
   var counts = {};
   var titles = [];
   sels.forEach(function (s) {
@@ -34,8 +28,7 @@ JS = r"""
     var v = all.filter(vis);
     counts[s] = {dom: all.length, visible: v.length};
   });
-  counts['a[href^="/shorts/"]'] = {dom: shortsLinks.length, visible: shortsLinks.filter(vis).length};
-  Array.prototype.slice.call(document.querySelectorAll('ytm-video-with-context-renderer,ytm-compact-video-renderer,ytm-rich-item-renderer,ytm-video-card-renderer,grid-shelf-view-model'))
+  Array.prototype.slice.call(document.querySelectorAll('ytm-rich-item-renderer,ytm-video-card-renderer'))
     .filter(vis).forEach(function (e) {
       var t = e.querySelector('#video-title,.media-item-headline,h3,a[href*="/watch"]');
       if (t) {
@@ -73,6 +66,19 @@ JS = r"""
     styleLen: st ? (st.textContent || '').length : 0,
     kwAttr: document.querySelectorAll('[data-ytf-kw]').length,
     autoAttr: document.querySelectorAll('[data-ytf-auto]').length,
+    shorts: (function () {
+      var sels = ['ytm-reel-shelf-renderer', 'ytm-shorts-lockup-view-model',
+                  'ytm-shorts-lockup-view-model-v2', 'ytm-reel-item-renderer',
+                  'ytm-shorts-shelf-renderer', 'grid-shelf-view-model', 'a[href^="/shorts/"]'];
+      var bySel = {}, dom = 0, visN = 0;
+      sels.forEach(function (s) {
+        var all = Array.prototype.slice.call(document.querySelectorAll(s));
+        var v = all.filter(vis);
+        bySel[s] = {dom: all.length, visible: v.length};
+        dom += all.length; visN += v.length;
+      });
+      return {bySel: bySel, dom: dom, visible: visN};
+    })(),
     headerRules: (function () {
       var st0 = document.querySelector('style#ytf-css');
       if (!st0) return [];
@@ -156,6 +162,8 @@ def main():
         print('  probe %s: head=%r' % (tag, (val.get('head') or '')[:200]))
         print('  probe %s: signinSlot=%s signinVisible=%s' % (tag, val.get('signinSlot'), val.get('signinVisible')))
         print('  probe %s: href=%s shortsTitle=%r' % (tag, val.get('href'), (val.get('shortsTitle') or '')[:80]))
+        sh = val.get('shorts') or {}
+        print('  probe %s: shorts dom=%s visible=%s bySel=%s' % (tag, sh.get('dom'), sh.get('visible'), sh.get('bySel')))
         for r in (val.get('headerRules') or []):
             print('  probe %s: css %s' % (tag, r))
     else:

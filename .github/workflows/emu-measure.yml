@@ -2,11 +2,11 @@ name: Emu measure (real Chrome)
 # Measures the filter on a real Chrome (com.android.chrome) inside a GitHub Actions
 # Android emulator: does youtube.com load without pinning hosts, is style#ytf-css
 # injected, and how do the Home card counts change with the filter off and on.
-# Dispatch it from any branch or sha (workflow_dispatch works because this file is on main since
-# 2026-12-19). It has no push or pull_request trigger on purpose.
-# Dispatch only: this workflow builds an APK and boots an emulator, so it must never run on a push or a
-# pull request - it would add ~15 minutes to every PR's CI. Run it by hand from the Actions tab.
+# Push a throwaway branch named demo/emu-measure* to run it (workflow_dispatch needs
+# the file on the default branch, and this file must not land on main).
 on:
+  push:
+    branches: ['demo/emu-measure*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,8 +27,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.14.3
-      - name: Build the debug APK
-        run: gradle assembleDebug --no-daemon --console=plain -x testDebugUnitTest -x lint
+      - name: Fetch the released 1.3 APK
+        run: |
+          mkdir -p app/build/outputs/apk/debug
+          cd "$RUNNER_TEMP"
+          curl -sSL -o ytfocus-1.3-vc81.apk https://github.com/StarryuB/ytfocus-app/releases/download/v1.3/ytfocus-1.3-vc81.apk
+          curl -sSL -o ytfocus-1.3-vc81.apk.sha256 https://github.com/StarryuB/ytfocus-app/releases/download/v1.3/ytfocus-1.3-vc81.apk.sha256
+          sha256sum -c ytfocus-1.3-vc81.apk.sha256
+          cp ytfocus-1.3-vc81.apk "$GITHUB_WORKSPACE/app/build/outputs/apk/debug/app-debug.apk"
+          ls -l "$GITHUB_WORKSPACE/app/build/outputs/apk/debug/app-debug.apk"
       - name: Devtools client for the page probe
         run: python3 -m pip install --user websocket-client
       - name: KVM
