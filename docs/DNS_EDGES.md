@@ -4,7 +4,7 @@ How the proxy resolves the names it connects to (MITM origins, CONNECT tunnels, 
 
 ## Resolution path
 
-Every origin connect resolves through BoundedDns (OriginPool.kt:246): a deadline of DNS_TIMEOUT_MS (OriginPool.kt:17), at most 4 lookups at once on daemon threads, a 5th fails at once with "resolver busy", and a lookup past its deadline is cancelled and its thread interrupted (OriginPool.kt:251-265). Nothing resolves inside InetSocketAddress(host, port), where a stalled system resolver would hold the relay thread with no deadline (OriginPool.kt:245). All three connect paths use it: the MITM pool (OriginPool.kt:207), the CONNECT tunnel and the plain-HTTP fallback (ProxyServer.kt:257, :262 via boundedAddress, OriginPool.kt:268).
+Every origin connect resolves through BoundedDns (OriginPool.kt:280): a deadline of DNS_TIMEOUT_MS (OriginPool.kt:19), at most 4 lookups at once on daemon threads, a 5th fails at once with "resolver busy", and a lookup past its deadline is cancelled and its thread interrupted (OriginPool.kt:286-300). Nothing resolves inside InetSocketAddress(host, port), where a stalled system resolver would hold the relay thread with no deadline (OriginPool.kt:302). All three connect paths use it: the MITM pool (OriginPool.kt:199), the CONNECT tunnel and the plain-HTTP fallback (ProxyServer.kt:257, :262 via boundedAddress, OriginPool.kt:304).
 
 Pinned by OriginDnsTest.aNameLookupThatNeverReturnsIsCutAtItsTimeoutAndItsThreadIsInterrupted, BoundedAddressTest (timeout cut, literal fast path, failing lookup, 5th concurrent lookup fails at once).
 
@@ -20,7 +20,7 @@ Pinned by OriginDnsTest.aNameLookupThatNeverReturnsIsCutAtItsTimeoutAndItsThread
 ## Named edges
 
 - **IPv4/IPv6 literal in CONNECT**: no lookup at all, the literal parses on the fast path (BoundedAddressTest.fastLiteralAndFailingLookups_regression).
-- **Several A/AAAA records**: only the FIRST resolved address is tried (BoundedDns.resolve returns a[0], OriginPool.kt:259). There is no next-address fallback and no Happy Eyeballs: if the first address is dead, the connect fails and the relay's retry re-resolves the same first address, while a browser connecting directly would try the rest. Pinned as a known limitation: BoundedAddressTest.onlyTheFirstResolvedAddressIsTried.
+- **Several A/AAAA records**: the MITM pool tries them in resolver order, up to ORIGIN_ADDRESS_TRIES = 3 inside ONE ORIGIN_CONNECT_TIMEOUT_MS budget (OriginPool.connectAny, OriginPool.kt:238; BoundedDns.resolveAll, OriginPool.kt:286). A dead first record — a stale A, or an IPv6 address the network advertises and does not route — no longer fails the page while a later one answers, and a fallback is logged (`origin <host>: address 2 of 3 answered after 1 failed`). Pinned by OriginAddressFallbackTest. There is still no Happy Eyeballs (addresses are tried one after another, not in parallel), and the CONNECT tunnel and the plain-HTTP fallback still resolve ONE address (boundedAddress, OriginPool.kt:304), which BoundedAddressTest.onlyTheFirstResolvedAddressIsTried pins.
 - **Caching**: no app-level DNS cache; each new connect resolves fresh (the system resolver/netd caches), and a pooled keep-alive socket skips re-resolution entirely for its lifetime.
 
 ## Where a user can get stuck
