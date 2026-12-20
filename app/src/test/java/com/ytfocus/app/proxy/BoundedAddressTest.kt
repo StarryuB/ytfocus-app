@@ -35,10 +35,11 @@ class BoundedAddressTest {
         ts.forEach { it.join(com.ytfocus.app.Slow.ms(6_000)) }
     }
 
-    /** [guard, DECISION] of the addresses a name resolves to, only the FIRST is ever tried (BoundedDns.resolve
-     *  returns a[0]): there is no next-address fallback and no Happy Eyeballs. If the first address is dead the
-     *  connect fails and the relay's retry re-resolves the same first address; a browser connecting directly
-     *  would try the rest. Recorded as a known limitation (docs/DNS_EDGES.md), pinned so a future change is loud. */
+    /** [guard, DECISION] boundedAddress — the CONNECT tunnel and the plain-HTTP fallback — still resolves ONE
+     *  address: BoundedDns.resolve is resolveAll().first(). The MITM pool (the path every YouTube request takes) is
+     *  the one that walks the resolver order, up to 3 addresses in one connect budget (OriginPool.connectAny,
+     *  OriginAddressFallbackTest). So this pin covers the two paths that were not changed, and a future change to
+     *  either of them has to say which. Recorded in docs/DNS_EDGES.md. */
     @Test fun onlyTheFirstResolvedAddressIsTried() {
         val a1 = InetAddress.getByName("127.0.0.1"); val a2 = InetAddress.getByName("127.0.0.2")
         val r = boundedAddress("multi.test", 443, 1_000) { arrayOf(a1, a2) }

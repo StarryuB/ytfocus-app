@@ -11,6 +11,8 @@ import javax.net.ssl.SSLSocketFactory
 internal const val ORIGIN_READ_TIMEOUT_MS = 30_000
 /** TCP connect to an origin (the tunnel and the plain relay use the same). */
 internal const val ORIGIN_CONNECT_TIMEOUT_MS = 15_000
+/** At most this many addresses of one host are tried inside one connect budget: a name with ten dead records must not hold the relay thread for ten timeouts. */
+internal const val ORIGIN_ADDRESS_TRIES = 3
 /** Total deadline for the TLS handshake with an origin: a ServerHello dripped one byte at a time would otherwise stay inside the per-read soTimeout for ever and hold a handler thread. */
 internal const val ORIGIN_HANDSHAKE_MS = 15_000L
 /** Longest an origin name lookup may take before the connect fails (the TCP connect timeout does not cover it). */
@@ -200,12 +202,9 @@ open class OriginPool(
         val host = rawHost.trim().trimEnd('.').lowercase(java.util.Locale.ROOT)
         if (host.isEmpty()) throw java.io.IOException("empty origin host")
         val t0 = System.nanoTime()
-        val plain = newSocket().openOrClose {
-            protect(it)
-            it.tcpNoDelay = true
-            it.soTimeout = readTimeoutMs
-            it.connect(route?.invoke(host, port) ?: InetSocketAddress(BoundedDns.resolve(host, dnsTimeoutMs, dns), port), ORIGIN_CONNECT_TIMEOUT_MS)
-        }
+        val addrs = route?.let { listOf(it(host, port)) }
+            ?: BoundedDns.resolveAll(host, dnsTimeoutMs, dns).map { InetSocketAddress(it, port) }
+        val plain = connectAny(host, addrs)
         val t1 = System.nanoTime()
         /* a failed handshake must not leave the connected socket open */
         /* the handshake as a whole gets one deadline (like the client side): a drip-fed ServerHello must not hold the thread past handshakeMs */
@@ -230,6 +229,41 @@ open class OriginPool(
         } finally { hsKill.cancel(false) }
     }
 
+    /**
+     * The first address of [addrs] that accepts the connection, in resolver order, at most [ORIGIN_ADDRESS_TRIES] of them
+     * and all inside one [ORIGIN_CONNECT_TIMEOUT_MS] budget. A host name with several addresses is the normal case (youtube.com
+     * has many): a stale record, or an IPv6 address the network advertises and does not route, used to fail the page for as long
+     * as the resolver kept it first. Each attempt gets its own socket, protected on its own and closed when its connect fails.
+     */
+    private fun connectAny(host: String, addrs: List<InetSocketAddress>): java.net.Socket {
+        val tries = addrs.take(ORIGIN_ADDRESS_TRIES)
+        if (tries.isEmpty()) throw java.io.IOException("no address for $host")
+        val deadline = System.nanoTime() + ORIGIN_CONNECT_TIMEOUT_MS * 1_000_000L
+        var last: java.io.IOException? = null
+        var i = 0
+        while (i < tries.size) {
+            val leftMs = (deadline - System.nanoTime()) / 1_000_000L
+            if (leftMs <= 0) break
+            val a = tries[i]
+            try {
+                val s = newSocket().openOrClose {
+                    protect(it)
+                    it.tcpNoDelay = true
+                    it.soTimeout = readTimeoutMs
+                    it.connect(a, leftMs.coerceAtLeast(1L).coerceAtMost(ORIGIN_CONNECT_TIMEOUT_MS.toLong()).toInt())
+                }
+                /* a fallback is worth a line in the log: it says the first record of this host is not usable from this network */
+                if (i > 0) ProxyLog.i("origin " + host + ": address " + (i + 1) + " of " + tries.size + " answered after " + i + " failed (" + (last?.message ?: "") + ")")
+                return s
+            } catch (e: java.io.IOException) {
+                last = e
+                i++
+            }
+        }
+        val why = if (last == null) "no time left in the connect budget" else (last.message ?: last.javaClass.simpleName)
+        throw java.io.IOException("connect to " + host + " failed on " + i + " address(es): " + why, last)
+    }
+
     companion object {
         const val MAX_IDLE_PER_HOST = 8
         const val MAX_IDLE_TOTAL = 32
@@ -248,12 +282,13 @@ internal object BoundedDns {
     private val pool = java.util.concurrent.ThreadPoolExecutor(0, 4, 10L, java.util.concurrent.TimeUnit.SECONDS, java.util.concurrent.SynchronousQueue()) { r ->
         Thread(r, "ytf-dns-" + seq.incrementAndGet()).apply { isDaemon = true }
     }
-    fun resolve(host: String, timeoutMs: Long, dns: (String) -> Array<java.net.InetAddress>): java.net.InetAddress {
+    /** Every address the name has, in resolver order: the caller decides how many of them to try (see OriginPool.connectAny). */
+    fun resolveAll(host: String, timeoutMs: Long, dns: (String) -> Array<java.net.InetAddress>): List<java.net.InetAddress> {
         val f = try { pool.submit(java.util.concurrent.Callable { dns(host) }) } catch (e: java.util.concurrent.RejectedExecutionException) { throw java.net.UnknownHostException("resolver busy: $host") }
         try {
             val a = f.get(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
             if (a.isEmpty()) throw java.net.UnknownHostException(host)
-            return a[0]
+            return a.toList()
         } catch (e: java.util.concurrent.TimeoutException) {
             f.cancel(true); throw java.net.SocketTimeoutException("DNS lookup for $host took over $timeoutMs ms")
         } catch (e: java.util.concurrent.ExecutionException) {
@@ -262,6 +297,7 @@ internal object BoundedDns {
             f.cancel(true); Thread.currentThread().interrupt(); throw java.io.IOException("interrupted during DNS lookup for $host")
         }
     }
+    fun resolve(host: String, timeoutMs: Long, dns: (String) -> Array<java.net.InetAddress>): java.net.InetAddress = resolveAll(host, timeoutMs, dns).first()
 }
 
 /** Where to connect for [host]:[port]: the name is resolved through BoundedDns (deadline, at most 4 lookups at once), never inside InetSocketAddress(host, port). Used by the CONNECT tunnel and the plain-HTTP fallback. */
